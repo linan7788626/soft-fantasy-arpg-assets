@@ -105,6 +105,12 @@
       "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coin_Single.png",
       "delivered_file": "Sprites/Loot_Coin_Gold.png",
       "sha256": "4d921b12693a31f6cedcd65839d0c1a7991f0ec180e0208c5860755966fd47b0"
+    },
+    {
+      "id": "npc_elder",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Characters/NPCs/NPC_Elder.png",
+      "delivered_file": "Sprites/NPC_Elder.png",
+      "sha256": "b3ac4838c5315110e217ef62d43e9bda33b870948924743840a3755e22d3741a"
     }
   ]
 }

@@ -38,6 +38,7 @@ rows.extend([
  ('loot_gem_green','Loot_Gem_Green.png'),
  ('loot_gem_blue','Loot_Gem_Blue.png'),
  ('loot_coin','Loot_Coin_Gold.png'),
+ ('npc_elder','NPC_Elder.png'),
  *((f'combat_{d}',f'Hero_Combat_{d.title()}.png') for d in ('south','west','north')),
  *((f'{kind}_{i}',f'Combat_{kind.title()}_{i}.png')
    for kind,count in [('attack',3),('hurt',2),('slime',3)] for i in range(1,count+1)),
@@ -84,8 +85,10 @@ for i,d in enumerate(directions):
 m={'version':'0.2.0-direction-trial','style_code':'NL-ARPG-SOFT-766DF2B7','pixel_postprocessing':'none','assets':assets,'walk':walks['east'],'walks':walks,'mechanisms':{'plate':{'released':'plate','pressed':'plate_pressed','trigger':'crate settled on plate; release after crate leaves','transition_ms':120}},'assembly':'Floor repeat; independent perimeter segments; connector pillars at corners. Render rectangles do not rewrite source PNGs.','limits':['Floor is a repeating prototype texture, not a mathematically edge-identical autotile set.','Sidewall mirror is a preview assembly transform; lighting is not recomputed.','Four-direction walking is a small-batch trial; idle reuses a still walk frame, not a separate breathing cycle.','Unity Editor import is not validated; Godot validation is reported separately.'],'validation':{'browser_report':'../../../Prototypes/DungeonWalk/Validation/report.json','engine_report':'../../../Prototypes/GodotImport/Validation/report.json'}}
 m['validation']['visual_report']='Acceptance_2026-11-05_integrated.md'
 m['walls']=make_walls(Image.open(KIT/'Sprites/Wall_Cap_Diorama_v6.jpg').size,Image.open(KIT/'Sprites/Wall_Face_Diorama_v6.jpg').size)
-m['version']='0.11.0-interactive-diorama-loot'
+m['version']='0.12.0-elder-minimap-dash-victory'
 m['quest']={'key_pos':[9.5,1.8],'chest_pos':[9.5,2.5],'pickup_radius':0.55,'open_radius':1.1}
+m['npc']={'elder_pos':[3.65,1.55],'talk_radius':1.25}
+m['dash']={'speed_mult':3.2,'duration':0.18,'cooldown':0.55}
 north_decor=[
  {'id':'wall_banner','cell_x':2.0,'wall_y':-62,'width':58},
  {'id':'wall_torch','cell_x':4.4,'wall_y':-62,'width':32,'glow':True},

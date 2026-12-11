@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0-interactive-diorama-loot",
+  "version": "0.12.0-elder-minimap-dash-victory",
   "style_code": "NL-ARPG-SOFT-766DF2B7",
   "pixel_postprocessing": "none",
   "assets": [
@@ -544,6 +544,23 @@
         1254
       ],
       "sha256": "4d921b12693a31f6cedcd65839d0c1a7991f0ec180e0208c5860755966fd47b0",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "npc_elder",
+      "file": "Sprites/NPC_Elder.png",
+      "rect": [
+        159,
+        136,
+        1005,
+        1027
+      ],
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "b3ac4838c5315110e217ef62d43e9bda33b870948924743840a3755e22d3741a",
       "logical_cell": 64,
       "alpha": true
     },
@@ -10454,5 +10471,17 @@
     "loot_gem_green": 1,
     "loot_gem_blue": 5,
     "loot_coin": 10
+  },
+  "npc": {
+    "elder_pos": [
+      3.65,
+      1.55
+    ],
+    "talk_radius": 1.25
+  },
+  "dash": {
+    "speed_mult": 3.2,
+    "duration": 0.18,
+    "cooldown": 0.55
   }
 }

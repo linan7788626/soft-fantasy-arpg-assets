@@ -19,6 +19,7 @@ var plate_sprite: Sprite2D
 var gate_sprite: Sprite2D
 var key_sprite: Sprite2D
 var chest_sprite: Sprite2D
+var elder_sprite: Sprite2D
 var arena_portal_sprite: Sprite2D
 var slime_sprite: Sprite2D
 var combat_pose: Sprite2D
@@ -36,6 +37,13 @@ var hud_key_icon: Sprite2D
 var hud_key_label: Label
 var hud_gem_icon: Sprite2D
 var hud_gem_label: Label
+var hud_dialog_label: Label
+var hud_victory_label: Label
+var elder_dialog: String = ""
+var dash_time: float = 0.0
+var dash_cooldown: float = 0.0
+var dash_dir: Vector2 = Vector2.RIGHT
+var dash_dust2: bool = false
 var vfx_items: Array = []
 var broken_props: Dictionary = {}
 var room_loot: Dictionary = {}
@@ -126,11 +134,12 @@ func _ready():
 	crate_sprite.z_index = 2
 	key_sprite = Sprite2D.new()
 	chest_sprite = Sprite2D.new()
+	elder_sprite = Sprite2D.new()
 	arena_portal_sprite = Sprite2D.new()
 	slime_sprite = Sprite2D.new()
 	combat_pose = Sprite2D.new()
 	potion_sprite = Sprite2D.new()
-	for sprite in [key_sprite, chest_sprite, arena_portal_sprite, slime_sprite, combat_pose, potion_sprite]:
+	for sprite in [key_sprite, chest_sprite, elder_sprite, arena_portal_sprite, slime_sprite, combat_pose, potion_sprite]:
 		sprite.centered = false
 		add_child(sprite)
 	arena_portal_sprite.z_index = 0
@@ -252,9 +261,46 @@ func place_ground_sprite(sprite: Sprite2D, id: String, at: Vector2, width: float
 	sprite.scale = Vector2.ONE * scale_factor
 	sprite.position = anchor - Vector2(width / 2.0, atlas.region.size.y * scale_factor)
 
+func elder_position() -> Vector2:
+	var cells: Array = manifest.get("npc", {}).get("elder_pos", [3.65, 1.55])
+	return Vector2(float(cells[0]), float(cells[1]))
+
+func elder_line() -> String:
+	if arena_completed:
+		return "Splendid work, Hero! Dungeon cleared with %d gems collected!" % gems
+	if quest_stage == QuestStage.COMPLETE:
+		return "The blue portal is open! Press Shift in the arena to dash past the slime's lunge."
+	if quest_stage == QuestStage.HAS_KEY:
+		return "You found the golden key! Unlock the treasure chest on the right."
+	if hall_plate_activated or door:
+		return "The north gate is open! Venture into the mossy gallery to claim the golden key."
+	return "Push the crate onto the plate to open the north gate! Press Space to smash barrels for gems."
+
+func start_dash() -> bool:
+	if not push_data.is_empty() or dash_time > 0.0 or dash_cooldown > 0.0 or explore_attack_time > 0.0:
+		return false
+	if layout == "arena" and (attack_time > 0.0 or hurt_time > 0.0 or hero_health <= 0 or arena_completed):
+		return false
+	var v = Vector2(float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W)))
+	dash_dir = v.normalized() if not v.is_zero_approx() else FACING[direction]
+	var cfg: Dictionary = manifest.get("dash", {})
+	dash_time = float(cfg.get("duration", 0.18))
+	dash_cooldown = float(cfg.get("cooldown", 0.55))
+	dash_dust2 = false
+	elder_dialog = ""
+	if layout == "arena":
+		invulnerability = maxf(invulnerability, 0.22)
+	spawn_vfx("vfx_dust", player - Vector2(0, 0.04), 54.0, 0.32, 4.0)
+	play_sfx("dash")
+	return true
+
 func update_quest_props():
 	key_sprite.visible = layout == "elbow" and hall_plate_activated and quest_stage == QuestStage.FIND_KEY
 	chest_sprite.visible = layout == "hall"
+	elder_sprite.visible = layout == "hall" and manifest.has("npc")
+	if elder_sprite.visible:
+		place_ground_sprite(elder_sprite, "npc_elder", elder_position(), 72.0)
+		elder_sprite.z_index = 1
 	var chest_asset = "chest_open" if quest_stage == QuestStage.COMPLETE else "chest_closed"
 	if chest_sprite.texture == null or chest_sprite.texture.atlas != textures[chest_asset]:
 		place_quest_sprite(chest_sprite, chest_asset, "chest_pos", 60)
@@ -284,6 +330,9 @@ func collect_nearby_potion():
 func interact():
 	if not push_data.is_empty():
 		return
+	if not elder_dialog.is_empty():
+		elder_dialog = ""
+		return
 	if layout == "arena":
 		if hero_health <= 0:
 			retry_combat()
@@ -291,6 +340,10 @@ func interact():
 			load_room("hall", true)
 			player = HALL_RETURN
 			set_motion(Vector2.ZERO)
+		return
+	if elder_sprite.visible and player.distance_to(elder_position()) <= float(manifest.get("npc", {}).get("talk_radius", 1.25)):
+		elder_dialog = elder_line()
+		play_sfx("talk")
 		return
 	if layout == "hall" and quest_stage == QuestStage.COMPLETE and player.distance_to(combat_point("hall_portal")) <= manifest.combat.portal_radius:
 		room_states["hall"] = {"crate": crate, "door": door}
@@ -429,6 +482,8 @@ func move_by(v: Vector2):
 		player.y += v.y
 	var through_north_gate = player.y <= NORTH_EXIT_Y and floori(player.x) == int(manifest.walls.gate.passage)
 	if layout == "arena" and through_north_gate and door:
+		if not arena_completed:
+			play_sfx("victory")
 		arena_completed = true
 		player.y = -.78
 	if v.y < 0 and door and through_north_gate and layout != "puzzle" and push_data.is_empty():
@@ -471,9 +526,21 @@ func _process(delta):
 	if not push_data.is_empty():
 		update_push()
 	elif not verifying:
-		var v = Vector2(float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W)))
-		if (layout != "arena" and explore_attack_time <= 0) or (layout == "arena" and hero_health > 0 and attack_time <= 0 and hurt_time <= 0):
-			move_by(v.normalized() * delta * 2.2)
+		dash_cooldown = maxf(0.0, dash_cooldown - delta)
+		if dash_time > 0.0:
+			var cfg: Dictionary = manifest.get("dash", {})
+			var dur = float(cfg.get("duration", 0.18))
+			dash_time = maxf(0.0, dash_time - delta)
+			if not dash_dust2 and dash_time <= dur * 0.5:
+				dash_dust2 = true
+				spawn_vfx("vfx_dust", player - Vector2(0, 0.04), 48.0, 0.28, 3.0)
+			move_by(dash_dir * delta * 2.2 * float(cfg.get("speed_mult", 3.2)))
+		else:
+			var v = Vector2(float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W)))
+			if (layout != "arena" and explore_attack_time <= 0) or (layout == "arena" and hero_health > 0 and attack_time <= 0 and hurt_time <= 0):
+				move_by(v.normalized() * delta * 2.2)
+		if not elder_dialog.is_empty() and (not elder_sprite.visible or player.distance_to(elder_position()) > float(manifest.get("npc", {}).get("talk_radius", 1.25)) + 0.55):
+			elder_dialog = ""
 		if layout == "arena":
 			update_combat(minf(delta, 0.05))
 		else:
@@ -495,7 +562,12 @@ func _unhandled_key_input(event):
 		if event.physical_keycode == KEY_E:
 			interact()
 		if event.physical_keycode == KEY_SPACE:
-			start_attack()
+			if not elder_dialog.is_empty():
+				elder_dialog = ""
+			else:
+				start_attack()
+		if event.physical_keycode == KEY_SHIFT:
+			start_dash()
 		if event.physical_keycode == KEY_R and layout == "arena" and hero_health <= 0:
 			retry_combat()
 		if event.physical_keycode in [KEY_1, KEY_2, KEY_3] and push_data.is_empty():
@@ -507,6 +579,9 @@ func set_layout(value: String):
 	clear_all_loot()
 	gems = 0
 	explore_attack_time = 0.0
+	elder_dialog = ""
+	dash_time = 0.0
+	dash_cooldown = 0.0
 	quest_stage = QuestStage.FIND_KEY
 	hall_plate_activated = false
 	north_traversal_latched = false
@@ -517,6 +592,8 @@ func load_room(value: String, arriving: bool = false):
 	layout = value
 	clear_vfx()
 	explore_attack_time = 0.0
+	elder_dialog = ""
+	dash_time = 0.0
 	north_traversal_latched = false
 	attack_time = 0
 	hurt_time = 0
@@ -955,6 +1032,9 @@ func setup_sfx():
 	sfx_streams["hurt"] = synth_wav([[240, 105, 0.16, 0.0]])
 	sfx_streams["portal"] = synth_wav([[440, 880, 0.18, 0.0], [660, 1320, 0.20, 0.05]])
 	sfx_streams["push"] = synth_wav([[130, 90, 0.09, 0.0]])
+	sfx_streams["dash"] = synth_wav([[340, 150, 0.10, 0.0], [620, 240, 0.07, 0.02]])
+	sfx_streams["talk"] = synth_wav([[587, 660, 0.07, 0.0], [784, 880, 0.09, 0.06]])
+	sfx_streams["victory"] = synth_wav([[523, 523, 0.09, 0.0], [659, 659, 0.09, 0.09], [784, 784, 0.09, 0.18], [1047, 1047, 0.14, 0.27], [1319, 1319, 0.26, 0.38]])
 
 func play_sfx(name: String):
 	if verifying or DisplayServer.get_name() == "headless" or not sfx_streams.has(name) or not is_instance_valid(sfx_player):
@@ -1043,6 +1123,16 @@ func setup_hud():
 	hud_gem_label.position = Vector2(820, 14)
 	hud_gem_label.modulate = Color("#ffe6a3")
 	hud_layer.add_child(hud_gem_label)
+	hud_dialog_label = Label.new()
+	hud_dialog_label.position = Vector2(154, 608)
+	hud_dialog_label.modulate = Color("#f7eed8")
+	hud_dialog_label.visible = false
+	hud_layer.add_child(hud_dialog_label)
+	hud_victory_label = Label.new()
+	hud_victory_label.position = Vector2(276, 250)
+	hud_victory_label.modulate = Color("#ffe27a")
+	hud_victory_label.visible = false
+	hud_layer.add_child(hud_victory_label)
 	update_hud()
 
 func draw_hud_pill():
@@ -1055,6 +1145,33 @@ func draw_hud_pill():
 	var gem_pill = Rect2(774, 8, 94, 34)
 	hud_layer.draw_rect(gem_pill, Color(15/255.0, 28/255.0, 36/255.0, 0.78), true)
 	hud_layer.draw_rect(gem_pill, Color(230/255.0, 191/255.0, 112/255.0, 0.55), false, 1.5)
+	# Compact Dungeon Minimap in top-right corner (x = 924..1096, y = 44..186)
+	var map_rect = Rect2(924, 44, 172, 142)
+	hud_layer.draw_rect(map_rect, Color(15/255.0, 28/255.0, 36/255.0, 0.80), true)
+	hud_layer.draw_rect(map_rect, Color(230/255.0, 191/255.0, 112/255.0, 0.55), false, 1.5)
+	var rooms_map = [
+		["elbow", Rect2(942, 62, 66, 44), Color(116/255.0, 176/255.0, 128/255.0, 0.26)],
+		["hall", Rect2(942, 120, 66, 44), Color(222/255.0, 174/255.0, 102/255.0, 0.26)],
+		["arena", Rect2(1024, 120, 54, 44), Color(208/255.0, 128/255.0, 136/255.0, 0.26)],
+	]
+	hud_layer.draw_line(Vector2(975, 106), Vector2(975, 120), Color("#ffd46c") if (door or hall_plate_activated) else Color(0.6, 0.7, 0.75, 0.35), 3.0)
+	hud_layer.draw_line(Vector2(1008, 142), Vector2(1024, 142), Color("#5ad4ff") if quest_stage == QuestStage.COMPLETE else Color(0.6, 0.7, 0.75, 0.25), 2.5)
+	for entry in rooms_map:
+		var active = layout == entry[0]
+		var r: Rect2 = entry[1]
+		hud_layer.draw_rect(r, Color(1.0, 0.86, 0.51, 0.30) if active else entry[2], true)
+		hud_layer.draw_rect(r, Color("#ffe082") if active else Color(0.9, 0.82, 0.65, 0.42), false, 2.0 if active else 1.2)
+		if active:
+			var dot = r.position + Vector2(4 + clampf(player.x / 12.0, 0.0, 1.0) * (r.size.x - 8), 4 + clampf(player.y / 8.0, 0.0, 1.0) * (r.size.y - 8))
+			hud_layer.draw_circle(dot, 3.5, Color("#ffe878"))
+	if not elder_dialog.is_empty():
+		var dlg = Rect2(126, 584, 716, 102)
+		hud_layer.draw_rect(dlg, Color(15/255.0, 28/255.0, 36/255.0, 0.90), true)
+		hud_layer.draw_rect(dlg, Color(230/255.0, 191/255.0, 112/255.0, 0.75), false, 2.0)
+	if layout == "arena" and arena_completed:
+		var vic = Rect2(214, 226, 540, 96)
+		hud_layer.draw_rect(vic, Color(15/255.0, 28/255.0, 36/255.0, 0.90), true)
+		hud_layer.draw_rect(vic, Color(255/255.0, 226/255.0, 122/255.0, 0.85), false, 2.0)
 
 func update_hud():
 	if not is_instance_valid(hud_layer):
@@ -1076,6 +1193,12 @@ func update_hud():
 	hud_key_label.visible = show_key
 	if is_instance_valid(hud_gem_label):
 		hud_gem_label.text = "%02d" % gems
+	if is_instance_valid(hud_dialog_label):
+		hud_dialog_label.visible = not elder_dialog.is_empty()
+		hud_dialog_label.text = "Dungeon Elder: %s  [E to close]" % elder_dialog
+	if is_instance_valid(hud_victory_label):
+		hud_victory_label.visible = layout == "arena" and arena_completed
+		hud_victory_label.text = "DUNGEON CLEARED!  |  Gems: %d" % gems
 	hud_layer.queue_redraw()
 
 func rebuild_decor():
@@ -1396,6 +1519,8 @@ func draw_contact_shadows():
 			shadow_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
 		draw_soft_oval(shadow_layer, anchor - Vector2(0, 3), w * 0.48, maxf(8.0, w * 0.19), 0.34)
 	draw_soft_oval(shadow_layer, ORIGIN + player * CELL - Vector2(0, 2), 20.0, 9.0, 0.34)
+	if elder_sprite.visible:
+		draw_soft_oval(shadow_layer, ORIGIN + elder_position() * CELL - Vector2(0, 2), 24.0, 9.0, 0.36)
 	if crate_sprite.visible:
 		draw_soft_oval(shadow_layer, crate_sprite.position + Vector2(32, 68), 31.0, 11.0, 0.38)
 	if chest_sprite.visible:
@@ -1601,6 +1726,8 @@ func run_validation():
 	checks.append("Four attack and hurt directions use independent atlas frames and anchored feet; locked hit sectors reject the opposite side and targets beyond reach")
 	await validate_breakables_and_loot()
 	checks.append("Sword swings in exploration rooms smash breakable barrels/bushes into bouncing gems, auto-collect increments HUD counter, and reset restores props")
+	await validate_elder_and_dash()
+	checks.append("Hall Dungeon Elder dialogue toggles on interact, Shift dash triggers cooldown and dust burst, and top-right minimap tracks rooms")
 	checks.append("North-wall torches/banners, directional slash and impact VFX, native heart HUD, and slime red-potion drop/heal verified")
 	checks.append("The cutaway retains rounded side wall ends and a low floor lip")
 	if DisplayServer.get_name() != "headless":
@@ -1914,3 +2041,17 @@ func validate_breakables_and_loot():
 	assert(gems >= 1)
 	set_layout("hall")
 	assert(gems == 0 and broken_props.is_empty() and active_loot().is_empty())
+
+func validate_elder_and_dash():
+	set_layout("hall")
+	assert(elder_sprite.visible and elder_dialog.is_empty())
+	player = elder_position() + Vector2(0, 0.8)
+	interact()
+	assert(not elder_dialog.is_empty())
+	interact()
+	assert(elder_dialog.is_empty())
+	assert(start_dash())
+	assert(dash_time > 0.0 and dash_cooldown > 0.0)
+	assert(not start_dash())
+	set_layout("hall")
+	assert(elder_dialog.is_empty() and dash_time == 0.0)

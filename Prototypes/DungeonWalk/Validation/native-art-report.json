@@ -346,6 +346,17 @@
       "core_median_alpha": 253
     },
     {
+      "file": "Sprites/NPC_Elder.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "b3ac4838c5315110e217ef62d43e9bda33b870948924743840a3755e22d3741a",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9564275042611544,
+      "core_median_alpha": 253
+    },
+    {
       "file": "Sprites/Hero_Combat_South.png",
       "native_size": [
         2172,
@@ -671,7 +682,7 @@
       "foot_anchor_error_px": 0
     }
   ],
-  "unique_active_images": 52,
+  "unique_active_images": 53,
   "unique_directional_combat_regions": 20,
   "limits": [
     "Alpha bounds and metadata checks do not establish hand ownership or natural gait. See visual acceptance notes."

@@ -193,6 +193,19 @@ try {
   await walkUntil('ArrowUp', () => KIT_TEST.state.gems >= 1);
   assert((await state()).gems >= 1, 'collecting gem dropped from smashed barrel should increment gem counter');
 
+  // Talk to the Hall Dungeon Elder NPC & test Shift dash quick-step
+  await place(3.65, 2.35);
+  await page.locator('#direction').selectOption('north');
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => KIT_TEST.state.elderOpen);
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/hall-elder-dialog.png'});
+  await page.keyboard.press('e');
+  await page.waitForFunction(() => !KIT_TEST.state.elderOpen);
+  const beforeDashX = (await state()).player.x;
+  await page.locator('#direction').selectOption('east');
+  await page.keyboard.press('Shift');
+  await page.waitForFunction(x0 => KIT_TEST.state.player.x > x0 + 0.5, beforeDashX);
+
   await page.locator('#restart').click();
   assert.equal((await state()).gems, 0, 'restart should reset gem counter');
   assert.equal((await state()).brokenCount, 0, 'restart should restore breakable barrels and bushes');
