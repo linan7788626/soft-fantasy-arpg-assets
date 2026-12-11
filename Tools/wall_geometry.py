@@ -106,10 +106,8 @@ def make_walls(cap_size, face_size):
                     if end-x<.0001: break
                     y0=left[1]+(right[1]-left[1])*(x-left[0])/(right[0]-left[0])
                     y1=left[1]+(right[1]-left[1])*(end-left[0])/(right[0]-left[0])
-                    # Keep stone courses at their original aspect as walls grow.
-                    for offset in range(0,HEIGHT,64):
-                        band=min(64,HEIGHT-offset)
-                        faces.append({'asset':'wall_face','src':[x%256/256*face_size[0],0,(end-x)/256*face_size[0],face_size[1]*band/64],'transform':[end-x,y1-y0,0,band,x,y0-HEIGHT+offset],'foreground':fg})
+                    # Map the full-height diorama elevation (cornice, ashlar courses, plinth) in one band.
+                    faces.append({'asset':'wall_face','src':[x%256/256*face_size[0],0,(end-x)/256*face_size[0],face_size[1]],'transform':[end-x,y1-y0,0,HEIGHT,x,y0-HEIGHT],'foreground':fg})
                     x=end
             outlines.extend(line_runs)
         area=lambda p:sum(p[i][0]*p[(i+1)%len(p)][1]-p[(i+1)%len(p)][0]*p[i][1] for i in range(len(p)))/2
