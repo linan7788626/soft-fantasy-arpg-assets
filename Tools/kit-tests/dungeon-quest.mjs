@@ -131,14 +131,39 @@ try {
   await page.evaluate(() => retryBattle());
 
   // Aiming with the movement direction should connect exactly once per swing.
-  for (const hp of [2, 1, 0]) {
+  assert.equal((await state()).decorCount, 4, 'arena north wall should place torches and banners');
+  for (const hp of [2, 1]) {
     await faceSlime(1);
     await page.keyboard.press('Space');
     await page.waitForFunction(target => KIT_TEST.state.battle.enemyHp === target, hp);
-    if (hp === 2) await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/arena-attack.png'});
+    if (hp === 2) {
+      assert((await state()).vfxCount > 0, 'sword hit should spawn impact spark VFX');
+      await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/arena-attack.png'});
+    }
     await page.waitForFunction(() => !KIT_TEST.state.battle.attack);
     assert.equal((await state()).battle.enemyHp, hp);
   }
+  const dropped = (await state()).battle.potion;
+  assert(dropped && (await state()).battle.potionDropped, 'slime should drop a red health potion at 1 HP');
+  await place(dropped.x, dropped.y);
+  await page.waitForTimeout(60);
+  assert((await state()).battle.potion !== null, 'full-HP hero should leave the potion on the floor');
+  await page.evaluate(() => {
+    battle.heroHp = 2;
+    battle.enemyPhase = 'recover';
+    battle.enemyTimer = 5;
+    KIT_TEST.setPlayer(battle.potion.x - 1.1, battle.potion.y);
+  });
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/arena-potion.png'});
+  await walkUntil('ArrowRight', () => KIT_TEST.state.battle.potionCollected);
+  assert.equal((await state()).battle.heroHp, 3, 'picking up the red potion should heal +1 HP');
+  assert.equal((await state()).battle.potion, null, 'collected potion should disappear from the floor');
+
+  await faceSlime(1);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => KIT_TEST.state.battle.enemyHp === 0);
+  await page.waitForFunction(() => !KIT_TEST.state.battle.attack);
+  assert.equal((await state()).battle.enemyHp, 0);
   assert.equal((await state()).door, true);
   await place(6.5, .1);
   await walkUntil('ArrowUp', () => KIT_TEST.state.battle.escaped);
@@ -155,6 +180,22 @@ try {
   await page.locator('#restart').click();
   assert.equal((await state()).questStage, 'gate');
   assert.equal((await state()).door, false);
+  assert.equal((await state()).gems, 0);
+  assert.equal((await state()).brokenCount, 0);
+
+  // Interactive Link's Awakening breakable barrels & gem drops in the Hall
+  await place(1.45, 1.85);
+  await page.locator('#direction').selectOption('north');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => KIT_TEST.state.brokenCount >= 1 && KIT_TEST.state.lootCount >= 1);
+  await page.waitForTimeout(160);
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/hall-smash-loot.png'});
+  await walkUntil('ArrowUp', () => KIT_TEST.state.gems >= 1);
+  assert((await state()).gems >= 1, 'collecting gem dropped from smashed barrel should increment gem counter');
+
+  await page.locator('#restart').click();
+  assert.equal((await state()).gems, 0, 'restart should reset gem counter');
+  assert.equal((await state()).brokenCount, 0, 'restart should restore breakable barrels and bushes');
   await page.locator('#door').click();
   await place(6.5, .1);
   await walkUntil('ArrowUp', () => KIT_TEST.state.layout === 'elbow');

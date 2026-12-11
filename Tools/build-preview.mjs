@@ -6,7 +6,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const kit=resolve(root,'Assets/NLI_Prototype_Kit');
 const manifest=JSON.parse(await readFile(resolve(kit,'Documentation/manifest.json'),'utf8'));
 const data=structuredClone(manifest);data.embeddedImages={};
-for(const [id,file] of [...data.assets.map(a=>[a.id,a.file]),['walk',data.walk.file],['idle',data.idles.east.file],...Object.entries(data.pushes).map(([d,w])=>['push_'+d,w.file]),...Object.entries(data.walks||{}).filter(([d])=>d!=='east').map(([d,w])=>['walk_'+d,w.file])])data.embeddedImages[id]='data:image/png;base64,'+(await readFile(resolve(kit,file))).toString('base64');
+for(const [id,file] of [...data.assets.map(a=>[a.id,a.file]),['walk',data.walk.file],['idle',data.idles.east.file],...Object.entries(data.pushes).map(([d,w])=>['push_'+d,w.file]),...Object.entries(data.walks||{}).filter(([d])=>d!=='east').map(([d,w])=>['walk_'+d,w.file])])data.embeddedImages[id]=`data:image/${file.endsWith('.jpg')?'jpeg':'png'};base64,`+(await readFile(resolve(kit,file))).toString('base64');
 const script=await readFile(resolve(root,'Prototypes/DungeonWalk/preview.js'),'utf8');
 let html=await readFile(resolve(root,'Prototypes/DungeonWalk/index.template.html'),'utf8');
 html=html.replace('<script src="kit-data.js"></script>',`<script>const KIT=${JSON.stringify(data).replaceAll('</','<\\/')}</script>`).replace('<script src="preview.js"></script>',`<script>${script.replaceAll('</script','<\\/script')}</script>`);

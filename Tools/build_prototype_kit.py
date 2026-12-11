@@ -7,7 +7,7 @@ import hashlib,json,uuid
 from wall_geometry import make_walls
 ROOT=Path(__file__).resolve().parents[1]
 KIT=ROOT/'Assets/NLI_Prototype_Kit'
-rows=[('floor','Floor_Limestone.png'),('wall','Wall_Horizontal.png'),('sidewall','Wall_Vertical_v2.png'),('pillar','Pillar_Connector_v2.png'),('wall_cap','Wall_Cap_Soft_v4.png'),('wall_face','Wall_Face_Soft_v4.png'),('door_closed','Door_Leaf_Embedded_v5.png'),('crate','Crate_Push.png'),('plate','Pressure_Plate.png'),('plate_pressed','Pressure_Plate_Pressed.png')]
+rows=[('floor','Floor_Diorama_v6.jpg'),('wall','Wall_Horizontal.png'),('sidewall','Wall_Vertical_v2.png'),('pillar','Pillar_Connector_v2.png'),('wall_cap','Wall_Cap_Diorama_v6.jpg'),('wall_face','Wall_Face_Diorama_v6.jpg'),('door_closed','Door_Leaf_Embedded_v5.png'),('crate','Crate_Push.png'),('plate','Pressure_Plate.png'),('plate_pressed','Pressure_Plate_Pressed.png')]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def rect_for(p):
  im=Image.open(p)
@@ -20,6 +20,24 @@ rows.extend([
  ('chest_closed','Chest_Quest_Closed.png'),
  ('chest_open','Chest_Quest_Open.png'),
  ('arena_portal','Arena_Portal.png'),
+ ('wall_torch','Wall_Torch_Lit.png'),
+ ('wall_banner','Wall_Banner_Blue.png'),
+ ('vfx_slash','VFX_Slash_Gold.png'),
+ ('vfx_sparks','VFX_Hit_Sparks.png'),
+ ('vfx_dust','VFX_Dust_Puff.png'),
+ ('hud_heart_full','HUD_Heart_Full.png'),
+ ('hud_heart_empty','HUD_Heart_Empty.png'),
+ ('item_potion','Item_Potion_Red.png'),
+ ('floor_rug','Floor_Rug_Royal.png'),
+ ('floor_grate','Floor_Grate_Stone.png'),
+ ('prop_barrel','Prop_Barrel.png'),
+ ('prop_lantern','Prop_Lantern_Pillar.png'),
+ ('prop_bush','Prop_Moss_Bush.png'),
+ ('prop_rock','Prop_Stone_Cluster.png'),
+ ('prop_banner_red','Prop_Banner_Red.png'),
+ ('loot_gem_green','Loot_Gem_Green.png'),
+ ('loot_gem_blue','Loot_Gem_Blue.png'),
+ ('loot_coin','Loot_Coin_Gold.png'),
  *((f'combat_{d}',f'Hero_Combat_{d.title()}.png') for d in ('south','west','north')),
  *((f'{kind}_{i}',f'Combat_{kind.title()}_{i}.png')
    for kind,count in [('attack',3),('hurt',2),('slime',3)] for i in range(1,count+1)),
@@ -65,15 +83,85 @@ for i,d in enumerate(directions):
  idles[d]={**idle_sheet,'direction':d,'frames':[{**idle_sheet['frames'][i],'index':0}]}
 m={'version':'0.2.0-direction-trial','style_code':'NL-ARPG-SOFT-766DF2B7','pixel_postprocessing':'none','assets':assets,'walk':walks['east'],'walks':walks,'mechanisms':{'plate':{'released':'plate','pressed':'plate_pressed','trigger':'crate settled on plate; release after crate leaves','transition_ms':120}},'assembly':'Floor repeat; independent perimeter segments; connector pillars at corners. Render rectangles do not rewrite source PNGs.','limits':['Floor is a repeating prototype texture, not a mathematically edge-identical autotile set.','Sidewall mirror is a preview assembly transform; lighting is not recomputed.','Four-direction walking is a small-batch trial; idle reuses a still walk frame, not a separate breathing cycle.','Unity Editor import is not validated; Godot validation is reported separately.'],'validation':{'browser_report':'../../../Prototypes/DungeonWalk/Validation/report.json','engine_report':'../../../Prototypes/GodotImport/Validation/report.json'}}
 m['validation']['visual_report']='Acceptance_2026-11-05_integrated.md'
-m['walls']=make_walls(Image.open(KIT/'Sprites/Wall_Cap_Soft_v4.png').size,Image.open(KIT/'Sprites/Wall_Face_Soft_v4.png').size)
-m['version']='0.9.0-directional-combat'
+m['walls']=make_walls(Image.open(KIT/'Sprites/Wall_Cap_Diorama_v6.jpg').size,Image.open(KIT/'Sprites/Wall_Face_Diorama_v6.jpg').size)
+m['version']='0.11.0-interactive-diorama-loot'
 m['quest']={'key_pos':[9.5,1.8],'chest_pos':[9.5,2.5],'pickup_radius':0.55,'open_radius':1.1}
-warm_palette={'floor':'#eac184','wall_face':'#f2ae72','wall_cap':'#80b8ce','door_closed':'#b4e7ff'}
+north_decor=[
+ {'id':'wall_banner','cell_x':2.0,'wall_y':-62,'width':58},
+ {'id':'wall_torch','cell_x':4.4,'wall_y':-62,'width':32,'glow':True},
+ {'id':'wall_torch','cell_x':8.9,'wall_y':-62,'width':32,'glow':True},
+ {'id':'wall_banner','cell_x':10.6,'wall_y':-62,'width':58},
+]
+m['decor']={
+ 'hall':north_decor,
+ 'elbow':north_decor,
+ 'puzzle':[
+  {'id':'wall_banner','cell_x':2.0,'wall_y':-62,'width':58},
+  {'id':'wall_torch','cell_x':4.4,'wall_y':-62,'width':32,'glow':True},
+  {'id':'wall_torch','cell_x':9.3,'wall_y':-62,'width':32,'glow':True},
+  {'id':'wall_banner','cell_x':10.8,'wall_y':-62,'width':58},
+ ],
+ 'arena':north_decor,
+}
+m['floor_props']={
+ 'hall':[
+  {'id':'floor_grate','x':1.5,'y':4.5,'width':62},
+  {'id':'floor_grate','x':10.5,'y':4.5,'width':62},
+  {'id':'floor_rug','x':6.5,'y':1.95,'width':108},
+ ],
+ 'elbow':[
+  {'id':'floor_grate','x':3.5,'y':1.5,'width':62},
+  {'id':'floor_grate','x':2.5,'y':6.5,'width':62},
+ ],
+ 'puzzle':[
+  {'id':'floor_grate','x':3.5,'y':1.5,'width':62},
+  {'id':'floor_grate','x':10.5,'y':5.5,'width':62},
+ ],
+ 'arena':[
+  {'id':'floor_grate','x':2.5,'y':2.5,'width':62},
+  {'id':'floor_grate','x':10.5,'y':2.5,'width':62},
+  {'id':'floor_rug','x':6.5,'y':4.0,'width':138},
+ ],
+}
+m['loot_values']={'loot_gem_green':1,'loot_gem_blue':5,'loot_coin':10}
+m['room_props']={
+ 'hall':[
+  {'id':'prop_barrel','x':0.85,'y':1.12,'width':40,'breakable':True,'loot':'loot_gem_blue'},
+  {'id':'prop_barrel','x':1.46,'y':1.02,'width':34,'breakable':True,'loot':'loot_gem_green'},
+  {'id':'prop_lantern','x':11.18,'y':1.15,'width':44,'glow':True,'flip':True},
+  {'id':'prop_rock','x':0.92,'y':7.55,'width':46},
+  {'id':'prop_bush','x':1.48,'y':7.65,'width':38,'breakable':True,'loot':'loot_gem_green'},
+  {'id':'prop_barrel','x':11.15,'y':7.55,'width':40,'breakable':True,'loot':'loot_coin'},
+ ],
+ 'elbow':[
+  {'id':'prop_bush','x':0.95,'y':1.05,'width':46,'breakable':True,'loot':'loot_gem_green'},
+  {'id':'prop_rock','x':1.55,'y':1.02,'width':38},
+  {'id':'prop_lantern','x':11.15,'y':1.12,'width':44,'glow':True,'flip':True},
+  {'id':'prop_bush','x':11.15,'y':3.65,'width':44,'breakable':True,'loot':'loot_gem_blue'},
+  {'id':'prop_lantern','x':0.88,'y':7.45,'width':42,'glow':True},
+  {'id':'prop_bush','x':1.52,'y':7.62,'width':38,'breakable':True,'loot':'loot_gem_green'},
+  {'id':'prop_rock','x':5.15,'y':7.58,'width':44},
+ ],
+ 'puzzle':[
+  {'id':'prop_barrel','x':0.88,'y':1.10,'width':40,'breakable':True,'loot':'loot_gem_blue'},
+  {'id':'prop_lantern','x':11.18,'y':1.15,'width':44,'glow':True,'flip':True},
+  {'id':'prop_barrel','x':0.88,'y':7.52,'width':38,'breakable':True,'loot':'loot_coin'},
+  {'id':'prop_rock','x':11.10,'y':7.55,'width':46},
+  {'id':'prop_bush','x':10.50,'y':7.65,'width':36,'breakable':True,'loot':'loot_gem_green'},
+ ],
+ 'arena':[
+  {'id':'prop_banner_red','x':0.98,'y':1.22,'width':54},
+  {'id':'prop_banner_red','x':11.02,'y':1.22,'width':54,'flip':True},
+  {'id':'prop_lantern','x':0.88,'y':7.48,'width':44,'glow':True},
+  {'id':'prop_lantern','x':11.12,'y':7.48,'width':44,'glow':True,'flip':True},
+ ],
+}
+warm_palette={'floor':'#fad69e','wall_face':'#ffebd2','wall_cap':'#a8d4e6','door_closed':'#c0ecff'}
 m['palette']={
  'hall':warm_palette,
- 'elbow':{'floor':'#c8dfb7','wall_face':'#eed092','wall_cap':'#78c7b9','door_closed':'#a4e5ff'},
+ 'elbow':{'floor':'#c6f6ca','wall_face':'#f5e8c8','wall_cap':'#9edfd6','door_closed':'#b4ecff'},
  'puzzle':warm_palette,
- 'arena':{'floor':'#c9afad','wall_face':'#e3958d','wall_cap':'#809dc9','door_closed':'#b4e7ff'},
+ 'arena':{'floor':'#e6cfd4','wall_face':'#f2c8c4','wall_cap':'#a8bce6','door_closed':'#c0ecff'},
 }
 poses={'attack_1':(104,.55),'attack_2':(124,.43),'attack_3':(110,.44),'hurt_1':(97,.49),'hurt_2':(95,.52)}
 combat_actions={}
@@ -118,6 +206,7 @@ m['combat']={
  'enemy_speed':1.15,'enemy_range':.95,'enemy_windup':.45,'enemy_recovery':.75,
  'attack_range':1.45,'attack_dot':.35,'attack_duration':.34,'attack_impact':.13,'attack_recover':.23,
  'hurt_duration':.30,'invulnerability':.85,
+ 'potion_drop_hp':1,'potion_heal':1,'potion_pickup_radius':.65,
  'hero_actions':combat_actions,
 }
 m['assembly']='Tall rounded orthographic enclosure; doorway carved into continuous masonry beneath an unbroken wall cap; native door leaf embedded in opening; no source PNG edits.'
@@ -135,7 +224,7 @@ for p in KIT.rglob('*'):
  if meta.exists():continue
  guid=uuid.uuid5(uuid.NAMESPACE_URL,'nli-prototype/'+p.relative_to(ROOT).as_posix()).hex
  if p.is_dir():body=f'fileFormatVersion: 2\nguid: {guid}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n'
- elif p.suffix=='.png':
+ elif p.suffix in ('.png','.jpg'):
   body=re.sub(r'^guid: .*$',f'guid: {guid}',template,flags=re.M)
   body=re.sub(r'    spriteID: .*','    spriteID: '+uuid.uuid5(uuid.NAMESPACE_URL,'sprite/'+str(p)).hex,body)
  else:body=f'fileFormatVersion: 2\nguid: {guid}\nDefaultImporter:\n  externalObjects: {{}}\n'

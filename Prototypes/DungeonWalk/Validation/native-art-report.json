@@ -3,12 +3,12 @@
   "pixel_postprocessing": "none",
   "assets": [
     {
-      "file": "Sprites/Floor_Limestone.png",
+      "file": "Sprites/Floor_Diorama_v6.jpg",
       "native_size": [
-        1254,
-        1254
+        1024,
+        1024
       ],
-      "sha256": "c766a497efc04a025e7b60ff3d38156a107fa804ce00315947d2dd76523106ec"
+      "sha256": "239f483d8b3149d12ee4cce4c0ef60177c10f1b1cfe10d1389feae4e6d911bbf"
     },
     {
       "file": "Sprites/Wall_Horizontal.png",
@@ -19,7 +19,7 @@
       "sha256": "45f670871219b6f580dbeaa40050e755779760ef59766801e7ff3a01d9321f8e",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9693823750736589,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Wall_Vertical_v2.png",
@@ -30,7 +30,7 @@
       "sha256": "6c43adadfd2b9758b4159ef293fe26c4fdf48c7d79e1077c01d00469ce7a46da",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9471730439748715,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Pillar_Connector_v2.png",
@@ -41,23 +41,23 @@
       "sha256": "eba3b547c70c839cdf1a2c0c165fdafeae633b6ef86664a24166aaa3574d4549",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.965732171808457,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
-      "file": "Sprites/Wall_Cap_Soft_v4.png",
+      "file": "Sprites/Wall_Cap_Diorama_v6.jpg",
       "native_size": [
-        1254,
-        1254
+        1024,
+        1024
       ],
-      "sha256": "3419342773fc5ae8f8784d96418dd6be4f983bdd0438d0d30a65ccf8906c529e"
+      "sha256": "b1be0da239c82f120a70513ebc762b65d0f88310877b54f3d287c544cbfa786d"
     },
     {
-      "file": "Sprites/Wall_Face_Soft_v4.png",
+      "file": "Sprites/Wall_Face_Diorama_v6.jpg",
       "native_size": [
-        2172,
-        724
+        1344,
+        756
       ],
-      "sha256": "6d15b735a4b197ff1c2c22455e2b000fa1ca5c04336a6d08e83e92aa794fc5e4"
+      "sha256": "4f2dd8f7d1ef75682bc26b23c67d25c9f7fe6137fe8a38d1721b27a7f5c9f8b8"
     },
     {
       "file": "Sprites/Door_Leaf_Embedded_v5.png",
@@ -68,7 +68,7 @@
       "sha256": "e29b4daf57942be2bf6534c3bac305be3977b49a932a7a823290622fa435c2c3",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9701811343291168,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Crate_Push.png",
@@ -79,7 +79,7 @@
       "sha256": "f9b9adb34c42f11e8a8d95c47014ec6e7a6c7b11fa7a9ff707e26b995c2074e0",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.959979512576183,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Pressure_Plate.png",
@@ -90,7 +90,7 @@
       "sha256": "f3e6856e3399328c11f3d30a5e01677327313bab5b6c8d2db868cbe45d6f6ea8",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9584781197105993,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Pressure_Plate_Pressed.png",
@@ -101,7 +101,7 @@
       "sha256": "f6de72c048f4aabcf9c6610d7a8a16e2e393f34d6ba3b715bd119685a86bd00d",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9647985329104961,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Key_Quest.png",
@@ -112,7 +112,7 @@
       "sha256": "78b876f191b1d74f218484a79a888c4335499dc5e7f5a24369d162c307dab463",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.935099948562408,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Chest_Quest_Closed.png",
@@ -123,7 +123,7 @@
       "sha256": "d2f0c4701cfe513dc1b8f248922e3ae402270314acd364433e10f6f9bf3a2941",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9750855938899131,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Chest_Quest_Open.png",
@@ -134,7 +134,7 @@
       "sha256": "1d5757192ecfe6b461273c75c2bed581b62c177a1941ac3d2fe0a7ae991e3653",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9742193329051262,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Arena_Portal.png",
@@ -145,7 +145,205 @@
       "sha256": "a67cd9a34e371cf4e76d96913aff28b63ef9b7fbed986ee43e22b0c14b938ecf",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9752764314943263,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Wall_Torch_Lit.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "b149923b4200c995bb39a4fcf550b0f68c54d674b221b2f27c96aaa22b4b7255",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.8797535256658159,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Wall_Banner_Blue.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "5ac27f9493ae4162aeb9b7ac49688b2a319a7d90b30c76b3277b763a1b2d7cd6",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9795129074672501,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/VFX_Slash_Gold.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "77dc1c004e99754bbdefd1ee40ef5af470d3acbd2682b5e007d58fa48268109c",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.34083742053116334,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/VFX_Hit_Sparks.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "662f9e9727980632d547eb0e3b4878597923809ba1385aa888754994870a2fc5",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.05745240599729641,
+      "core_median_alpha": 243
+    },
+    {
+      "file": "Sprites/VFX_Dust_Puff.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "15008a10f99390e74df2d656b5ae32a537a03ee4cf38a64221fdc00fc39cb26f",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.870195271821069,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/HUD_Heart_Full.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "2bba1b3750dc3ceea7ee3e43515dd69e267f354ece8fcd52c75d35eb9dba77be",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9778891244035977,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/HUD_Heart_Empty.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "c17186ae32eb22d3a0206f2176f71527adf849d47d6f0c27fd7909e8fc4b7a79",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9736933224109247,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Item_Potion_Red.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "6b8591ebbd24b579c9652fd2be99fe12c48a67d748a28097ed60948685f82e7a",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9659516613154565,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Floor_Rug_Royal.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "fa603ef1d837398408f96b880d0b6f491a804265c2378a42c75c72626292fdaf",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9726175471577193,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Floor_Grate_Stone.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "ea99f6648fa7dabff5872621567cf9a3e709f6836e5286ccc54e43558450ed80",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9827150994210215,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Prop_Barrel.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "819cef712b172030edaab12630ecfb0297ddf400cb7a95d1cccd176c7f3daf93",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9746453358258393,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Prop_Lantern_Pillar.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "3b3ecaf1996483b621268c2c0f6e4bf2132c840f136c5c89f5a09033f89d67b1",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9062668430594346,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Prop_Moss_Bush.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "eb930297501ffe0bd1b6895ac79c119988b05936a7c07c128626cb1573bb3e09",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.962515060913026,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Prop_Stone_Cluster.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "02867fa52f8a5e2ef8015c93b899b9167f2a4c89cd6a0652ca16b2fb80ed8c94",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9713979971992496,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Prop_Banner_Red.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "59c052036ca203e5ca71f77d507bdc75871e61c1716e482f83ae35205c632511",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9104713769932552,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Loot_Gem_Green.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "80f7f62f5592e6ea01a31de8f0556e9c7b69e9627ac9e9fb8a5390d1569779c9",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9689760159445365,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Loot_Gem_Blue.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "9cbe9f8c1051a261cc81aa475440a733f270dd2d59e21e2634d4255f80951082",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9642006559254536,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Loot_Coin_Gold.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "4d921b12693a31f6cedcd65839d0c1a7991f0ec180e0208c5860755966fd47b0",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9767333643555142,
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Hero_Combat_South.png",
@@ -156,7 +354,7 @@
       "sha256": "91aec265434943626b099dd3443d7e1736bd701456eeb0d2abd86c4218f79d82",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8804264767369772,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Hero_Combat_West.png",
@@ -167,7 +365,7 @@
       "sha256": "78c7297c71b08782bda4900be3886a1fc1002df908614f20bc769cc6f4ad48ef",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8546243409490334,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Hero_Combat_North.png",
@@ -178,7 +376,7 @@
       "sha256": "abfb3de74220414c4a58e7b2c0240001a225fea3c45582c1a9c1f574f022c468",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.8983632655091787,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Attack_1.png",
@@ -189,7 +387,7 @@
       "sha256": "f1242878cacd1ba4450ca5dee4cf274424add6a868e700e83e6fcb4828dbf0f7",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9448109607115871,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Attack_2.png",
@@ -200,7 +398,7 @@
       "sha256": "9d12357cf47baa0b0afa86ee8e96eb4d24056f67e62318096f033877acfacc2a",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8332386417438403,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Attack_3.png",
@@ -211,7 +409,7 @@
       "sha256": "5307ed1f983c1f5aa5ecf04a12deddc8703c817ac32e934e4463e765bac84710",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9427076345095935,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Hurt_1.png",
@@ -222,7 +420,7 @@
       "sha256": "229578667475ac97e9ac5b370b71d72a5739f4ecd88a747d2dd30846ec4ccf3f",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8909073538243162,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Hurt_2.png",
@@ -233,7 +431,7 @@
       "sha256": "7a04f3b9010be5063a4189c5156141ee34212f6172bd9c0021095a76bfd965b5",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8482021783076296,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Slime_1.png",
@@ -244,7 +442,7 @@
       "sha256": "4a6472dfeac3a24a5be6984731ef3ccdfa94ce37aae9e5dce2407b76503a4570",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9643457716142244,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Slime_2.png",
@@ -255,7 +453,7 @@
       "sha256": "a1f2498367cb0721861518435b79de3f8645117e613e4462645d71174c17fd04",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9668754458586227,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Combat_Slime_3.png",
@@ -266,7 +464,7 @@
       "sha256": "6b5514cc44c923ce34ee48d1bbcc6dba6869938883a07258a492c60dea12f3d0",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.9564722652541875,
-      "core_median_alpha": 253.0
+      "core_median_alpha": 253
     },
     {
       "file": "Sprites/Hero_Walk_East_6.png",
@@ -277,7 +475,7 @@
       "sha256": "4f04b5989a4843ec609a3193403d2d0477e9cdfb801da17a4efe9ae68260a827",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8772560416029367,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 6,
       "raw_foot_y_range": [
         626,
@@ -294,7 +492,7 @@
       "sha256": "021bdb094b3b660b80234746267f78a5eb7d046cf46124f14386dc8b8f41b47c",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9007800530750711,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 6,
       "raw_foot_y_range": [
         617,
@@ -311,7 +509,7 @@
       "sha256": "a5bed0e71a31635e89f85b5db792f524b662ebd9938e015c2f623a53ed2d4b97",
       "canvas_edge_max_alpha": 2,
       "near_opaque_fraction_of_nonzero_alpha": 0.905840136744022,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 6,
       "raw_foot_y_range": [
         622,
@@ -328,7 +526,7 @@
       "sha256": "045c8a1d2db5a47b8db1267cbd3f1e79026864876693e805077d6347bf1817af",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9048786335324712,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 6,
       "raw_foot_y_range": [
         628,
@@ -345,7 +543,7 @@
       "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9147720620946405,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 1,
       "raw_foot_y_range": [
         628,
@@ -362,7 +560,7 @@
       "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9147720620946405,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 1,
       "raw_foot_y_range": [
         626,
@@ -379,7 +577,7 @@
       "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9147720620946405,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 1,
       "raw_foot_y_range": [
         628,
@@ -396,7 +594,7 @@
       "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.9147720620946405,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 1,
       "raw_foot_y_range": [
         627,
@@ -413,7 +611,7 @@
       "sha256": "97ebd20589273e3e4df81180385bf37f59fba3ba385f53daacdfa3c4d91577a8",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.8783953497549754,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 4,
       "raw_foot_y_range": [
         622,
@@ -430,7 +628,7 @@
       "sha256": "201b2c89d966ec87d81ab7d9fc4c556ffdb375fe0989d5268939f4660d337238",
       "canvas_edge_max_alpha": 0,
       "near_opaque_fraction_of_nonzero_alpha": 0.915978226735057,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 4,
       "raw_foot_y_range": [
         633,
@@ -447,7 +645,7 @@
       "sha256": "4be63f62c5a11e5b4bfa39db3d07053d9ff65b7f10fef151e0b1a9709ee276b6",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8763625724150038,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 4,
       "raw_foot_y_range": [
         620,
@@ -464,7 +662,7 @@
       "sha256": "b2e72d53600255505b32dd582f360d70fd64500f6775359c30e769d729b7b92c",
       "canvas_edge_max_alpha": 1,
       "near_opaque_fraction_of_nonzero_alpha": 0.8316198763985654,
-      "core_median_alpha": 253.0,
+      "core_median_alpha": 253,
       "frames": 4,
       "raw_foot_y_range": [
         635,
@@ -473,7 +671,7 @@
       "foot_anchor_error_px": 0
     }
   ],
-  "unique_active_images": 34,
+  "unique_active_images": 52,
   "unique_directional_combat_regions": 20,
   "limits": [
     "Alpha bounds and metadata checks do not establish hand ownership or natural gait. See visual acceptance notes."

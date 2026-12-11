@@ -1,0 +1,110 @@
+{
+  "records": [
+    {
+      "id": "floor",
+      "delivered_file": "Sprites/Floor_Diorama_v6.jpg",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/floor_diorama_v6_sculpted_1796897394570.jpg",
+      "tool": "built-in image-generator",
+      "references": [
+        "Sprites/Floor_Limestone.png",
+        "Sprites/Door_Leaf_Embedded_v5.png"
+      ],
+      "prompt": "Seamless top-down orthographic 2D dungeon floor tile texture inspired by The Legend of Zelda: Link's Awakening (Nintendo Switch, 2019) toy-diorama style, matching NLI soft-fantasy ARPG palette (NL-ARPG-SOFT-766DF2B7). A 6x6 grid of chunky, tactile, deeply chamfered warm limestone flagstones with soft ceramic-matte specular highlights along beveled top edges, subtle warm stone value variation, recessed dark warm-umber mortar grooves with delicate carved stone border inlays and occasional tiny moss specks or pebbles. Flat overhead orthographic camera, full-bleed square texture.",
+      "sha256": "239f483d8b3149d12ee4cce4c0ef60177c10f1b1cfe10d1389feae4e6d911bbf"
+    },
+    {
+      "id": "wall_cap",
+      "delivered_file": "Sprites/Wall_Cap_Diorama_v6.jpg",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/wall_cap_diorama_v6_sculpted_1796897025440.jpg",
+      "tool": "built-in image-generator",
+      "references": [
+        "Sprites/Wall_Cap_Soft_v4.png"
+      ],
+      "prompt": "Seamless top-down orthographic 2D dungeon wall-top capstone texture inspired by The Legend of Zelda: Link's Awakening (Nintendo Switch, 2019) miniature diorama style. A clean 4x4 grid of chunky sculpted pale blue-slate capstones with rounded chamfered bevels, soft glossy toy-ceramic sheen on top faces, crisp recessed dark-slate mortar seams, and fine hand-painted stone grain. Full-bleed square texture.",
+      "sha256": "b1be0da239c82f120a70513ebc762b65d0f88310877b54f3d287c544cbfa786d"
+    },
+    {
+      "id": "wall_face",
+      "delivered_file": "Sprites/Wall_Face_Diorama_v6.jpg",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/wall_face_diorama_v6_1796897123167.jpg",
+      "tool": "built-in image-generator",
+      "references": [
+        "Sprites/Wall_Face_Soft_v4.png",
+        "Sprites/Door_Leaf_Embedded_v5.png"
+      ],
+      "prompt": "Seamless horizontal-tiling front-facing orthographic 2D interior dungeon wall elevation texture inspired by The Legend of Zelda: Link's Awakening (Nintendo Switch, 2019) toy-diorama style. Three architectural tiers from top to bottom: a sculpted overhanging dentil stone crown cornice along the top edge, two chunky middle courses of rounded chamfered warm cream-sandstone ashlar masonry blocks with subtle decorative geometric reliefs, and a solid carved stone baseboard plinth along the bottom edge. Soft sunlit ceramic shading, full-bleed 16:9 texture.",
+      "sha256": "4f2dd8f7d1ef75682bc26b23c67d25c9f7fe6137fe8a38d1721b27a7f5c9f8b8"
+    },
+    {
+      "id": "floor_rug",
+      "delivered_file": "Sprites/Floor_Rug_Royal.png",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/floor_rug_royal_v2_1796897087442.png",
+      "tool": "built-in image-generator",
+      "references": [
+        "Sprites/Wall_Banner_Blue.png",
+        "Sprites/Chest_Quest_Closed.png"
+      ],
+      "prompt": "Single isolated top-down orthographic 2D dungeon floor runner rug sprite on a true transparent RGBA background, inspired by The Legend of Zelda: Link's Awakening (Nintendo Switch, 2019) toy-diorama style. Ornate vertical royal-blue woven carpet runner with rich embroidered golden scroll border, golden fringe tassels along top and bottom edges, and a central golden crescent-compass medallion. Generous transparent margins on all four sides.",
+      "sha256": "fa603ef1d837398408f96b880d0b6f491a804265c2378a42c75c72626292fdaf"
+    },
+    {
+      "id": "floor_grate",
+      "delivered_file": "Sprites/Floor_Grate_Stone.png",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/floor_grate_stone_1796898933031.png",
+      "tool": "built-in image-generator",
+      "references": [
+        "Sprites/Floor_Diorama_v6.jpg"
+      ],
+      "prompt": "Single isolated top-down orthographic 2D dungeon floor decal sprite on a true transparent RGBA background: recessed square carved warm cream-limestone drainage grate with weathered chips, crisp warm dark-brown outlines, deep dark-slate inner shaft, and riveted dark wrought-iron bars inspired by The Legend of Zelda: Link's Awakening (Nintendo Switch, 2019) toy-diorama style (NL-ARPG-SOFT-766DF2B7).",
+      "sha256": "ea99f6648fa7dabff5872621567cf9a3e709f6836e5286ccc54e43558450ed80"
+    },
+    {
+      "id": "prop_barrel",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Barrel_01.png",
+      "delivered_file": "Sprites/Prop_Barrel.png",
+      "sha256": "819cef712b172030edaab12630ecfb0297ddf400cb7a95d1cccd176c7f3daf93"
+    },
+    {
+      "id": "prop_lantern",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Lantern_Pillar.png",
+      "delivered_file": "Sprites/Prop_Lantern_Pillar.png",
+      "sha256": "3b3ecaf1996483b621268c2c0f6e4bf2132c840f136c5c89f5a09033f89d67b1"
+    },
+    {
+      "id": "prop_bush",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Bush_01.png",
+      "delivered_file": "Sprites/Prop_Moss_Bush.png",
+      "sha256": "eb930297501ffe0bd1b6895ac79c119988b05936a7c07c128626cb1573bb3e09"
+    },
+    {
+      "id": "prop_rock",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Rock_01.png",
+      "delivered_file": "Sprites/Prop_Stone_Cluster.png",
+      "sha256": "02867fa52f8a5e2ef8015c93b899b9167f2a4c89cd6a0652ca16b2fb80ed8c94"
+    },
+    {
+      "id": "prop_banner_red",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Banner_Red.png",
+      "delivered_file": "Sprites/Prop_Banner_Red.png",
+      "sha256": "59c052036ca203e5ca71f77d507bdc75871e61c1716e482f83ae35205c632511"
+    },
+    {
+      "id": "loot_gem_green",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Green.png",
+      "delivered_file": "Sprites/Loot_Gem_Green.png",
+      "sha256": "80f7f62f5592e6ea01a31de8f0556e9c7b69e9627ac9e9fb8a5390d1569779c9"
+    },
+    {
+      "id": "loot_gem_blue",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Blue.png",
+      "delivered_file": "Sprites/Loot_Gem_Blue.png",
+      "sha256": "9cbe9f8c1051a261cc81aa475440a733f270dd2d59e21e2634d4255f80951082"
+    },
+    {
+      "id": "loot_coin",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coin_Single.png",
+      "delivered_file": "Sprites/Loot_Coin_Gold.png",
+      "sha256": "4d921b12693a31f6cedcd65839d0c1a7991f0ec180e0208c5860755966fd47b0"
+    }
+  ]
+}

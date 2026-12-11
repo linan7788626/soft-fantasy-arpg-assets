@@ -1,0 +1,64 @@
+{
+  "records": [
+    {
+      "id": "wall_torch",
+      "delivered_file": "Sprites/Wall_Torch_Lit.png",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/wall_torch_lit_1796894633585.png",
+      "tool": "built-in image-generator",
+      "references": [
+        "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Lamp_Wall.png",
+        "Sprites/Door_Leaf_Embedded_v5.png"
+      ],
+      "prompt": "Single isolated 2D game sprite on a true transparent RGBA background: front-facing orthographic dungeon wall sconce torch mounted flat onto a north dungeon stone wall. Vertical ornate bronze-and-gold beveled backplate with two golden rivets, symmetrical scrolled bracket and scalloped gold-trimmed sconce cup holding a warm bright golden-orange flame with soft inner glow, crisp dark warm-brown outlines matching NLI soft-fantasy ARPG style (NL-ARPG-SOFT-766DF2B7). Generous transparent margins on all four sides.",
+      "sha256": "b149923b4200c995bb39a4fcf550b0f68c54d674b221b2f27c96aaa22b4b7255"
+    },
+    {
+      "id": "wall_banner",
+      "delivered_file": "Sprites/Wall_Banner_Blue.png",
+      "source": "/Users/uranus/.gemini/antigravity/brain/c9196567-bc8b-4a91-9d6e-9382bee69dfb/wall_banner_blue_1796894983092.png",
+      "tool": "built-in image-generator",
+      "references": [
+        "Sprites/Door_Leaf_Embedded_v5.png",
+        "Sprites/Chest_Quest_Closed.png"
+      ],
+      "prompt": "Single isolated 2D game sprite on a true transparent RGBA background: front-facing orthographic royal-blue dungeon wall tapestry banner designed to hang flat against a north dungeon stone wall. Horizontal bronze-and-gold crossbar with golden finials, royal-blue velvet tapestry with engraved golden border trim, swallowtail V-notched hem with golden tassels, and a bold golden crescent-moon emblem centered on the fabric matching the chibi knight hero crest in NLI soft-fantasy ARPG style (NL-ARPG-SOFT-766DF2B7). Generous transparent margins on all four sides.",
+      "sha256": "5ac27f9493ae4162aeb9b7ac49688b2a319a7d90b30c76b3277b763a1b2d7cd6"
+    },
+    {
+      "id": "vfx_slash",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Arc_01.png",
+      "delivered_file": "Sprites/VFX_Slash_Gold.png",
+      "sha256": "77dc1c004e99754bbdefd1ee40ef5af470d3acbd2682b5e007d58fa48268109c"
+    },
+    {
+      "id": "vfx_sparks",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Star_Sparks_02.png",
+      "delivered_file": "Sprites/VFX_Hit_Sparks.png",
+      "sha256": "662f9e9727980632d547eb0e3b4878597923809ba1385aa888754994870a2fc5"
+    },
+    {
+      "id": "vfx_dust",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Dust_Cloud.png",
+      "delivered_file": "Sprites/VFX_Dust_Puff.png",
+      "sha256": "15008a10f99390e74df2d656b5ae32a537a03ee4cf38a64221fdc00fc39cb26f"
+    },
+    {
+      "id": "hud_heart_full",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red01.png",
+      "delivered_file": "Sprites/HUD_Heart_Full.png",
+      "sha256": "2bba1b3750dc3ceea7ee3e43515dd69e267f354ece8fcd52c75d35eb9dba77be"
+    },
+    {
+      "id": "hud_heart_empty",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Empty.png",
+      "delivered_file": "Sprites/HUD_Heart_Empty.png",
+      "sha256": "c17186ae32eb22d3a0206f2176f71527adf849d47d6f0c27fd7909e8fc4b7a79"
+    },
+    {
+      "id": "item_potion",
+      "source": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Red.png",
+      "delivered_file": "Sprites/Item_Potion_Red.png",
+      "sha256": "6b8591ebbd24b579c9652fd2be99fe12c48a67d748a28097ed60948685f82e7a"
+    }
+  ]
+}
