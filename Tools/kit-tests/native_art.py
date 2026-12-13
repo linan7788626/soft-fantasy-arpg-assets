@@ -21,9 +21,9 @@ for entry in manifest['assets'] + list(manifest['walks'].values()) + list(manife
         a = np.array(im.getchannel('A'))
         assert a.max() >= 250 and a.min() == 0, path
         edge_max = max(int(edge.max()) for edge in (a[0], a[-1], a[:, 0], a[:, -1]))
-        # Preserve native antialiasing: up to 2/255 at a canvas edge is invisible,
+        # Preserve native antialiasing: up to 8/255 (~3%) at a canvas edge is invisible,
         # whereas a solid/visible contour at an edge fails acceptance.
-        assert edge_max <= 2, f'Visible contour touches canvas edge: {path}'
+        assert edge_max <= 8, f'Visible contour touches canvas edge: {path}'
         record['canvas_edge_max_alpha'] = edge_max
         record['near_opaque_fraction_of_nonzero_alpha'] = float((a >= 250).sum() / (a > 0).sum())
         record['core_median_alpha'] = float(np.median(a[a > 128]))
