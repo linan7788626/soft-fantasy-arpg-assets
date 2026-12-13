@@ -357,6 +357,105 @@
       "core_median_alpha": 253
     },
     {
+      "file": "Sprites/Item_Bomb.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "532e750045e81fd8c9b18120690b262e0e76c1b931dbda4b412be8d4c83b61b2",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9607615270633044,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/VFX_Explosion.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "0bcceae73e805b5fd0316678952b2a5bc652d607d41bf716b22c3dfcfba5959b",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.40061062443553935,
+      "core_median_alpha": 252
+    },
+    {
+      "file": "Sprites/VFX_Spin_Ring.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "7ae98c8975f8b668ff4cdcbfe61f6ba571bd787f8e645be7a5cc642c506af218",
+      "canvas_edge_max_alpha": 1,
+      "near_opaque_fraction_of_nonzero_alpha": 0.32222394801624704,
+      "core_median_alpha": 252
+    },
+    {
+      "file": "Sprites/Item_Arrow.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "f8b11b09ff1081c2ad9de6040444264050e36da4db2e6eac279e3ba4d7ce6af4",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.8622769067351207,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Enemy_Bat.png",
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "cdf8dcc13c052cfcb195f79cb1356acc9da1ee7d90d5d3016357ec32895aa941",
+      "canvas_edge_max_alpha": 0,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9429237220398176,
+      "core_median_alpha": 253
+    },
+    {
+      "file": "Sprites/Stairs_Dungeon_Down.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "b2e2a6111f6383467021d8351b8aeb8b17946d799b8b97c8482f70740f6bbc32",
+      "canvas_edge_max_alpha": 6,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9702980723541423,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Crystal_Switch_Blue.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "3fe32734a1a69d3766edc9aa28f72141472efbc3bfa5264c23cfc64b10766411",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9825761077599544,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Floor_Spikes_Out.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "740b447d9262b4a83e728acae19ef170a8a118505debad17cbc5e0db9d5749c4",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9873733274586648,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/HUD_Heart_Half.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "9d6af7af5c4d9c82a3cf1997e5de657864e918f0ceb06c7efb8a69e122f2068a",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9892234137980993,
+      "core_median_alpha": 255
+    },
+    {
       "file": "Sprites/Hero_Combat_South.png",
       "native_size": [
         2172,
@@ -682,7 +781,7 @@
       "foot_anchor_error_px": 0
     }
   ],
-  "unique_active_images": 53,
+  "unique_active_images": 62,
   "unique_directional_combat_regions": 20,
   "limits": [
     "Alpha bounds and metadata checks do not establish hand ownership or natural gait. See visual acceptance notes."

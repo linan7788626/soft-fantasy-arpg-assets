@@ -1,5 +1,5 @@
 {
-  "version": "0.12.0-elder-minimap-dash-victory",
+  "version": "0.15.0-phaser-atlas-mechanisms",
   "style_code": "NL-ARPG-SOFT-766DF2B7",
   "pixel_postprocessing": "none",
   "assets": [
@@ -561,6 +561,159 @@
         1254
       ],
       "sha256": "b3ac4838c5315110e217ef62d43e9bda33b870948924743840a3755e22d3741a",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "item_bomb",
+      "file": "Sprites/Item_Bomb.png",
+      "rect": [
+        301,
+        190,
+        654,
+        856
+      ],
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "532e750045e81fd8c9b18120690b262e0e76c1b931dbda4b412be8d4c83b61b2",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "vfx_explosion",
+      "file": "Sprites/VFX_Explosion.png",
+      "rect": [
+        93,
+        115,
+        1099,
+        1049
+      ],
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "0bcceae73e805b5fd0316678952b2a5bc652d607d41bf716b22c3dfcfba5959b",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "vfx_spin_ring",
+      "file": "Sprites/VFX_Spin_Ring.png",
+      "rect": [
+        84,
+        354,
+        1107,
+        534
+      ],
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "7ae98c8975f8b668ff4cdcbfe61f6ba571bd787f8e645be7a5cc642c506af218",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "item_arrow",
+      "file": "Sprites/Item_Arrow.png",
+      "rect": [
+        204,
+        171,
+        910,
+        932
+      ],
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "f8b11b09ff1081c2ad9de6040444264050e36da4db2e6eac279e3ba4d7ce6af4",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "enemy_bat",
+      "file": "Sprites/Enemy_Bat.png",
+      "rect": [
+        38,
+        350,
+        1189,
+        555
+      ],
+      "native_size": [
+        1254,
+        1254
+      ],
+      "sha256": "cdf8dcc13c052cfcb195f79cb1356acc9da1ee7d90d5d3016357ec32895aa941",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "stairs_down",
+      "file": "Sprites/Stairs_Dungeon_Down.png",
+      "rect": [
+        201,
+        201,
+        622,
+        622
+      ],
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "b2e2a6111f6383467021d8351b8aeb8b17946d799b8b97c8482f70740f6bbc32",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "crystal_switch",
+      "file": "Sprites/Crystal_Switch_Blue.png",
+      "rect": [
+        250,
+        195,
+        524,
+        684
+      ],
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "3fe32734a1a69d3766edc9aa28f72141472efbc3bfa5264c23cfc64b10766411",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "floor_spikes",
+      "file": "Sprites/Floor_Spikes_Out.png",
+      "rect": [
+        181,
+        184,
+        661,
+        660
+      ],
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "740b447d9262b4a83e728acae19ef170a8a118505debad17cbc5e0db9d5749c4",
+      "logical_cell": 64,
+      "alpha": true
+    },
+    {
+      "id": "hud_heart_half",
+      "file": "Sprites/HUD_Heart_Half.png",
+      "rect": [
+        146,
+        199,
+        732,
+        629
+      ],
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "9d6af7af5c4d9c82a3cf1997e5de657864e918f0ceb06c7efb8a69e122f2068a",
       "logical_cell": 64,
       "alpha": true
     },
@@ -10324,7 +10477,9 @@
         "id": "prop_rock",
         "x": 0.92,
         "y": 7.55,
-        "width": 46
+        "width": 46,
+        "bombable": true,
+        "loot": "loot_coin"
       },
       {
         "id": "prop_bush",
@@ -10356,7 +10511,9 @@
         "id": "prop_rock",
         "x": 1.55,
         "y": 1.02,
-        "width": 38
+        "width": 38,
+        "bombable": true,
+        "loot": "loot_coin"
       },
       {
         "id": "prop_lantern",
@@ -10393,7 +10550,9 @@
         "id": "prop_rock",
         "x": 5.15,
         "y": 7.58,
-        "width": 44
+        "width": 44,
+        "bombable": true,
+        "loot": "loot_coin"
       }
     ],
     "puzzle": [
@@ -10425,7 +10584,9 @@
         "id": "prop_rock",
         "x": 11.1,
         "y": 7.55,
-        "width": 46
+        "width": 46,
+        "bombable": true,
+        "loot": "loot_coin"
       },
       {
         "id": "prop_bush",
@@ -10477,11 +10638,96 @@
       3.65,
       1.55
     ],
-    "talk_radius": 1.25
+    "talk_radius": 1.25,
+    "shop_cost": 5,
+    "shop_bombs": 2,
+    "shop_arrows": 5
   },
   "dash": {
     "speed_mult": 3.2,
     "duration": 0.18,
     "cooldown": 0.55
+  },
+  "abilities": {
+    "spin_charge": 0.45,
+    "spin_duration": 0.36,
+    "spin_range": 1.65,
+    "spin_damage": 2,
+    "bomb_count": 3,
+    "bomb_fuse": 1.1,
+    "bomb_radius": 1.95,
+    "bomb_damage": 2,
+    "arrow_count": 5,
+    "arrow_speed": 9.5,
+    "arrow_cooldown": 0.22,
+    "arrow_damage": 1
+  },
+  "bats": {
+    "elbow": [
+      {
+        "x": 7.8,
+        "y": 2.2,
+        "rx": 1.2,
+        "ry": 0.55,
+        "speed": 1.7,
+        "loot": "loot_gem_blue"
+      }
+    ],
+    "puzzle": [
+      {
+        "x": 10,
+        "y": 2.5,
+        "rx": 0.8,
+        "ry": 0.65,
+        "speed": 1.9,
+        "loot": "loot_gem_blue"
+      }
+    ]
+  },
+  "mechanisms_v2": {
+    "crystal_switches": {
+      "puzzle": [
+        {
+          "x": 5.2,
+          "y": 1.55,
+          "width": 50,
+          "barriers": [
+            {
+              "x": 9.5,
+              "y": 4.5,
+              "color": "blue"
+            },
+            {
+              "x": 9.5,
+              "y": 5.5,
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    "spike_traps": {
+      "puzzle": [
+        {
+          "x": 6.5,
+          "y": 5.5,
+          "width": 58,
+          "period": 2.4,
+          "active_window": 1.1,
+          "damage": 0.5
+        }
+      ]
+    },
+    "stairs": {
+      "elbow": [
+        {
+          "x": 10.25,
+          "y": 2.85,
+          "width": 62,
+          "target": "arena",
+          "label": "地牢密梯 → 竞技场"
+        }
+      ]
+    }
   }
 }

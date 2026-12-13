@@ -39,7 +39,19 @@ const popups=[];
 const brokenProps=new Set();
 const roomLoot=new Map();
 let gems=0;
+let bombs=KIT.abilities?.bomb_count??3;
+let arrows=KIT.abilities?.arrow_count??5;
+let arrowCooldown=0;
+const activeArrows=[];
+const defeatedBats=new Set();
+let comboCount=0,comboTimer=0;
+let crystalState='blue',spikeInvuln=0;
+let crystalRedImg=null;
 let exploreSwing=null;
+let spinAttack=null;
+let swordHolding=false,swordCharge=0,chargeChimed=false;
+const activeBombs=[];
+let runStarted=false,runTime=0,bestTime=null;
 let elderDialog='';
 let dash=null,dashCooldown=0;
 let shakeTime=0,shakeDuration=0,shakeMag=0;
@@ -83,6 +95,14 @@ function playSfx(name){
   else if(name==='push'){tone(a,130,90,.09,'triangle',.09,0);}
   else if(name==='dash'){tone(a,340,150,.11,'triangle',.08,0);tone(a,620,240,.08,'sine',.05,.02);}
   else if(name==='talk'){tone(a,587,660,.07,'sine',.08,0);tone(a,784,880,.09,'triangle',.08,.06);}
+  else if(name==='chargeReady'){tone(a,1175,1568,.12,'sine',.09,0);tone(a,1568,2093,.14,'triangle',.08,.06);}
+  else if(name==='spin'){tone(a,380,920,.14,'triangle',.11,0);tone(a,760,310,.20,'sine',.10,.06);tone(a,1180,520,.16,'triangle',.07,.10);}
+  else if(name==='fuse'){tone(a,720,480,.07,'square',.05,0);}
+  else if(name==='boom'){tone(a,130,36,.32,'sawtooth',.16,0);tone(a,92,28,.36,'triangle',.16,.02);tone(a,260,55,.18,'square',.09,0);}
+  else if(name==='bow'){tone(a,680,1040,.06,'triangle',.09,0);tone(a,420,260,.08,'sine',.07,.03);}
+  else if(name==='buy'){tone(a,659,659,.07,'triangle',.10,0);tone(a,880,880,.08,'triangle',.11,.06);tone(a,1319,1319,.16,'sine',.12,.12);}
+  else if(name==='crystal'){tone(a,660,990,.11,'sine',.10,0);tone(a,990,1320,.14,'triangle',.09,.06);}
+  else if(name==='stairs'){tone(a,440,352,.09,'triangle',.09,0);tone(a,330,250,.14,'triangle',.08,.08);}
   else if(name==='victory'){tone(a,523,523,.10,'triangle',.11,0);tone(a,659,659,.10,'triangle',.11,.09);tone(a,784,784,.10,'triangle',.11,.18);tone(a,1047,1047,.16,'triangle',.12,.27);tone(a,1319,1319,.30,'sine',.13,.38);}
  }catch{}
 }
@@ -148,12 +168,266 @@ function updateLoot(dt){
   }
  }
 }
+function batPosition(spec,idx){
+ const t=sceneTime*(spec.speed||1.7)+idx*2.1;
+ return {x:spec.x+Math.sin(t)*(spec.rx||1.0),y:spec.y+Math.sin(t*2)*(spec.ry||.5),vx:Math.cos(t)*(spec.rx||1.0)};
+}
+function registerCombatHit(dmg,x,y){
+ comboCount++;
+ comboTimer=2.8;
+ spawnPopup(dmg>1?`-${dmg}!`:`-${dmg}`,x,y-.52,dmg>1?'#ffcf5c':'#ff8a7a');
+}
+function toggleCrystalSwitchesInRadius(cx,cy,radius){
+ const switches=KIT.mechanisms_v2?.crystal_switches?.[layout]||[];
+ let toggled=0;
+ for(const sw of switches){
+  if(Math.hypot(sw.x-cx,sw.y-cy)<=radius){
+   crystalState=crystalState==='blue'?'red':'blue';
+   toggled++;
+   spawnVfx('vfx_sparks',sw.x,sw.y-.32,74,.40,16);
+   spawnPopup(crystalState==='blue'?'蓝方格!':'红方格!',sw.x,sw.y-.56,crystalState==='blue'?'#7ee2ff':'#ff8a96');
+   playSfx('crystal');
+   triggerShake(2.8,.11);
+  }
+ }
+ return toggled;
+}
+function updateSpikeTraps(dt){
+ if(spikeInvuln>0)spikeInvuln=Math.max(0,spikeInvuln-dt);
+ const traps=KIT.mechanisms_v2?.spike_traps?.[layout]||[];
+ if(!traps.length||spikeInvuln>0||dash)return;
+ for(const st of traps){
+  const active=(sceneTime%(st.period||2.4))<(st.active_window||1.1);
+  if(active&&Math.hypot(player.x-st.x,player.y-st.y)<=.44){
+   const dmg=st.damage||.5;
+   battle.heroHp=Math.max(layout==='arena'?0:.5,Number((battle.heroHp-dmg).toFixed(1)));
+   spikeInvuln=.9;
+   playSfx('hurt');
+   triggerShake(3.8,.14);
+   spawnPopup(`-${dmg}`,player.x,player.y-.52,'#ff8a7a');
+  }
+ }
+}
+function hitBatsInRadius(cx,cy,radius){
+ const specs=KIT.bats?.[layout]||[];
+ let hits=0;
+ for(let i=0;i<specs.length;i++){
+  const key=`${layout}:${i}`;
+  if(defeatedBats.has(key))continue;
+  const bp=batPosition(specs[i],i);
+  if(Math.hypot(bp.x-cx,bp.y-cy)<=radius){
+   defeatedBats.add(key);
+   hits++;
+   spawnVfx('vfx_dust',bp.x,bp.y-.35,64,.40,8);
+   spawnVfx('vfx_sparks',bp.x,bp.y-.42,72,.38,14);
+   registerCombatHit(1,bp.x,bp.y-.15);
+   playSfx('hit');
+   triggerShake(3.2,.11);
+   spawnLoot(specs[i].loot||'loot_gem_blue',bp.x,bp.y-.2,bp.x,Math.max(1.2,Math.min(6.8,bp.y+.25)));
+  }
+ }
+ return hits;
+}
+function fireArrow(){
+ const abil=KIT.abilities||{};
+ if(arrows<=0||arrowCooldown>0||pushing||(layout==='arena'&&(battle.heroHp===0||battle.escaped)))return false;
+ runStarted=true;
+ const [fx,fy]=facing[direction];
+ arrows--;
+ arrowCooldown=abil.arrow_cooldown||.22;
+ activeArrows.push({room:layout,x:player.x+fx*.35,y:player.y-.1+fy*.35,dx:fx,dy:fy,age:0});
+ playSfx('bow');
+ return true;
+}
+function updateArrows(dt){
+ if(arrowCooldown>0)arrowCooldown=Math.max(0,arrowCooldown-dt);
+ const speed=KIT.abilities?.arrow_speed||9.5;
+ const dmg=KIT.abilities?.arrow_damage||1;
+ for(let i=activeArrows.length-1;i>=0;i--){
+  const a=activeArrows[i];
+  a.age+=dt;
+  a.x+=a.dx*speed*dt;
+  a.y+=a.dy*speed*dt;
+  if(a.room!==layout||a.age>1.8||!room(Math.floor(a.x),Math.floor(a.y))){
+   if(a.room===layout&&a.age<=1.8)spawnVfx('vfx_sparks',a.x-a.dx*.18,a.y-a.dy*.18,40,.22,6);
+   activeArrows.splice(i,1);
+   continue;
+  }
+  if(hitBatsInRadius(a.x,a.y,.74)>0){activeArrows.splice(i,1);continue;}
+  if(toggleCrystalSwitchesInRadius(a.x,a.y,.66)>0){activeArrows.splice(i,1);continue;}
+  if(layout==='arena'&&battle.enemyHp>0&&Math.hypot(battle.enemy.x-a.x,battle.enemy.y-a.y)<=.68){
+   damageSlime(dmg,a.x,a.y,.16);
+   activeArrows.splice(i,1);
+   continue;
+  }
+  if(smashPropsInRadius(a.x,a.y,.62,false)>0){
+   playSfx('smash');
+   activeArrows.splice(i,1);
+  }
+ }
+}
+function buyFromElder(choice){
+ if(!elderDialog||layout!=='hall')return false;
+ const cost=KIT.npc?.shop_cost??5;
+ if(gems<cost){
+  elderDialog=`宝石还不够 ${cost} 枚呢！去砍碎木桶或射落蝙蝠收集吧。`;
+  playSfx('talk');
+  return false;
+ }
+ gems-=cost;
+ const [ex,ey]=KIT.npc.elder_pos;
+ if(choice===1){
+  const add=KIT.npc?.shop_bombs??2;
+  bombs+=add;
+  spawnVfx('vfx_sparks',ex,ey-.4,72,.42,16);
+  spawnPopup(`+${add} 炸弹`,player.x,player.y-.52,'#ffd5b0');
+  elderDialog=`交易愉快！已为你补充 ${add} 枚炸弹，快去炸开角落石堆寻宝吧！`;
+ }else{
+  const add=KIT.npc?.shop_arrows??5;
+  arrows+=add;
+  spawnVfx('vfx_sparks',ex,ey-.4,72,.42,16);
+  spawnPopup(`+${add} 箭矢`,player.x,player.y-.52,'#ffe496');
+  elderDialog=`交易愉快！已为你补充 ${add} 支箭矢，按 F 瞄准远处的蝙蝠与史莱姆！`;
+ }
+ playSfx('buy');
+ return true;
+}
+function smashPropsInRadius(cx,cy,radius,includeBombable=false){
+ const props=KIT.room_props?.[layout]||[];
+ let count=0;
+ for(let i=0;i<props.length;i++){
+  const prop=props[i];
+  const key=`${layout}:${i}`;
+  const valid=prop.breakable||(includeBombable&&prop.bombable);
+  if(!valid||brokenProps.has(key))continue;
+  if(Math.hypot(prop.x-cx,prop.y-cy)<=radius){
+   brokenProps.add(key);
+   count++;
+   spawnVfx('vfx_dust',prop.x,prop.y-.12,72,.44,8);
+   spawnVfx('vfx_sparks',prop.x,prop.y-.22,68,.38,14);
+   const toX=Math.max(1.1,Math.min(10.9,prop.x+(prop.x<6?.58:-.58)));
+   const toY=Math.max(1.1,Math.min(6.9,prop.y+(prop.y<4?.46:-.46)));
+   spawnLoot(prop.loot||'loot_gem_green',prop.x,prop.y-.1,toX,toY);
+  }
+ }
+ return count;
+}
+function damageSlime(amount,fromX,fromY,knock=.22){
+ if(layout!=='arena'||battle.enemyHp<=0)return false;
+ const enemy=battle.enemy;
+ const dx=enemy.x-fromX,dy=enemy.y-fromY,dist=Math.hypot(dx,dy);
+ battle.enemyHp=Math.max(0,battle.enemyHp-amount);
+ battle.enemyHurt=.24;
+ battle.enemyTimer=battle.enemyPhase==='recover'?Math.max(battle.enemyTimer,.28):.28;
+ battle.enemyPhase='recover';
+ if(battle.enemyHp>0&&knock>0&&dist>.001){
+  const nx=Math.max(1.2,Math.min(10.8,enemy.x+dx/dist*knock));
+  const ny=Math.max(1.2,Math.min(6.8,enemy.y+dy/dist*knock));
+  if(!solid(nx,ny)){enemy.x=nx;enemy.y=ny;}
+ }
+ spawnVfx('vfx_sparks',enemy.x,enemy.y-.35,84,.38,14);
+ registerCombatHit(amount,enemy.x,enemy.y);
+ playSfx('hit');
+ triggerShake(amount>1?5.2:3.8,.15);
+ if(!battle.potionDropped&&battle.enemyHp>0&&battle.enemyHp<=COMBAT.potion_drop_hp){
+  const ux=dist>.001?dx/dist:1,uy=dist>.001?dy/dist:0;
+  battle.potion={
+   x:Math.max(1.4,Math.min(10.6,enemy.x+ux*.7)),
+   y:Math.max(1.4,Math.min(6.6,enemy.y+uy*.7)),
+  };
+  battle.potionDropped=true;
+  spawnVfx('vfx_sparks',battle.potion.x,battle.potion.y-.2,56,.32,10);
+ }
+ if(battle.enemyHp===0){
+  door=true;
+  spawnVfx('vfx_dust',enemy.x,enemy.y-.08,94,.48,8);
+  playSfx('door');
+ }
+ return true;
+}
+function startSpinAttack(){
+ const abil=KIT.abilities||{};
+ if(pushing||spinAttack||(layout==='arena'&&(battle.heroHp===0||battle.hurt>0||battle.escaped)))return false;
+ runStarted=true;
+ battle.attack=null;
+ exploreSwing=null;
+ spinAttack={elapsed:0,hit:false,duration:abil.spin_duration||.36};
+ playSfx('spin');
+ triggerShake(4.2,.16);
+ return true;
+}
+function updateSpinAttack(dt){
+ if(!spinAttack)return;
+ const abil=KIT.abilities||{};
+ spinAttack.elapsed+=dt;
+ if(!spinAttack.hit&&spinAttack.elapsed>=.08){
+  spinAttack.hit=true;
+  const range=abil.spin_range||1.65;
+  if(smashPropsInRadius(player.x,player.y,range,false)>0)playSfx('smash');
+  hitBatsInRadius(player.x,player.y,range+.15);
+  toggleCrystalSwitchesInRadius(player.x,player.y,range);
+  if(layout==='arena'&&battle.enemyHp>0&&Math.hypot(battle.enemy.x-player.x,battle.enemy.y-player.y)<=range){
+   damageSlime(abil.spin_damage||2,player.x,player.y,.34);
+  }
+ }
+ if(spinAttack.elapsed>=spinAttack.duration)spinAttack=null;
+}
+function placeBomb(){
+ const abil=KIT.abilities||{};
+ if(bombs<=0||pushing||(layout==='arena'&&(battle.heroHp===0||battle.escaped)))return false;
+ runStarted=true;
+ const [fx,fy]=facing[direction];
+ const bx=Math.max(0.8,Math.min(11.2,player.x+fx*.46));
+ const by=Math.max(0.8,Math.min(7.3,player.y+fy*.46));
+ const targetX=solid(bx,by)?player.x:bx,targetY=solid(bx,by)?player.y:by;
+ bombs--;
+ activeBombs.push({room:layout,x:targetX,y:targetY,age:0,fuse:abil.bomb_fuse||1.1,tickStep:0});
+ playSfx('fuse');
+ return true;
+}
+function detonateBomb(b){
+ const abil=KIT.abilities||{};
+ spawnVfx('vfx_explosion',b.x,b.y-.2,162,.54,10);
+ spawnVfx('vfx_dust',b.x,b.y-.06,112,.48,6);
+ spawnVfx('vfx_sparks',b.x,b.y-.25,96,.42,16);
+ playSfx('boom');
+ triggerShake(6.5,.22);
+ if(b.room===layout){
+  const radius=abil.bomb_radius||1.95;
+  smashPropsInRadius(b.x,b.y,radius,true);
+  hitBatsInRadius(b.x,b.y,radius);
+  toggleCrystalSwitchesInRadius(b.x,b.y,radius);
+  if(layout==='arena'&&battle.enemyHp>0&&Math.hypot(battle.enemy.x-b.x,battle.enemy.y-b.y)<=radius){
+   damageSlime(abil.bomb_damage||2,b.x,b.y,.38);
+  }
+ }
+}
+function updateBombs(dt){
+ for(let i=activeBombs.length-1;i>=0;i--){
+  const b=activeBombs[i];
+  b.age+=dt;
+  const step=Math.floor(b.age/.28);
+  if(step>b.tickStep&&b.age<b.fuse){b.tickStep=step;if(b.room===layout)playSfx('fuse');}
+  if(b.age>=b.fuse){
+   activeBombs.splice(i,1);
+   detonateBomb(b);
+  }
+ }
+}
+function formatTimer(sec){
+ const mins=Math.floor(sec/60);
+ const rem=sec%60;
+ return `${String(mins).padStart(2,'0')}:${rem<10?'0':''}${rem.toFixed(1)}`;
+}
 function updateExploreSwing(dt){
  if(!exploreSwing)return;
  exploreSwing.elapsed+=dt;
  if(!exploreSwing.hit&&exploreSwing.elapsed>=COMBAT.attack_impact){
   exploreSwing.hit=true;
   smashPropsInArc(exploreSwing.direction);
+  const [fx,fy]=facing[exploreSwing.direction];
+  hitBatsInRadius(player.x+fx*.75,player.y+fy*.75,1.05);
+  toggleCrystalSwitchesInRadius(player.x+fx*.75,player.y+fy*.75,1.05);
  }
  if(exploreSwing.elapsed>=COMBAT.attack_duration)exploreSwing=null;
 }
@@ -191,7 +465,17 @@ function sprite(c,id,x,y,w,h,flip=false){const a=asset(id),r=a.rect;c.save();if(
 function room(x,y){return x>=0&&y>=0&&x<12&&y<8&&(layout!=='elbow'||x<6||y<4);}
 function floor(x,y){return room(x,y)||(door&&y===-1&&x===GATE.passage);}
 function obstacle(x,y){return !floor(x,y)||(layout==='puzzle'&&x===8&&(y<KIT.walls.puzzle_open_rows[0]||y>=KIT.walls.puzzle_open_rows[1]));}
-function solid(x,y){const ix=Math.floor(x),iy=Math.floor(y);return obstacle(ix,iy)||(layout!=='arena'&&x>crate.x+.08&&x<crate.x+.92&&y>crate.y+.84&&y<crate.y+1)||(pushing&&ix===pushing.from.x&&iy===pushing.from.y);}
+function solid(x,y){
+ const ix=Math.floor(x),iy=Math.floor(y);
+ if(obstacle(ix,iy)||(layout!=='arena'&&x>crate.x+.08&&x<crate.x+.92&&y>crate.y+.84&&y<crate.y+1)||(pushing&&ix===pushing.from.x&&iy===pushing.from.y))return true;
+ const switches=KIT.mechanisms_v2?.crystal_switches?.[layout]||[];
+ for(const sw of switches){
+  for(const b of (sw.barriers||[])){
+   if(b.color===crystalState&&Math.abs(x-b.x)<.44&&Math.abs(y-b.y)<.44)return true;
+  }
+ }
+ return false;
+}
 function reset({keepInput=false}={}){player={x:2.5,y:5.5};crate={x:5,y:4};plate=layout==='elbow'?{x:4,y:4}:{x:7,y:4};if(layout==='elbow')crate={x:3,y:4};if(layout==='puzzle'){crate={x:5,y:3};plate={x:7,y:3};}door=false;pushing=null;frame=IDLE_FRAME;playing=false;stepping=false;acc=0;direction='east';plateBlend=0;actualMoving=false;document.querySelector('#direction').value=direction;if(!keepInput)keys.clear();document.querySelector('#play').textContent='动作演示';}
 function move(dx,dy){
  if(dy>=0)requireNorthRelease=false;
@@ -201,7 +485,10 @@ function move(dx,dy){
  if(!solid(player.x+dx,player.y))player.x+=dx;
  if(!solid(player.x,player.y+dy))player.y+=dy;
  if(layout==='arena'&&door&&player.y<=-.8){
-  if(!battle.escaped)playSfx('victory');
+  if(!battle.escaped){
+   playSfx('victory');
+   if(bestTime===null||runTime<bestTime)bestTime=runTime;
+  }
   battle.escaped=true;
   player.y=-.78;
   return false;
@@ -264,6 +551,13 @@ function interact(){
  if(layout==='hall'&&questStage==='complete'&&nearQuest(COMBAT.hall_portal,COMBAT.portal_radius)){
   travelArena(true);
   return;
+ }
+ for(const st of (KIT.mechanisms_v2?.stairs?.[layout]||[])){
+  if(nearQuest([st.x,st.y],1.05)){
+   playSfx('stairs');
+   travelArena(true);
+   return;
+  }
  }
  if(layout==='hall'&&nearQuest(QUEST.chest_pos,QUEST.open_radius)){
   if(questStage==='chest'){
@@ -375,27 +669,7 @@ function updateBattle(dt){
    const [fx,fy]=facing[swing.direction];
    const aimed=distance<.00001||(fx*dx+fy*dy)/distance>=COMBAT.attack_dot;
    if(aimed&&distance<=COMBAT.attack_range&&battle.enemyHp>0){
-    battle.enemyHp--;
-    battle.enemyHurt=.22;
-    battle.enemyTimer=battle.enemyPhase==='recover'?Math.max(battle.enemyTimer,.28):.28;
-    battle.enemyPhase='recover';
-    spawnVfx('vfx_sparks',enemy.x,enemy.y-.35,78,.36,14);
-    playSfx('hit');
-    triggerShake(3.8,.13);
-    if(!battle.potionDropped&&battle.enemyHp<=COMBAT.potion_drop_hp){
-     const ux=distance>.001?dx/distance:1,uy=distance>.001?dy/distance:0;
-     battle.potion={
-      x:Math.max(1.4,Math.min(10.6,enemy.x+ux*.7)),
-      y:Math.max(1.4,Math.min(6.6,enemy.y+uy*.7)),
-     };
-     battle.potionDropped=true;
-     spawnVfx('vfx_sparks',battle.potion.x,battle.potion.y-.2,56,.32,10);
-    }
-    if(battle.enemyHp===0){
-     door=true;
-     spawnVfx('vfx_dust',enemy.x,enemy.y-.08,94,.48,8);
-     playSfx('door');
-    }
+    damageSlime(1,player.x,player.y,.20);
    }
   }
   if(swing.elapsed>=COMBAT.attack_duration)battle.attack=null;
@@ -693,6 +967,12 @@ function drawSlime(){
   ctx.beginPath();
   ctx.ellipse(OX+enemy.x*T,OY+enemy.y*T-7,38,21,0,0,Math.PI*2);
   ctx.fill();
+ }else if(enemyHp===1){
+  const pulse=.22+.08*Math.sin(sceneTime*9.5);
+  ctx.fillStyle=`rgba(255,96,76,${pulse.toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(OX+enemy.x*T,OY+enemy.y*T-6,35,18,0,0,Math.PI*2);
+  ctx.fill();
  }
  const id=enemyHurt>0?'slime_3':windup?'slime_2':Math.floor(elapsed*5)%2?'slime_2':'slime_1';
  drawContactShadow(ctx,OX+enemy.x*T,OY+enemy.y*T-3,28,11,.46);
@@ -711,6 +991,66 @@ function drawFloorProps(){
   }
   sprite(ctx,prop.id,x,y,w,h);
  }
+ // P0 Descending Dungeon Stairs
+ for(const st of (KIT.mechanisms_v2?.stairs?.[layout]||[])){
+  const rect=asset('stairs_down').rect;
+  const w=st.width||62,h=w*rect[3]/rect[2];
+  sprite(ctx,'stairs_down',OX+st.x*T-w/2,OY+st.y*T-h/2,w,h);
+ }
+ // P0 Retractable Floor Spikes (cycles between recessed plate & extended spikes)
+ for(const sp of (KIT.mechanisms_v2?.spike_traps?.[layout]||[])){
+  const rect=asset('floor_spikes').rect;
+  const w=sp.width||58,h=w*rect[3]/rect[2];
+  const x=OX+sp.x*T-w/2,y=OY+sp.y*T-h/2;
+  const active=(sceneTime%(sp.period||2.4))<(sp.active_window||1.1);
+  if(active){
+   sprite(ctx,'floor_spikes',x,y,w,h);
+  }else{
+   ctx.save();ctx.globalAlpha=.68;
+   sprite(ctx,'plate',x+2,y+6,w-4,h-12);
+   ctx.restore();
+  }
+ }
+ // P0 Crystal Barrier Blocks toggled by Crystal Switch (fillRect-based so wall isolation stays clean)
+ for(const sw of (KIT.mechanisms_v2?.crystal_switches?.[layout]||[])){
+  for(const b of (sw.barriers||[])){
+   const raised=b.color===crystalState;
+   const bx=OX+b.x*T-24,by=OY+b.y*T-24;
+   ctx.fillStyle=raised?(b.color==='blue'?'rgba(42,132,232,.92)':'rgba(226,74,94,.92)'):(b.color==='blue'?'rgba(42,132,232,.22)':'rgba(226,74,94,.22)');
+   ctx.fillRect(bx,by,48,48);
+   ctx.fillStyle=raised?'rgba(255,255,255,.32)':'rgba(255,255,255,.10)';
+   ctx.fillRect(bx+4,by+4,40,raised?10:4);
+   ctx.fillStyle=raised?'rgba(20,24,32,.36)':'rgba(20,24,32,.14)';
+   ctx.fillRect(bx+4,by+38,40,6);
+  }
+ }
+}
+function getCrystalRedImage(){
+ if(!crystalRedImg&&images.crystal_switch){
+  const src=images.crystal_switch;
+  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;
+  const g=c.getContext('2d');
+  g.drawImage(src,0,0);
+  g.globalCompositeOperation='multiply';
+  g.fillStyle='#ff8a96';
+  g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation='destination-in';
+  g.drawImage(src,0,0);
+  crystalRedImg=c;
+ }
+ return crystalRedImg||images.crystal_switch;
+}
+function drawCrystalSwitch(sw){
+ const rect=asset('crystal_switch').rect;
+ const w=sw.width||50,h=w*rect[3]/rect[2];
+ const cx=OX+sw.x*T,cy=OY+sw.y*T;
+ const glow=crystalState==='blue'?blueGlowImg:goldGlowImg;
+ ctx.save();ctx.globalAlpha=.42+.06*Math.sin(sceneTime*5.2);
+ ctx.drawImage(glow,cx-44,cy-48,88,62);
+ ctx.restore();
+ drawContactShadow(ctx,cx,cy-3,24,10,.44);
+ const img=crystalState==='red'?getCrystalRedImage():images.crystal_switch;
+ ctx.drawImage(img,...rect,cx-w/2,cy-h,w,h);
 }
 function drawRoomProp(prop){
  const rect=asset(prop.id).rect;
@@ -810,6 +1150,92 @@ function drawWallDecor(){
   drawContactShadow(ctx,cx+2,cy+4,w*.48,h*.44,.32);
   sprite(ctx,prop.id,cx-w/2,cy-h/2,w,h);
  }
+}
+function drawArrows(){
+ const rect=asset('item_arrow').rect;
+ const size=44,h=size*rect[3]/rect[2];
+ for(const a of activeArrows){
+  if(a.room!==layout)continue;
+  const cx=OX+a.x*T,cy=OY+a.y*T-22;
+  ctx.save();
+  ctx.globalAlpha=.36;
+  ctx.drawImage(goldGlowImg,cx-22,cy-14,44,28);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(Math.atan2(a.dy,a.dx)+Math.PI/4);
+  ctx.drawImage(images.item_arrow,...rect,-size/2,-h/2,size,h);
+  ctx.restore();
+ }
+}
+function drawBats(){
+ const specs=KIT.bats?.[layout]||[];
+ const rect=asset('enemy_bat').rect;
+ for(let i=0;i<specs.length;i++){
+  if(defeatedBats.has(`${layout}:${i}`))continue;
+  const bp=batPosition(specs[i],i);
+  const cx=OX+bp.x*T,cy=OY+bp.y*T;
+  const flap=Math.sin(sceneTime*14+i*2.3);
+  const hover=36+flap*4.5;
+  drawContactShadow(ctx,cx,cy-2,17,7,.30);
+  const w=58,h=w*rect[3]/rect[2]*(1+.12*flap);
+  ctx.save();
+  ctx.translate(cx,cy-hover);
+  if(bp.vx<0)ctx.scale(-1,1);
+  ctx.drawImage(images.enemy_bat,...rect,-w/2,-h/2,w,h);
+  ctx.restore();
+ }
+}
+function drawBombItem(b){
+ const cx=OX+b.x*T,cy=OY+b.y*T;
+ const progress=Math.min(1,b.age/b.fuse);
+ const flash=.30+.35*Math.abs(Math.sin(b.age*(8+progress*20)));
+ ctx.save();
+ ctx.fillStyle=`rgba(255,108,58,${flash.toFixed(3)})`;
+ ctx.beginPath();
+ ctx.ellipse(cx,cy-4,20+progress*10,11+progress*5,0,0,Math.PI*2);
+ ctx.fill();
+ ctx.restore();
+ drawContactShadow(ctx,cx,cy-2,15,7,.42);
+ const rect=asset('item_bomb').rect;
+ const scale=1+.12*Math.sin(b.age*(10+progress*18));
+ const w=32*scale,h=w*rect[3]/rect[2];
+ sprite(ctx,'item_bomb',cx-w/2,cy-h-2,w,h);
+}
+function drawSpinAndCharge(){
+ const cx=OX+player.x*T,cy=OY+player.y*T;
+ const chargeMax=KIT.abilities?.spin_charge||.45;
+ if(swordHolding&&swordCharge>=.10&&!spinAttack){
+  const ratio=Math.min(1,swordCharge/chargeMax);
+  const ready=ratio>=1;
+  ctx.save();
+  ctx.globalAlpha=ready?(.55+.15*Math.sin(sceneTime*16)):(.22+.25*ratio);
+  ctx.drawImage(goldGlowImg,cx-52,cy-40,104,64);
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle=ready?'#fff099':'rgba(255,214,104,.82)';
+  ctx.lineWidth=ready?3.5:2.5;
+  ctx.beginPath();
+  ctx.arc(cx,cy-12,30,-Math.PI/2,-Math.PI/2+Math.PI*2*ratio);
+  ctx.stroke();
+  ctx.restore();
+ }
+ if(!spinAttack)return;
+ const p=Math.min(1,spinAttack.elapsed/spinAttack.duration);
+ const ringRect=asset('vfx_spin_ring').rect;
+ const ringW=186*(.72+.36*smoothstep(0,1,p)),ringH=ringW*ringRect[3]/ringRect[2];
+ ctx.save();
+ ctx.globalAlpha=(1-smoothstep(.55,1,p))*.94;
+ ctx.drawImage(images.vfx_spin_ring,...ringRect,cx-ringW/2,cy-24-ringH/2,ringW,ringH);
+ ctx.restore();
+ const slashRect=asset('vfx_slash').rect;
+ const size=128,sh=size*slashRect[3]/slashRect[2];
+ ctx.save();
+ ctx.translate(cx,cy-22);
+ ctx.rotate(p*Math.PI*2.4);
+ ctx.globalAlpha=(1-smoothstep(.6,1,p))*.92;
+ ctx.drawImage(images.vfx_slash,...slashRect,-size/2,-sh/2,size,sh);
+ ctx.restore();
 }
 function drawAttackSlash(){
  const swing=layout==='arena'?battle.attack:exploreSwing;
@@ -930,8 +1356,8 @@ function drawElderDialog(){
  ctx.fillText('地牢长老',x+104,y+34);
  ctx.fillStyle='#f7eed8';ctx.font='500 15px system-ui';
  ctx.fillText(elderDialog,x+104,y+64);
- ctx.fillStyle='rgba(255,226,156,.75)';ctx.font='600 12px system-ui';ctx.textAlign='right';
- ctx.fillText('按 E 关闭',x+w-18,y+h-14);
+ ctx.fillStyle='rgba(255,226,156,.82)';ctx.font='600 12px system-ui';ctx.textAlign='right';
+ ctx.fillText('[1] 5宝石→+2炸弹 · [2] 5宝石→+5箭矢 · [E] 关闭',x+w-18,y+h-14);
  ctx.restore();
 }
 function drawSidebarHud(){
@@ -998,33 +1424,62 @@ function drawSidebarHud(){
  ctx.fillStyle='#ffd97d';ctx.font='700 11px system-ui';
  ctx.fillText('操作 · CONTROLS',mx+14,qy+160);
  ctx.fillStyle='rgba(236,230,214,.84)';ctx.font='500 11px system-ui';
- ctx.fillText('WASD / 方向键  移动',mx+14,qy+180);
- ctx.fillText('Space  挥剑 / 砍木桶',mx+14,qy+197);
- ctx.fillText('E  推箱 / 对话 / 开箱',mx+14,qy+214);
- ctx.fillText('Shift  冲刺闪避',mx+14,qy+229);
+ ctx.fillText('WASD 移动 · Shift 冲刺',mx+14,qy+178);
+ ctx.fillText('Space 挥剑 · 长按 回旋斩',mx+14,qy+195);
+ ctx.fillText('F 射箭 · B 炸弹 · E 互动',mx+14,qy+212);
+ ctx.restore();
+ // Speedrun Timer & Ability Cooldown Card
+ const sy=qy+qh+14,sh=116;
+ drawRoundedPill(mx,sy,mw,sh,14);
+ ctx.save();
+ ctx.fillStyle='#ffd97d';ctx.font='700 12px system-ui';
+ ctx.fillText('计时与技能 · STATUS',mx+14,sy+22);
+ ctx.fillStyle='#f7eed8';ctx.font='700 15px monospace';
+ ctx.fillText(formatTimer(runTime),mx+14,sy+45);
+ if(bestTime!==null){
+  ctx.fillStyle='#8cf5a8';ctx.font='600 11px monospace';ctx.textAlign='right';
+  ctx.fillText('BEST '+formatTimer(bestTime),mx+mw-14,sy+44);
+  ctx.textAlign='left';
+ }
+ // Dash bar
+ const dashMax=KIT.dash?.cooldown||.55;
+ const dashReady=dashCooldown<=0?1:1-Math.min(1,dashCooldown/dashMax);
+ ctx.fillStyle='rgba(232,226,210,.78)';ctx.font='500 11px system-ui';
+ ctx.fillText('冲刺 Shift',mx+14,sy+68);
+ ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(mx+76,sy+59,86,10);
+ ctx.fillStyle=dashReady>=1?'#62e6ff':'#6a9fb0';ctx.fillRect(mx+76,sy+59,86*dashReady,10);
+ // Spin charge bar
+ const chargeMax=KIT.abilities?.spin_charge||.45;
+ const chargeRatio=Math.min(1,swordCharge/chargeMax);
+ ctx.fillStyle='rgba(232,226,210,.78)';
+ ctx.fillText('蓄力 Space',mx+14,sy+92);
+ ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(mx+76,sy+83,86,10);
+ ctx.fillStyle=chargeRatio>=1?'#ffe46b':'#d6a84c';ctx.fillRect(mx+76,sy+83,86*chargeRatio,10);
  ctx.restore();
 }
 function drawVictoryBanner(){
  if(layout!=='arena'||!battle.escaped)return;
- const bx=214,by=226,bw=540,bh=112;
+ const bx=206,by=222,bw=556,bh=122;
  drawRoundedPill(bx,by,bw,bh,18);
  ctx.save();
  ctx.strokeStyle='rgba(255,228,150,.55)';ctx.lineWidth=2;
  ctx.strokeRect(bx+6,by+6,bw-12,bh-12);
+ const rank=runTime<25?'S':runTime<45?'A':'B';
  ctx.textAlign='center';
  ctx.fillStyle='#ffe27a';ctx.font='800 26px system-ui';
- ctx.fillText('地牢通关 · DUNGEON CLEARED!',bx+bw/2,by+46);
+ ctx.fillText('地牢通关 · DUNGEON CLEARED!',bx+bw/2,by+44);
  ctx.fillStyle='#f6eed9';ctx.font='600 15px system-ui';
- ctx.fillText(`收集宝石 ${gems} 枚 · 已击败史莱姆并穿过北门出口`,bx+bw/2,by+74);
+ ctx.fillText(`用时 ${formatTimer(runTime)} · 评级 ${rank} · 收集宝石 ${gems} 枚`,bx+bw/2,by+74);
  ctx.fillStyle='rgba(255,226,156,.80)';ctx.font='500 12px system-ui';
- ctx.fillText('点击上方「重开谜题」可再次挑战',bx+bw/2,by+96);
+ ctx.fillText('点击上方「重开谜题」可刷新最佳速通成绩',bx+bw/2,by+100);
  ctx.restore();
 }
 function drawHud(){
- if(layout==='arena'){
+ if(layout==='arena'||layout==='puzzle'){
   drawRoundedPill(82,8,128,34,12);
   for(let i=0;i<COMBAT.hero_hp;i++){
-   const id=i<battle.heroHp?'hud_heart_full':'hud_heart_empty';
+   const diff=battle.heroHp-i;
+   const id=diff>=1?'hud_heart_full':diff>=.5?'hud_heart_half':'hud_heart_empty';
    const rect=asset(id).rect,w=28,h=w*rect[3]/rect[2];
    sprite(ctx,id,96+i*36,25-h/2,w,h);
   }
@@ -1037,7 +1492,21 @@ function drawHud(){
   ctx.fillText('钥匙',126,30);
   ctx.restore();
  }
- // Top-right Gem / Rupee counter pill
+ // Top-right Arrow (F) + Bomb (B) + Gem counter pills
+ drawRoundedPill(582,8,86,34,12);
+ const arrRect=asset('item_arrow').rect,ah=22,aw=ah*arrRect[2]/arrRect[3];
+ sprite(ctx,'item_arrow',594,25-ah/2,aw,ah);
+ ctx.save();
+ ctx.fillStyle='#ffe496';ctx.font='700 15px system-ui';
+ ctx.fillText(String(arrows),626,30);
+ ctx.restore();
+ drawRoundedPill(678,8,86,34,12);
+ const bombRect=asset('item_bomb').rect,bh=22,bw=bh*bombRect[2]/bombRect[3];
+ sprite(ctx,'item_bomb',692,25-bh/2,bw,bh);
+ ctx.save();
+ ctx.fillStyle='#ffd5b0';ctx.font='700 15px system-ui';
+ ctx.fillText(String(bombs),724,30);
+ ctx.restore();
  drawRoundedPill(774,8,94,34,12);
  const gemRect=asset('loot_gem_green').rect,gh=22,gw=gh*gemRect[2]/gemRect[3];
  sprite(ctx,'loot_gem_green',788,25-gh/2,gw,gh);
@@ -1046,6 +1515,13 @@ function drawHud(){
  ctx.fillText(String(gems).padStart(2,'0'),820,30);
  ctx.restore();
  drawSidebarHud();
+ if(comboCount>=2&&comboTimer>0){
+  drawRoundedPill(442,8,98,34,12);
+  ctx.save();
+  ctx.fillStyle='#ffe066';ctx.font='800 15px system-ui';ctx.textAlign='center';
+  ctx.fillText(`${comboCount} HIT!`,491,30);
+  ctx.restore();
+ }
  drawElderDialog();
  drawVictoryBanner();
 }
@@ -1098,6 +1574,12 @@ for(let i=0;i<roomProps.length;i++){
 for(const item of activeLoot()){
  actors.push({depth:item.y,paint:()=>drawLootItem(item)});
 }
+for(const b of activeBombs){
+ if(b.room===layout)actors.push({depth:b.y,paint:()=>drawBombItem(b)});
+}
+for(const sw of (KIT.mechanisms_v2?.crystal_switches?.[layout]||[])){
+ actors.push({depth:sw.y,paint:()=>drawCrystalSwitch(sw)});
+}
 if(layout==='arena'){
  ctx.save();ctx.globalAlpha=.46+.06*Math.sin(sceneTime*4.4);
  ctx.drawImage(blueGlowImg,OX+COMBAT.arena_portal[0]*T-72,OY+COMBAT.arena_portal[1]*T-54,144,86);
@@ -1139,6 +1621,9 @@ if(layout==='hall')actors.push({
  },
 });
 actors.sort((a,b)=>a.depth-b.depth).forEach(actor=>actor.paint());
+drawBats();
+drawArrows();
+drawSpinAndCharge();
 drawAttackSlash();
 drawVfx();
 drawAmbientMotes();
@@ -1152,9 +1637,20 @@ const mc=document.querySelector('#mechanisms').getContext('2d');mc.clearRect(0,0
 document.querySelector('#status').textContent=`${roomNames[layout]}${door&&linkedRooms[layout]?' → '+roomNames[linkedRooms[layout]]:''} · ${direction} · ${action()} · 第 ${(action()==='idle'?0:action()==='push'&&pushing?Math.min(3,Math.floor(pushState().u*4)):frame)+1}/${sceneClip().frames.length} 帧 · 压力板${plateDown()?'按下':'松开'} · ${door?'门已开启':'门关闭'} · 玩家 ${player.x.toFixed(2)},${player.y.toFixed(2)}`;}
 function tick(t){
  const dt=Math.min((t-last)/1000,.05)||0;last=t;sceneTime+=dt;const pushed=finishPush(t);
+ if(runStarted&&!battle.escaped)runTime+=dt;
  updateBattle(dt);
  updateExploreSwing(dt);
+ updateSpinAttack(dt);
+ updateBombs(dt);
+ updateArrows(dt);
+ updateSpikeTraps(dt);
  updateLoot(dt);
+ if(comboTimer>0){comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)comboCount=0;}
+ if(swordHolding&&!pushing&&!(layout==='arena'&&(battle.heroHp===0||battle.hurt>0||battle.escaped))){
+  swordCharge+=dt;
+  const chargeMax=KIT.abilities?.spin_charge||.45;
+  if(!chargeChimed&&swordCharge>=chargeMax){chargeChimed=true;playSfx('chargeReady');}
+ }else if(!swordHolding){swordCharge=0;chargeChimed=false;}
  for(let i=effects.length-1;i>=0;i--){effects[i].age+=dt;if(effects[i].age>=effects[i].duration)effects.splice(i,1);}
  for(let i=popups.length-1;i>=0;i--){popups[i].age+=dt;if(popups[i].age>=popups[i].duration)popups.splice(i,1);}
  if(shakeTime>0){shakeTime=Math.max(0,shakeTime-dt);if(shakeTime===0)shakeMag=0;}
@@ -1165,12 +1661,13 @@ function tick(t){
  const battleLocks=(layout==='arena'&&(battle.attack||battle.hurt>0||battle.heroHp===0))||!!exploreSwing;
  let moving=pushed;actualMoving=pushed;
  if(dash){
+  runStarted=true;
   dash.elapsed+=dt;
   if(!dash.dust2&&dash.elapsed>=dash.duration*.5){dash.dust2=true;spawnVfx('vfx_dust',player.x,player.y-.04,48,.28,3);}
   moving=move(dash.dx*dt*2.2*(KIT.dash?.speed_mult||3.2),dash.dy*dt*2.2*(KIT.dash?.speed_mult||3.2));
   stepping=false;
   if(dash.elapsed>=dash.duration)dash=null;
- }else if(!pushed&&!battleLocks&&(dx||dy)){const n=Math.hypot(dx,dy);moving=move(dx/n*dt*2.2,dy/n*dt*2.2);stepping=false;}
+ }else if(!pushed&&!battleLocks&&(dx||dy)){runStarted=true;const n=Math.hypot(dx,dy);moving=move(dx/n*dt*2.2,dy/n*dt*2.2);stepping=false;}
  if(elderDialog&&(layout!=='hall'||!KIT.npc||!nearQuest(KIT.npc.elder_pos,KIT.npc.talk_radius+.55)))elderDialog='';
  actualMoving=moving;
  if(playing||moving){acc+=dt;const interval=1/Number(document.querySelector('#fps').value);if(acc>=interval){frame=(frame+1)%(playing?selectedClip().frames.length:walk().frames.length);acc%=interval;}}
@@ -1180,14 +1677,25 @@ function tick(t){
  if(objective.textContent!==message)objective.textContent=message;
  draw();requestAnimationFrame(tick);
 }
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();keys.add(e.key);if(e.key.toLowerCase()==='e'&&!e.repeat)interact();if(e.code==='Space'&&!e.repeat){if(elderDialog)elderDialog='';else startAttack();}if(e.key==='Shift'&&!e.repeat)startDash();if(e.key.toLowerCase()==='r'&&layout==='arena'&&battle.heroHp===0)retryBattle();});window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>keys.clear());
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();keys.add(e.key);if(elderDialog&&(e.key==='1'||e.key==='2')&&!e.repeat){buyFromElder(Number(e.key));return;}if(e.key.toLowerCase()==='e'&&!e.repeat){runStarted=true;interact();}if(e.code==='Space'&&!e.repeat){runStarted=true;if(elderDialog)elderDialog='';else{swordHolding=true;swordCharge=0;chargeChimed=false;startAttack();}}if(e.key.toLowerCase()==='f'&&!e.repeat)fireArrow();if(e.key.toLowerCase()==='b'&&!e.repeat)placeBomb();if(e.key==='Shift'&&!e.repeat)startDash();if(e.key.toLowerCase()==='r'&&layout==='arena'&&battle.heroHp===0)retryBattle();});window.addEventListener('keyup',e=>{keys.delete(e.key);if(e.code==='Space'){if(swordHolding&&swordCharge>=(KIT.abilities?.spin_charge||.45))startSpinAttack();swordHolding=false;swordCharge=0;chargeChimed=false;}});window.addEventListener('blur',()=>{keys.clear();swordHolding=false;swordCharge=0;chargeChimed=false;});
 function startTrial(room){
  layout=room;
  roomProgress.clear();
  brokenProps.clear();
+ defeatedBats.clear();
  roomLoot.clear();
+ activeBombs.length=0;
+ activeArrows.length=0;
  gems=0;
+ bombs=KIT.abilities?.bomb_count??3;
+ arrows=KIT.abilities?.arrow_count??5;
+ arrowCooldown=0;
+ comboCount=0;comboTimer=0;
+ crystalState='blue';spikeInvuln=0;
+ runStarted=false;runTime=0;
  exploreSwing=null;
+ spinAttack=null;
+ swordHolding=false;swordCharge=0;chargeChimed=false;
  elderDialog='';
  dash=null;dashCooldown=0;
  effects.length=0;
@@ -1208,4 +1716,4 @@ document.querySelector('#restart').onclick=()=>startTrial('hall');document.query
 const muteBtn=document.querySelector('#mute');if(muteBtn)muteBtn.onclick=()=>{soundEnabled=!soundEnabled;muteBtn.textContent=soundEnabled?'音效: 开':'音效: 关';};
 document.querySelector('#action').onchange=()=>{frame=IDLE_FRAME;acc=0;};
 document.querySelector('#direction').onchange=e=>{if(layout==='arena'&&(battle.attack||battle.hurt>0||battle.heroHp===0)){e.target.value=direction;return;}direction=e.target.value;frame=IDLE_FRAME;acc=0;};
-Promise.all([...KIT.assets.map(a=>[a.id,a.file]),['walk',KIT.walk.file],['idle',KIT.idles.east.file],...Object.entries(KIT.pushes).map(([d,w])=>['push_'+d,w.file]),...Object.entries(KIT.walks).filter(([d])=>d!=='east').map(([d,w])=>['walk_'+d,w.file])].map(([id,path])=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{images[id]=img;resolve();};img.onerror=()=>reject(Error('图片无法加载: '+path));img.src=KIT.embeddedImages?.[id] || '../../Assets/NLI_Prototype_Kit/'+path;}))).then(()=>{for(const id of Object.keys(KIT.palette.hall))nativeMaterials.set(id,images[id]);reset();applyRoomPalette();window.KIT_TEST={get state(){return{frame,playing,direction,action:action(),pushPhase:pushState()?.phase,plateDown:plateDown(),plateBlend,layout,door,questStage,gems,elderOpen:!!elderDialog,dashing:!!dash,brokenCount:brokenProps.size,lootCount:activeLoot().length,vfxCount:effects.length,decorCount:(KIT.decor?.[layout]||[]).length,battle:{heroHp:battle.heroHp,enemyHp:battle.enemyHp,enemy:{...battle.enemy},enemyPhase:battle.enemyPhase,attack:battle.attack!==null,swingDirection:battle.attack?.direction??null,hurtDirection:battle.hurtDirection,pose:layout==='arena'?currentBattlePose():null,hurt:battle.hurt,potion:battle.potion?{...battle.potion}:null,potionDropped:battle.potionDropped,potionCollected:battle.potionCollected,escaped:battle.escaped},player:{...player},crate:{...crate},pushing:!!pushing,crateVisual:cratePosition()};},geometry:{northWallCells,gate:GATE,corners},setPlayer:(x,y)=>{player={x,y};},move,push,draw,images};document.querySelector('#qa').textContent='四方向独立待机、行走和推箱；推箱先靠近接触，再同步移动箱子。在朝向和动作中选择攻击或受击，再用下一帧检查。战斗时，出剑方向与脚下高亮的命中范围一致。';requestAnimationFrame(tick);}).catch(e=>document.querySelector('#status').textContent=e.message);
+Promise.all([...KIT.assets.map(a=>[a.id,a.file]),['walk',KIT.walk.file],['idle',KIT.idles.east.file],...Object.entries(KIT.pushes).map(([d,w])=>['push_'+d,w.file]),...Object.entries(KIT.walks).filter(([d])=>d!=='east').map(([d,w])=>['walk_'+d,w.file])].map(([id,path])=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{images[id]=img;resolve();};img.onerror=()=>reject(Error('图片无法加载: '+path));img.src=KIT.embeddedImages?.[id] || '../../Assets/NLI_Prototype_Kit/'+path;}))).then(()=>{for(const id of Object.keys(KIT.palette.hall))nativeMaterials.set(id,images[id]);reset();applyRoomPalette();window.KIT_TEST={get state(){return{frame,playing,direction,action:action(),pushPhase:pushState()?.phase,plateDown:plateDown(),plateBlend,layout,door,questStage,gems,bombs,arrows,activeBombCount:activeBombs.length,activeArrowCount:activeArrows.length,batCount:(KIT.bats?.[layout]||[]).filter((_,i)=>!defeatedBats.has(`${layout}:${i}`)).length,comboCount,crystalState,stairsCount:(KIT.mechanisms_v2?.stairs?.[layout]||[]).length,spikeCount:(KIT.mechanisms_v2?.spike_traps?.[layout]||[]).length,spinning:!!spinAttack,chargeRatio:Math.min(1,swordCharge/(KIT.abilities?.spin_charge||.45)),runTime,elderOpen:!!elderDialog,dashing:!!dash,brokenCount:brokenProps.size,lootCount:activeLoot().length,vfxCount:effects.length,decorCount:(KIT.decor?.[layout]||[]).length,battle:{heroHp:battle.heroHp,enemyHp:battle.enemyHp,enemy:{...battle.enemy},enemyPhase:battle.enemyPhase,attack:battle.attack!==null,swingDirection:battle.attack?.direction??null,hurtDirection:battle.hurtDirection,pose:layout==='arena'?currentBattlePose():null,hurt:battle.hurt,potion:battle.potion?{...battle.potion}:null,potionDropped:battle.potionDropped,potionCollected:battle.potionCollected,escaped:battle.escaped},player:{...player},crate:{...crate},pushing:!!pushing,crateVisual:cratePosition()};},geometry:{northWallCells,gate:GATE,corners},setPlayer:(x,y)=>{player={x,y};},move,push,draw,images};document.querySelector('#qa').textContent='四方向独立待机、行走和推箱；推箱先靠近接触，再同步移动箱子。在朝向和动作中选择攻击或受击，再用下一帧检查。战斗时，出剑方向与脚下高亮的命中范围一致。';requestAnimationFrame(tick);}).catch(e=>document.querySelector('#status').textContent=e.message);

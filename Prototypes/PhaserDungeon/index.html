@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NLI Soft Fantasy ARPG — Phaser 3 Vertical Slice</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #18232a;
+      --panel: #22323c;
+      --accent: #f6d365;
+      --text: #eef4f7;
+      --muted: #9eb4c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #283c47, var(--bg) 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px 24px;
+      gap: 10px;
+    }
+    header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(24, 35, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(246, 211, 101, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(246, 211, 101, 0.35);
+    }
+    .rooms {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      background: #2c414d;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button:hover { background: #385260; }
+    button.active {
+      background: #e6b84c;
+      color: #1c1914;
+      border-color: #ffe394;
+    }
+    #game-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #25343d;
+    }
+    .controls {
+      width: 100%;
+      max-width: 960px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      justify-content: center;
+    }
+    kbd {
+      background: #2b3e49;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 11.5px;
+    }
+    #fallback-banner {
+      display: none;
+      max-width: 760px;
+      background: #40262a;
+      border: 1px solid #d46a74;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <h1>Soft Fantasy ARPG · Phaser 3</h1>
+      <span class="badge">Single 2048×2048 MultiAtlas · 4.35 MB</span>
+    </div>
+    <div class="rooms" id="room-buttons">
+      <button data-room="hall" class="active">大厅 Hall</button>
+      <button data-room="elbow">侧翼 Elbow (密梯)</button>
+      <button data-room="puzzle">谜题室 Puzzle (水晶+尖刺)</button>
+      <button data-room="arena">竞技场 Arena (Boss)</button>
+    </div>
+  </header>
+
+  <div id="fallback-banner"></div>
+  <div id="game-wrap"></div>
+
+  <div class="controls">
+    <span><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</span>
+    <span><kbd>Space</kbd> 挥剑 · 长按回旋斩</span>
+    <span><kbd>F</kbd> 弓箭</span>
+    <span><kbd>B</kbd> 炸弹</span>
+    <span><kbd>Shift</kbd> 冲刺</span>
+    <span><kbd>E</kbd> 对话 / 密梯 / 传送</span>
+    <span><kbd>1</kbd>/<kbd>2</kbd> 长老商店</span>
+  </div>
+
+  <!-- Load Phaser 3 from CDN with automatic fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.87.0/dist/phaser.min.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/phaser@3.87.0/dist/phaser.min.js';"></script>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

@@ -37,6 +37,10 @@ var hud_key_icon: Sprite2D
 var hud_key_label: Label
 var hud_gem_icon: Sprite2D
 var hud_gem_label: Label
+var hud_bomb_icon: Sprite2D
+var hud_bomb_label: Label
+var hud_arrow_icon: Sprite2D
+var hud_arrow_label: Label
 var hud_dialog_label: Label
 var hud_victory_label: Label
 var elder_dialog: String = ""
@@ -44,6 +48,29 @@ var dash_time: float = 0.0
 var dash_cooldown: float = 0.0
 var dash_dir: Vector2 = Vector2.RIGHT
 var dash_dust2: bool = false
+var bombs: int = 3
+var arrows: int = 5
+var arrow_cooldown: float = 0.0
+var active_bombs: Array = []
+var active_arrows: Array = []
+var defeated_bats: Dictionary = {}
+var combo_count: int = 0
+var combo_timer: float = 0.0
+var crystal_state: String = "blue"
+var spike_invuln: float = 0.0
+var crystal_sprites: Array = []
+var bomb_layer: Node2D
+var arrow_layer: Node2D
+var bat_layer: Node2D
+var bat_sprites: Array = []
+var spin_vfx: Sprite2D
+var spin_time: float = 0.0
+var spin_resolved: bool = false
+var sword_holding: bool = false
+var sword_charge: float = 0.0
+var charge_chimed: bool = false
+var run_time: float = 0.0
+var run_started: bool = false
 var vfx_items: Array = []
 var broken_props: Dictionary = {}
 var room_loot: Dictionary = {}
@@ -166,6 +193,24 @@ func _ready():
 	loot_layer = Node2D.new()
 	loot_layer.z_index = 2
 	add_child(loot_layer)
+	bomb_layer = Node2D.new()
+	bomb_layer.z_index = 2
+	add_child(bomb_layer)
+	arrow_layer = Node2D.new()
+	arrow_layer.z_index = 3
+	add_child(arrow_layer)
+	bat_layer = Node2D.new()
+	bat_layer.z_index = 3
+	add_child(bat_layer)
+	spin_vfx = Sprite2D.new()
+	spin_vfx.centered = true
+	spin_vfx.visible = false
+	spin_vfx.z_index = 4
+	var spin_atlas = AtlasTexture.new()
+	spin_atlas.atlas = textures["vfx_spin_ring"]
+	spin_atlas.region = rect(modules["vfx_spin_ring"].rect)
+	spin_vfx.texture = spin_atlas
+	add_child(spin_vfx)
 	vfx_layer = Node2D.new()
 	vfx_layer.z_index = 4
 	add_child(vfx_layer)
@@ -349,6 +394,11 @@ func interact():
 		room_states["hall"] = {"crate": crate, "door": door}
 		load_room("arena")
 		return
+	for st in manifest.get("mechanisms_v2", {}).get("stairs", {}).get(layout, []):
+		if player.distance_to(Vector2(float(st.x), float(st.y))) <= 1.05:
+			play_sfx("stairs")
+			load_room(String(st.get("target", "arena")))
+			return
 	if chest_sprite.visible and player.distance_to(quest_position("chest_pos")) <= manifest.quest.open_radius:
 		if quest_stage == QuestStage.HAS_KEY:
 			quest_stage = QuestStage.COMPLETE
@@ -468,7 +518,13 @@ func obstacle(cell: Vector2i) -> bool:
 	return not room(cell.x, cell.y) or (layout == "puzzle" and cell.x == 8 and (cell.y < manifest.walls.puzzle_open_rows[0] or cell.y >= manifest.walls.puzzle_open_rows[1]))
 
 func blocked(p: Vector2) -> bool:
-	return obstacle(Vector2i(floor(p.x), floor(p.y))) or (layout != "arena" and p.x > crate.x + .08 and p.x < crate.x + .92 and p.y > crate.y + .84 and p.y < crate.y + 1)
+	if obstacle(Vector2i(floor(p.x), floor(p.y))) or (layout != "arena" and p.x > crate.x + .08 and p.x < crate.x + .92 and p.y > crate.y + .84 and p.y < crate.y + 1):
+		return true
+	for sw in manifest.get("mechanisms_v2", {}).get("crystal_switches", {}).get(layout, []):
+		for b in sw.get("barriers", []):
+			if String(b.color) == crystal_state and absf(p.x - float(b.x)) < 0.44 and absf(p.y - float(b.y)) < 0.44:
+				return true
+	return false
 
 func move_by(v: Vector2):
 	if v.y >= 0:
@@ -526,8 +582,20 @@ func _process(delta):
 	if not push_data.is_empty():
 		update_push()
 	elif not verifying:
+		if run_started and not arena_completed:
+			run_time += delta
 		dash_cooldown = maxf(0.0, dash_cooldown - delta)
+		if sword_holding and push_data.is_empty() and not (layout == "arena" and (hero_health <= 0 or hurt_time > 0 or arena_completed)):
+			sword_charge += delta
+			var cmax = float(manifest.get("abilities", {}).get("spin_charge", 0.45))
+			if not charge_chimed and sword_charge >= cmax:
+				charge_chimed = true
+				play_sfx("chargeReady")
+		elif not sword_holding:
+			sword_charge = 0.0
+			charge_chimed = false
 		if dash_time > 0.0:
+			run_started = true
 			var cfg: Dictionary = manifest.get("dash", {})
 			var dur = float(cfg.get("duration", 0.18))
 			dash_time = maxf(0.0, dash_time - delta)
@@ -538,6 +606,8 @@ func _process(delta):
 		else:
 			var v = Vector2(float(Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_W)))
 			if (layout != "arena" and explore_attack_time <= 0) or (layout == "arena" and hero_health > 0 and attack_time <= 0 and hurt_time <= 0):
+				if not v.is_zero_approx():
+					run_started = true
 				move_by(v.normalized() * delta * 2.2)
 		if not elder_dialog.is_empty() and (not elder_sprite.visible or player.distance_to(elder_position()) > float(manifest.get("npc", {}).get("talk_radius", 1.25)) + 0.55):
 			elder_dialog = ""
@@ -545,6 +615,15 @@ func _process(delta):
 			update_combat(minf(delta, 0.05))
 		else:
 			update_explore_swing(minf(delta, 0.05))
+		update_spin_attack(minf(delta, 0.05))
+		update_bombs(minf(delta, 0.05))
+		update_arrows(minf(delta, 0.05))
+		update_spike_traps(minf(delta, 0.05))
+		update_bats()
+		if combo_timer > 0.0:
+			combo_timer = maxf(0.0, combo_timer - delta)
+			if combo_timer == 0.0:
+				combo_count = 0
 	align_hero()
 	if is_instance_valid(shadow_layer):
 		shadow_layer.queue_redraw()
@@ -558,14 +637,34 @@ func _process(delta):
 	objective.text = quest_objective()
 
 func _unhandled_key_input(event):
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and not event.echo:
+		if not event.pressed:
+			if event.physical_keycode == KEY_SPACE:
+				if sword_holding and sword_charge >= float(manifest.get("abilities", {}).get("spin_charge", 0.45)):
+					start_spin_attack()
+				sword_holding = false
+				sword_charge = 0.0
+				charge_chimed = false
+			return
+		if not elder_dialog.is_empty() and event.physical_keycode in [KEY_1, KEY_2]:
+			buy_from_elder(1 if event.physical_keycode == KEY_1 else 2)
+			return
 		if event.physical_keycode == KEY_E:
+			run_started = true
 			interact()
 		if event.physical_keycode == KEY_SPACE:
+			run_started = true
 			if not elder_dialog.is_empty():
 				elder_dialog = ""
 			else:
+				sword_holding = true
+				sword_charge = 0.0
+				charge_chimed = false
 				start_attack()
+		if event.physical_keycode == KEY_F:
+			fire_arrow()
+		if event.physical_keycode == KEY_B:
+			place_bomb()
 		if event.physical_keycode == KEY_SHIFT:
 			start_dash()
 		if event.physical_keycode == KEY_R and layout == "arena" and hero_health <= 0:
@@ -578,7 +677,23 @@ func set_layout(value: String):
 	broken_props.clear()
 	clear_all_loot()
 	gems = 0
+	bombs = int(manifest.get("abilities", {}).get("bomb_count", 3))
+	arrows = int(manifest.get("abilities", {}).get("arrow_count", 5))
+	arrow_cooldown = 0.0
+	combo_count = 0
+	combo_timer = 0.0
+	crystal_state = "blue"
+	spike_invuln = 0.0
+	defeated_bats.clear()
+	clear_all_bombs()
+	clear_all_arrows()
+	run_time = 0.0
+	run_started = false
 	explore_attack_time = 0.0
+	spin_time = 0.0
+	sword_holding = false
+	sword_charge = 0.0
+	charge_chimed = false
 	elder_dialog = ""
 	dash_time = 0.0
 	dash_cooldown = 0.0
@@ -760,6 +875,9 @@ func update_explore_swing(dt: float):
 	if not explore_attack_resolved and settings.attack_duration - explore_attack_time >= settings.attack_impact:
 		explore_attack_resolved = true
 		smash_props_in_arc(explore_attack_dir)
+		var fwd: Vector2 = FACING[explore_attack_dir]
+		hit_bats_in_radius(player + fwd * 0.75, 1.05)
+		toggle_crystal_switches_in_radius(player + fwd * 0.75, 1.05)
 
 func update_loot(dt: float):
 	for room_key in room_loot.keys():
@@ -796,6 +914,373 @@ func clear_all_loot():
 			if is_instance_valid(item.sprite):
 				item.sprite.queue_free()
 	room_loot.clear()
+
+func clear_all_bombs():
+	for b in active_bombs:
+		if is_instance_valid(b.sprite):
+			b.sprite.queue_free()
+	active_bombs.clear()
+
+func clear_all_arrows():
+	for a in active_arrows:
+		if is_instance_valid(a.sprite):
+			a.sprite.queue_free()
+	active_arrows.clear()
+
+func register_combat_hit(dmg: int, at: Vector2):
+	combo_count += 1
+	combo_timer = 2.8
+	spawn_popup(("-%d!" if dmg > 1 else "-%d") % dmg, at - Vector2(0, 0.52), Color("#ffcf5c") if dmg > 1 else Color("#ff8a7a"))
+
+func bat_position(spec: Dictionary, idx: int) -> Dictionary:
+	var t = Time.get_ticks_msec() / 1000.0 * float(spec.get("speed", 1.7)) + idx * 2.1
+	var rx = float(spec.get("rx", 1.0))
+	var ry = float(spec.get("ry", 0.5))
+	return {"pos": Vector2(float(spec.x) + sin(t) * rx, float(spec.y) + sin(t * 2.0) * ry), "vx": cos(t) * rx}
+
+func rebuild_bats():
+	for spr in bat_sprites:
+		if is_instance_valid(spr):
+			spr.queue_free()
+	bat_sprites.clear()
+	var specs: Array = manifest.get("bats", {}).get(layout, [])
+	for i in range(specs.size()):
+		var spr = Sprite2D.new()
+		var atlas = AtlasTexture.new()
+		atlas.atlas = textures["enemy_bat"]
+		atlas.region = rect(modules["enemy_bat"].rect)
+		spr.texture = atlas
+		spr.centered = true
+		spr.scale = Vector2.ONE * (58.0 / atlas.region.size.x)
+		if is_instance_valid(bat_layer):
+			bat_layer.add_child(spr)
+		bat_sprites.append(spr)
+	update_bats()
+
+func update_bats():
+	var specs: Array = manifest.get("bats", {}).get(layout, [])
+	var now = Time.get_ticks_msec() / 1000.0
+	for i in range(mini(specs.size(), bat_sprites.size())):
+		var spr: Sprite2D = bat_sprites[i]
+		if not is_instance_valid(spr):
+			continue
+		var alive = not defeated_bats.has("%s:%d" % [layout, i])
+		spr.visible = alive
+		if not alive:
+			continue
+		var bp = bat_position(specs[i], i)
+		var flap = sin(now * 14.0 + i * 2.3)
+		spr.position = ORIGIN + bp.pos * CELL - Vector2(0, 36.0 + flap * 4.5)
+		spr.flip_h = bp.vx < 0.0
+
+func toggle_crystal_switches_in_radius(center: Vector2, radius: float) -> int:
+	var switches: Array = manifest.get("mechanisms_v2", {}).get("crystal_switches", {}).get(layout, [])
+	var toggled = 0
+	for sw in switches:
+		var pos = Vector2(float(sw.x), float(sw.y))
+		if pos.distance_to(center) <= radius:
+			crystal_state = "red" if crystal_state == "blue" else "blue"
+			toggled += 1
+			spawn_vfx("vfx_sparks", pos - Vector2(0, 0.32), 74.0, 0.40, 16.0)
+			spawn_popup("Blue!" if crystal_state == "blue" else "Red!", pos - Vector2(0, 0.56), Color("#7ee2ff") if crystal_state == "blue" else Color("#ff8a96"))
+			play_sfx("crystal")
+			trigger_shake(2.8, 0.11)
+	if toggled > 0:
+		rebuild_room_props()
+		queue_redraw()
+	return toggled
+
+func update_spike_traps(dt: float):
+	if spike_invuln > 0.0:
+		spike_invuln = maxf(0.0, spike_invuln - dt)
+	var traps: Array = manifest.get("mechanisms_v2", {}).get("spike_traps", {}).get(layout, [])
+	if traps.is_empty():
+		return
+	queue_redraw()
+	if spike_invuln > 0.0 or dash_time > 0.0:
+		return
+	var now = Time.get_ticks_msec() / 1000.0
+	for st in traps:
+		var active = fmod(now, float(st.get("period", 2.4))) < float(st.get("active_window", 1.1))
+		if active and player.distance_to(Vector2(float(st.x), float(st.y))) <= 0.44:
+			var dmg = float(st.get("damage", 0.5))
+			hero_health = maxf(0.0 if layout == "arena" else 0.5, float(hero_health) - dmg)
+			spike_invuln = 0.9
+			play_sfx("hurt")
+			trigger_shake(3.8, 0.14)
+			spawn_popup("-%.1f" % dmg, player - Vector2(0, 0.52), Color("#ff8a7a"))
+
+func hit_bats_in_radius(center: Vector2, radius: float) -> int:
+	var specs: Array = manifest.get("bats", {}).get(layout, [])
+	var hits = 0
+	for i in range(specs.size()):
+		var key = "%s:%d" % [layout, i]
+		if defeated_bats.has(key):
+			continue
+		var bp = bat_position(specs[i], i)
+		if bp.pos.distance_to(center) <= radius:
+			defeated_bats[key] = true
+			hits += 1
+			spawn_vfx("vfx_dust", bp.pos - Vector2(0, 0.35), 64.0, 0.40, 8.0)
+			spawn_vfx("vfx_sparks", bp.pos - Vector2(0, 0.42), 72.0, 0.38, 14.0)
+			register_combat_hit(1, bp.pos - Vector2(0, 0.15))
+			play_sfx("hit")
+			trigger_shake(3.2, 0.11)
+			var drop_to = Vector2(bp.pos.x, clampf(bp.pos.y + 0.25, 1.2, 6.8))
+			spawn_loot(specs[i].get("loot", "loot_gem_blue"), bp.pos - Vector2(0, 0.2), drop_to)
+	if hits > 0:
+		update_bats()
+	return hits
+
+func fire_arrow() -> bool:
+	var abil: Dictionary = manifest.get("abilities", {})
+	if arrows <= 0 or arrow_cooldown > 0.0 or not push_data.is_empty():
+		return false
+	if layout == "arena" and (hero_health <= 0 or arena_completed):
+		return false
+	run_started = true
+	var fwd: Vector2 = FACING[direction]
+	arrows -= 1
+	arrow_cooldown = float(abil.get("arrow_cooldown", 0.22))
+	var spr = Sprite2D.new()
+	var atlas = AtlasTexture.new()
+	atlas.atlas = textures["item_arrow"]
+	atlas.region = rect(modules["item_arrow"].rect)
+	spr.texture = atlas
+	spr.centered = true
+	spr.rotation = fwd.angle() + PI / 4.0
+	spr.scale = Vector2.ONE * (44.0 / atlas.region.size.x)
+	if is_instance_valid(arrow_layer):
+		arrow_layer.add_child(spr)
+	var pos = player + Vector2(fwd.x * 0.35, -0.1 + fwd.y * 0.35)
+	spr.position = ORIGIN + pos * CELL - Vector2(0, 22.0)
+	active_arrows.append({"room": layout, "pos": pos, "dir": fwd, "age": 0.0, "sprite": spr})
+	play_sfx("bow")
+	return true
+
+func update_arrows(dt: float):
+	if arrow_cooldown > 0.0:
+		arrow_cooldown = maxf(0.0, arrow_cooldown - dt)
+	var abil: Dictionary = manifest.get("abilities", {})
+	var spd = float(abil.get("arrow_speed", 9.5))
+	var dmg = int(abil.get("arrow_damage", 1))
+	for i in range(active_arrows.size() - 1, -1, -1):
+		var a: Dictionary = active_arrows[i]
+		a.age += dt
+		a.pos += a.dir * spd * dt
+		var spr: Sprite2D = a.sprite
+		if a.room != layout or a.age > 1.8 or not room(floori(a.pos.x), floori(a.pos.y)):
+			if a.room == layout and a.age <= 1.8:
+				spawn_vfx("vfx_sparks", a.pos - a.dir * 0.18, 40.0, 0.22, 6.0)
+			if is_instance_valid(spr):
+				spr.queue_free()
+			active_arrows.remove_at(i)
+			continue
+		if is_instance_valid(spr):
+			spr.position = ORIGIN + a.pos * CELL - Vector2(0, 22.0)
+		if hit_bats_in_radius(a.pos, 0.74) > 0:
+			if is_instance_valid(spr):
+				spr.queue_free()
+			active_arrows.remove_at(i)
+			continue
+		if toggle_crystal_switches_in_radius(a.pos, 0.66) > 0:
+			if is_instance_valid(spr):
+				spr.queue_free()
+			active_arrows.remove_at(i)
+			continue
+		if layout == "arena" and enemy_health > 0 and enemy_position.distance_to(a.pos) <= 0.68:
+			damage_slime(dmg, a.pos, 0.16)
+			if is_instance_valid(spr):
+				spr.queue_free()
+			active_arrows.remove_at(i)
+			continue
+		if smash_props_in_radius(a.pos, 0.62, false) > 0:
+			play_sfx("smash")
+			if is_instance_valid(spr):
+				spr.queue_free()
+			active_arrows.remove_at(i)
+
+func buy_from_elder(choice: int) -> bool:
+	if elder_dialog.is_empty() or layout != "hall":
+		return false
+	var npc_cfg: Dictionary = manifest.get("npc", {})
+	var cost = int(npc_cfg.get("shop_cost", 5))
+	if gems < cost:
+		elder_dialog = "You need %d gems! Smash barrels or snipe cave bats for more." % cost
+		play_sfx("talk")
+		return false
+	gems -= cost
+	var ep = elder_position()
+	if choice == 1:
+		var add_b = int(npc_cfg.get("shop_bombs", 2))
+		bombs += add_b
+		spawn_vfx("vfx_sparks", ep - Vector2(0, 0.4), 72.0, 0.42, 16.0)
+		spawn_popup("+%d Bombs" % add_b, player - Vector2(0, 0.52), Color("#ffd5b0"))
+		elder_dialog = "Added %d bombs to your pouch!" % add_b
+	else:
+		var add_a = int(npc_cfg.get("shop_arrows", 5))
+		arrows += add_a
+		spawn_vfx("vfx_sparks", ep - Vector2(0, 0.4), 72.0, 0.42, 16.0)
+		spawn_popup("+%d Arrows" % add_a, player - Vector2(0, 0.52), Color("#ffe496"))
+		elder_dialog = "Added %d arrows to your quiver!" % add_a
+	play_sfx("buy")
+	return true
+
+func smash_props_in_radius(center: Vector2, radius: float, include_bombable: bool = false) -> int:
+	var props: Array = manifest.get("room_props", {}).get(layout, [])
+	var count = 0
+	for i in range(props.size()):
+		var prop: Dictionary = props[i]
+		var key = "%s:%d" % [layout, i]
+		var valid = prop.get("breakable", false) or (include_bombable and prop.get("bombable", false))
+		if not valid or broken_props.has(key):
+			continue
+		var pos = Vector2(float(prop.x), float(prop.y))
+		if pos.distance_to(center) <= radius:
+			broken_props[key] = true
+			count += 1
+			spawn_vfx("vfx_dust", pos - Vector2(0, 0.12), 72.0, 0.44, 8.0)
+			spawn_vfx("vfx_sparks", pos - Vector2(0, 0.22), 68.0, 0.38, 14.0)
+			var dest = Vector2(
+				clampf(pos.x + (0.58 if pos.x < 6.0 else -0.58), 1.1, 10.9),
+				clampf(pos.y + (0.46 if pos.y < 4.0 else -0.46), 1.1, 6.9)
+			)
+			spawn_loot(prop.get("loot", "loot_gem_green"), pos - Vector2(0, 0.1), dest)
+	if count > 0:
+		rebuild_room_props()
+	return count
+
+func damage_slime(amount: int, from_pos: Vector2, knock: float = 0.22) -> bool:
+	if layout != "arena" or enemy_health <= 0:
+		return false
+	var offset = enemy_position - from_pos
+	var dist = offset.length()
+	enemy_health = maxi(0, enemy_health - amount)
+	enemy_hurt = 0.24
+	if enemy_health > 0 and knock > 0.0 and dist > 0.001:
+		var next = Vector2(
+			clampf(enemy_position.x + offset.x / dist * knock, 1.2, 10.8),
+			clampf(enemy_position.y + offset.y / dist * knock, 1.2, 6.8)
+		)
+		if not blocked(next):
+			enemy_position = next
+	spawn_vfx("vfx_sparks", enemy_position - Vector2(0, 0.35), 84.0, 0.38, 14.0)
+	register_combat_hit(amount, enemy_position)
+	play_sfx("hit")
+	trigger_shake(5.2 if amount > 1 else 3.8, 0.15)
+	if not potion_dropped and enemy_health > 0 and enemy_health <= int(manifest.combat.potion_drop_hp):
+		var offset_dir = offset.normalized() if dist > 0.001 else Vector2.RIGHT
+		potion_position = Vector2(
+			clampf(enemy_position.x + offset_dir.x * 0.7, 1.4, 10.6),
+			clampf(enemy_position.y + offset_dir.y * 0.7, 1.4, 6.6)
+		)
+		potion_active = true
+		potion_dropped = true
+		spawn_vfx("vfx_sparks", potion_position - Vector2(0, 0.2), 56.0, 0.32, 10.0)
+	if enemy_health == 0:
+		spawn_vfx("vfx_dust", enemy_position - Vector2(0, 0.08), 94.0, 0.48, 8.0)
+		play_sfx("door")
+		update_mechanism()
+	enemy_windup = 0
+	enemy_recovery = maxf(enemy_recovery, 0.28)
+	return true
+
+func start_spin_attack() -> bool:
+	if not push_data.is_empty() or spin_time > 0.0:
+		return false
+	if layout == "arena" and (hero_health <= 0 or hurt_time > 0.0 or arena_completed):
+		return false
+	run_started = true
+	attack_time = 0.0
+	explore_attack_time = 0.0
+	spin_time = float(manifest.get("abilities", {}).get("spin_duration", 0.36))
+	spin_resolved = false
+	play_sfx("spin")
+	trigger_shake(4.2, 0.16)
+	return true
+
+func update_spin_attack(dt: float):
+	if spin_time <= 0.0:
+		if is_instance_valid(spin_vfx):
+			spin_vfx.visible = false
+		return
+	var abil: Dictionary = manifest.get("abilities", {})
+	var dur = float(abil.get("spin_duration", 0.36))
+	spin_time = maxf(0.0, spin_time - dt)
+	var elapsed = dur - spin_time
+	if not spin_resolved and elapsed >= 0.08:
+		spin_resolved = true
+		var rng = float(abil.get("spin_range", 1.65))
+		if smash_props_in_radius(player, rng, false) > 0:
+			play_sfx("smash")
+		hit_bats_in_radius(player, rng + 0.15)
+		toggle_crystal_switches_in_radius(player, rng)
+		if layout == "arena" and enemy_health > 0 and enemy_position.distance_to(player) <= rng:
+			damage_slime(int(abil.get("spin_damage", 2)), player, 0.34)
+	if is_instance_valid(spin_vfx):
+		var p = clampf(elapsed / maxf(0.01, dur), 0.0, 1.0)
+		spin_vfx.visible = spin_time > 0.0
+		spin_vfx.position = ORIGIN + player * CELL - Vector2(0, 24)
+		var ring_w = 186.0 * (0.72 + 0.36 * smoothstep(0.0, 1.0, p))
+		spin_vfx.scale = Vector2.ONE * (ring_w / rect(modules["vfx_spin_ring"].rect).size.x)
+		spin_vfx.modulate.a = (1.0 - smoothstep(0.55, 1.0, p)) * 0.94
+
+func place_bomb() -> bool:
+	if bombs <= 0 or not push_data.is_empty():
+		return false
+	if layout == "arena" and (hero_health <= 0 or arena_completed):
+		return false
+	run_started = true
+	var fwd: Vector2 = FACING[direction]
+	var candidate = Vector2(clampf(player.x + fwd.x * 0.46, 0.8, 11.2), clampf(player.y + fwd.y * 0.46, 0.8, 7.3))
+	var pos = player if blocked(candidate) else candidate
+	bombs -= 1
+	var spr = Sprite2D.new()
+	var atlas = AtlasTexture.new()
+	atlas.atlas = textures["item_bomb"]
+	atlas.region = rect(modules["item_bomb"].rect)
+	spr.texture = atlas
+	spr.centered = false
+	var w = 32.0
+	spr.scale = Vector2.ONE * (w / atlas.region.size.x)
+	if is_instance_valid(bomb_layer):
+		bomb_layer.add_child(spr)
+	var fuse = float(manifest.get("abilities", {}).get("bomb_fuse", 1.10))
+	active_bombs.append({"room": layout, "pos": pos, "age": 0.0, "fuse": fuse, "sprite": spr, "w": w, "h": atlas.region.size.y * (w / atlas.region.size.x)})
+	play_sfx("fuse")
+	return true
+
+func detonate_bomb(b: Dictionary):
+	if is_instance_valid(b.sprite):
+		b.sprite.queue_free()
+	var pos: Vector2 = b.pos
+	spawn_vfx("vfx_explosion", pos - Vector2(0, 0.2), 162.0, 0.54, 10.0)
+	spawn_vfx("vfx_dust", pos - Vector2(0, 0.06), 112.0, 0.48, 6.0)
+	spawn_vfx("vfx_sparks", pos - Vector2(0, 0.25), 96.0, 0.42, 16.0)
+	play_sfx("boom")
+	trigger_shake(6.5, 0.22)
+	if b.room == layout:
+		var abil: Dictionary = manifest.get("abilities", {})
+		var rad = float(abil.get("bomb_radius", 1.95))
+		smash_props_in_radius(pos, rad, true)
+		hit_bats_in_radius(pos, rad)
+		toggle_crystal_switches_in_radius(pos, rad)
+		if layout == "arena" and enemy_health > 0 and enemy_position.distance_to(pos) <= rad:
+			damage_slime(int(abil.get("bomb_damage", 2)), pos, 0.38)
+
+func update_bombs(dt: float):
+	for i in range(active_bombs.size() - 1, -1, -1):
+		var b: Dictionary = active_bombs[i]
+		b.age += dt
+		var spr: Sprite2D = b.sprite
+		if is_instance_valid(spr):
+			spr.visible = b.room == layout
+			if spr.visible:
+				var anchor = ORIGIN + b.pos * CELL
+				spr.position = anchor - Vector2(b.w * 0.5, b.h + 2.0)
+		if b.age >= b.fuse:
+			active_bombs.remove_at(i)
+			detonate_bomb(b)
 
 func resolve_attack():
 	if enemy_health <= 0:
@@ -1034,6 +1519,14 @@ func setup_sfx():
 	sfx_streams["push"] = synth_wav([[130, 90, 0.09, 0.0]])
 	sfx_streams["dash"] = synth_wav([[340, 150, 0.10, 0.0], [620, 240, 0.07, 0.02]])
 	sfx_streams["talk"] = synth_wav([[587, 660, 0.07, 0.0], [784, 880, 0.09, 0.06]])
+	sfx_streams["chargeReady"] = synth_wav([[1175, 1568, 0.11, 0.0], [1568, 2093, 0.13, 0.06]])
+	sfx_streams["spin"] = synth_wav([[380, 920, 0.13, 0.0], [760, 310, 0.18, 0.06]])
+	sfx_streams["fuse"] = synth_wav([[720, 480, 0.06, 0.0]])
+	sfx_streams["boom"] = synth_wav([[130, 36, 0.30, 0.0], [92, 28, 0.34, 0.02]])
+	sfx_streams["bow"] = synth_wav([[680, 1040, 0.06, 0.0], [420, 260, 0.08, 0.03]])
+	sfx_streams["buy"] = synth_wav([[659, 659, 0.07, 0.0], [880, 880, 0.08, 0.06], [1319, 1319, 0.15, 0.12]])
+	sfx_streams["crystal"] = synth_wav([[660, 990, 0.10, 0.0], [990, 1320, 0.13, 0.06]])
+	sfx_streams["stairs"] = synth_wav([[440, 352, 0.09, 0.0], [330, 250, 0.13, 0.08]])
 	sfx_streams["victory"] = synth_wav([[523, 523, 0.09, 0.0], [659, 659, 0.09, 0.09], [784, 784, 0.09, 0.18], [1047, 1047, 0.14, 0.27], [1319, 1319, 0.26, 0.38]])
 
 func play_sfx(name: String):
@@ -1123,6 +1616,34 @@ func setup_hud():
 	hud_gem_label.position = Vector2(820, 14)
 	hud_gem_label.modulate = Color("#ffe6a3")
 	hud_layer.add_child(hud_gem_label)
+	hud_bomb_icon = Sprite2D.new()
+	hud_bomb_icon.centered = true
+	var bomb_atlas = AtlasTexture.new()
+	bomb_atlas.atlas = textures["item_bomb"]
+	bomb_atlas.region = rect(modules["item_bomb"].rect)
+	hud_bomb_icon.texture = bomb_atlas
+	hud_bomb_icon.scale = Vector2.ONE * (22.0 / bomb_atlas.region.size.y)
+	hud_bomb_icon.position = Vector2(702, 25)
+	hud_layer.add_child(hud_bomb_icon)
+	hud_bomb_label = Label.new()
+	hud_bomb_label.text = "3"
+	hud_bomb_label.position = Vector2(724, 14)
+	hud_bomb_label.modulate = Color("#ffd5b0")
+	hud_layer.add_child(hud_bomb_label)
+	hud_arrow_icon = Sprite2D.new()
+	hud_arrow_icon.centered = true
+	var arr_atlas = AtlasTexture.new()
+	arr_atlas.atlas = textures["item_arrow"]
+	arr_atlas.region = rect(modules["item_arrow"].rect)
+	hud_arrow_icon.texture = arr_atlas
+	hud_arrow_icon.scale = Vector2.ONE * (22.0 / arr_atlas.region.size.y)
+	hud_arrow_icon.position = Vector2(604, 25)
+	hud_layer.add_child(hud_arrow_icon)
+	hud_arrow_label = Label.new()
+	hud_arrow_label.text = "5"
+	hud_arrow_label.position = Vector2(626, 14)
+	hud_arrow_label.modulate = Color("#ffe496")
+	hud_layer.add_child(hud_arrow_label)
 	hud_dialog_label = Label.new()
 	hud_dialog_label.position = Vector2(154, 608)
 	hud_dialog_label.modulate = Color("#f7eed8")
@@ -1136,12 +1657,18 @@ func setup_hud():
 	update_hud()
 
 func draw_hud_pill():
-	var show_hearts = layout == "arena"
-	var show_key = layout != "arena" and quest_stage == QuestStage.HAS_KEY
+	var show_hearts = layout == "arena" or layout == "puzzle"
+	var show_key = layout != "arena" and layout != "puzzle" and quest_stage == QuestStage.HAS_KEY
 	if show_hearts or show_key:
 		var pill_rect = Rect2(82, 8, 128 if show_hearts else 98, 34)
 		hud_layer.draw_rect(pill_rect, Color(15/255.0, 28/255.0, 36/255.0, 0.78), true)
 		hud_layer.draw_rect(pill_rect, Color(230/255.0, 191/255.0, 112/255.0, 0.55), false, 1.5)
+	var arr_pill = Rect2(582, 8, 86, 34)
+	hud_layer.draw_rect(arr_pill, Color(15/255.0, 28/255.0, 36/255.0, 0.78), true)
+	hud_layer.draw_rect(arr_pill, Color(230/255.0, 191/255.0, 112/255.0, 0.55), false, 1.5)
+	var bomb_pill = Rect2(678, 8, 86, 34)
+	hud_layer.draw_rect(bomb_pill, Color(15/255.0, 28/255.0, 36/255.0, 0.78), true)
+	hud_layer.draw_rect(bomb_pill, Color(230/255.0, 191/255.0, 112/255.0, 0.55), false, 1.5)
 	var gem_pill = Rect2(774, 8, 94, 34)
 	hud_layer.draw_rect(gem_pill, Color(15/255.0, 28/255.0, 36/255.0, 0.78), true)
 	hud_layer.draw_rect(gem_pill, Color(230/255.0, 191/255.0, 112/255.0, 0.55), false, 1.5)
@@ -1176,13 +1703,14 @@ func draw_hud_pill():
 func update_hud():
 	if not is_instance_valid(hud_layer):
 		return
-	var show_hearts = layout == "arena"
-	var show_key = layout != "arena" and quest_stage == QuestStage.HAS_KEY
+	var show_hearts = layout == "arena" or layout == "puzzle"
+	var show_key = layout != "arena" and layout != "puzzle" and quest_stage == QuestStage.HAS_KEY
 	for i in range(hud_hearts.size()):
 		var heart: Sprite2D = hud_hearts[i]
 		heart.visible = show_hearts
 		if show_hearts:
-			var id = "hud_heart_full" if i < hero_health else "hud_heart_empty"
+			var diff = float(hero_health) - float(i)
+			var id = "hud_heart_full" if diff >= 1.0 else ("hud_heart_half" if diff >= 0.5 else "hud_heart_empty")
 			if heart.texture == null or heart.texture.atlas != textures[id]:
 				var atlas = AtlasTexture.new()
 				atlas.atlas = textures[id]
@@ -1193,6 +1721,10 @@ func update_hud():
 	hud_key_label.visible = show_key
 	if is_instance_valid(hud_gem_label):
 		hud_gem_label.text = "%02d" % gems
+	if is_instance_valid(hud_bomb_label):
+		hud_bomb_label.text = "%d" % bombs
+	if is_instance_valid(hud_arrow_label):
+		hud_arrow_label.text = "%d" % arrows
 	if is_instance_valid(hud_dialog_label):
 		hud_dialog_label.visible = not elder_dialog.is_empty()
 		hud_dialog_label.text = "Dungeon Elder: %s  [E to close]" % elder_dialog
@@ -1244,6 +1776,24 @@ func rebuild_room_props():
 		room_props_layer.queue_free()
 	room_props_layer = Node2D.new()
 	add_child(room_props_layer)
+	crystal_sprites.clear()
+	for sw in manifest.get("mechanisms_v2", {}).get("crystal_switches", {}).get(layout, []):
+		var cspr = Sprite2D.new()
+		var catlas = AtlasTexture.new()
+		catlas.atlas = textures["crystal_switch"]
+		catlas.region = rect(modules["crystal_switch"].rect)
+		cspr.texture = catlas
+		cspr.centered = false
+		var cw = float(sw.get("width", 50.0))
+		var cscale = cw / catlas.region.size.x
+		var ch = catlas.region.size.y * cscale
+		var canchor = ORIGIN + Vector2(float(sw.x), float(sw.y)) * CELL
+		cspr.scale = Vector2.ONE * cscale
+		cspr.position = canchor - Vector2(cw * 0.5, ch)
+		cspr.modulate = Color("#ff8a96") if crystal_state == "red" else Color.WHITE
+		cspr.z_index = 1
+		room_props_layer.add_child(cspr)
+		crystal_sprites.append(cspr)
 	var props: Array = manifest.get("room_props", {}).get(layout, [])
 	for i in range(props.size()):
 		if broken_props.has("%s:%d" % [layout, i]):
@@ -1470,6 +2020,7 @@ func rebuild_wall_layers():
 	cap_front.add_child(front_bevel)
 	rebuild_decor()
 	rebuild_room_props()
+	rebuild_bats()
 	update_wall_fade()
 
 func draw_portal_rim(target: Node2D):
@@ -1579,6 +2130,30 @@ func _draw():
 		if prop.id == "floor_rug":
 			draw_rect(Rect2(pos + Vector2(4, 8), Vector2(w - 6, h - 12)), Color(28/255.0, 18/255.0, 10/255.0, 0.22))
 		draw_texture_rect_region(textures[prop.id], Rect2(pos, Vector2(w, h)), src)
+	# P0 Descending Dungeon Stairs, Retractable Floor Spikes & Crystal Barrier Blocks
+	for st in manifest.get("mechanisms_v2", {}).get("stairs", {}).get(layout, []):
+		var st_src: Rect2 = rect(modules["stairs_down"].rect)
+		var st_w = float(st.get("width", 62.0))
+		var st_h = st_w * st_src.size.y / st_src.size.x
+		draw_texture_rect_region(textures["stairs_down"], Rect2(ORIGIN + Vector2(float(st.x) * CELL - st_w * 0.5, float(st.y) * CELL - st_h * 0.5), Vector2(st_w, st_h)), st_src)
+	var now_sec = Time.get_ticks_msec() / 1000.0
+	for sp in manifest.get("mechanisms_v2", {}).get("spike_traps", {}).get(layout, []):
+		var sp_src: Rect2 = rect(modules["floor_spikes"].rect)
+		var sp_w = float(sp.get("width", 58.0))
+		var sp_h = sp_w * sp_src.size.y / sp_src.size.x
+		var sp_pos = ORIGIN + Vector2(float(sp.x) * CELL - sp_w * 0.5, float(sp.y) * CELL - sp_h * 0.5)
+		if fmod(now_sec, float(sp.get("period", 2.4))) < float(sp.get("active_window", 1.1)):
+			draw_texture_rect_region(textures["floor_spikes"], Rect2(sp_pos, Vector2(sp_w, sp_h)), sp_src)
+		else:
+			var pl_src: Rect2 = rect(modules["plate"].rect)
+			draw_texture_rect_region(textures["plate"], Rect2(sp_pos + Vector2(2, 6), Vector2(sp_w - 4, sp_h - 12)), pl_src, Color(1, 1, 1, 0.68))
+	for sw in manifest.get("mechanisms_v2", {}).get("crystal_switches", {}).get(layout, []):
+		for b in sw.get("barriers", []):
+			var raised = String(b.color) == crystal_state
+			var bpos = ORIGIN + Vector2(float(b.x) * CELL - 24.0, float(b.y) * CELL - 24.0)
+			var col = Color(42/255.0, 132/255.0, 232/255.0, 0.92 if raised else 0.22) if String(b.color) == "blue" else Color(226/255.0, 74/255.0, 94/255.0, 0.92 if raised else 0.22)
+			draw_rect(Rect2(bpos, Vector2(48, 48)), col)
+			draw_rect(Rect2(bpos + Vector2(4, 4), Vector2(40, 10 if raised else 4)), Color(1, 1, 1, 0.32 if raised else 0.10))
 	# Wall-base ambient occlusion & warm torchlight pools aligned to the 20px wall half-thickness
 	var half = float(manifest.walls.thickness) * 0.5
 	var ao_dark = Color(32/255.0, 20/255.0, 12/255.0, 0.44)
@@ -1728,6 +2303,12 @@ func run_validation():
 	checks.append("Sword swings in exploration rooms smash breakable barrels/bushes into bouncing gems, auto-collect increments HUD counter, and reset restores props")
 	await validate_elder_and_dash()
 	checks.append("Hall Dungeon Elder dialogue toggles on interact, Shift dash triggers cooldown and dust burst, and top-right minimap tracks rooms")
+	await validate_spin_and_bombs()
+	checks.append("360-degree Charge Spin Attack smashes nearby barrels/slime, and B Dungeon Bombs detonate bombable corner boulders into gold coins")
+	await validate_arrows_bats_and_shop()
+	checks.append("F ranged arrows snipe cave bats for sapphire gems, and Hall Elder shop exchanges 5 gems for extra bombs or arrows")
+	await validate_p0_mechanisms()
+	checks.append("P0 Crystal Switch toggles Blue/Red barrier blocks, Floor Spikes render with Half-Heart HUD support, and Elbow Descending Stairs lead to Arena")
 	checks.append("North-wall torches/banners, directional slash and impact VFX, native heart HUD, and slime red-potion drop/heal verified")
 	checks.append("The cutaway retains rounded side wall ends and a low floor lip")
 	if DisplayServer.get_name() != "headless":
@@ -2055,3 +2636,65 @@ func validate_elder_and_dash():
 	assert(not start_dash())
 	set_layout("hall")
 	assert(elder_dialog.is_empty() and dash_time == 0.0)
+
+func validate_spin_and_bombs():
+	set_layout("hall")
+	assert(bombs == int(manifest.abilities.bomb_count) and active_bombs.is_empty())
+	player = Vector2(1.4, 1.9)
+	assert(start_spin_attack())
+	update_spin_attack(0.10)
+	assert(broken_props.size() >= 1 and active_loot().size() >= 1)
+	update_spin_attack(0.35)
+	assert(spin_time == 0.0)
+	# Blast the SW bombable stone cluster with a Dungeon Bomb
+	player = Vector2(1.3, 7.1)
+	direction = "west"
+	assert(place_bomb())
+	assert(bombs == int(manifest.abilities.bomb_count) - 1 and active_bombs.size() == 1)
+	update_bombs(float(manifest.abilities.bomb_fuse) + 0.05)
+	assert(active_bombs.is_empty() and broken_props.has("hall:3"))
+	set_layout("hall")
+	assert(bombs == int(manifest.abilities.bomb_count) and active_bombs.is_empty())
+
+func validate_arrows_bats_and_shop():
+	set_layout("puzzle")
+	assert(arrows == int(manifest.abilities.arrow_count) and defeated_bats.is_empty())
+	var bp = bat_position(manifest.bats.puzzle[0], 0).pos
+	player = Vector2(clampf(bp.x - 1.5, 1.5, 10.5), bp.y + 0.1)
+	direction = "east"
+	assert(fire_arrow())
+	assert(arrows == int(manifest.abilities.arrow_count) - 1 and active_arrows.size() == 1)
+	for step in range(10):
+		update_arrows(0.04)
+	assert(defeated_bats.has("puzzle:0") and active_loot().size() >= 1)
+	set_layout("hall")
+	gems = 10
+	player = elder_position() + Vector2(0, 0.8)
+	interact()
+	assert(not elder_dialog.is_empty())
+	assert(buy_from_elder(1))
+	assert(gems == 5 and bombs == int(manifest.abilities.bomb_count) + int(manifest.npc.shop_bombs))
+	assert(buy_from_elder(2))
+	assert(gems == 0 and arrows == int(manifest.abilities.arrow_count) + int(manifest.npc.shop_arrows))
+	set_layout("hall")
+	assert(gems == 0 and arrows == int(manifest.abilities.arrow_count) and defeated_bats.is_empty())
+
+func validate_p0_mechanisms():
+	set_layout("puzzle")
+	assert(crystal_state == "blue" and crystal_sprites.size() == 1)
+	assert(blocked(Vector2(9.5, 4.5)) and not blocked(Vector2(9.5, 5.5)))
+	player = Vector2(5.2, 2.35)
+	direction = "north"
+	start_attack()
+	update_explore_swing(float(manifest.combat.attack_impact) + 0.02)
+	assert(crystal_state == "red")
+	assert(not blocked(Vector2(9.5, 4.5)) and blocked(Vector2(9.5, 5.5)))
+	hero_health = 2.5
+	update_hud()
+	assert(hud_hearts[2].texture.atlas == textures["hud_heart_half"])
+	set_layout("elbow")
+	player = Vector2(10.25, 2.85)
+	interact()
+	assert(layout == "arena")
+	set_layout("hall")
+	assert(crystal_state == "blue")

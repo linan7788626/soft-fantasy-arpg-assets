@@ -193,12 +193,18 @@ try {
   await walkUntil('ArrowUp', () => KIT_TEST.state.gems >= 1);
   assert((await state()).gems >= 1, 'collecting gem dropped from smashed barrel should increment gem counter');
 
-  // Talk to the Hall Dungeon Elder NPC & test Shift dash quick-step
+  // Talk to the Hall Dungeon Elder NPC, test Elder Shop (buy +2 bombs with 5 gems) & Shift dash
   await place(3.65, 2.35);
   await page.locator('#direction').selectOption('north');
   await page.keyboard.press('e');
   await page.waitForFunction(() => KIT_TEST.state.elderOpen);
   await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/hall-elder-dialog.png'});
+  const gemsBeforeShop = (await state()).gems;
+  const bombsBeforeShop = (await state()).bombs;
+  if (gemsBeforeShop >= 5) {
+    await page.keyboard.press('1');
+    await page.waitForFunction(([g0, b0]) => KIT_TEST.state.gems === g0 - 5 && KIT_TEST.state.bombs === b0 + 2, [gemsBeforeShop, bombsBeforeShop]);
+  }
   await page.keyboard.press('e');
   await page.waitForFunction(() => !KIT_TEST.state.elderOpen);
   const beforeDashX = (await state()).player.x;
@@ -206,7 +212,56 @@ try {
   await page.keyboard.press('Shift');
   await page.waitForFunction(x0 => KIT_TEST.state.player.x > x0 + 0.5, beforeDashX);
 
+  // Hold Space for 360-degree Charge Spin Attack & B to bomb the SW secret stone cluster
+  await place(5.2, 4.5);
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => KIT_TEST.state.chargeRatio >= 1);
+  await page.keyboard.up('Space');
+  await page.waitForFunction(() => KIT_TEST.state.spinning);
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/hall-spin-attack.png'});
+  await page.waitForFunction(() => !KIT_TEST.state.spinning);
+
+  await place(1.6, 7.0);
+  await page.locator('#direction').selectOption('west');
+  const bombsBefore = (await state()).bombs;
+  const brokenBeforeBomb = (await state()).brokenCount;
+  await page.keyboard.press('b');
+  assert.equal((await state()).bombs, bombsBefore - 1, 'pressing B should place a bomb');
+  assert.equal((await state()).activeBombCount, 1);
+  await page.waitForFunction(prev => KIT_TEST.state.activeBombCount === 0 && KIT_TEST.state.brokenCount > prev, brokenBeforeBomb);
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/hall-bomb-blast.png'});
+
+  // Test F ranged bow & arrow sniping the Cave Bat + Crystal Switch toggle + Half-Heart Spike Trap in Puzzle
+  await page.locator('#layout').selectOption('puzzle');
+  assert.equal((await state()).batCount, 1, 'puzzle room should spawn a cave bat');
+  assert.equal((await state()).crystalState, 'blue', 'crystal switch starts blue');
+  await page.evaluate(() => {
+    const bp = batPosition(KIT.bats.puzzle[0], 0);
+    KIT_TEST.setPlayer(Math.max(1.5, bp.x - 1.6), bp.y + 0.1);
+  });
+  await page.locator('#direction').selectOption('east');
+  await page.keyboard.press('f');
+  await page.waitForFunction(() => KIT_TEST.state.arrows === 4);
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/puzzle-arrow-bat.png'});
+  await page.waitForFunction(() => KIT_TEST.state.batCount === 0 && KIT_TEST.state.lootCount >= 1);
+
+  // Strike the Crystal Switch in Puzzle to toggle Blue -> Red & inspect Floor Spikes + Half-Heart HUD
+  await place(5.2, 2.35);
+  await page.locator('#direction').selectOption('north');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => KIT_TEST.state.crystalState === 'red');
+  await page.evaluate(() => { battle.heroHp = 2.5; });
+  await page.waitForTimeout(80);
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/puzzle-crystal-spikes.png'});
+
+  // Verify Descending Stairs in Elbow room
+  await page.locator('#layout').selectOption('elbow');
+  assert.equal((await state()).stairsCount, 1, 'elbow room should render descending stairs');
+  await page.locator('#stage').screenshot({path: 'Prototypes/DungeonWalk/Validation/elbow-stairs.png'});
+
   await page.locator('#restart').click();
+  assert.equal((await state()).bombs, 3, 'restart should restore bombs');
+  assert.equal((await state()).arrows, 5, 'restart should restore arrows');
   assert.equal((await state()).gems, 0, 'restart should reset gem counter');
   assert.equal((await state()).brokenCount, 0, 'restart should restore breakable barrels and bushes');
   await page.locator('#door').click();

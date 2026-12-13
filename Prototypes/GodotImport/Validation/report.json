@@ -2,7 +2,7 @@
 	"checks": [
 		"Tall 168px closed enclosure; carved doorway, continuous cap and shared masonry",
 		"Former detached jamb cells are free floor; the continuous north wall still blocks exits",
-		"44 native module textures, plus 44 calibrated AtlasTexture movement frames",
+		"53 native module textures, plus 44 calibrated AtlasTexture movement frames",
 		"Four-direction approach/contact/effort/release; repeat push rejection; continued south pushing without tile trapping",
 		"Auto-approach cannot carry the character outside the south wall",
 		"Pressure plate press/release and gate transitions",
@@ -15,6 +15,9 @@
 		"Four attack and hurt directions use independent atlas frames and anchored feet; locked hit sectors reject the opposite side and targets beyond reach",
 		"Sword swings in exploration rooms smash breakable barrels/bushes into bouncing gems, auto-collect increments HUD counter, and reset restores props",
 		"Hall Dungeon Elder dialogue toggles on interact, Shift dash triggers cooldown and dust burst, and top-right minimap tracks rooms",
+		"360-degree Charge Spin Attack smashes nearby barrels/slime, and B Dungeon Bombs detonate bombable corner boulders into gold coins",
+		"F ranged arrows snipe cave bats for sapphire gems, and Hall Elder shop exchanges 5 gems for extra bombs or arrows",
+		"P0 Crystal Switch toggles Blue/Red barrier blocks, Floor Spikes render with Half-Heart HUD support, and Elbow Descending Stairs lead to Arena",
 		"North-wall torches/banners, directional slash and impact VFX, native heart HUD, and slime red-potion drop/heal verified",
 		"The cutaway retains rounded side wall ends and a low floor lip"
 	],

@@ -39,6 +39,15 @@ rows.extend([
  ('loot_gem_blue','Loot_Gem_Blue.png'),
  ('loot_coin','Loot_Coin_Gold.png'),
  ('npc_elder','NPC_Elder.png'),
+ ('item_bomb','Item_Bomb.png'),
+ ('vfx_explosion','VFX_Explosion.png'),
+ ('vfx_spin_ring','VFX_Spin_Ring.png'),
+ ('item_arrow','Item_Arrow.png'),
+ ('enemy_bat','Enemy_Bat.png'),
+ ('stairs_down','Stairs_Dungeon_Down.png'),
+ ('crystal_switch','Crystal_Switch_Blue.png'),
+ ('floor_spikes','Floor_Spikes_Out.png'),
+ ('hud_heart_half','HUD_Heart_Half.png'),
  *((f'combat_{d}',f'Hero_Combat_{d.title()}.png') for d in ('south','west','north')),
  *((f'{kind}_{i}',f'Combat_{kind.title()}_{i}.png')
    for kind,count in [('attack',3),('hurt',2),('slime',3)] for i in range(1,count+1)),
@@ -85,10 +94,20 @@ for i,d in enumerate(directions):
 m={'version':'0.2.0-direction-trial','style_code':'NL-ARPG-SOFT-766DF2B7','pixel_postprocessing':'none','assets':assets,'walk':walks['east'],'walks':walks,'mechanisms':{'plate':{'released':'plate','pressed':'plate_pressed','trigger':'crate settled on plate; release after crate leaves','transition_ms':120}},'assembly':'Floor repeat; independent perimeter segments; connector pillars at corners. Render rectangles do not rewrite source PNGs.','limits':['Floor is a repeating prototype texture, not a mathematically edge-identical autotile set.','Sidewall mirror is a preview assembly transform; lighting is not recomputed.','Four-direction walking is a small-batch trial; idle reuses a still walk frame, not a separate breathing cycle.','Unity Editor import is not validated; Godot validation is reported separately.'],'validation':{'browser_report':'../../../Prototypes/DungeonWalk/Validation/report.json','engine_report':'../../../Prototypes/GodotImport/Validation/report.json'}}
 m['validation']['visual_report']='Acceptance_2026-11-05_integrated.md'
 m['walls']=make_walls(Image.open(KIT/'Sprites/Wall_Cap_Diorama_v6.jpg').size,Image.open(KIT/'Sprites/Wall_Face_Diorama_v6.jpg').size)
-m['version']='0.12.0-elder-minimap-dash-victory'
+m['version']='0.15.0-phaser-atlas-mechanisms'
 m['quest']={'key_pos':[9.5,1.8],'chest_pos':[9.5,2.5],'pickup_radius':0.55,'open_radius':1.1}
-m['npc']={'elder_pos':[3.65,1.55],'talk_radius':1.25}
+m['npc']={'elder_pos':[3.65,1.55],'talk_radius':1.25,'shop_cost':5,'shop_bombs':2,'shop_arrows':5}
 m['dash']={'speed_mult':3.2,'duration':0.18,'cooldown':0.55}
+m['abilities']={'spin_charge':0.45,'spin_duration':0.36,'spin_range':1.65,'spin_damage':2,'bomb_count':3,'bomb_fuse':1.10,'bomb_radius':1.95,'bomb_damage':2,'arrow_count':5,'arrow_speed':9.5,'arrow_cooldown':0.22,'arrow_damage':1}
+m['mechanisms_v2']={
+ 'crystal_switches':{'puzzle':[{'x':5.2,'y':1.55,'width':50,'barriers':[{'x':9.5,'y':4.5,'color':'blue'},{'x':9.5,'y':5.5,'color':'red'}]}]},
+ 'spike_traps':{'puzzle':[{'x':6.5,'y':5.5,'width':58,'period':2.4,'active_window':1.1,'damage':0.5}]},
+ 'stairs':{'elbow':[{'x':10.25,'y':2.85,'width':62,'target':'arena','label':'地牢密梯 → 竞技场'}]},
+}
+m['bats']={
+ 'elbow':[{'x':7.8,'y':2.2,'rx':1.2,'ry':0.55,'speed':1.7,'loot':'loot_gem_blue'}],
+ 'puzzle':[{'x':10.0,'y':2.5,'rx':0.8,'ry':0.65,'speed':1.9,'loot':'loot_gem_blue'}],
+}
 north_decor=[
  {'id':'wall_banner','cell_x':2.0,'wall_y':-62,'width':58},
  {'id':'wall_torch','cell_x':4.4,'wall_y':-62,'width':32,'glow':True},
@@ -132,24 +151,24 @@ m['room_props']={
   {'id':'prop_barrel','x':0.85,'y':1.12,'width':40,'breakable':True,'loot':'loot_gem_blue'},
   {'id':'prop_barrel','x':1.46,'y':1.02,'width':34,'breakable':True,'loot':'loot_gem_green'},
   {'id':'prop_lantern','x':11.18,'y':1.15,'width':44,'glow':True,'flip':True},
-  {'id':'prop_rock','x':0.92,'y':7.55,'width':46},
+  {'id':'prop_rock','x':0.92,'y':7.55,'width':46,'bombable':True,'loot':'loot_coin'},
   {'id':'prop_bush','x':1.48,'y':7.65,'width':38,'breakable':True,'loot':'loot_gem_green'},
   {'id':'prop_barrel','x':11.15,'y':7.55,'width':40,'breakable':True,'loot':'loot_coin'},
  ],
  'elbow':[
   {'id':'prop_bush','x':0.95,'y':1.05,'width':46,'breakable':True,'loot':'loot_gem_green'},
-  {'id':'prop_rock','x':1.55,'y':1.02,'width':38},
+  {'id':'prop_rock','x':1.55,'y':1.02,'width':38,'bombable':True,'loot':'loot_coin'},
   {'id':'prop_lantern','x':11.15,'y':1.12,'width':44,'glow':True,'flip':True},
   {'id':'prop_bush','x':11.15,'y':3.65,'width':44,'breakable':True,'loot':'loot_gem_blue'},
   {'id':'prop_lantern','x':0.88,'y':7.45,'width':42,'glow':True},
   {'id':'prop_bush','x':1.52,'y':7.62,'width':38,'breakable':True,'loot':'loot_gem_green'},
-  {'id':'prop_rock','x':5.15,'y':7.58,'width':44},
+  {'id':'prop_rock','x':5.15,'y':7.58,'width':44,'bombable':True,'loot':'loot_coin'},
  ],
  'puzzle':[
   {'id':'prop_barrel','x':0.88,'y':1.10,'width':40,'breakable':True,'loot':'loot_gem_blue'},
   {'id':'prop_lantern','x':11.18,'y':1.15,'width':44,'glow':True,'flip':True},
   {'id':'prop_barrel','x':0.88,'y':7.52,'width':38,'breakable':True,'loot':'loot_coin'},
-  {'id':'prop_rock','x':11.10,'y':7.55,'width':46},
+  {'id':'prop_rock','x':11.10,'y':7.55,'width':46,'bombable':True,'loot':'loot_coin'},
   {'id':'prop_bush','x':10.50,'y':7.65,'width':36,'breakable':True,'loot':'loot_gem_green'},
  ],
  'arena':[

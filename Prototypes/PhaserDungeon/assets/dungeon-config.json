@@ -1,0 +1,771 @@
+{
+  "version": "0.15.0-phaser-atlas-mechanisms",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "cell": 64,
+  "textures": {
+    "atlas": "dungeon-atlas.json",
+    "tiles": {
+      "floor": "floor.jpg",
+      "wall_cap": "wall_cap.jpg",
+      "wall_face": "wall_face.jpg"
+    }
+  },
+  "stats": {
+    "total_frames": 106,
+    "atlas_pages": [
+      {
+        "image": "dungeon-atlas-0.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "frames": 106
+      }
+    ],
+    "raw_kit_bytes": 63901919,
+    "packed_bytes": 4550547,
+    "savings_percent": 92.9
+  },
+  "anims": [
+    {
+      "key": "hero-walk-south",
+      "frames": [
+        "hero_walk_south_0",
+        "hero_walk_south_1",
+        "hero_walk_south_2",
+        "hero_walk_south_3",
+        "hero_walk_south_4",
+        "hero_walk_south_5"
+      ],
+      "frameRate": 9,
+      "repeat": -1
+    },
+    {
+      "key": "hero-push-south",
+      "frames": [
+        "hero_push_south_0",
+        "hero_push_south_1",
+        "hero_push_south_2",
+        "hero_push_south_3"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "hero-idle-south",
+      "frames": [
+        "hero_idle_south_0"
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "hero-attack-south",
+      "frames": [
+        "hero_attack_south_0",
+        "hero_attack_south_1",
+        "hero_attack_south_2"
+      ],
+      "frameRate": 12,
+      "repeat": 0
+    },
+    {
+      "key": "hero-hurt-south",
+      "frames": [
+        "hero_hurt_south_0",
+        "hero_hurt_south_1"
+      ],
+      "frameRate": 8,
+      "repeat": 0
+    },
+    {
+      "key": "hero-walk-north",
+      "frames": [
+        "hero_walk_north_0",
+        "hero_walk_north_1",
+        "hero_walk_north_2",
+        "hero_walk_north_3",
+        "hero_walk_north_4",
+        "hero_walk_north_5"
+      ],
+      "frameRate": 9,
+      "repeat": -1
+    },
+    {
+      "key": "hero-push-north",
+      "frames": [
+        "hero_push_north_0",
+        "hero_push_north_1",
+        "hero_push_north_2",
+        "hero_push_north_3"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "hero-idle-north",
+      "frames": [
+        "hero_idle_north_0"
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "hero-attack-north",
+      "frames": [
+        "hero_attack_north_0",
+        "hero_attack_north_1",
+        "hero_attack_north_2"
+      ],
+      "frameRate": 12,
+      "repeat": 0
+    },
+    {
+      "key": "hero-hurt-north",
+      "frames": [
+        "hero_hurt_north_0",
+        "hero_hurt_north_1"
+      ],
+      "frameRate": 8,
+      "repeat": 0
+    },
+    {
+      "key": "hero-walk-east",
+      "frames": [
+        "hero_walk_east_0",
+        "hero_walk_east_1",
+        "hero_walk_east_2",
+        "hero_walk_east_3",
+        "hero_walk_east_4",
+        "hero_walk_east_5"
+      ],
+      "frameRate": 9,
+      "repeat": -1
+    },
+    {
+      "key": "hero-push-east",
+      "frames": [
+        "hero_push_east_0",
+        "hero_push_east_1",
+        "hero_push_east_2",
+        "hero_push_east_3"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "hero-idle-east",
+      "frames": [
+        "hero_idle_east_0"
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "hero-attack-east",
+      "frames": [
+        "hero_attack_east_0",
+        "hero_attack_east_1",
+        "hero_attack_east_2"
+      ],
+      "frameRate": 12,
+      "repeat": 0
+    },
+    {
+      "key": "hero-hurt-east",
+      "frames": [
+        "hero_hurt_east_0",
+        "hero_hurt_east_1"
+      ],
+      "frameRate": 8,
+      "repeat": 0
+    },
+    {
+      "key": "hero-walk-west",
+      "frames": [
+        "hero_walk_west_0",
+        "hero_walk_west_1",
+        "hero_walk_west_2",
+        "hero_walk_west_3",
+        "hero_walk_west_4",
+        "hero_walk_west_5"
+      ],
+      "frameRate": 9,
+      "repeat": -1
+    },
+    {
+      "key": "hero-push-west",
+      "frames": [
+        "hero_push_west_0",
+        "hero_push_west_1",
+        "hero_push_west_2",
+        "hero_push_west_3"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "hero-idle-west",
+      "frames": [
+        "hero_idle_west_0"
+      ],
+      "frameRate": 1,
+      "repeat": 0
+    },
+    {
+      "key": "hero-attack-west",
+      "frames": [
+        "hero_attack_west_0",
+        "hero_attack_west_1",
+        "hero_attack_west_2"
+      ],
+      "frameRate": 12,
+      "repeat": 0
+    },
+    {
+      "key": "hero-hurt-west",
+      "frames": [
+        "hero_hurt_west_0",
+        "hero_hurt_west_1"
+      ],
+      "frameRate": 8,
+      "repeat": 0
+    },
+    {
+      "key": "slime-idle",
+      "frames": [
+        "slime_1",
+        "slime_2",
+        "slime_3",
+        "slime_2"
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    }
+  ],
+  "palette": {
+    "hall": {
+      "floor": "#fad69e",
+      "wall_face": "#ffebd2",
+      "wall_cap": "#a8d4e6",
+      "door_closed": "#c0ecff"
+    },
+    "elbow": {
+      "floor": "#c6f6ca",
+      "wall_face": "#f5e8c8",
+      "wall_cap": "#9edfd6",
+      "door_closed": "#b4ecff"
+    },
+    "puzzle": {
+      "floor": "#fad69e",
+      "wall_face": "#ffebd2",
+      "wall_cap": "#a8d4e6",
+      "door_closed": "#c0ecff"
+    },
+    "arena": {
+      "floor": "#e6cfd4",
+      "wall_face": "#f2c8c4",
+      "wall_cap": "#a8bce6",
+      "door_closed": "#c0ecff"
+    }
+  },
+  "decor": {
+    "hall": [
+      {
+        "id": "wall_banner",
+        "cell_x": 2,
+        "wall_y": -62,
+        "width": 58
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 4.4,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 8.9,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_banner",
+        "cell_x": 10.6,
+        "wall_y": -62,
+        "width": 58
+      }
+    ],
+    "elbow": [
+      {
+        "id": "wall_banner",
+        "cell_x": 2,
+        "wall_y": -62,
+        "width": 58
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 4.4,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 8.9,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_banner",
+        "cell_x": 10.6,
+        "wall_y": -62,
+        "width": 58
+      }
+    ],
+    "puzzle": [
+      {
+        "id": "wall_banner",
+        "cell_x": 2,
+        "wall_y": -62,
+        "width": 58
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 4.4,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 9.3,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_banner",
+        "cell_x": 10.8,
+        "wall_y": -62,
+        "width": 58
+      }
+    ],
+    "arena": [
+      {
+        "id": "wall_banner",
+        "cell_x": 2,
+        "wall_y": -62,
+        "width": 58
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 4.4,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_torch",
+        "cell_x": 8.9,
+        "wall_y": -62,
+        "width": 32,
+        "glow": true
+      },
+      {
+        "id": "wall_banner",
+        "cell_x": 10.6,
+        "wall_y": -62,
+        "width": 58
+      }
+    ]
+  },
+  "floor_props": {
+    "hall": [
+      {
+        "id": "floor_grate",
+        "x": 1.5,
+        "y": 4.5,
+        "width": 62
+      },
+      {
+        "id": "floor_grate",
+        "x": 10.5,
+        "y": 4.5,
+        "width": 62
+      },
+      {
+        "id": "floor_rug",
+        "x": 6.5,
+        "y": 1.95,
+        "width": 108
+      }
+    ],
+    "elbow": [
+      {
+        "id": "floor_grate",
+        "x": 3.5,
+        "y": 1.5,
+        "width": 62
+      },
+      {
+        "id": "floor_grate",
+        "x": 2.5,
+        "y": 6.5,
+        "width": 62
+      }
+    ],
+    "puzzle": [
+      {
+        "id": "floor_grate",
+        "x": 3.5,
+        "y": 1.5,
+        "width": 62
+      },
+      {
+        "id": "floor_grate",
+        "x": 10.5,
+        "y": 5.5,
+        "width": 62
+      }
+    ],
+    "arena": [
+      {
+        "id": "floor_grate",
+        "x": 2.5,
+        "y": 2.5,
+        "width": 62
+      },
+      {
+        "id": "floor_grate",
+        "x": 10.5,
+        "y": 2.5,
+        "width": 62
+      },
+      {
+        "id": "floor_rug",
+        "x": 6.5,
+        "y": 4,
+        "width": 138
+      }
+    ]
+  },
+  "room_props": {
+    "hall": [
+      {
+        "id": "prop_barrel",
+        "x": 0.85,
+        "y": 1.12,
+        "width": 40,
+        "breakable": true,
+        "loot": "loot_gem_blue"
+      },
+      {
+        "id": "prop_barrel",
+        "x": 1.46,
+        "y": 1.02,
+        "width": 34,
+        "breakable": true,
+        "loot": "loot_gem_green"
+      },
+      {
+        "id": "prop_lantern",
+        "x": 11.18,
+        "y": 1.15,
+        "width": 44,
+        "glow": true,
+        "flip": true
+      },
+      {
+        "id": "prop_rock",
+        "x": 0.92,
+        "y": 7.55,
+        "width": 46,
+        "bombable": true,
+        "loot": "loot_coin"
+      },
+      {
+        "id": "prop_bush",
+        "x": 1.48,
+        "y": 7.65,
+        "width": 38,
+        "breakable": true,
+        "loot": "loot_gem_green"
+      },
+      {
+        "id": "prop_barrel",
+        "x": 11.15,
+        "y": 7.55,
+        "width": 40,
+        "breakable": true,
+        "loot": "loot_coin"
+      }
+    ],
+    "elbow": [
+      {
+        "id": "prop_bush",
+        "x": 0.95,
+        "y": 1.05,
+        "width": 46,
+        "breakable": true,
+        "loot": "loot_gem_green"
+      },
+      {
+        "id": "prop_rock",
+        "x": 1.55,
+        "y": 1.02,
+        "width": 38,
+        "bombable": true,
+        "loot": "loot_coin"
+      },
+      {
+        "id": "prop_lantern",
+        "x": 11.15,
+        "y": 1.12,
+        "width": 44,
+        "glow": true,
+        "flip": true
+      },
+      {
+        "id": "prop_bush",
+        "x": 11.15,
+        "y": 3.65,
+        "width": 44,
+        "breakable": true,
+        "loot": "loot_gem_blue"
+      },
+      {
+        "id": "prop_lantern",
+        "x": 0.88,
+        "y": 7.45,
+        "width": 42,
+        "glow": true
+      },
+      {
+        "id": "prop_bush",
+        "x": 1.52,
+        "y": 7.62,
+        "width": 38,
+        "breakable": true,
+        "loot": "loot_gem_green"
+      },
+      {
+        "id": "prop_rock",
+        "x": 5.15,
+        "y": 7.58,
+        "width": 44,
+        "bombable": true,
+        "loot": "loot_coin"
+      }
+    ],
+    "puzzle": [
+      {
+        "id": "prop_barrel",
+        "x": 0.88,
+        "y": 1.1,
+        "width": 40,
+        "breakable": true,
+        "loot": "loot_gem_blue"
+      },
+      {
+        "id": "prop_lantern",
+        "x": 11.18,
+        "y": 1.15,
+        "width": 44,
+        "glow": true,
+        "flip": true
+      },
+      {
+        "id": "prop_barrel",
+        "x": 0.88,
+        "y": 7.52,
+        "width": 38,
+        "breakable": true,
+        "loot": "loot_coin"
+      },
+      {
+        "id": "prop_rock",
+        "x": 11.1,
+        "y": 7.55,
+        "width": 46,
+        "bombable": true,
+        "loot": "loot_coin"
+      },
+      {
+        "id": "prop_bush",
+        "x": 10.5,
+        "y": 7.65,
+        "width": 36,
+        "breakable": true,
+        "loot": "loot_gem_green"
+      }
+    ],
+    "arena": [
+      {
+        "id": "prop_banner_red",
+        "x": 0.98,
+        "y": 1.22,
+        "width": 54
+      },
+      {
+        "id": "prop_banner_red",
+        "x": 11.02,
+        "y": 1.22,
+        "width": 54,
+        "flip": true
+      },
+      {
+        "id": "prop_lantern",
+        "x": 0.88,
+        "y": 7.48,
+        "width": 44,
+        "glow": true
+      },
+      {
+        "id": "prop_lantern",
+        "x": 11.12,
+        "y": 7.48,
+        "width": 44,
+        "glow": true,
+        "flip": true
+      }
+    ]
+  },
+  "loot_values": {
+    "loot_gem_green": 1,
+    "loot_gem_blue": 5,
+    "loot_coin": 10
+  },
+  "quest": {
+    "key_pos": [
+      9.5,
+      1.8
+    ],
+    "chest_pos": [
+      9.5,
+      2.5
+    ],
+    "pickup_radius": 0.55,
+    "open_radius": 1.1
+  },
+  "npc": {
+    "elder_pos": [
+      3.65,
+      1.55
+    ],
+    "talk_radius": 1.25,
+    "shop_cost": 5,
+    "shop_bombs": 2,
+    "shop_arrows": 5
+  },
+  "dash": {
+    "speed_mult": 3.2,
+    "duration": 0.18,
+    "cooldown": 0.55
+  },
+  "abilities": {
+    "spin_charge": 0.45,
+    "spin_duration": 0.36,
+    "spin_range": 1.65,
+    "spin_damage": 2,
+    "bomb_count": 3,
+    "bomb_fuse": 1.1,
+    "bomb_radius": 1.95,
+    "bomb_damage": 2,
+    "arrow_count": 5,
+    "arrow_speed": 9.5,
+    "arrow_cooldown": 0.22,
+    "arrow_damage": 1
+  },
+  "bats": {
+    "elbow": [
+      {
+        "x": 7.8,
+        "y": 2.2,
+        "rx": 1.2,
+        "ry": 0.55,
+        "speed": 1.7,
+        "loot": "loot_gem_blue"
+      }
+    ],
+    "puzzle": [
+      {
+        "x": 10,
+        "y": 2.5,
+        "rx": 0.8,
+        "ry": 0.65,
+        "speed": 1.9,
+        "loot": "loot_gem_blue"
+      }
+    ]
+  },
+  "mechanisms_v2": {
+    "crystal_switches": {
+      "puzzle": [
+        {
+          "x": 5.2,
+          "y": 1.55,
+          "width": 50,
+          "barriers": [
+            {
+              "x": 9.5,
+              "y": 4.5,
+              "color": "blue"
+            },
+            {
+              "x": 9.5,
+              "y": 5.5,
+              "color": "red"
+            }
+          ]
+        }
+      ]
+    },
+    "spike_traps": {
+      "puzzle": [
+        {
+          "x": 6.5,
+          "y": 5.5,
+          "width": 58,
+          "period": 2.4,
+          "active_window": 1.1,
+          "damage": 0.5
+        }
+      ]
+    },
+    "stairs": {
+      "elbow": [
+        {
+          "x": 10.25,
+          "y": 2.85,
+          "width": 62,
+          "target": "arena",
+          "label": "地牢密梯 → 竞技场"
+        }
+      ]
+    }
+  },
+  "combat": {
+    "hall_portal": [
+      9.5,
+      5.7
+    ],
+    "arena_portal": [
+      2.5,
+      6.4
+    ],
+    "portal_radius": 1.1,
+    "enemy_spawn": [
+      7.5,
+      3.5
+    ],
+    "hero_hp": 3,
+    "enemy_hp": 3,
+    "enemy_speed": 1.15,
+    "enemy_range": 0.95,
+    "attack_range": 1.45
+  }
+}

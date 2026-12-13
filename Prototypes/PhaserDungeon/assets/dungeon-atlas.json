@@ -1,0 +1,2672 @@
+{
+  "textures": [
+    {
+      "image": "dungeon-atlas-0.png",
+      "format": "RGBA8888",
+      "size": {
+        "w": 2048,
+        "h": 2048
+      },
+      "scale": 1,
+      "frames": [
+        {
+          "filename": "floor_grate",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 224,
+            "h": 224
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 224,
+            "h": 224
+          },
+          "frame": {
+            "x": 4,
+            "y": 4,
+            "w": 224,
+            "h": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "floor_spikes",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 224,
+            "h": 224
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 224,
+            "h": 224
+          },
+          "frame": {
+            "x": 232,
+            "y": 4,
+            "w": 224,
+            "h": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "stairs_down",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 224,
+            "h": 224
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 224,
+            "h": 224
+          },
+          "frame": {
+            "x": 460,
+            "y": 4,
+            "w": 224,
+            "h": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "arena_portal",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 203,
+            "h": 224
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 203,
+            "h": 224
+          },
+          "frame": {
+            "x": 688,
+            "y": 4,
+            "w": 203,
+            "h": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "floor_rug",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 143,
+            "h": 224
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 143,
+            "h": 224
+          },
+          "frame": {
+            "x": 895,
+            "y": 4,
+            "w": 143,
+            "h": 224
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "vfx_slash",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 192,
+            "h": 189
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 189
+          },
+          "frame": {
+            "x": 1042,
+            "y": 4,
+            "w": 192,
+            "h": 189
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "vfx_sparks",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 192,
+            "h": 186
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 186
+          },
+          "frame": {
+            "x": 1238,
+            "y": 4,
+            "w": 192,
+            "h": 186
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "vfx_explosion",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 192,
+            "h": 183
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 183
+          },
+          "frame": {
+            "x": 1434,
+            "y": 4,
+            "w": 192,
+            "h": 183
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "npc_elder",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 172,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 172,
+            "h": 176
+          },
+          "frame": {
+            "x": 1630,
+            "y": 4,
+            "w": 172,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "hero_hurt_east_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 168,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 168,
+            "h": 176
+          },
+          "frame": {
+            "x": 1806,
+            "y": 4,
+            "w": 168,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.49,
+            "y": 0.99
+          }
+        },
+        {
+          "filename": "hero_push_east_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 162,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 162,
+            "h": 176
+          },
+          "frame": {
+            "x": 4,
+            "y": 232,
+            "w": 162,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5435,
+            "y": 0.9918
+          }
+        },
+        {
+          "filename": "hero_push_west_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 159,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 159,
+            "h": 176
+          },
+          "frame": {
+            "x": 170,
+            "y": 232,
+            "w": 159,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4086,
+            "y": 0.992
+          }
+        },
+        {
+          "filename": "hero_hurt_north_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 154,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 154,
+            "h": 176
+          },
+          "frame": {
+            "x": 333,
+            "y": 232,
+            "w": 154,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4676,
+            "y": 0.9877
+          }
+        },
+        {
+          "filename": "hero_hurt_west_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 153,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 153,
+            "h": 176
+          },
+          "frame": {
+            "x": 491,
+            "y": 232,
+            "w": 153,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4832,
+            "y": 0.9867
+          }
+        },
+        {
+          "filename": "hero_push_east_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 150,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 150,
+            "h": 176
+          },
+          "frame": {
+            "x": 648,
+            "y": 232,
+            "w": 150,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5069,
+            "y": 0.9921
+          }
+        },
+        {
+          "filename": "hero_push_east_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 149,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 149,
+            "h": 176
+          },
+          "frame": {
+            "x": 802,
+            "y": 232,
+            "w": 149,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5243,
+            "y": 0.9921
+          }
+        },
+        {
+          "filename": "hero_attack_west_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 147,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 147,
+            "h": 176
+          },
+          "frame": {
+            "x": 955,
+            "y": 232,
+            "w": 147,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5042,
+            "y": 0.9882
+          }
+        },
+        {
+          "filename": "hero_push_east_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 140,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 140,
+            "h": 176
+          },
+          "frame": {
+            "x": 1106,
+            "y": 232,
+            "w": 140,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5225,
+            "y": 0.9925
+          }
+        },
+        {
+          "filename": "hero_hurt_south_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 139,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 139,
+            "h": 176
+          },
+          "frame": {
+            "x": 1250,
+            "y": 232,
+            "w": 139,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5892,
+            "y": 0.9888
+          }
+        },
+        {
+          "filename": "hero_push_west_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 138,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 138,
+            "h": 176
+          },
+          "frame": {
+            "x": 1393,
+            "y": 232,
+            "w": 138,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4545,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_push_west_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 137,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 137,
+            "h": 176
+          },
+          "frame": {
+            "x": 1535,
+            "y": 232,
+            "w": 137,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.442,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_hurt_west_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 136,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 136,
+            "h": 176
+          },
+          "frame": {
+            "x": 1676,
+            "y": 232,
+            "w": 136,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4675,
+            "y": 0.988
+          }
+        },
+        {
+          "filename": "hero_push_south_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 136,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 136,
+            "h": 176
+          },
+          "frame": {
+            "x": 1816,
+            "y": 232,
+            "w": 136,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5086,
+            "y": 0.9924
+          }
+        },
+        {
+          "filename": "hero_walk_east_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 130,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 130,
+            "h": 176
+          },
+          "frame": {
+            "x": 4,
+            "y": 412,
+            "w": 130,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5947,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_push_south_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 129,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 129,
+            "h": 176
+          },
+          "frame": {
+            "x": 138,
+            "y": 412,
+            "w": 129,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5137,
+            "y": 0.9927
+          }
+        },
+        {
+          "filename": "hero_hurt_north_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 127,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 127,
+            "h": 176
+          },
+          "frame": {
+            "x": 271,
+            "y": 412,
+            "w": 127,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4866,
+            "y": 0.9893
+          }
+        },
+        {
+          "filename": "hero_push_south_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 126,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 126,
+            "h": 176
+          },
+          "frame": {
+            "x": 402,
+            "y": 412,
+            "w": 126,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4936,
+            "y": 0.9927
+          }
+        },
+        {
+          "filename": "hero_push_north_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 124,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 124,
+            "h": 176
+          },
+          "frame": {
+            "x": 532,
+            "y": 412,
+            "w": 124,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4889,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_push_west_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 123,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 123,
+            "h": 176
+          },
+          "frame": {
+            "x": 660,
+            "y": 412,
+            "w": 123,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4672,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_walk_west_4",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 122,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 122,
+            "h": 176
+          },
+          "frame": {
+            "x": 787,
+            "y": 412,
+            "w": 122,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.3613,
+            "y": 0.9924
+          }
+        },
+        {
+          "filename": "hero_attack_west_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 121,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 121,
+            "h": 176
+          },
+          "frame": {
+            "x": 913,
+            "y": 412,
+            "w": 121,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4726,
+            "y": 0.9882
+          }
+        },
+        {
+          "filename": "hero_walk_west_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 120,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 120,
+            "h": 176
+          },
+          "frame": {
+            "x": 1038,
+            "y": 412,
+            "w": 120,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4122,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_attack_south_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 119,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 119,
+            "h": 176
+          },
+          "frame": {
+            "x": 1162,
+            "y": 412,
+            "w": 119,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5339,
+            "y": 0.9905
+          }
+        },
+        {
+          "filename": "hero_push_north_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 119,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 119,
+            "h": 176
+          },
+          "frame": {
+            "x": 1285,
+            "y": 412,
+            "w": 119,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5182,
+            "y": 0.9924
+          }
+        },
+        {
+          "filename": "hero_walk_east_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 119,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 119,
+            "h": 176
+          },
+          "frame": {
+            "x": 1408,
+            "y": 412,
+            "w": 119,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5729,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_walk_east_4",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 119,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 119,
+            "h": 176
+          },
+          "frame": {
+            "x": 1531,
+            "y": 412,
+            "w": 119,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5843,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_push_south_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 118,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 118,
+            "h": 176
+          },
+          "frame": {
+            "x": 1654,
+            "y": 412,
+            "w": 118,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.504,
+            "y": 0.9928
+          }
+        },
+        {
+          "filename": "hero_walk_east_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 118,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 118,
+            "h": 176
+          },
+          "frame": {
+            "x": 1776,
+            "y": 412,
+            "w": 118,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5905,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_walk_south_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 118,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 118,
+            "h": 176
+          },
+          "frame": {
+            "x": 1898,
+            "y": 412,
+            "w": 118,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5333,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_walk_south_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 118,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 118,
+            "h": 176
+          },
+          "frame": {
+            "x": 4,
+            "y": 592,
+            "w": 118,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5175,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_walk_south_4",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 118,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 118,
+            "h": 176
+          },
+          "frame": {
+            "x": 126,
+            "y": 592,
+            "w": 118,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5218,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_walk_west_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 118,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 118,
+            "h": 176
+          },
+          "frame": {
+            "x": 248,
+            "y": 592,
+            "w": 118,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.3453,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_hurt_south_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 117,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 117,
+            "h": 176
+          },
+          "frame": {
+            "x": 370,
+            "y": 592,
+            "w": 117,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.6126,
+            "y": 0.9901
+          }
+        },
+        {
+          "filename": "hero_walk_east_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 117,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 117,
+            "h": 176
+          },
+          "frame": {
+            "x": 491,
+            "y": 592,
+            "w": 117,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5884,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_walk_west_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 117,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 117,
+            "h": 176
+          },
+          "frame": {
+            "x": 612,
+            "y": 592,
+            "w": 117,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.3625,
+            "y": 0.9924
+          }
+        },
+        {
+          "filename": "hero_attack_south_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 116,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 116,
+            "h": 176
+          },
+          "frame": {
+            "x": 733,
+            "y": 592,
+            "w": 116,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.507,
+            "y": 0.9068
+          }
+        },
+        {
+          "filename": "hero_push_north_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 116,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 116,
+            "h": 176
+          },
+          "frame": {
+            "x": 853,
+            "y": 592,
+            "w": 116,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5256,
+            "y": 0.9925
+          }
+        },
+        {
+          "filename": "hero_walk_east_5",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 116,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 116,
+            "h": 176
+          },
+          "frame": {
+            "x": 973,
+            "y": 592,
+            "w": 116,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5921,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_walk_south_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 116,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 116,
+            "h": 176
+          },
+          "frame": {
+            "x": 1093,
+            "y": 592,
+            "w": 116,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5104,
+            "y": 0.9922
+          }
+        },
+        {
+          "filename": "hero_walk_south_5",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 116,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 116,
+            "h": 176
+          },
+          "frame": {
+            "x": 1213,
+            "y": 592,
+            "w": 116,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.518,
+            "y": 0.9921
+          }
+        },
+        {
+          "filename": "hero_attack_north_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 115,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 115,
+            "h": 176
+          },
+          "frame": {
+            "x": 1333,
+            "y": 592,
+            "w": 115,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4771,
+            "y": 0.99
+          }
+        },
+        {
+          "filename": "hero_attack_north_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 115,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 115,
+            "h": 176
+          },
+          "frame": {
+            "x": 1452,
+            "y": 592,
+            "w": 115,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.9899
+          }
+        },
+        {
+          "filename": "hero_walk_south_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 115,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 115,
+            "h": 176
+          },
+          "frame": {
+            "x": 1571,
+            "y": 592,
+            "w": 115,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5347,
+            "y": 0.9921
+          }
+        },
+        {
+          "filename": "hero_walk_west_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 115,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 115,
+            "h": 176
+          },
+          "frame": {
+            "x": 1690,
+            "y": 592,
+            "w": 115,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.3662,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_attack_south_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 113,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 113,
+            "h": 176
+          },
+          "frame": {
+            "x": 1809,
+            "y": 592,
+            "w": 113,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5313,
+            "y": 0.9905
+          }
+        },
+        {
+          "filename": "hero_walk_north_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 110,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 110,
+            "h": 176
+          },
+          "frame": {
+            "x": 1926,
+            "y": 592,
+            "w": 110,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5045,
+            "y": 0.9925
+          }
+        },
+        {
+          "filename": "hero_walk_west_5",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 110,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 110,
+            "h": 176
+          },
+          "frame": {
+            "x": 4,
+            "y": 772,
+            "w": 110,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4185,
+            "y": 0.9923
+          }
+        },
+        {
+          "filename": "hero_walk_north_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 109,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 109,
+            "h": 176
+          },
+          "frame": {
+            "x": 118,
+            "y": 772,
+            "w": 109,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4969,
+            "y": 0.9924
+          }
+        },
+        {
+          "filename": "hero_idle_south_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 107,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 107,
+            "h": 176
+          },
+          "frame": {
+            "x": 231,
+            "y": 772,
+            "w": 107,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5223,
+            "y": 0.9928
+          }
+        },
+        {
+          "filename": "hero_walk_north_4",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 107,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 107,
+            "h": 176
+          },
+          "frame": {
+            "x": 342,
+            "y": 772,
+            "w": 107,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4985,
+            "y": 0.9925
+          }
+        },
+        {
+          "filename": "hero_walk_north_5",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 107,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 107,
+            "h": 176
+          },
+          "frame": {
+            "x": 453,
+            "y": 772,
+            "w": 107,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4969,
+            "y": 0.9925
+          }
+        },
+        {
+          "filename": "hero_push_north_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 105,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 105,
+            "h": 176
+          },
+          "frame": {
+            "x": 564,
+            "y": 772,
+            "w": 105,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5256,
+            "y": 0.9928
+          }
+        },
+        {
+          "filename": "hero_walk_north_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 104,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 104,
+            "h": 176
+          },
+          "frame": {
+            "x": 673,
+            "y": 772,
+            "w": 104,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.511,
+            "y": 0.9926
+          }
+        },
+        {
+          "filename": "hero_idle_north_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 102,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 102,
+            "h": 176
+          },
+          "frame": {
+            "x": 781,
+            "y": 772,
+            "w": 102,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5078,
+            "y": 0.9928
+          }
+        },
+        {
+          "filename": "hero_walk_north_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 101,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 101,
+            "h": 176
+          },
+          "frame": {
+            "x": 887,
+            "y": 772,
+            "w": 101,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5375,
+            "y": 0.9926
+          }
+        },
+        {
+          "filename": "hero_attack_north_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 96,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 96,
+            "h": 176
+          },
+          "frame": {
+            "x": 992,
+            "y": 772,
+            "w": 96,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.484,
+            "y": 0.9913
+          }
+        },
+        {
+          "filename": "hero_idle_east_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 94,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 94,
+            "h": 176
+          },
+          "frame": {
+            "x": 1092,
+            "y": 772,
+            "w": 94,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.5268,
+            "y": 0.9928
+          }
+        },
+        {
+          "filename": "hero_idle_west_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 88,
+            "h": 176
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 88,
+            "h": 176
+          },
+          "frame": {
+            "x": 1190,
+            "y": 772,
+            "w": 88,
+            "h": 176
+          },
+          "anchor": {
+            "x": 0.4337,
+            "y": 0.9928
+          }
+        },
+        {
+          "filename": "hero_attack_east_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 173
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 173
+          },
+          "frame": {
+            "x": 1282,
+            "y": 772,
+            "w": 176,
+            "h": 173
+          },
+          "anchor": {
+            "x": 0.55,
+            "y": 0.99
+          }
+        },
+        {
+          "filename": "quest_key",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 152,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 152,
+            "h": 160
+          },
+          "frame": {
+            "x": 1462,
+            "y": 772,
+            "w": 152,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "crate",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 142,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 142,
+            "h": 160
+          },
+          "frame": {
+            "x": 1618,
+            "y": 772,
+            "w": 142,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "chest_open",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 137,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 137,
+            "h": 160
+          },
+          "frame": {
+            "x": 1764,
+            "y": 772,
+            "w": 137,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "prop_barrel",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 129,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 129,
+            "h": 160
+          },
+          "frame": {
+            "x": 1905,
+            "y": 772,
+            "w": 129,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "wall_banner",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 127,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 127,
+            "h": 160
+          },
+          "frame": {
+            "x": 4,
+            "y": 952,
+            "w": 127,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "crystal_switch",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 123,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 123,
+            "h": 160
+          },
+          "frame": {
+            "x": 135,
+            "y": 952,
+            "w": 123,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "door_closed",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 113,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 113,
+            "h": 160
+          },
+          "frame": {
+            "x": 262,
+            "y": 952,
+            "w": 113,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "pillar",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 110,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 110,
+            "h": 160
+          },
+          "frame": {
+            "x": 379,
+            "y": 952,
+            "w": 110,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "prop_banner_red",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 108,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 108,
+            "h": 160
+          },
+          "frame": {
+            "x": 493,
+            "y": 952,
+            "w": 108,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "sidewall",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 83,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 83,
+            "h": 160
+          },
+          "frame": {
+            "x": 605,
+            "y": 952,
+            "w": 83,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "prop_lantern",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 73,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 73,
+            "h": 160
+          },
+          "frame": {
+            "x": 692,
+            "y": 952,
+            "w": 73,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "wall_torch",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 65,
+            "h": 160
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 65,
+            "h": 160
+          },
+          "frame": {
+            "x": 769,
+            "y": 952,
+            "w": 65,
+            "h": 160
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "hero_attack_west_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 158
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 158
+          },
+          "frame": {
+            "x": 838,
+            "y": 952,
+            "w": 176,
+            "h": 158
+          },
+          "anchor": {
+            "x": 0.5748,
+            "y": 0.9881
+          }
+        },
+        {
+          "filename": "hero_hurt_east_0",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 154
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 154
+          },
+          "frame": {
+            "x": 1018,
+            "y": 952,
+            "w": 176,
+            "h": 154
+          },
+          "anchor": {
+            "x": 0.52,
+            "y": 0.99
+          }
+        },
+        {
+          "filename": "plate",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 160,
+            "h": 149
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 149
+          },
+          "frame": {
+            "x": 1198,
+            "y": 952,
+            "w": 160,
+            "h": 149
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "plate_pressed",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 160,
+            "h": 149
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 149
+          },
+          "frame": {
+            "x": 1362,
+            "y": 952,
+            "w": 160,
+            "h": 149
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "slime_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 142
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 142
+          },
+          "frame": {
+            "x": 1526,
+            "y": 952,
+            "w": 176,
+            "h": 142
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "hero_attack_east_2",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 139
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 139
+          },
+          "frame": {
+            "x": 1706,
+            "y": 952,
+            "w": 176,
+            "h": 139
+          },
+          "anchor": {
+            "x": 0.44,
+            "y": 0.99
+          }
+        },
+        {
+          "filename": "prop_rock",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 160,
+            "h": 135
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 135
+          },
+          "frame": {
+            "x": 4,
+            "y": 1116,
+            "w": 160,
+            "h": 135
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "chest_closed",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 160,
+            "h": 133
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 133
+          },
+          "frame": {
+            "x": 168,
+            "y": 1116,
+            "w": 160,
+            "h": 133
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "slime_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 132
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 132
+          },
+          "frame": {
+            "x": 332,
+            "y": 1116,
+            "w": 176,
+            "h": 132
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "item_arrow",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 125,
+            "h": 128
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 125,
+            "h": 128
+          },
+          "frame": {
+            "x": 512,
+            "y": 1116,
+            "w": 125,
+            "h": 128
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "item_bomb",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 98,
+            "h": 128
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 98,
+            "h": 128
+          },
+          "frame": {
+            "x": 641,
+            "y": 1116,
+            "w": 98,
+            "h": 128
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "item_potion",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 93,
+            "h": 128
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 93,
+            "h": 128
+          },
+          "frame": {
+            "x": 743,
+            "y": 1116,
+            "w": 93,
+            "h": 128
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "loot_coin",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 128,
+            "h": 125
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 125
+          },
+          "frame": {
+            "x": 840,
+            "y": 1116,
+            "w": 128,
+            "h": 125
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "hero_attack_east_1",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 121
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 121
+          },
+          "frame": {
+            "x": 972,
+            "y": 1116,
+            "w": 176,
+            "h": 121
+          },
+          "anchor": {
+            "x": 0.43,
+            "y": 0.99
+          }
+        },
+        {
+          "filename": "loot_gem_blue",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 128,
+            "h": 120
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 120
+          },
+          "frame": {
+            "x": 1152,
+            "y": 1116,
+            "w": 128,
+            "h": 120
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "loot_gem_green",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 128,
+            "h": 117
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 117
+          },
+          "frame": {
+            "x": 1284,
+            "y": 1116,
+            "w": 128,
+            "h": 117
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "hud_heart_empty",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 128,
+            "h": 110
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 110
+          },
+          "frame": {
+            "x": 1416,
+            "y": 1116,
+            "w": 128,
+            "h": 110
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "hud_heart_full",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 128,
+            "h": 110
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 110
+          },
+          "frame": {
+            "x": 1548,
+            "y": 1116,
+            "w": 128,
+            "h": 110
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "hud_heart_half",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 128,
+            "h": 110
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 110
+          },
+          "frame": {
+            "x": 1680,
+            "y": 1116,
+            "w": 128,
+            "h": 110
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "prop_bush",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 160,
+            "h": 105
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 105
+          },
+          "frame": {
+            "x": 1812,
+            "y": 1116,
+            "w": 160,
+            "h": 105
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "slime_3",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 104
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 104
+          },
+          "frame": {
+            "x": 4,
+            "y": 1255,
+            "w": 176,
+            "h": 104
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.92
+          }
+        },
+        {
+          "filename": "vfx_spin_ring",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 192,
+            "h": 93
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 93
+          },
+          "frame": {
+            "x": 184,
+            "y": 1255,
+            "w": 192,
+            "h": 93
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "wall",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 160,
+            "h": 89
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 89
+          },
+          "frame": {
+            "x": 380,
+            "y": 1255,
+            "w": 160,
+            "h": 89
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "vfx_dust",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 192,
+            "h": 87
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 87
+          },
+          "frame": {
+            "x": 544,
+            "y": 1255,
+            "w": 192,
+            "h": 87
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        },
+        {
+          "filename": "enemy_bat",
+          "rotated": false,
+          "trimmed": false,
+          "sourceSize": {
+            "w": 176,
+            "h": 82
+          },
+          "spriteSourceSize": {
+            "x": 0,
+            "y": 0,
+            "w": 176,
+            "h": 82
+          },
+          "frame": {
+            "x": 740,
+            "y": 1255,
+            "w": 176,
+            "h": 82
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "app": "NLI Soft Fantasy ARPG — Tools/build-phaser-pack.mjs",
+    "version": "0.15.0-phaser-atlas-mechanisms",
+    "format": "Phaser 3 MultiAtlas",
+    "source_kit_pixel_postprocessing": "none",
+    "derived_export_note": "Downscaled & shelf-packed for Phaser 3 WebGL runtime; source PNGs under Assets/NLI_Prototype_Kit/Sprites/ remain byte-identical."
+  }
+}
