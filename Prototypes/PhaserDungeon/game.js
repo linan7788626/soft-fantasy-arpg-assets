@@ -70,6 +70,7 @@ class BootScene extends Phaser.Scene {
     this.load.json('dungeon-config', 'assets/dungeon-config.json');
     this.load.multiatlas('dungeon', 'assets/dungeon-atlas.json', 'assets');
     this.load.image('tile-floor', 'assets/floor.jpg');
+    this.load.image('tile-grass', 'assets/grass.jpg');
     this.load.image('tile-wall-cap', 'assets/wall_cap.jpg');
     this.load.image('tile-wall-face', 'assets/wall_face.jpg');
   }
@@ -132,6 +133,21 @@ class DungeonScene extends Phaser.Scene {
   }
 
   drawDioramaShell() {
+    if (this.roomId === 'overworld') {
+      this.cameras.main.setBackgroundColor('#2e5932');
+      this.floorTile = this.add.tileSprite(0, 0, STAGE_W, STAGE_H, 'tile-grass')
+        .setOrigin(0, 0)
+        .setTileScale(0.35, 0.35)
+        .setDepth(0);
+      // Warm flagstone courtyard path linking Cottage -> Dungeon Entrance Stairs
+      this.add.tileSprite(OX + 2.2 * CELL, OY + 2.2 * CELL, 4.4 * CELL, 1.4 * CELL, 'tile-floor')
+        .setOrigin(0, 0)
+        .setTileScale(0.22, 0.22)
+        .setAlpha(0.88)
+        .setDepth(1);
+      this.torchGlows = [];
+      return;
+    }
     const pal = this.cfg.palette[this.roomId] || this.cfg.palette.hall;
     const isElbow = this.roomId === 'elbow';
 
@@ -301,6 +317,40 @@ class DungeonScene extends Phaser.Scene {
       const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'enemy_bat').setDepth(18);
       sp.setScale(44 / sp.width);
       this.bats.push({cfg: b, sprite: sp, alive: true, x: pos.x, y: pos.y});
+    }
+
+    // Overworld Village: Cottage, Fairytale Trees, Dungeon Entrance Stairs & Ancient Stone Golem Boss
+    this.golem = null;
+    if (this.roomId === 'overworld' && this.cfg.overworld) {
+      const ow = this.cfg.overworld;
+      for (const c of (ow.cottages || [])) {
+        const pos = this.cellToWorld(c.x, c.y);
+        this.add.ellipse(pos.x, pos.y - 6, c.width * 0.45, 22, 0x000000, 0.28).setDepth(5);
+        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'prop_cottage').setOriginFromFrame();
+        sp.setScale(c.width / sp.width).setDepth(10 + pos.y * 0.01);
+      }
+      for (const tr of (ow.trees || [])) {
+        const pos = this.cellToWorld(tr.x, tr.y);
+        this.add.ellipse(pos.x, pos.y - 4, tr.width * 0.36, 14, 0x000000, 0.26).setDepth(5);
+        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'prop_tree').setOriginFromFrame();
+        sp.setScale(tr.width / sp.width).setDepth(10 + pos.y * 0.01);
+      }
+      if (ow.dungeon_stairs) {
+        const st = ow.dungeon_stairs;
+        const pos = this.cellToWorld(st.x, st.y);
+        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'stairs_down').setDepth(5);
+        sp.setScale(st.width / sp.width);
+        this.stairs.push({cfg: st, sprite: sp, x: pos.x, y: pos.y});
+      }
+      if (ow.golem) {
+        const gcfg = ow.golem;
+        const pos = this.cellToWorld(gcfg.x, gcfg.y);
+        const shadow = this.add.ellipse(pos.x, pos.y - 6, 60, 20, 0x000000, 0.36).setDepth(8);
+        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'boss_golem').setOriginFromFrame();
+        sp.setScale(gcfg.width / sp.width).setDepth(10 + pos.y * 0.01);
+        this.tweens.add({targets: sp, scaleY: sp.scaleY * 0.95, duration: 520, yoyo: true, repeat: -1});
+        this.golem = {sprite: sp, shadow, cfg: gcfg, hp: gcfg.hp, maxHp: gcfg.hp, alive: true};
+      }
     }
 
     // Arena Slime Boss
@@ -503,6 +553,26 @@ class DungeonScene extends Phaser.Scene {
       } else {
         this.slime.sprite.setTint(0xff9aa2);
         this.time.delayedCall(120, () => this.slime && this.slime.alive && this.slime.sprite.clearTint());
+      }
+    }
+
+    // Ancient Stone Golem Boss (Overworld)
+    if (this.golem && this.golem.alive && Phaser.Math.Distance.Between(x, y, this.golem.sprite.x, this.golem.sprite.y - 36) <= radius + 34) {
+      this.golem.hp = Math.max(0, this.golem.hp - dmg);
+      this.spawnSparks(this.golem.sprite.x, this.golem.sprite.y - 44);
+      this.cameras.main.shake(150, 0.009);
+      if (this.golem.hp <= 0) {
+        this.golem.alive = false;
+        const gx = this.golem.sprite.x, gy = this.golem.sprite.y - 20;
+        this.golem.sprite.destroy();
+        this.golem.shadow.destroy();
+        SFX.bomb();
+        this.spawnLoot('loot_coin', gx - 24, gy);
+        this.spawnLoot('loot_coin', gx + 24, gy);
+        this.events.emit('toast', '远古石像守卫击败！掉落双倍金币！');
+      } else {
+        this.golem.sprite.setTint(0xff9aa2);
+        this.time.delayedCall(140, () => this.golem && this.golem.alive && this.golem.sprite.clearTint());
       }
     }
   }
