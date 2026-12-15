@@ -1,0 +1,3360 @@
+{
+  "version": "0.17.0-curated-diorama-pack",
+  "styleCode": "NL-ARPG-SOFT-766DF2B7",
+  "cellPx": 64,
+  "assets": [
+    {
+      "id": "floor",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Diorama_v6.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "floor.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "floor_grass",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "grass.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "wall_cap",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "wall_cap.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "wall_face",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "wall_face.jpg",
+        "width": 512,
+        "height": 288,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "prop_cottage",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Village_Cottage.png",
+      "sourcePack": "prototype_kit",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 182,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_tree",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Tree_Canopy.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 104,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_bush",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Moss_Bush.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_rock",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Stone_Cluster.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "wall",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Horizontal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rectDivisor": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "sidewall",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Vertical_v2.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rectDivisor": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "pillar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Pillar_Connector_v2.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "door_closed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Door_Leaf_Embedded_v5.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "crate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Crate_Push.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 56,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "plate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 60,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "plate_pressed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate_Pressed.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 60,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "chest_closed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Closed.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "chest_open",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Open.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "arena_portal",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Arena_Portal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "wall_torch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Torch_Lit.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "wall_banner",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Banner_Blue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "floor_rug",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Rug_Royal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 108,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "floor_grate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Grate_Stone.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_barrel",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Barrel.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_lantern",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Lantern_Pillar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_banner_red",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Banner_Red.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "stairs_down",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Stairs_Dungeon_Down.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "crystal_switch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Crystal_Switch_Blue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 50,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "floor_spikes",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Spikes_Out.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "npc_elder",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Elder.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "combat_south",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "combat_west",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "combat_north",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "attack_1",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_1.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.55,
+        0.99
+      ],
+      "displayWidth": 104,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "attack_2",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_2.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.43,
+        0.99
+      ],
+      "displayWidth": 124,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "attack_3",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_3.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.44,
+        0.99
+      ],
+      "displayWidth": 110,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "hurt_1",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Hurt_1.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.49,
+        0.99
+      ],
+      "displayWidth": 97,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "hurt_2",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Hurt_2.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.52,
+        0.99
+      ],
+      "displayWidth": 95,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "enemy_bat",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Bat.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "boss_golem",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Boss_Golem.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "slime_1",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_1.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "slime_2",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_2.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "slime_3",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_3.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "quest_key",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Key_Quest.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_potion",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Potion_Red.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_gem_green",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Green.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_gem_blue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Blue.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_coin",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Loot_Coin_Gold.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_bomb",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Bomb.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_arrow",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Arrow.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "hud_heart_full",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Full.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "hud_heart_half",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Half.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "hud_heart_empty",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Empty.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "vfx_slash",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Slash_Gold.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_sparks",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Hit_Sparks.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_dust",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Dust_Puff.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_explosion",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Explosion.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 112,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_spin_ring",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Spin_Ring.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 136,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "building_house_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 196,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "building_house_orange",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Orange.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 184,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "building_cottage_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Cottage.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 154,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "building_market_stall",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Market_Stall.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 120,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_village_well",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Well.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 82,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_wooden_bench",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Bench.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_wooden_fence",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Wooden_Fence.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "building_castle_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 156,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "building_castle_medium",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Medium.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 192,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "building_castle_large",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Large.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 224,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "building_castle_tower",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Tower.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "building_tower_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Tower_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_banner_tower",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Banner_Tower.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_pennant",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Pennant.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 56,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_stone_pillars",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Stone_Pillars.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_supply_crates",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Supply_Crates.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 78,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_flowers_and_crates",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Flowers_And_Crates.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 82,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_lamp_wall",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Lamp_Wall.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_tree_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "nature_tree_large",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Large.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "nature_tree_autumn",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Autumn.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 112,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "nature_tree_snow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Snow.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "nature_stump",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stump.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 52,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_daisy",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Daisy.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "nature_flowers_pink",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Pink.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "nature_flowers_yellow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Yellow.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "nature_flowers_white",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/White_Flowers.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "nature_plants_field",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plants_Field.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_plant_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plant_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "nature_sign_wood",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Wood.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_sign_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_standing_rock",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Standing_Rock.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_stone_gate",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stone_Gate.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "nature_wall_ruins_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins01.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "nature_wall_ruins_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins02.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 86,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "nature_lantern_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Lantern_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_torch",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Torch.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 28,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "nature_wood_bridge",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Terrain_Compositions/Wood_Bridge.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "item_sword_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_sword_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_sword_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_03.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_bow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Bow.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_crossbow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Crossbow.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_axe_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_axe_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_spear",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Spear.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_staff_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_staff_gold",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Gold.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_staff_red",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Red.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_throwing_dart",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Throwing_Dart.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_shield_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_shield_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_shield_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_03.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_helmet",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Helmet.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_armor_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_armor_dark",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Dark.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_armor_white",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_White.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_amulet_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_amulet_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_potion_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_potion_green",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Green.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "item_scroll",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Scroll.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "chest_red",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Chest_Red.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "item_gold_token",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Gold_Token.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_coins_stack_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_coins_stack_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_gem_gold",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Gold.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_gem_red",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Red.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "loot_heart",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Heart.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_bar_health",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Health.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 140,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_bar_mana",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Mana.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 140,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_button_bag",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Bag.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_button_empty",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Empty.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_button_settings",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Settings.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_button_sword_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_button_sword_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_button_sword_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_button_wall",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Wall.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_panel_map_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_panel_map_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_panel_parchment_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_panel_parchment_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_panel_parchment_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_panel_stone",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Stone.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_panel_stone_purple",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_StonePurple.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ui_slot_bow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Bow.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_slot_swords",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Swords.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_coin_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_coin_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_gem_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_gem_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_gem_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_heart_red_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "ui_heart_red_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "vfx_ground_impact",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ground_Impact.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_rock_impact_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_rock_impact_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_fire_burst_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_fire_burst_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 92,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_ice_burst_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Burst_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_ice_crystal_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_ice_crystal_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_ice_splash",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Splash.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 92,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_blue_arc_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_blue_arc_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 80,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_blue_sweep",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Sweep.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_gold_arc_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Arc_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 82,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_gold_sweep",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Sweep.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 90,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_dust_trail",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Dust_Trail.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 78,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_smoke_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Smoke_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "vfx_star_sparks_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Star_Sparks_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "ref_enemy_boar",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "ref_enemy_goblin",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "ref_enemy_mushroom",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "ref_enemy_skeleton",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "ref_boss_crimson_knight",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    }
+  ],
+  "clips": {
+    "walks": {
+      "east": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_East_6.png",
+        "count": 6,
+        "fps": 9,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      },
+      "south": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_South_v2_6.png",
+        "count": 6,
+        "fps": 9,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      },
+      "west": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_West_6.png",
+        "count": 6,
+        "fps": 9,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      },
+      "north": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_North_v2_6.png",
+        "count": 6,
+        "fps": 9,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      }
+    },
+    "pushes": {
+      "east": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_East_4.png",
+        "count": 4,
+        "fps": 8,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "contactRule": {
+          "type": "side_strip",
+          "insetPx": 18,
+          "halfBandPx": 5
+        }
+      },
+      "south": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_South_4.png",
+        "count": 4,
+        "fps": 8,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "contactRule": {
+          "type": "vertical_ratio",
+          "yRatio": 0.58
+        }
+      },
+      "west": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_West_4.png",
+        "count": 4,
+        "fps": 8,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "contactRule": {
+          "type": "side_strip",
+          "insetPx": 18,
+          "halfBandPx": 5
+        }
+      },
+      "north": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_North_4.png",
+        "count": 4,
+        "fps": 8,
+        "idleFrame": 1,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "contactRule": {
+          "type": "vertical_ratio",
+          "yRatio": 0.44
+        }
+      }
+    },
+    "idles": {
+      "east": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "sheetCount": 4,
+        "sheetIndex": 0,
+        "fps": 1,
+        "idleFrame": 0,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      },
+      "south": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "sheetCount": 4,
+        "sheetIndex": 1,
+        "fps": 1,
+        "idleFrame": 0,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      },
+      "west": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "sheetCount": 4,
+        "sheetIndex": 2,
+        "fps": 1,
+        "idleFrame": 0,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      },
+      "north": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "sheetCount": 4,
+        "sheetIndex": 3,
+        "fps": 1,
+        "idleFrame": 0,
+        "headSlice": [
+          100,
+          160
+        ],
+        "headTargetPx": 40,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "category": "characters",
+        "sourcePack": "prototype_kit"
+      }
+    }
+  },
+  "combatPoses": {
+    "fps": {
+      "attack": 12,
+      "hurt": 8
+    },
+    "eastPoses": {
+      "attack_1": {
+        "targetWidth": 104,
+        "pivotX": 0.55,
+        "pivotY": 0.99
+      },
+      "attack_2": {
+        "targetWidth": 124,
+        "pivotX": 0.43,
+        "pivotY": 0.99
+      },
+      "attack_3": {
+        "targetWidth": 110,
+        "pivotX": 0.44,
+        "pivotY": 0.99
+      },
+      "hurt_1": {
+        "targetWidth": 97,
+        "pivotX": 0.49,
+        "pivotY": 0.99
+      },
+      "hurt_2": {
+        "targetWidth": 95,
+        "pivotX": 0.52,
+        "pivotY": 0.99
+      }
+    },
+    "eastActions": {
+      "attack": [
+        "attack_1",
+        "attack_2",
+        "attack_3"
+      ],
+      "hurt": [
+        "hurt_2",
+        "hurt_1"
+      ]
+    },
+    "sheetAnchors": {
+      "south": {
+        "assetId": "combat_south",
+        "scale": 0.19,
+        "anchors": [
+          [
+            278,
+            612
+          ],
+          [
+            684,
+            609
+          ],
+          [
+            1100,
+            612
+          ],
+          [
+            1525,
+            612
+          ],
+          [
+            1931,
+            614
+          ]
+        ],
+        "attackSlice": [
+          0,
+          3
+        ],
+        "hurtSlice": [
+          3,
+          5
+        ]
+      },
+      "west": {
+        "assetId": "combat_west",
+        "scale": 0.215,
+        "anchors": [
+          [
+            245,
+            565
+          ],
+          [
+            705,
+            565
+          ],
+          [
+            1115,
+            566
+          ],
+          [
+            1535,
+            566
+          ],
+          [
+            1966,
+            566
+          ]
+        ],
+        "attackSlice": [
+          0,
+          3
+        ],
+        "hurtSlice": [
+          3,
+          5
+        ]
+      },
+      "north": {
+        "assetId": "combat_north",
+        "scale": 0.196,
+        "anchors": [
+          [
+            205,
+            626
+          ],
+          [
+            636,
+            626
+          ],
+          [
+            1060,
+            626
+          ],
+          [
+            1506,
+            624
+          ],
+          [
+            1920,
+            626
+          ]
+        ],
+        "attackSlice": [
+          0,
+          3
+        ],
+        "hurtSlice": [
+          3,
+          5
+        ]
+      }
+    }
+  },
+  "pushBoxContacts": {
+    "east": [
+      2,
+      24
+    ],
+    "west": [
+      62,
+      24
+    ],
+    "north": [
+      32,
+      50
+    ],
+    "south": [
+      32,
+      2
+    ]
+  }
+}

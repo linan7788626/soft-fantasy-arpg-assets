@@ -1,0 +1,7674 @@
+{
+  "version": "0.17.0-curated-diorama-pack",
+  "styleCode": "NL-ARPG-SOFT-766DF2B7",
+  "cellPx": 64,
+  "pixelPostprocessing": "none",
+  "sourceCounts": {
+    "prototype_kit_assets": 57,
+    "prototype_kit_clip_sheets": 9,
+    "curated_legacy_assets": 116,
+    "total_assets": 173,
+    "total_unique_files": 182
+  },
+  "categoryCounts": {
+    "tiles": 4,
+    "buildings": 19,
+    "nature": 23,
+    "props": 20,
+    "characters": 9,
+    "enemies": 5,
+    "items": 38,
+    "ui": 28,
+    "vfx": 22,
+    "enemies_static_ref": 5
+  },
+  "categories": {
+    "tiles": [
+      "floor",
+      "floor_grass",
+      "wall_cap",
+      "wall_face"
+    ],
+    "buildings": [
+      "prop_cottage",
+      "building_house_blue",
+      "building_house_orange",
+      "building_cottage_blue",
+      "building_market_stall",
+      "prop_village_well",
+      "prop_wooden_bench",
+      "prop_wooden_fence",
+      "building_castle_small",
+      "building_castle_medium",
+      "building_castle_large",
+      "building_castle_tower",
+      "building_tower_small",
+      "prop_banner_tower",
+      "prop_pennant",
+      "prop_stone_pillars",
+      "prop_supply_crates",
+      "prop_flowers_and_crates",
+      "prop_lamp_wall"
+    ],
+    "nature": [
+      "prop_tree",
+      "prop_bush",
+      "prop_rock",
+      "nature_tree_small",
+      "nature_tree_large",
+      "nature_tree_autumn",
+      "nature_tree_snow",
+      "nature_stump",
+      "nature_daisy",
+      "nature_flowers_pink",
+      "nature_flowers_yellow",
+      "nature_flowers_white",
+      "nature_plants_field",
+      "nature_plant_small",
+      "nature_sign_wood",
+      "nature_sign_small",
+      "nature_standing_rock",
+      "nature_stone_gate",
+      "nature_wall_ruins_01",
+      "nature_wall_ruins_02",
+      "nature_lantern_small",
+      "nature_torch",
+      "nature_wood_bridge"
+    ],
+    "props": [
+      "wall",
+      "sidewall",
+      "pillar",
+      "door_closed",
+      "crate",
+      "plate",
+      "plate_pressed",
+      "chest_closed",
+      "chest_open",
+      "arena_portal",
+      "wall_torch",
+      "wall_banner",
+      "floor_rug",
+      "floor_grate",
+      "prop_barrel",
+      "prop_lantern",
+      "prop_banner_red",
+      "stairs_down",
+      "crystal_switch",
+      "floor_spikes"
+    ],
+    "characters": [
+      "npc_elder",
+      "combat_south",
+      "combat_west",
+      "combat_north",
+      "attack_1",
+      "attack_2",
+      "attack_3",
+      "hurt_1",
+      "hurt_2"
+    ],
+    "enemies": [
+      "enemy_bat",
+      "boss_golem",
+      "slime_1",
+      "slime_2",
+      "slime_3"
+    ],
+    "items": [
+      "quest_key",
+      "item_potion",
+      "loot_gem_green",
+      "loot_gem_blue",
+      "loot_coin",
+      "item_bomb",
+      "item_arrow",
+      "item_sword_01",
+      "item_sword_02",
+      "item_sword_03",
+      "item_bow",
+      "item_crossbow",
+      "item_axe_01",
+      "item_axe_02",
+      "item_spear",
+      "item_staff_blue",
+      "item_staff_gold",
+      "item_staff_red",
+      "item_throwing_dart",
+      "item_shield_01",
+      "item_shield_02",
+      "item_shield_03",
+      "item_helmet",
+      "item_armor_blue",
+      "item_armor_dark",
+      "item_armor_white",
+      "item_amulet_01",
+      "item_amulet_02",
+      "item_potion_blue",
+      "item_potion_green",
+      "item_scroll",
+      "chest_red",
+      "item_gold_token",
+      "loot_coins_stack_01",
+      "loot_coins_stack_02",
+      "loot_gem_gold",
+      "loot_gem_red",
+      "loot_heart"
+    ],
+    "ui": [
+      "hud_heart_full",
+      "hud_heart_half",
+      "hud_heart_empty",
+      "ui_bar_health",
+      "ui_bar_mana",
+      "ui_button_bag",
+      "ui_button_empty",
+      "ui_button_settings",
+      "ui_button_sword_01",
+      "ui_button_sword_02",
+      "ui_button_sword_03",
+      "ui_button_wall",
+      "ui_panel_map_01",
+      "ui_panel_map_02",
+      "ui_panel_parchment_01",
+      "ui_panel_parchment_02",
+      "ui_panel_parchment_03",
+      "ui_panel_stone",
+      "ui_panel_stone_purple",
+      "ui_slot_bow",
+      "ui_slot_swords",
+      "ui_coin_01",
+      "ui_coin_02",
+      "ui_gem_01",
+      "ui_gem_02",
+      "ui_gem_03",
+      "ui_heart_red_02",
+      "ui_heart_red_03"
+    ],
+    "vfx": [
+      "vfx_slash",
+      "vfx_sparks",
+      "vfx_dust",
+      "vfx_explosion",
+      "vfx_spin_ring",
+      "vfx_ground_impact",
+      "vfx_rock_impact_01",
+      "vfx_rock_impact_02",
+      "vfx_fire_burst_01",
+      "vfx_fire_burst_02",
+      "vfx_ice_burst_01",
+      "vfx_ice_crystal_01",
+      "vfx_ice_crystal_02",
+      "vfx_ice_splash",
+      "vfx_blue_arc_01",
+      "vfx_blue_arc_02",
+      "vfx_blue_sweep",
+      "vfx_gold_arc_02",
+      "vfx_gold_sweep",
+      "vfx_dust_trail",
+      "vfx_smoke_small",
+      "vfx_star_sparks_01"
+    ],
+    "enemies_static_ref": [
+      "ref_enemy_boar",
+      "ref_enemy_goblin",
+      "ref_enemy_mushroom",
+      "ref_enemy_skeleton",
+      "ref_boss_crimson_knight"
+    ]
+  },
+  "assets": [
+    {
+      "id": "floor",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Diorama_v6.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "239f483d8b3149d12ee4cce4c0ef60177c10f1b1cfe10d1389feae4e6d911bbf",
+      "bytes": 747707,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "floor.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 6.126,
+        "verticalMae": 8.65,
+        "horizontalRmse": 7.468,
+        "verticalRmse": 10.327
+      }
+    },
+    {
+      "id": "floor_grass",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "12c644ab0d86e5f1c266dfa4e9c07773933b83398cd81da0a2f6ddb2d05bdbb7",
+      "bytes": 769087,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "grass.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 5.828,
+        "verticalMae": 6.117,
+        "horizontalRmse": 7.971,
+        "verticalRmse": 8.52
+      }
+    },
+    {
+      "id": "wall_cap",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "b1be0da239c82f120a70513ebc762b65d0f88310877b54f3d287c544cbfa786d",
+      "bytes": 584654,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "wall_cap.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 6.769,
+        "verticalMae": 8.821,
+        "horizontalRmse": 8.235,
+        "verticalRmse": 10.241
+      }
+    },
+    {
+      "id": "wall_face",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1344,
+        756
+      ],
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": false,
+      "sha256": "4f2dd8f7d1ef75682bc26b23c67d25c9f7fe6137fe8a38d1721b27a7f5c9f8b8",
+      "bytes": 595380,
+      "seamlessCertified": false,
+      "tileExport": {
+        "out": "wall_face.jpg",
+        "width": 512,
+        "height": 288,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 6.434,
+        "verticalMae": 66.734,
+        "horizontalRmse": 9.094,
+        "verticalRmse": 68.05
+      }
+    },
+    {
+      "id": "prop_cottage",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Village_Cottage.png",
+      "sourcePack": "prototype_kit",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 182,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        66,
+        109,
+        892,
+        808
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "23869d55b70d2d78f67d7783c750abb2fc098c4506d5dba663966e3a3826be6c",
+      "bytes": 2111199,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9844879917108447,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_tree",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Tree_Canopy.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 104,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        129,
+        114,
+        769,
+        795
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "38c86814a9ae93e61d8573915b40067b1ac6a041a9614f43916f5ad069d05813",
+      "bytes": 1639026,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9840088692486842,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_bush",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Moss_Bush.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        123,
+        302,
+        1028,
+        677
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "eb930297501ffe0bd1b6895ac79c119988b05936a7c07c128626cb1573bb3e09",
+      "bytes": 832112,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.962515060913026,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_rock",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Stone_Cluster.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        95,
+        189,
+        1065,
+        898
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "02867fa52f8a5e2ef8015c93b899b9167f2a4c89cd6a0652ca16b2fb80ed8c94",
+      "bytes": 1055712,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9713979971992496,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "wall",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Horizontal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        37,
+        209,
+        525,
+        293
+      ],
+      "nativeSize": [
+        2172,
+        724
+      ],
+      "alpha": true,
+      "sha256": "45f670871219b6f580dbeaa40050e755779760ef59766801e7ff3a01d9321f8e",
+      "bytes": 987234,
+      "rectDivisor": [
+        4,
+        1
+      ],
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9693823750736589,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "sidewall",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Vertical_v2.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        337,
+        57,
+        214,
+        412
+      ],
+      "nativeSize": [
+        887,
+        1774
+      ],
+      "alpha": true,
+      "sha256": "6c43adadfd2b9758b4159ef293fe26c4fdf48c7d79e1077c01d00469ce7a46da",
+      "bytes": 614395,
+      "rectDivisor": [
+        1,
+        4
+      ],
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9471730439748715,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "pillar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Pillar_Connector_v2.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        398,
+        315,
+        485,
+        704
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "eba3b547c70c839cdf1a2c0c165fdafeae633b6ef86664a24166aaa3574d4549",
+      "bytes": 537396,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.965732171808457,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "door_closed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Door_Leaf_Embedded_v5.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        201,
+        146,
+        749,
+        1061
+      ],
+      "nativeSize": [
+        1156,
+        1360
+      ],
+      "alpha": true,
+      "sha256": "e29b4daf57942be2bf6534c3bac305be3977b49a932a7a823290622fa435c2c3",
+      "bytes": 1385224,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9701811343291168,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "crate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Crate_Push.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 56,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        275,
+        259,
+        706,
+        794
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f9b9adb34c42f11e8a8d95c47014ec6e7a6c7b11fa7a9ff707e26b995c2074e0",
+      "bytes": 987146,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.959979512576183,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "plate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 60,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        306,
+        330,
+        642,
+        597
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f3e6856e3399328c11f3d30a5e01677327313bab5b6c8d2db868cbe45d6f6ea8",
+      "bytes": 674139,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9584781197105993,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "plate_pressed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate_Pressed.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 60,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        306,
+        329,
+        643,
+        600
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f6de72c048f4aabcf9c6610d7a8a16e2e393f34d6ba3b715bd119685a86bd00d",
+      "bytes": 638874,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9647985329104961,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "chest_closed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Closed.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        128,
+        233,
+        998,
+        830
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d2f0c4701cfe513dc1b8f248922e3ae402270314acd364433e10f6f9bf3a2941",
+      "bytes": 1251870,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9750855938899131,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "chest_open",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Open.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        124,
+        74,
+        926,
+        1084
+      ],
+      "nativeSize": [
+        1199,
+        1312
+      ],
+      "alpha": true,
+      "sha256": "1d5757192ecfe6b461273c75c2bed581b62c177a1941ac3d2fe0a7ae991e3653",
+      "bytes": 1416375,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9742193329051262,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "arena_portal",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Arena_Portal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        156,
+        84,
+        955,
+        1054
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "a67cd9a34e371cf4e76d96913aff28b63ef9b7fbed986ee43e22b0c14b938ecf",
+      "bytes": 1402302,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9752764314943263,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "wall_torch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Torch_Lit.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        339,
+        92,
+        346,
+        858
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "b149923b4200c995bb39a4fcf550b0f68c54d674b221b2f27c96aaa22b4b7255",
+      "bytes": 1768165,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.8797535256658159,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "wall_banner",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Banner_Blue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        171,
+        92,
+        682,
+        857
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "5ac27f9493ae4162aeb9b7ac49688b2a319a7d90b30c76b3277b763a1b2d7cd6",
+      "bytes": 1820592,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9795129074672501,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "floor_rug",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Rug_Royal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 108,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        233,
+        76,
+        558,
+        874
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "fa603ef1d837398408f96b880d0b6f491a804265c2378a42c75c72626292fdaf",
+      "bytes": 2759244,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9726175471577193,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "floor_grate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Grate_Stone.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        228,
+        228,
+        568,
+        568
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "ea99f6648fa7dabff5872621567cf9a3e709f6836e5286ccc54e43558450ed80",
+      "bytes": 1668293,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9827150994210215,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_barrel",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Barrel.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        315,
+        254,
+        624,
+        772
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "819cef712b172030edaab12630ecfb0297ddf400cb7a95d1cccd176c7f3daf93",
+      "bytes": 782050,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9746453358258393,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_lantern",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Lantern_Pillar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        404,
+        62,
+        517,
+        1130
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "3b3ecaf1996483b621268c2c0f6e4bf2132c840f136c5c89f5a09033f89d67b1",
+      "bytes": 531198,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9062668430594346,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_banner_red",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Banner_Red.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        265,
+        81,
+        724,
+        1076
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "59c052036ca203e5ca71f77d507bdc75871e61c1716e482f83ae35205c632511",
+      "bytes": 735459,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9104713769932552,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "stairs_down",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Stairs_Dungeon_Down.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        201,
+        201,
+        622,
+        622
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "b2e2a6111f6383467021d8351b8aeb8b17946d799b8b97c8482f70740f6bbc32",
+      "bytes": 1842667,
+      "canvasEdgeMaxAlpha": 6,
+      "nearOpaqueFraction": 0.9702980723541423,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "crystal_switch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Crystal_Switch_Blue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 50,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        250,
+        195,
+        524,
+        684
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "3fe32734a1a69d3766edc9aa28f72141472efbc3bfa5264c23cfc64b10766411",
+      "bytes": 1752480,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9825761077599544,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "floor_spikes",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Spikes_Out.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        181,
+        184,
+        661,
+        660
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "740b447d9262b4a83e728acae19ef170a8a118505debad17cbc5e0db9d5749c4",
+      "bytes": 1731415,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9873733274586648,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "npc_elder",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Elder.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        159,
+        136,
+        1005,
+        1027
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "b3ac4838c5315110e217ef62d43e9bda33b870948924743840a3755e22d3741a",
+      "bytes": 1204381,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9564275042611544,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "combat_south",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        103,
+        96,
+        1970,
+        561
+      ],
+      "nativeSize": [
+        2172,
+        724
+      ],
+      "alpha": true,
+      "sha256": "91aec265434943626b099dd3443d7e1736bd701456eeb0d2abd86c4218f79d82",
+      "bytes": 1295638,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8804264767369772,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "combat_west",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        110,
+        149,
+        2022,
+        419
+      ],
+      "nativeSize": [
+        2172,
+        724
+      ],
+      "alpha": true,
+      "sha256": "78c7297c71b08782bda4900be3886a1fc1002df908614f20bc769cc6f4ad48ef",
+      "bytes": 954791,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8546243409490334,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "combat_north",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        52,
+        60,
+        2054,
+        568
+      ],
+      "nativeSize": [
+        2172,
+        724
+      ],
+      "alpha": true,
+      "sha256": "abfb3de74220414c4a58e7b2c0240001a225fea3c45582c1a9c1f574f022c468",
+      "bytes": 1057569,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.8983632655091787,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "attack_1",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_1.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.55,
+        0.99
+      ],
+      "displayWidth": 104,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        107,
+        122,
+        1045,
+        1027
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f1242878cacd1ba4450ca5dee4cf274424add6a868e700e83e6fcb4828dbf0f7",
+      "bytes": 1105705,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9448109607115871,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "attack_2",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_2.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.43,
+        0.99
+      ],
+      "displayWidth": 124,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        62,
+        221,
+        1154,
+        791
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "9d12357cf47baa0b0afa86ee8e96eb4d24056f67e62318096f033877acfacc2a",
+      "bytes": 882615,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8332386417438403,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "attack_3",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_3.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.44,
+        0.99
+      ],
+      "displayWidth": 110,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        104,
+        220,
+        1102,
+        873
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "5307ed1f983c1f5aa5ecf04a12deddc8703c817ac32e934e4463e765bac84710",
+      "bytes": 837146,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9427076345095935,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "hurt_1",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Hurt_1.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.49,
+        0.99
+      ],
+      "displayWidth": 97,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        158,
+        175,
+        890,
+        933
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "229578667475ac97e9ac5b370b71d72a5739f4ecd88a747d2dd30846ec4ccf3f",
+      "bytes": 919614,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8909073538243162,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "hurt_2",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Hurt_2.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "role": "combat_sheet",
+      "pivot": [
+        0.52,
+        0.99
+      ],
+      "displayWidth": 95,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        186,
+        213,
+        975,
+        853
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "7a04f3b9010be5063a4189c5156141ee34212f6172bd9c0021095a76bfd965b5",
+      "bytes": 933389,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8482021783076296,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "enemy_bat",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Bat.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        38,
+        350,
+        1189,
+        555
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "cdf8dcc13c052cfcb195f79cb1356acc9da1ee7d90d5d3016357ec32895aa941",
+      "bytes": 637948,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9429237220398176,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "boss_golem",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Boss_Golem.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        81,
+        134,
+        862,
+        776
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "6e47115458e8d3940cd04f785e7bb326d7bc2f872bccbed43fc92b40cc010b34",
+      "bytes": 2080187,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9809494073326207,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "slime_1",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_1.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        157,
+        309,
+        968,
+        727
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "4a6472dfeac3a24a5be6984731ef3ccdfa94ce37aae9e5dce2407b76503a4570",
+      "bytes": 654358,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9643457716142244,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "slime_2",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_2.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        166,
+        276,
+        951,
+        765
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "a1f2498367cb0721861518435b79de3f8645117e613e4462645d71174c17fd04",
+      "bytes": 676130,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9668754458586227,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "slime_3",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_3.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        150,
+        403,
+        983,
+        580
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "6b5514cc44c923ce34ee48d1bbcc6dba6869938883a07258a492c60dea12f3d0",
+      "bytes": 534241,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9564722652541875,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "quest_key",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Key_Quest.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        219,
+        135,
+        915,
+        961
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "78b876f191b1d74f218484a79a888c4335499dc5e7f5a24369d162c307dab463",
+      "bytes": 622502,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.935099948562408,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_potion",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Potion_Red.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        267,
+        119,
+        721,
+        990
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "6b8591ebbd24b579c9652fd2be99fe12c48a67d748a28097ed60948685f82e7a",
+      "bytes": 890003,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9659516613154565,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_gem_green",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Green.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        268,
+        285,
+        760,
+        692
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "80f7f62f5592e6ea01a31de8f0556e9c7b69e9627ac9e9fb8a5390d1569779c9",
+      "bytes": 598234,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9689760159445365,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_gem_blue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Blue.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        283,
+        309,
+        740,
+        693
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "9cbe9f8c1051a261cc81aa475440a733f270dd2d59e21e2634d4255f80951082",
+      "bytes": 560891,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9642006559254536,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_coin",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Loot_Coin_Gold.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        214,
+        219,
+        827,
+        810
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "4d921b12693a31f6cedcd65839d0c1a7991f0ec180e0208c5860755966fd47b0",
+      "bytes": 844130,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9767333643555142,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_bomb",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Bomb.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        301,
+        190,
+        654,
+        856
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "532e750045e81fd8c9b18120690b262e0e76c1b931dbda4b412be8d4c83b61b2",
+      "bytes": 705665,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9607615270633044,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_arrow",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Arrow.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        204,
+        171,
+        910,
+        932
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f8b11b09ff1081c2ad9de6040444264050e36da4db2e6eac279e3ba4d7ce6af4",
+      "bytes": 288549,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.8622769067351207,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "hud_heart_full",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Full.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        179,
+        244,
+        896,
+        770
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "2bba1b3750dc3ceea7ee3e43515dd69e267f354ece8fcd52c75d35eb9dba77be",
+      "bytes": 696083,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9778891244035977,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "hud_heart_half",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Half.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        146,
+        199,
+        732,
+        629
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "9d6af7af5c4d9c82a3cf1997e5de657864e918f0ceb06c7efb8a69e122f2068a",
+      "bytes": 1473335,
+      "canvasEdgeMaxAlpha": 2,
+      "nearOpaqueFraction": 0.9892234137980993,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "hud_heart_empty",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Empty.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        246,
+        305,
+        771,
+        660
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c17186ae32eb22d3a0206f2176f71527adf849d47d6f0c27fd7909e8fc4b7a79",
+      "bytes": 535800,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9736933224109247,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_slash",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Slash_Gold.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        237,
+        225,
+        825,
+        813
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "77dc1c004e99754bbdefd1ee40ef5af470d3acbd2682b5e007d58fa48268109c",
+      "bytes": 732852,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.34083742053116334,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_sparks",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Hit_Sparks.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        238,
+        236,
+        779,
+        755
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "662f9e9727980632d547eb0e3b4878597923809ba1385aa888754994870a2fc5",
+      "bytes": 921120,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.05745240599729641,
+      "coreMedianAlpha": 243.0
+    },
+    {
+      "id": "vfx_dust",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Dust_Puff.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        46,
+        410,
+        1169,
+        532
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "15008a10f99390e74df2d656b5ae32a537a03ee4cf38a64221fdc00fc39cb26f",
+      "bytes": 710563,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.870195271821069,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_explosion",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Explosion.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 112,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        93,
+        115,
+        1099,
+        1049
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "0bcceae73e805b5fd0316678952b2a5bc652d607d41bf716b22c3dfcfba5959b",
+      "bytes": 1874624,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.40061062443553935,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_spin_ring",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Spin_Ring.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 136,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        84,
+        354,
+        1107,
+        534
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "7ae98c8975f8b668ff4cdcbfe61f6ba571bd787f8e645be7a5cc642c506af218",
+      "bytes": 863358,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.32222394801624704,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "building_house_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 196,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        64,
+        172,
+        1124,
+        940
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "6a853a7c4fed9b3a0309ca6b258eca4dbfa8bf4764c3409ae06b3d6287f9b2ca",
+      "bytes": 1689009,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9679730631488388,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_house_orange",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Orange.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 184,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        115,
+        97,
+        1044,
+        1068
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c262ee54093e56fbde109a8935e612c89e2b1b76e6725af5d1372371cce50f9a",
+      "bytes": 1534974,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.961706522504537,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_cottage_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Cottage.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 154,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        145,
+        240,
+        990,
+        819
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "0b218a0bc541c2b92d8d9e0a5343ba9d990ae13d52b5940383a9a198c72f6c68",
+      "bytes": 1141880,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9544296738280682,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_market_stall",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Market_Stall.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 120,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        174,
+        188,
+        937,
+        897
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "403867c8c31f97fbd27bce16e3a1f9ac975ef593ca786137070ae4d822600f8f",
+      "bytes": 1112544,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9487013426996125,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_village_well",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Well.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 82,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        222,
+        142,
+        834,
+        975
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "fb48fab7aab12d482734428b874d57198a27db1cc3987df71564263fb3d3b7ca",
+      "bytes": 1074258,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9433224292419286,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_wooden_bench",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Bench.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        130,
+        278,
+        1003,
+        835
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "22b1e58594191f6ea8d9650584374c0c11a211956b22730b97302b8629ac8626",
+      "bytes": 943289,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9484394869608201,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_wooden_fence",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Wooden_Fence.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        58,
+        460,
+        1147,
+        380
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "1252263bfd0f4b4b402a9cc0896b9742a7670b4247c98626436308635dbb081f",
+      "bytes": 652209,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9326576816984175,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_castle_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 156,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        71,
+        43,
+        1165,
+        1170
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "152a4685d7c36ed05e2407f6aeeb1f1a79bb4b2f8bc92cd78304daaf8cb86afe",
+      "bytes": 1652638,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9665041263123221,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_castle_medium",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Medium.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 192,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        49,
+        12,
+        1174,
+        1195
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "5cc7d4efd37c02fc2e80f85c9e0726826039bb80bda0c196d9b26b9f10dba16a",
+      "bytes": 2091665,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9449546171098425,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_castle_large",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Large.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 224,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        68,
+        10,
+        1116,
+        1219
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "fe2c93089371a7fbbbc9283d8c0bec1ba918d7721cfe4689440bb36a5a29f834",
+      "bytes": 1744397,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.925375774836656,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_castle_tower",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Tower.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        171,
+        63,
+        949,
+        1130
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "be029016e22dc9ef3582fc653449f408ea73e59a0c2f83b4f24795abb641e4b2",
+      "bytes": 1461676,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9666970358013602,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "building_tower_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Tower_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        357,
+        60,
+        549,
+        1135
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "e29a2497a5e46c4ea96421acce4ced9efb9fd360291a3872b7e0c6d9efea8601",
+      "bytes": 671505,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9576921379623384,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_banner_tower",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Banner_Tower.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        417,
+        46,
+        436,
+        1168
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "efb5ba0500ee00bb97bd5359d2d7da5466540f7e6d4ca3a3fa73082c4e83b418",
+      "bytes": 575405,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.931541397293497,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_pennant",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Pennant.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 56,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        230,
+        260,
+        896,
+        764
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "324f9b1234b3e50993c28addfa13f0194f3306c8467e25c592dd6ef0339034cc",
+      "bytes": 642953,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9595782841279495,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_stone_pillars",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Stone_Pillars.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        165,
+        92,
+        908,
+        1061
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "bcc0362a59d6cb40d6ea686aa80477eeab9ad7a6eb21d17cb0871e526948596d",
+      "bytes": 1380783,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9436622563377437,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_supply_crates",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Supply_Crates.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 78,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        99,
+        256,
+        1074,
+        816
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "dd2f153f29bbd8778f0dc36f043132b0fd00b4c441ffd692925926c691b02fa2",
+      "bytes": 1267692,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9415929801174776,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_flowers_and_crates",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Flowers_And_Crates.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 82,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        123,
+        220,
+        1018,
+        847
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "1fef9b282cc5a07fe63fe86a82e6206f8d67446bc54fc075094895618fed0236",
+      "bytes": 1017824,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9553832701165516,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "prop_lamp_wall",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Lamp_Wall.png",
+      "sourcePack": "curated_legacy",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        288,
+        141,
+        703,
+        982
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "21d081083502d30b6c3adf2f24735bdebafa70bbd5c563af81560862dbf9d017",
+      "bytes": 757790,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8337757941851667,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_tree_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        232,
+        144,
+        808,
+        989
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c7deae7f56d86eeba00b493b76d54dbde0af03bc7dc5b92c01aea0fc3202016f",
+      "bytes": 866563,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9551619899069901,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_tree_large",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Large.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        83,
+        56,
+        1099,
+        1153
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "e49d6ec040c32cf589c34eb4bd6c9b074cb124c3b93cd50615c441b6aed36d31",
+      "bytes": 1340785,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9444095523849357,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_tree_autumn",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Autumn.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 112,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        126,
+        54,
+        1033,
+        1143
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "384bb10a726097d01ba3dd01fa4cd180f22d0e2d29152b38843714e3a13fabd2",
+      "bytes": 1229729,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9521352464838756,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_tree_snow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Snow.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        259,
+        80,
+        739,
+        1107
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "69a525378ca39b1d3ebf36f946cd59cf8f6dc83e76683554d8a6088c865dec78",
+      "bytes": 763594,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9382180441005763,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_stump",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stump.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 52,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        240,
+        210,
+        743,
+        876
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "004c841e9f395f6b6c3a2db009d8113d693ada3aa20b6f07766e30c9c8cf0910",
+      "bytes": 849237,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9641583463453282,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_daisy",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Daisy.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        351,
+        134,
+        599,
+        1009
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "3e3cb7344bd539f5703a5458a0720435fd73dfa15517591765828d5251570f33",
+      "bytes": 682048,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9272015768196009,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_flowers_pink",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Pink.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        287,
+        292,
+        684,
+        706
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "a8eac62c5ea7cda0994c12fa76d5e5bbb49ac8b49a35b1d2d72800eb5afe9253",
+      "bytes": 592229,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9120487944071908,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_flowers_yellow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Yellow.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        156,
+        268,
+        941,
+        775
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "32187d57702e4fe6f2dc173aca2a5d0d3ad1b51d3106d6242a8ac2a043e32253",
+      "bytes": 1010020,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9435813354430138,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_flowers_white",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/White_Flowers.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        171,
+        235,
+        928,
+        834
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d8ea46896fed09562774327374180b3b97489f2c280f45a5b96f4aebaff158ae",
+      "bytes": 998969,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9119812290902446,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_plants_field",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plants_Field.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        147,
+        175,
+        980,
+        927
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "3e368ad64fe898a259138849064789783fe458773c31dbd72a0c6d49afaa017d",
+      "bytes": 1120895,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8762797495400321,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_plant_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plant_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        293,
+        304,
+        691,
+        690
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "ff1950fa722d060a21baf7ced900e2e8da4f0921656fd7cc119a6c79cc99980c",
+      "bytes": 517901,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.859204139573221,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_sign_wood",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Wood.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        196,
+        136,
+        874,
+        1006
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "6f7763d402e18ec0084191b2e583f2311cabd47bc431be3ecb5fa572882e7667",
+      "bytes": 990509,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9532249913647447,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_sign_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        318,
+        194,
+        621,
+        884
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "7301027d8c01c09f3ba4328a73945531122c2a544b6f4f0c0b03bbe6c629d3cd",
+      "bytes": 585836,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9558920240222355,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_standing_rock",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Standing_Rock.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        163,
+        162,
+        925,
+        931
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "eb0a8a2324f38c2187a7c391b60c740d643deba3b9528babf669e37c1dac0f84",
+      "bytes": 1149179,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9641651358341949,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_stone_gate",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stone_Gate.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        134,
+        241,
+        999,
+        869
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "de57b48aa655abda8c4460fa8547c7cb9eaa57bce7af37a5ae0c291209de9b8c",
+      "bytes": 1009092,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9403057908074347,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_wall_ruins_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins01.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        75,
+        181,
+        1103,
+        904
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "0c40b4e1cb55632af3c0bfc7371b02e70d72d5752c5f9708bddeeb1975c9e48f",
+      "bytes": 1137595,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9550084065657879,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_wall_ruins_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins02.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 86,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        107,
+        241,
+        1066,
+        836
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "08012a95973015496e441e34cafe5b3e93bf83da8316f39b5bdac7c5f5d16f5a",
+      "bytes": 1018411,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9508139713076588,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_lantern_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Lantern_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        395,
+        122,
+        457,
+        962
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "b66f74b79b81da9a0d53f1f2846a6ba55efaf4c7b6e4165290d0dfd400c8ef99",
+      "bytes": 491184,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8869275966563462,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_torch",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Torch.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 28,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        450,
+        57,
+        365,
+        1125
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "9b397710d0e79986357a7f9c00121b4a78cd52997c196b9e40ccf32f393f9c10",
+      "bytes": 435253,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.905800036106896,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "nature_wood_bridge",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Terrain_Compositions/Wood_Bridge.png",
+      "sourcePack": "curated_legacy",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        66,
+        367,
+        1138,
+        587
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "83a343c39c0034d2eff8ee49b4b934e2246ff85b4f8e1f81706298366cb437de",
+      "bytes": 881804,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9584966666792428,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_sword_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        199,
+        133,
+        934,
+        1006
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "a342748866682efff398793066c8717723a770cefe52df53ce52e3e700e4509c",
+      "bytes": 502415,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9316893146935185,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_sword_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        299,
+        116,
+        803,
+        1021
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "5ce4b5653cc5e3441e9b1aee21271d440f17e62ff494cf4a1853bc1f2db8c868",
+      "bytes": 505715,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9363134503333275,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_sword_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_03.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        288,
+        113,
+        843,
+        1033
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "363d0515e634f8da2d1232f55eba4c7633d4280a5dcf28f7f7801f134dd0f048",
+      "bytes": 428182,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.917559359161344,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_bow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Bow.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 46,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        232,
+        129,
+        849,
+        965
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c1539d12fa59916127e7d3c17d06054a10d91f1c170d78afe4a598de1b10a36a",
+      "bytes": 551084,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.8482762376282554,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_crossbow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Crossbow.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        153,
+        206,
+        1042,
+        874
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "dd08835d6de990dfb7c1cb018d8f5c1b990313043fe3f0df5a5516178e7d8882",
+      "bytes": 674289,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.904915205091412,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_axe_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        160,
+        100,
+        987,
+        1044
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "013611f3d031a6ec58259c87821afde0b0d04d36c71f9fddff0ea1d11b4190eb",
+      "bytes": 748700,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9426512540116486,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_axe_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        254,
+        96,
+        814,
+        1049
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "1f370e17be81544e434dc43adc6051ea99fda0aa9095b77babee480ce2736c9f",
+      "bytes": 559833,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9266577103490702,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_spear",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Spear.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        147,
+        65,
+        1024,
+        1125
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "3748377a70b209a6ab4f9f561e19fb22f5d37e45634d9d0762401cd2c6727f4d",
+      "bytes": 306606,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.8369620527255995,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_staff_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        165,
+        82,
+        969,
+        1092
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "00e46416685503b328e9cdd76c5af8d149d2f800d727138b49740e045bdd1af9",
+      "bytes": 624641,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9249859574171487,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_staff_gold",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Gold.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        183,
+        86,
+        962,
+        1068
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d65da9896471b366d16e2063700e7072f9a04f5fb7d96d1d4501d98e469a7743",
+      "bytes": 558270,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9255534142647479,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_staff_red",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Red.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        192,
+        122,
+        906,
+        1026
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "8d6ef47896f2195a8b725773a16df7963dfb8dc53b5fe2a278dab0ceb694d9e3",
+      "bytes": 395763,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9079612560995267,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_throwing_dart",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Throwing_Dart.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        185,
+        207,
+        894,
+        844
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c4d60da3c30368936604e97bb623689538c674af081547381650eb99265e8b37",
+      "bytes": 508723,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9314490815950008,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_shield_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        237,
+        129,
+        779,
+        954
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f93b7bbef8eb149fbc70ac65123e0768cafb628deef514d154398e2369f7295f",
+      "bytes": 973815,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.97595996427319,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_shield_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        220,
+        107,
+        812,
+        1007
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "7d3aef300df2ff6b7443dc232129fc81644c6bce4223d200dcaf631dc6ceb0cd",
+      "bytes": 1164067,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.977263038226517,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_shield_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_03.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 42,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        160,
+        99,
+        933,
+        1053
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "e8eb64d2951023a3f7881deaae93d7516c0cea9b462a4fd6f74e8d8931431b18",
+      "bytes": 1376278,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9773166220868222,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_helmet",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Helmet.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        232,
+        178,
+        818,
+        874
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "2e1283f3c8156875986ada732a57e0fe1b1011fce39500efce544434458af72e",
+      "bytes": 919555,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.976009369649211,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_armor_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        107,
+        177,
+        1047,
+        905
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "91e53c0e54a99aba5cd878bbb0f10d38fbbadceaefb22968a6064fbbb497e37a",
+      "bytes": 1238065,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9760983814703553,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_armor_dark",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Dark.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        159,
+        168,
+        938,
+        943
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c79dec7ba5bf9dc1f0744d88d32d28173df90c510423b28fb6dd5b2fc7a28542",
+      "bytes": 1239108,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.975376889475925,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_armor_white",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_White.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 44,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        109,
+        167,
+        1034,
+        942
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "76accf97e95b124edbc8a08b8aa2d25642a7a87affe28dece161cb894fd9b3b7",
+      "bytes": 1284757,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9734945119440356,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_amulet_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        299,
+        154,
+        651,
+        899
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "063c658399c6516e0b43f7329927284afca9b5b0dcb2ad0898f277b718e45d18",
+      "bytes": 821579,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9559929262666436,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_amulet_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        334,
+        141,
+        569,
+        901
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c00b296a0f550a2a3f6f27e4188b3e74108ef3086ec68bcb42439c1d5e104e67",
+      "bytes": 724909,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9651003769615148,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_potion_blue",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Blue.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        277,
+        138,
+        691,
+        954
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "2c045aeccf083a8cd603088c7742d6abd54f77c518494f62058cb6e2c60e1b0f",
+      "bytes": 820601,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9653803016777679,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_potion_green",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Green.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        288,
+        145,
+        679,
+        966
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "5d6f5d2c8dce1900e0be9627764f34c0520ec4810696ae7a120cc373ebb99037",
+      "bytes": 805224,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9711461659043669,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_scroll",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Scroll.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        103,
+        151,
+        1099,
+        966
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "75f30073e34030a224bef2fe2760998a0036280a4358451b95e489f93b0a59ac",
+      "bytes": 1065080,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9666389593263258,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "chest_red",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Chest_Red.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        199,
+        246,
+        885,
+        806
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "330f5d879a7a4e3fb58d7973661c35deb98f4b20d73c5519adb659d6ade18353",
+      "bytes": 1062039,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9721159873504202,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "item_gold_token",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Gold_Token.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        265,
+        217,
+        724,
+        815
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "9bfc70c41a6434411e36f543b1e7bc02734237d9663a8d126933eaa0d95f153c",
+      "bytes": 783054,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9761781385495273,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_coins_stack_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack01.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        343,
+        345,
+        575,
+        609
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "0e284d99abec87649642b44971a1faaca5955bea5a3830f5ab3922e51d3d610d",
+      "bytes": 599589,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9715741336097734,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_coins_stack_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack02.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 38,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        338,
+        264,
+        595,
+        728
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "7c6b2ec1ecc329d0fcd77ba06cfa573f9c19d0736fabca96fb593ab3212c3e8c",
+      "bytes": 714078,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9689972874258219,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_gem_gold",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Gold.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        201,
+        229,
+        852,
+        785
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "8f37d1c541258cee6310faa6dac7b49bd399fa1b9e820b53ba5a6249f4a51379",
+      "bytes": 736272,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9757438292860636,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_gem_red",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Red.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        306,
+        294,
+        721,
+        655
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d0b30212de544e7839b49d22e130915448c10ee2a8a7153f50bf07db1669d267",
+      "bytes": 522502,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9687563481359375,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "loot_heart",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Heart.png",
+      "sourcePack": "curated_legacy",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        229,
+        312,
+        796,
+        659
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "549e863c193dc488c0bde777ab14528524696d5fda4e82b7c625c934fce59356",
+      "bytes": 552075,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9729689968942408,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_bar_health",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Health.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 140,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        68,
+        546,
+        1137,
+        207
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c02c8ed3688864d999cece3b43ab01d816709592fd1d7a255719adf7d5eddf0e",
+      "bytes": 378540,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9434624735001178,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_bar_mana",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Mana.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 140,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        81,
+        531,
+        1094,
+        183
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "5b30de6163c831d10a2bd7127a196912bea22254b2651ca4e9ff6dc0a1fd5642",
+      "bytes": 347042,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.835122578002067,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_bag",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Bag.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        195,
+        198,
+        864,
+        845
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "3e427528abbb52ab6615e76c6d3719358081cf09546806e7dd43cda6d8570fb2",
+      "bytes": 1302275,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9539746775075475,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_empty",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Empty.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        161,
+        182,
+        932,
+        881
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "dda487c3c8a22920ca6392e39a47f0616e00b1a983c9fa4c27d76a127f91a1c2",
+      "bytes": 1400880,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9649797521467604,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_settings",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Settings.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        196,
+        205,
+        863,
+        830
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "552fadfc0d1aa97739a30dd08558fadd090e9de0c9e49b8d94bff43223d3ce59",
+      "bytes": 1192741,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9697233287534472,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_sword_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        173,
+        187,
+        908,
+        883
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "ec6a1773cb9cd495932b00dda262a89d8a84f766a954b916e12ea9340cc1b258",
+      "bytes": 1399584,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9624399901200762,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_sword_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        156,
+        157,
+        943,
+        924
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d54a709ee78a6421ed8f15de03a54b0f2b382c9cf462a26fcd92180dba07ace4",
+      "bytes": 1404798,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9679834371806898,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_sword_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        218,
+        223,
+        819,
+        779
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "75b159a9a52d8cae8778fa774a8b6238284fb6214691caf8291a31a7c4b723ab",
+      "bytes": 1080771,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9382884135762725,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_button_wall",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Wall.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        191,
+        199,
+        873,
+        848
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d4b383e4a319bc9e1818dbe29a6c7a27a3eb186abb2946f98b93769b09b2a995",
+      "bytes": 1248907,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9761877587726596,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_map_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        121,
+        284,
+        1012,
+        672
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c9af8a8b6443f7bbc727cecdaf47faf073a256bfddeb5523e41cc783f46fbb50",
+      "bytes": 1311486,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9659994549253551,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_map_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        132,
+        325,
+        991,
+        583
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "fecc5ecc366a0c8dfbea99114e2a132bdd69c1c1dd198e54c432132dbfdabeeb",
+      "bytes": 1023597,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9570450451697521,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_parchment_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        84,
+        285,
+        1086,
+        662
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "6f04012d8c458833f229c46eaa035175af9c7e7de3d81e128b48382adfd91ea5",
+      "bytes": 1100874,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9750556449919507,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_parchment_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        159,
+        209,
+        935,
+        807
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "41d55136a3e4c5af777e9aa271aaf032b6657b8fadb43281ec8910553b1a9170",
+      "bytes": 1191515,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9693652722050823,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_parchment_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        256,
+        156,
+        740,
+        936
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "2a6fc6af56d419a3d64923c243458403213642bcf3ef6f4c07722633874da7e1",
+      "bytes": 1206164,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9794381549408013,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_stone",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Stone.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        263,
+        178,
+        724,
+        892
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "fa88e7bc2ccb5c60134e98a324a3b1b7112dac8b6c8f1d2d63b6c7e2f5f29856",
+      "bytes": 1178971,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9576041235399771,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_panel_stone_purple",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_StonePurple.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        92,
+        324,
+        1071,
+        625
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "4558d19a58f31fa6b4b6dcdb7de17597dbf3e282a03e1fcbf1d09d1fc1857894",
+      "bytes": 1138820,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9707977767966761,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_slot_bow",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Bow.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        266,
+        242,
+        723,
+        769
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "c5ee97a8c4f9335a268437fe4833dc55f8588e168d05fb929a50eb14fa0cd996",
+      "bytes": 993417,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9663640670413951,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_slot_swords",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Swords.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        311,
+        212,
+        633,
+        831
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "336a329af751c3f9fae542ee24e452a45bbad95a97487cfddcda8b967e1b448f",
+      "bytes": 887375,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9712199717381065,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_coin_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        214,
+        200,
+        829,
+        846
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "387b634ac67ccf8b982b052aaacb6e3216471938cfb68a6e9b7eb7e4d81f5208",
+      "bytes": 942547,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9778831935799726,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_coin_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        238,
+        199,
+        779,
+        840
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "fdb6ea90890c2b2d47b25d5db563944ee70738f62a2d7c58092f143d6c3fcb88",
+      "bytes": 927493,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9726543524135599,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_gem_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        289,
+        294,
+        678,
+        669
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "cacf20dd0723a4f42f7e5fa12c0a96301f61b746a7282f69d75c0b57495a90de",
+      "bytes": 586755,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9621480014349754,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "ui_gem_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        230,
+        228,
+        802,
+        802
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "af9c545bcb17928a5c3b6a1cda694125254643d11abd493518a6b2a077dcf2a0",
+      "bytes": 817339,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9678036177819862,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_gem_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        310,
+        146,
+        633,
+        928
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "93e1f5633324864780d981f9be48ab9c10745297bb7d7a86770e4025ff2e2c72",
+      "bytes": 573159,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9588445598736094,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_heart_red_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red02.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        216,
+        287,
+        822,
+        706
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "8bd130b2f1e8e8ada645ec9a97fcafd086b5bfab2ad4e3c3f6c650ea63dea5fe",
+      "bytes": 618576,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9736681446816998,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ui_heart_red_03",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red03.png",
+      "sourcePack": "curated_legacy",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 32,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "rect": [
+        124,
+        197,
+        1006,
+        861
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "e1d910231d197fb2eb8a8b3ce6efafe0809db256a1117018602e87ae022ee51d",
+      "bytes": 850792,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9798119454917427,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_ground_impact",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ground_Impact.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        62,
+        34,
+        1110,
+        1137
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "48848cfca9d7c900b3be5d408435f988f55c302b6671930187137d2610d108e4",
+      "bytes": 1474102,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.214926065101752,
+      "coreMedianAlpha": 251.0
+    },
+    {
+      "id": "vfx_rock_impact_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        71,
+        298,
+        1104,
+        701
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "4effe46124c41659821def39bdd011d50b70979ae93243beaee9528ae82fcb94",
+      "bytes": 986179,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8093547107812589,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_rock_impact_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        32,
+        206,
+        1200,
+        836
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "6874d8522c88856e7239f13ed694a3779725f4a6e12589dcbdc381f2f32c2b87",
+      "bytes": 1181096,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.8802294581624961,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_fire_burst_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        74,
+        212,
+        1124,
+        828
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "63adb4b9824bc7eda61fba6d95fb8febe9c124ce0d4f472e79481f9148bb11ee",
+      "bytes": 1346352,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.5486089138652582,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_fire_burst_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 92,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        28,
+        209,
+        1195,
+        851
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "aec4a8a6ba8e1660b7776c7287a76a61f34c27082d611650f30ab0f47abb7c4a",
+      "bytes": 1314235,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.5511897418696472,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_ice_burst_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Burst_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        79,
+        125,
+        1096,
+        1018
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "09c2d2dbb26eb43f2ec9179790426bef1e0fdd15cb43751ee37ee6d47810a242",
+      "bytes": 1393900,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.18511497297730778,
+      "coreMedianAlpha": 250.0
+    },
+    {
+      "id": "vfx_ice_crystal_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        64,
+        285,
+        1138,
+        707
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "75de18c5bb70c2f13c1f1a253215b77ec66a7e72206f81c3424d0f70d0e5b0ed",
+      "bytes": 1003873,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.6022424275792636,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_ice_crystal_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        66,
+        224,
+        1407,
+        665
+      ],
+      "nativeSize": [
+        1536,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "3cb4c948b4cf6b38c2355e82bbfdf6df029f584839f840b059549ca0a5190a22",
+      "bytes": 1729347,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.4854322118170567,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_ice_splash",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Splash.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 92,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        78,
+        392,
+        1128,
+        573
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "9c2bb8c4cde8d8fd67af562e61b6d78a0702603b5ae717f2386025075a875b0d",
+      "bytes": 945926,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.34728544046858445,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_blue_arc_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        238,
+        116,
+        888,
+        1007
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "27d36d9fefb6fcac5aa6b876eac098cf477d3d0fb24729e71bff4f07e5efb664",
+      "bytes": 903122,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.4178224300864176,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_blue_arc_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 80,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        93,
+        199,
+        1091,
+        867
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "89101f879c8d95ba366144d5b984e420c20cadfb29351cc0e6e23b1f153b25fc",
+      "bytes": 1219495,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.3802896440107949,
+      "coreMedianAlpha": 252.0
+    },
+    {
+      "id": "vfx_blue_sweep",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Sweep.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        87,
+        343,
+        1091,
+        625
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "d8c33f3274a39248ce463d392625c6ff02f328881ded589ad22f6333937b52a0",
+      "bytes": 898086,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.5585052899546077,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_gold_arc_02",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Arc_02.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 82,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        144,
+        76,
+        997,
+        1065
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "4ead5a10e2784e1477f1fa355bfcf3597ce8873e7265173fa117892c5f808965",
+      "bytes": 1026774,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.3893621110207702,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_gold_sweep",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Sweep.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 90,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        111,
+        323,
+        1067,
+        617
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "cb59b9f2b781fe8c58a55c9c564cfd79b9dd57eb0a89c24fcab9aae91add24e2",
+      "bytes": 836519,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.6483257595212308,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_dust_trail",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Dust_Trail.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 78,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        63,
+        434,
+        1164,
+        449
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "55c54bba1e0ef211c9a36876ac802d803726224cf60944a480fb7ec922384164",
+      "bytes": 470510,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.7785310595434374,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_smoke_small",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Smoke_Small.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        89,
+        407,
+        1102,
+        548
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "df71d03160582f10c9d21feb0d9758ceee0b9a13406e609c8ed57059c9a2e5be",
+      "bytes": 782320,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.6313616343102268,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "vfx_star_sparks_01",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Star_Sparks_01.png",
+      "sourcePack": "curated_legacy",
+      "category": "vfx",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        148,
+        275,
+        1459,
+        437
+      ],
+      "nativeSize": [
+        1774,
+        887
+      ],
+      "alpha": true,
+      "sha256": "30118485d317b9b85afcb816aa352a3902a65415023617d1289bf3bc1bb34070",
+      "bytes": 863338,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.07738449522182715,
+      "coreMedianAlpha": 247.0
+    },
+    {
+      "id": "ref_enemy_boar",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        129,
+        231,
+        1044,
+        781
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "3e3b17665d27cc4008bc1e3e90da66ecb80db8b686ef146f6765e8038cb2db06",
+      "bytes": 995295,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9369635150095464,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ref_enemy_goblin",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        101,
+        317,
+        1118,
+        688
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "fd84c385cba74861d90a0a04c75f9469f804e42a3f6bef0169e9604b70f224a9",
+      "bytes": 816421,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9266400483209263,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ref_enemy_mushroom",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 54,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        210,
+        260,
+        858,
+        764
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "8d7597a7eb2c0e2a2dd24e385512315cf7e3e39b8935f502c5b7adc5a956efdd",
+      "bytes": 654016,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9721585155003,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ref_enemy_skeleton",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        136,
+        170,
+        994,
+        933
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f8095534e02ccf88307a7027b5e0431d26d50d64ccfd7605eda3a21f579995d2",
+      "bytes": 966292,
+      "canvasEdgeMaxAlpha": 1,
+      "nearOpaqueFraction": 0.9191512315562582,
+      "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "ref_boss_crimson_knight",
+      "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png",
+      "sourcePack": "curated_legacy",
+      "category": "enemies_static_ref",
+      "role": "static_enemy_ref",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        108,
+        290,
+        1050,
+        712
+      ],
+      "nativeSize": [
+        1254,
+        1254
+      ],
+      "alpha": true,
+      "sha256": "f6a45cc4a4d9977270fcd38019d093ef768c22257c81fcb8bd4a763cd8d2e705",
+      "bytes": 920155,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9375645426888833,
+      "coreMedianAlpha": 253.0
+    }
+  ],
+  "clips": {
+    "walks": {
+      "east": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_East_6.png",
+        "direction": "east",
+        "kind": "walk",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 9,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "4f04b5989a4843ec609a3193403d2d0477e9cdfb801da17a4efe9ae68260a827",
+        "bytes": 1453203,
+        "canvasEdgeMaxAlpha": 1,
+        "pixelScale": 0.18823529411764706,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              7,
+              114,
+              380,
+              516
+            ],
+            "pivot": [
+              0.5947368421052631,
+              0.9922480620155039
+            ],
+            "footY": 626,
+            "coreBbox": [
+              11,
+              118,
+              383,
+              626
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              390,
+              115,
+              350,
+              516
+            ],
+            "pivot": [
+              0.5728571428571428,
+              0.9922480620155039
+            ],
+            "footY": 627,
+            "coreBbox": [
+              394,
+              119,
+              736,
+              627
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              746,
+              114,
+              345,
+              517
+            ],
+            "pivot": [
+              0.5884057971014492,
+              0.9922630560928434
+            ],
+            "footY": 627,
+            "coreBbox": [
+              750,
+              118,
+              1087,
+              627
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1102,
+              114,
+              348,
+              517
+            ],
+            "pivot": [
+              0.5905172413793104,
+              0.9922630560928434
+            ],
+            "footY": 627,
+            "coreBbox": [
+              1106,
+              118,
+              1446,
+              627
+            ]
+          },
+          {
+            "index": 4,
+            "rect": [
+              1464,
+              114,
+              350,
+              517
+            ],
+            "pivot": [
+              0.5842857142857143,
+              0.9922630560928434
+            ],
+            "footY": 627,
+            "coreBbox": [
+              1468,
+              118,
+              1810,
+              627
+            ]
+          },
+          {
+            "index": 5,
+            "rect": [
+              1823,
+              112,
+              342,
+              518
+            ],
+            "pivot": [
+              0.5921052631578947,
+              0.9922779922779923
+            ],
+            "footY": 626,
+            "coreBbox": [
+              1827,
+              116,
+              2161,
+              626
+            ]
+          }
+        ]
+      },
+      "south": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_South_v2_6.png",
+        "direction": "south",
+        "kind": "walk",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 9,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "021bdb094b3b660b80234746267f78a5eb7d046cf46124f14386dc8b8f41b47c",
+        "bytes": 1380599,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.18099547511312217,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              27,
+              115,
+              345,
+              513
+            ],
+            "pivot": [
+              0.5333333333333333,
+              0.9922027290448343
+            ],
+            "footY": 624,
+            "coreBbox": [
+              31,
+              119,
+              368,
+              624
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              387,
+              116,
+              337,
+              512
+            ],
+            "pivot": [
+              0.5103857566765578,
+              0.9921875
+            ],
+            "footY": 624,
+            "coreBbox": [
+              391,
+              120,
+              720,
+              624
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              739,
+              116,
+              331,
+              505
+            ],
+            "pivot": [
+              0.5347432024169184,
+              0.9920792079207921
+            ],
+            "footY": 617,
+            "coreBbox": [
+              743,
+              120,
+              1066,
+              617
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1084,
+              116,
+              343,
+              513
+            ],
+            "pivot": [
+              0.5174927113702624,
+              0.9922027290448343
+            ],
+            "footY": 625,
+            "coreBbox": [
+              1088,
+              120,
+              1423,
+              625
+            ]
+          },
+          {
+            "index": 4,
+            "rect": [
+              1442,
+              116,
+              344,
+              512
+            ],
+            "pivot": [
+              0.5218023255813954,
+              0.9921875
+            ],
+            "footY": 624,
+            "coreBbox": [
+              1446,
+              120,
+              1782,
+              624
+            ]
+          },
+          {
+            "index": 5,
+            "rect": [
+              1802,
+              115,
+              334,
+              506
+            ],
+            "pivot": [
+              0.5179640718562875,
+              0.9920948616600791
+            ],
+            "footY": 617,
+            "coreBbox": [
+              1806,
+              119,
+              2132,
+              617
+            ]
+          }
+        ]
+      },
+      "west": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_West_6.png",
+        "direction": "west",
+        "kind": "walk",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 9,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "a5bed0e71a31635e89f85b5db792f524b662ebd9938e015c2f623a53ed2d4b97",
+        "bytes": 1413559,
+        "canvasEdgeMaxAlpha": 2,
+        "pixelScale": 0.18691588785046728,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              29,
+              108,
+              353,
+              518
+            ],
+            "pivot": [
+              0.4121813031161473,
+              0.9922779922779923
+            ],
+            "footY": 622,
+            "coreBbox": [
+              33,
+              112,
+              378,
+              622
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              386,
+              108,
+              349,
+              524
+            ],
+            "pivot": [
+              0.3624641833810888,
+              0.9923664122137404
+            ],
+            "footY": 628,
+            "coreBbox": [
+              390,
+              112,
+              731,
+              628
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              749,
+              110,
+              340,
+              520
+            ],
+            "pivot": [
+              0.36617647058823527,
+              0.9923076923076923
+            ],
+            "footY": 626,
+            "coreBbox": [
+              753,
+              114,
+              1085,
+              626
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1101,
+              110,
+              349,
+              522
+            ],
+            "pivot": [
+              0.3452722063037249,
+              0.9923371647509579
+            ],
+            "footY": 628,
+            "coreBbox": [
+              1105,
+              114,
+              1446,
+              628
+            ]
+          },
+          {
+            "index": 4,
+            "rect": [
+              1466,
+              109,
+              364,
+              523
+            ],
+            "pivot": [
+              0.36126373626373626,
+              0.9923518164435946
+            ],
+            "footY": 628,
+            "coreBbox": [
+              1470,
+              113,
+              1826,
+              628
+            ]
+          },
+          {
+            "index": 5,
+            "rect": [
+              1847,
+              113,
+              325,
+              518
+            ],
+            "pivot": [
+              0.41846153846153844,
+              0.9922779922779923
+            ],
+            "footY": 627,
+            "coreBbox": [
+              1851,
+              117,
+              2168,
+              627
+            ]
+          }
+        ]
+      },
+      "north": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Walk_North_v2_6.png",
+        "direction": "north",
+        "kind": "walk",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 9,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "045c8a1d2db5a47b8db1267cbd3f1e79026864876693e805077d6347bf1817af",
+        "bytes": 1330818,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.17467248908296942,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              26,
+              102,
+              330,
+              530
+            ],
+            "pivot": [
+              0.5045454545454545,
+              0.9924528301886792
+            ],
+            "footY": 628,
+            "coreBbox": [
+              30,
+              106,
+              352,
+              628
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              383,
+              97,
+              319,
+              539
+            ],
+            "pivot": [
+              0.5109717868338558,
+              0.9925788497217068
+            ],
+            "footY": 632,
+            "coreBbox": [
+              387,
+              101,
+              698,
+              632
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              740,
+              99,
+              307,
+              537
+            ],
+            "pivot": [
+              0.5374592833876222,
+              0.9925512104283054
+            ],
+            "footY": 632,
+            "coreBbox": [
+              744,
+              103,
+              1043,
+              632
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1093,
+              109,
+              326,
+              527
+            ],
+            "pivot": [
+              0.49693251533742333,
+              0.9924098671726755
+            ],
+            "footY": 632,
+            "coreBbox": [
+              1097,
+              113,
+              1415,
+              632
+            ]
+          },
+          {
+            "index": 4,
+            "rect": [
+              1453,
+              103,
+              324,
+              533
+            ],
+            "pivot": [
+              0.4984567901234568,
+              0.9924953095684803
+            ],
+            "footY": 632,
+            "coreBbox": [
+              1457,
+              107,
+              1773,
+              632
+            ]
+          },
+          {
+            "index": 5,
+            "rect": [
+              1818,
+              106,
+              322,
+              530
+            ],
+            "pivot": [
+              0.4968944099378882,
+              0.9924528301886792
+            ],
+            "footY": 632,
+            "coreBbox": [
+              1822,
+              110,
+              2136,
+              632
+            ]
+          }
+        ]
+      }
+    },
+    "pushes": {
+      "east": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_East_4.png",
+        "direction": "east",
+        "kind": "push",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 8,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "97ebd20589273e3e4df81180385bf37f59fba3ba385f53daacdfa3c4d91577a8",
+        "bytes": 1047725,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.1941747572815534,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              57,
+              95,
+              422,
+              531
+            ],
+            "pivot": [
+              0.5225118483412322,
+              0.992467043314501
+            ],
+            "footY": 622,
+            "coreBbox": [
+              61,
+              99,
+              475,
+              622
+            ],
+            "contact": [
+              0.9478672985781991,
+              0.504708097928437
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              589,
+              117,
+              432,
+              509
+            ],
+            "pivot": [
+              0.5243055555555556,
+              0.9921414538310412
+            ],
+            "footY": 622,
+            "coreBbox": [
+              593,
+              121,
+              1017,
+              622
+            ],
+            "contact": [
+              0.9490740740740741,
+              0.49901768172888017
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              1125,
+              139,
+              448,
+              487
+            ],
+            "pivot": [
+              0.5435267857142857,
+              0.9917864476386037
+            ],
+            "footY": 622,
+            "coreBbox": [
+              1129,
+              143,
+              1569,
+              622
+            ],
+            "contact": [
+              0.9508928571428571,
+              0.5010266940451745
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1673,
+              117,
+              435,
+              509
+            ],
+            "pivot": [
+              0.506896551724138,
+              0.9921414538310412
+            ],
+            "footY": 622,
+            "coreBbox": [
+              1677,
+              121,
+              2104,
+              622
+            ],
+            "contact": [
+              0.9494252873563218,
+              0.5009823182711198
+            ]
+          }
+        ]
+      },
+      "south": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_South_4.png",
+        "direction": "south",
+        "kind": "push",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 8,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "201b2c89d966ec87d81ab7d9fc4c556ffdb375fe0989d5268939f4660d337238",
+        "bytes": 1141054,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.175054704595186,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              92,
+              79,
+              375,
+              559
+            ],
+            "pivot": [
+              0.504,
+              0.9928443649373881
+            ],
+            "footY": 634,
+            "coreBbox": [
+              96,
+              83,
+              463,
+              634
+            ],
+            "contact": [
+              0.504,
+              0.5788550983899821
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              617,
+              91,
+              401,
+              548
+            ],
+            "pivot": [
+              0.513715710723192,
+              0.9927007299270073
+            ],
+            "footY": 635,
+            "coreBbox": [
+              621,
+              95,
+              1014,
+              635
+            ],
+            "contact": [
+              0.513715710723192,
+              0.5788321167883211
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              1159,
+              113,
+              406,
+              526
+            ],
+            "pivot": [
+              0.5086206896551724,
+              0.9923954372623575
+            ],
+            "footY": 635,
+            "coreBbox": [
+              1163,
+              117,
+              1561,
+              635
+            ],
+            "contact": [
+              0.5086206896551724,
+              0.5787832699619772
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1717,
+              89,
+              392,
+              548
+            ],
+            "pivot": [
+              0.49362244897959184,
+              0.9927007299270073
+            ],
+            "footY": 633,
+            "coreBbox": [
+              1721,
+              93,
+              2105,
+              633
+            ],
+            "contact": [
+              0.49362244897959184,
+              0.5788321167883211
+            ]
+          }
+        ]
+      },
+      "west": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_West_4.png",
+        "direction": "west",
+        "kind": "push",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 8,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "4be63f62c5a11e5b4bfa39db3d07053d9ff65b7f10fef151e0b1a9709ee276b6",
+        "bytes": 1030046,
+        "canvasEdgeMaxAlpha": 1,
+        "pixelScale": 0.19184652278177458,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              67,
+              102,
+              366,
+              522
+            ],
+            "pivot": [
+              0.4672131147540984,
+              0.9923371647509579
+            ],
+            "footY": 620,
+            "coreBbox": [
+              71,
+              106,
+              429,
+              620
+            ],
+            "contact": [
+              0.060109289617486336,
+              0.4904214559386973
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              569,
+              103,
+              405,
+              521
+            ],
+            "pivot": [
+              0.4419753086419753,
+              0.9923224568138196
+            ],
+            "footY": 620,
+            "coreBbox": [
+              573,
+              107,
+              970,
+              620
+            ],
+            "contact": [
+              0.05432098765432099,
+              0.4894433781190019
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              1085,
+              122,
+              454,
+              502
+            ],
+            "pivot": [
+              0.40859030837004406,
+              0.9920318725099602
+            ],
+            "footY": 620,
+            "coreBbox": [
+              1089,
+              126,
+              1535,
+              620
+            ],
+            "contact": [
+              0.048458149779735685,
+              0.4701195219123506
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1650,
+              104,
+              407,
+              520
+            ],
+            "pivot": [
+              0.45454545454545453,
+              0.9923076923076923
+            ],
+            "footY": 620,
+            "coreBbox": [
+              1654,
+              108,
+              2053,
+              620
+            ],
+            "contact": [
+              0.05405405405405406,
+              0.48846153846153845
+            ]
+          }
+        ]
+      },
+      "north": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Push_North_4.png",
+        "direction": "north",
+        "kind": "push",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 8,
+        "idleFrame": 1,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "b2e72d53600255505b32dd582f360d70fd64500f6775359c30e769d729b7b92c",
+        "bytes": 1018768,
+        "canvasEdgeMaxAlpha": 1,
+        "pixelScale": 0.18140589569160998,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              116,
+              89,
+              332,
+              554
+            ],
+            "pivot": [
+              0.5256024096385542,
+              0.9927797833935018
+            ],
+            "footY": 639,
+            "coreBbox": [
+              120,
+              93,
+              444,
+              639
+            ],
+            "contact": [
+              0.5256024096385542,
+              0.4408664259927798
+            ]
+          },
+          {
+            "index": 1,
+            "rect": [
+              626,
+              110,
+              351,
+              533
+            ],
+            "pivot": [
+              0.5256410256410257,
+              0.9924953095684803
+            ],
+            "footY": 639,
+            "coreBbox": [
+              630,
+              114,
+              973,
+              639
+            ],
+            "contact": [
+              0.5256410256410257,
+              0.44090056285178236
+            ]
+          },
+          {
+            "index": 2,
+            "rect": [
+              1155,
+              128,
+              360,
+              513
+            ],
+            "pivot": [
+              0.4888888888888889,
+              0.9922027290448343
+            ],
+            "footY": 637,
+            "coreBbox": [
+              1159,
+              132,
+              1511,
+              637
+            ],
+            "contact": [
+              0.4888888888888889,
+              0.44093567251461985
+            ]
+          },
+          {
+            "index": 3,
+            "rect": [
+              1701,
+              112,
+              357,
+              527
+            ],
+            "pivot": [
+              0.5182072829131653,
+              0.9924098671726755
+            ],
+            "footY": 635,
+            "coreBbox": [
+              1705,
+              116,
+              2054,
+              635
+            ],
+            "contact": [
+              0.5182072829131653,
+              0.44091081593927894
+            ]
+          }
+        ]
+      }
+    },
+    "idles": {
+      "east": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "direction": "east",
+        "kind": "idle",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 1,
+        "idleFrame": 0,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
+        "bytes": 972830,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.18306636155606407,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              188,
+              75,
+              299,
+              557
+            ],
+            "pivot": [
+              0.5267558528428093,
+              0.992818671454219
+            ],
+            "footY": 628,
+            "coreBbox": [
+              192,
+              79,
+              483,
+              628
+            ]
+          }
+        ]
+      },
+      "south": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "direction": "south",
+        "kind": "idle",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 1,
+        "idleFrame": 0,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
+        "bytes": 972830,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.18306636155606407,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              655,
+              76,
+              336,
+              554
+            ],
+            "pivot": [
+              0.5223214285714286,
+              0.9927797833935018
+            ],
+            "footY": 626,
+            "coreBbox": [
+              659,
+              80,
+              987,
+              626
+            ]
+          }
+        ]
+      },
+      "west": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "direction": "west",
+        "kind": "idle",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 1,
+        "idleFrame": 0,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
+        "bytes": 972830,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.18306636155606407,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              1227,
+              75,
+              279,
+              557
+            ],
+            "pivot": [
+              0.4336917562724014,
+              0.992818671454219
+            ],
+            "footY": 628,
+            "coreBbox": [
+              1231,
+              79,
+              1502,
+              628
+            ]
+          }
+        ]
+      },
+      "north": {
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Four.png",
+        "direction": "north",
+        "kind": "idle",
+        "sourcePack": "prototype_kit",
+        "category": "characters",
+        "fps": 1,
+        "idleFrame": 0,
+        "displayHeight": 104,
+        "packMaxDim": 176,
+        "nativeSize": [
+          2172,
+          724
+        ],
+        "alpha": true,
+        "sha256": "e5d30bdb495d8b1d77603ff4f4589069c6578a05658f286835551c390e6bd1e8",
+        "bytes": 972830,
+        "canvasEdgeMaxAlpha": 0,
+        "pixelScale": 0.18306636155606407,
+        "frames": [
+          {
+            "index": 0,
+            "rect": [
+              1667,
+              77,
+              322,
+              554
+            ],
+            "pivot": [
+              0.5077639751552795,
+              0.9927797833935018
+            ],
+            "footY": 627,
+            "coreBbox": [
+              1671,
+              81,
+              1985,
+              627
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "pushContactOffsets": {
+    "north": {
+      "dx": 0.5,
+      "dy": 1.6479166666666667
+    },
+    "south": {
+      "dx": 0.5,
+      "dy": 0.6642368708971553
+    },
+    "east": {
+      "dx": -0.5133495145631068,
+      "dy": 1.1608009708737863
+    },
+    "west": {
+      "dx": 1.415392685851319,
+      "dy": 1.1603717026378897
+    }
+  },
+  "combat": {
+    "fps": {
+      "attack": 12,
+      "hurt": 8
+    },
+    "heroActions": {
+      "east": {
+        "attack": [
+          {
+            "id": "attack_1",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_1.png",
+            "rect": [
+              107,
+              122,
+              1045,
+              1027
+            ],
+            "scale": 0.09952153110047847,
+            "pivot": [
+              0.55,
+              0.99
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "attack_2",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_2.png",
+            "rect": [
+              62,
+              221,
+              1154,
+              791
+            ],
+            "scale": 0.10745233968804159,
+            "pivot": [
+              0.43,
+              0.99
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "attack_3",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Attack_3.png",
+            "rect": [
+              104,
+              220,
+              1102,
+              873
+            ],
+            "scale": 0.0998185117967332,
+            "pivot": [
+              0.44,
+              0.99
+            ],
+            "packMaxDim": 176
+          }
+        ],
+        "hurt": [
+          {
+            "id": "hurt_2",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Hurt_2.png",
+            "rect": [
+              186,
+              213,
+              975,
+              853
+            ],
+            "scale": 0.09743589743589744,
+            "pivot": [
+              0.52,
+              0.99
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "hurt_1",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Combat_Hurt_1.png",
+            "rect": [
+              158,
+              175,
+              890,
+              933
+            ],
+            "scale": 0.10898876404494381,
+            "pivot": [
+              0.49,
+              0.99
+            ],
+            "packMaxDim": 176
+          }
+        ]
+      },
+      "south": {
+        "attack": [
+          {
+            "id": "combat_south",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+            "rect": [
+              100,
+              93,
+              335,
+              524
+            ],
+            "scale": 0.19,
+            "pivot": [
+              0.5313432835820896,
+              0.9904580152671756
+            ],
+            "footPx": [
+              278,
+              612
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_south",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+            "rect": [
+              502,
+              113,
+              359,
+              547
+            ],
+            "scale": 0.19,
+            "pivot": [
+              0.5069637883008357,
+              0.906764168190128
+            ],
+            "footPx": [
+              684,
+              609
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_south",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+            "rect": [
+              911,
+              93,
+              354,
+              524
+            ],
+            "scale": 0.19,
+            "pivot": [
+              0.5338983050847458,
+              0.9904580152671756
+            ],
+            "footPx": [
+              1100,
+              612
+            ],
+            "packMaxDim": 176
+          }
+        ],
+        "hurt": [
+          {
+            "id": "combat_south",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+            "rect": [
+              1321,
+              114,
+              333,
+              503
+            ],
+            "scale": 0.19,
+            "pivot": [
+              0.6126126126126126,
+              0.9900596421471173
+            ],
+            "footPx": [
+              1525,
+              612
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_south",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_South.png",
+            "rect": [
+              1723,
+              172,
+              353,
+              447
+            ],
+            "scale": 0.19,
+            "pivot": [
+              0.5892351274787535,
+              0.9888143176733781
+            ],
+            "footPx": [
+              1931,
+              614
+            ],
+            "packMaxDim": 176
+          }
+        ]
+      },
+      "west": {
+        "attack": [
+          {
+            "id": "combat_west",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+            "rect": [
+              107,
+              146,
+              292,
+              424
+            ],
+            "scale": 0.215,
+            "pivot": [
+              0.4726027397260274,
+              0.9882075471698113
+            ],
+            "footPx": [
+              245,
+              565
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_west",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+            "rect": [
+              436,
+              149,
+              468,
+              421
+            ],
+            "scale": 0.215,
+            "pivot": [
+              0.5747863247863247,
+              0.9881235154394299
+            ],
+            "footPx": [
+              705,
+              565
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_west",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+            "rect": [
+              936,
+              146,
+              355,
+              425
+            ],
+            "scale": 0.215,
+            "pivot": [
+              0.504225352112676,
+              0.9882352941176471
+            ],
+            "footPx": [
+              1115,
+              566
+            ],
+            "packMaxDim": 176
+          }
+        ],
+        "hurt": [
+          {
+            "id": "combat_west",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+            "rect": [
+              1384,
+              154,
+              323,
+              417
+            ],
+            "scale": 0.215,
+            "pivot": [
+              0.4674922600619195,
+              0.988009592326139
+            ],
+            "footPx": [
+              1535,
+              566
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_west",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_West.png",
+            "rect": [
+              1808,
+              194,
+              327,
+              377
+            ],
+            "scale": 0.215,
+            "pivot": [
+              0.4831804281345566,
+              0.986737400530504
+            ],
+            "footPx": [
+              1966,
+              566
+            ],
+            "packMaxDim": 176
+          }
+        ]
+      },
+      "north": {
+        "attack": [
+          {
+            "id": "combat_north",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+            "rect": [
+              49,
+              130,
+              327,
+              501
+            ],
+            "scale": 0.196,
+            "pivot": [
+              0.47706422018348627,
+              0.9900199600798403
+            ],
+            "footPx": [
+              205,
+              626
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_north",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+            "rect": [
+              485,
+              57,
+              312,
+              574
+            ],
+            "scale": 0.196,
+            "pivot": [
+              0.483974358974359,
+              0.9912891986062717
+            ],
+            "footPx": [
+              636,
+              626
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_north",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+            "rect": [
+              899,
+              138,
+              322,
+              493
+            ],
+            "scale": 0.196,
+            "pivot": [
+              0.5,
+              0.9898580121703854
+            ],
+            "footPx": [
+              1060,
+              626
+            ],
+            "packMaxDim": 176
+          }
+        ],
+        "hurt": [
+          {
+            "id": "combat_north",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+            "rect": [
+              1343,
+              163,
+              335,
+              466
+            ],
+            "scale": 0.196,
+            "pivot": [
+              0.48656716417910445,
+              0.9892703862660944
+            ],
+            "footPx": [
+              1506,
+              624
+            ],
+            "packMaxDim": 176
+          },
+          {
+            "id": "combat_north",
+            "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Combat_North.png",
+            "rect": [
+              1754,
+              226,
+              355,
+              405
+            ],
+            "scale": 0.196,
+            "pivot": [
+              0.4676056338028169,
+              0.9876543209876543
+            ],
+            "footPx": [
+              1920,
+              626
+            ],
+            "packMaxDim": 176
+          }
+        ]
+      }
+    }
+  },
+  "qa": {
+    "alphaEdgeWarnings": [],
+    "tileContinuity": [
+      {
+        "id": "floor",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Diorama_v6.jpg",
+        "seamlessCertified": false,
+        "tileSeamScore": {
+          "horizontalMae": 6.126,
+          "verticalMae": 8.65,
+          "horizontalRmse": 7.468,
+          "verticalRmse": 10.327
+        }
+      },
+      {
+        "id": "floor_grass",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg",
+        "seamlessCertified": false,
+        "tileSeamScore": {
+          "horizontalMae": 5.828,
+          "verticalMae": 6.117,
+          "horizontalRmse": 7.971,
+          "verticalRmse": 8.52
+        }
+      },
+      {
+        "id": "wall_cap",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg",
+        "seamlessCertified": false,
+        "tileSeamScore": {
+          "horizontalMae": 6.769,
+          "verticalMae": 8.821,
+          "horizontalRmse": 8.235,
+          "verticalRmse": 10.241
+        }
+      },
+      {
+        "id": "wall_face",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg",
+        "seamlessCertified": false,
+        "tileSeamScore": {
+          "horizontalMae": 6.434,
+          "verticalMae": 66.734,
+          "horizontalRmse": 9.094,
+          "verticalRmse": 68.05
+        }
+      }
+    ]
+  }
+}
