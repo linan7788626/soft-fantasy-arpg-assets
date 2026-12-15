@@ -456,6 +456,47 @@
       "core_median_alpha": 255
     },
     {
+      "file": "Sprites/Floor_Overworld_Grass.jpg",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "12c644ab0d86e5f1c266dfa4e9c07773933b83398cd81da0a2f6ddb2d05bdbb7"
+    },
+    {
+      "file": "Sprites/Prop_Tree_Canopy.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "38c86814a9ae93e61d8573915b40067b1ac6a041a9614f43916f5ad069d05813",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9840088692486842,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Prop_Village_Cottage.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "23869d55b70d2d78f67d7783c750abb2fc098c4506d5dba663966e3a3826be6c",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9844879917108447,
+      "core_median_alpha": 255
+    },
+    {
+      "file": "Sprites/Enemy_Boss_Golem.png",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "sha256": "6e47115458e8d3940cd04f785e7bb326d7bc2f872bccbed43fc92b40cc010b34",
+      "canvas_edge_max_alpha": 2,
+      "near_opaque_fraction_of_nonzero_alpha": 0.9809494073326207,
+      "core_median_alpha": 255
+    },
+    {
       "file": "Sprites/Hero_Combat_South.png",
       "native_size": [
         2172,
@@ -781,7 +822,7 @@
       "foot_anchor_error_px": 0
     }
   ],
-  "unique_active_images": 62,
+  "unique_active_images": 66,
   "unique_directional_combat_regions": 20,
   "limits": [
     "Alpha bounds and metadata checks do not establish hand ownership or natural gait. See visual acceptance notes."

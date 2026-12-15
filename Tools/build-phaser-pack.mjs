@@ -12,6 +12,7 @@ const manifest = JSON.parse(await readFile(resolve(kit, 'Documentation/manifest.
 
 const TILE_EXPORTS = [
   {id: 'floor', out: 'floor.jpg', width: 512, height: 512, quality: 0.88},
+  {id: 'floor_grass', out: 'grass.jpg', width: 512, height: 512, quality: 0.88},
   {id: 'wall_cap', out: 'wall_cap.jpg', width: 512, height: 512, quality: 0.88},
   {id: 'wall_face', out: 'wall_face.jpg', width: 512, height: 288, quality: 0.88},
 ];
@@ -24,6 +25,8 @@ const SKIP_MODULE_IDS = new Set([
 ]);
 
 function maxDimFor(name) {
+  if (name === 'prop_cottage' || name === 'boss_golem') return 256;
+  if (name === 'prop_tree') return 224;
   if (name.startsWith('hud_') || name.startsWith('loot_') || name.startsWith('item_')) return 128;
   if (name.startsWith('floor_') || name === 'arena_portal' || name === 'stairs_down') return 224;
   if (name.startsWith('vfx_')) return 192;
@@ -37,7 +40,7 @@ const framesToPack = [];
 // 1. Standalone calibrated modules
 for (const asset of manifest.assets) {
   if (SKIP_MODULE_IDS.has(asset.id)) continue;
-  const pivot = (asset.id === 'npc_elder' || asset.id.startsWith('prop_') || asset.id === 'crystal_switch' || asset.id === 'chest_closed' || asset.id === 'chest_open' || asset.id.startsWith('slime_'))
+  const pivot = (asset.id === 'npc_elder' || asset.id === 'boss_golem' || asset.id.startsWith('prop_') || asset.id === 'crystal_switch' || asset.id === 'chest_closed' || asset.id === 'chest_open' || asset.id.startsWith('slime_'))
     ? [0.5, 0.92]
     : [0.5, 0.5];
   framesToPack.push({
@@ -330,6 +333,7 @@ try {
     abilities: manifest.abilities,
     bats: manifest.bats,
     mechanisms_v2: manifest.mechanisms_v2,
+    overworld: manifest.overworld,
     combat: {
       hall_portal: manifest.combat.hall_portal,
       arena_portal: manifest.combat.arena_portal,

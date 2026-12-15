@@ -1,17 +1,18 @@
 {
-  "version": "0.15.0-phaser-atlas-mechanisms",
+  "version": "0.16.0-overworld-village-golem-boss",
   "style_code": "NL-ARPG-SOFT-766DF2B7",
   "cell": 64,
   "textures": {
     "atlas": "dungeon-atlas.json",
     "tiles": {
       "floor": "floor.jpg",
+      "floor_grass": "grass.jpg",
       "wall_cap": "wall_cap.jpg",
       "wall_face": "wall_face.jpg"
     }
   },
   "stats": {
-    "total_frames": 106,
+    "total_frames": 109,
     "atlas_pages": [
       {
         "image": "dungeon-atlas-0.png",
@@ -19,12 +20,12 @@
           2048,
           2048
         ],
-        "frames": 106
+        "frames": 109
       }
     ],
-    "raw_kit_bytes": 63901919,
-    "packed_bytes": 4550547,
-    "savings_percent": 92.9
+    "raw_kit_bytes": 70501418,
+    "packed_bytes": 4922520,
+    "savings_percent": 93
   },
   "anims": [
     {
@@ -746,6 +747,62 @@
           "label": "地牢密梯 → 竞技场"
         }
       ]
+    }
+  },
+  "overworld": {
+    "cottages": [
+      {
+        "x": 2.9,
+        "y": 2.9,
+        "width": 182
+      }
+    ],
+    "trees": [
+      {
+        "x": 0.95,
+        "y": 1.55,
+        "width": 104
+      },
+      {
+        "x": 5.4,
+        "y": 1.35,
+        "width": 98
+      },
+      {
+        "x": 7.2,
+        "y": 1.3,
+        "width": 106
+      },
+      {
+        "x": 10.95,
+        "y": 1.55,
+        "width": 108
+      },
+      {
+        "x": 0.92,
+        "y": 6.95,
+        "width": 102
+      },
+      {
+        "x": 10.95,
+        "y": 7.15,
+        "width": 104
+      }
+    ],
+    "dungeon_stairs": {
+      "x": 6,
+      "y": 2.55,
+      "width": 64,
+      "target": "hall"
+    },
+    "golem": {
+      "x": 9.1,
+      "y": 4.7,
+      "width": 116,
+      "hp": 6,
+      "speed": 0.75,
+      "attack_range": 1.35,
+      "loot": "loot_coin"
     }
   },
   "combat": {

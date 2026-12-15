@@ -48,6 +48,10 @@ rows.extend([
  ('crystal_switch','Crystal_Switch_Blue.png'),
  ('floor_spikes','Floor_Spikes_Out.png'),
  ('hud_heart_half','HUD_Heart_Half.png'),
+ ('floor_grass','Floor_Overworld_Grass.jpg'),
+ ('prop_tree','Prop_Tree_Canopy.png'),
+ ('prop_cottage','Prop_Village_Cottage.png'),
+ ('boss_golem','Enemy_Boss_Golem.png'),
  *((f'combat_{d}',f'Hero_Combat_{d.title()}.png') for d in ('south','west','north')),
  *((f'{kind}_{i}',f'Combat_{kind.title()}_{i}.png')
    for kind,count in [('attack',3),('hurt',2),('slime',3)] for i in range(1,count+1)),
@@ -94,11 +98,20 @@ for i,d in enumerate(directions):
 m={'version':'0.2.0-direction-trial','style_code':'NL-ARPG-SOFT-766DF2B7','pixel_postprocessing':'none','assets':assets,'walk':walks['east'],'walks':walks,'mechanisms':{'plate':{'released':'plate','pressed':'plate_pressed','trigger':'crate settled on plate; release after crate leaves','transition_ms':120}},'assembly':'Floor repeat; independent perimeter segments; connector pillars at corners. Render rectangles do not rewrite source PNGs.','limits':['Floor is a repeating prototype texture, not a mathematically edge-identical autotile set.','Sidewall mirror is a preview assembly transform; lighting is not recomputed.','Four-direction walking is a small-batch trial; idle reuses a still walk frame, not a separate breathing cycle.','Unity Editor import is not validated; Godot validation is reported separately.'],'validation':{'browser_report':'../../../Prototypes/DungeonWalk/Validation/report.json','engine_report':'../../../Prototypes/GodotImport/Validation/report.json'}}
 m['validation']['visual_report']='Acceptance_2026-11-05_integrated.md'
 m['walls']=make_walls(Image.open(KIT/'Sprites/Wall_Cap_Diorama_v6.jpg').size,Image.open(KIT/'Sprites/Wall_Face_Diorama_v6.jpg').size)
-m['version']='0.15.0-phaser-atlas-mechanisms'
+m['version']='0.16.0-overworld-village-golem-boss'
 m['quest']={'key_pos':[9.5,1.8],'chest_pos':[9.5,2.5],'pickup_radius':0.55,'open_radius':1.1}
 m['npc']={'elder_pos':[3.65,1.55],'talk_radius':1.25,'shop_cost':5,'shop_bombs':2,'shop_arrows':5}
 m['dash']={'speed_mult':3.2,'duration':0.18,'cooldown':0.55}
 m['abilities']={'spin_charge':0.45,'spin_duration':0.36,'spin_range':1.65,'spin_damage':2,'bomb_count':3,'bomb_fuse':1.10,'bomb_radius':1.95,'bomb_damage':2,'arrow_count':5,'arrow_speed':9.5,'arrow_cooldown':0.22,'arrow_damage':1}
+m['overworld']={
+ 'cottages':[{'x':2.9,'y':2.9,'width':182}],
+ 'trees':[
+  {'x':0.95,'y':1.55,'width':104},{'x':5.4,'y':1.35,'width':98},{'x':7.2,'y':1.30,'width':106},{'x':10.95,'y':1.55,'width':108},
+  {'x':0.92,'y':6.95,'width':102},{'x':10.95,'y':7.15,'width':104},
+ ],
+ 'dungeon_stairs':{'x':6.0,'y':2.55,'width':64,'target':'hall'},
+ 'golem':{'x':9.1,'y':4.7,'width':116,'hp':6,'speed':0.75,'attack_range':1.35,'loot':'loot_coin'},
+}
 m['mechanisms_v2']={
  'crystal_switches':{'puzzle':[{'x':5.2,'y':1.55,'width':50,'barriers':[{'x':9.5,'y':4.5,'color':'blue'},{'x':9.5,'y':5.5,'color':'red'}]}]},
  'spike_traps':{'puzzle':[{'x':6.5,'y':5.5,'width':58,'period':2.4,'active_window':1.1,'damage':0.5}]},

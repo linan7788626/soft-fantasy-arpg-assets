@@ -22,25 +22,32 @@ All final images are native generated PNGs. Original pixels **and alpha channels
 ```
 soft-fantasy-arpg-assets/
 ├─ preview.html                  # Icon preview (English) — offline, search & category filter
+├─ overview.png                  # Pack style overview banner
 ├─ README.md                     # English guide (this file)
-├─ README_START_HERE.md          # Chinese quick-start
-├─ Tools/                        # Maintenance scripts
-└─ Assets/
-   └─ NLI_SoftFantasy_ARPG/      # Unity package root — copy this folder (with its .meta) into your project
-      ├─ Sprites/                # ★ 224 final sprites — the asset source folder
-      ├─ Prefabs/                # 224 static SpriteRenderer prefabs (mirrors Sprites/)
-      ├─ Source/
-      │  ├─ Generated/           # (local only, not in git) byte-identical copies of Sprites/
-      │  └─ Legacy_Sprites/      # 219 legacy images, kept for side-by-side comparison
-      ├─ Source_Crops/           # Legacy design-reference crops
-      ├─ Documentation/          # Manifest, asset index, 220 generation records + prompts
-      ├─ Previews/               # In-pack catalog (Chinese, old-vs-new compare)
-      ├─ Reference_Panels/       # Per-category contact sheets
-      ├─ Style/                  # Style card (NL-ARPG-SOFT-766DF2B7)
-      └─ Editor/                 # Optional Unity editor browser (Tools menu)
+├─ README_START_HERE.md          # Chinese quick-start (v0.2.1 base pack)
+├─ package.json                  # Build & Playwright/Godot/Phaser test scripts
+├─ Assets/
+│  ├─ NLI_SoftFantasy_ARPG/      # Unity base pack (224 static sprites + prefabs) — copy with its .meta
+│  │  ├─ Sprites/                # ★ 224 final sprites — primary asset source folder
+│  │  ├─ Prefabs/                # 224 static SpriteRenderer prefabs (mirrors Sprites/)
+│  │  ├─ Source/                 # Legacy_Sprites/ (219 old images for comparison) + Approved_Reference
+│  │  ├─ Source_Crops/           # Legacy design-reference crops
+│  │  ├─ Documentation/          # Manifest, asset index, 220 generation records + prompts
+│  │  ├─ Previews/               # In-pack catalog (Chinese, old-vs-new compare)
+│  │  ├─ Reference_Panels/       # Per-category contact sheets
+│  │  ├─ Style/                  # Style card (NL-ARPG-SOFT-766DF2B7)
+│  │  └─ Editor/                 # Optional Unity editor browser (Tools menu)
+│  └─ NLI_Prototype_Kit/         # Modular dungeon & character action sprite kit + manifests
+├─ Prototypes/
+│  ├─ DungeonWalk/               # Standalone HTML interactive dungeon prototype + validation snapshots
+│  ├─ PhaserDungeon/             # Phaser 3 (WebGL) MultiAtlas vertical slice
+│  └─ GodotImport/               # Godot 4.x native sprite import & runtime test project
+├─ Samples/
+│  └─ 2026-10-30/                # Early generation sample prompts, images & preview index
+└─ Tools/                        # Build scripts (preview/Godot/Phaser/manifest) & kit-tests/
 ```
 
-`Sprites/` is the primary asset source folder; everything the pack ships for game use is either in it or mirrors it (`Prefabs/`, and the untracked `Source/Generated/` copies).
+`Assets/NLI_SoftFantasy_ARPG/Sprites/` is the primary base-pack source folder; everything the base pack ships for game use is either in it or mirrors it (`Prefabs/`).
 
 ### Sprite Categories
 
@@ -88,10 +95,12 @@ This repository contains **art assets only** — no PyQuest game runtime code wa
 - **0.2.1** (2026-10-28) — Added NPC Elder (`Sprites/Characters/NPCs/NPC_Elder.png`, 1254×1254, single static standing pose: cream robe, blue-gold shoulder cape, white beard, wooden staff).
 - **0.2.0** — Full redraw of 219 legacy assets; 4 approved originals retained.
 
-## Dungeon module kit + walking-cycle test
+## Modular Dungeon Kit & Engine Prototypes
 
-[Open the interactive prototype](Prototypes/DungeonWalk/index.html): four layouts assembled from 49 dungeon/NPC/enemy/prop/ability/loot/VFX/HUD modules (58 embedded native textures), plus four-direction idle, walk, push and combat actions (44 movement frames/poses + 20 directional combat poses). Floors and walls feature a *Link's Awakening* (Switch)–inspired sculpted toy-diorama look: deeply chamfered carved stone flagstones, ceramic blue-slate capstones, a three-tier sculpted wall elevation (dentil crown cornice, ashlar courses, carved baseboard plinth), a royal-blue/gold floor runner rug, recessed iron-and-stone drainage grates, room-specific corner diorama props (breakable oak barrels and mossy bushes, bombable secret stone boulder clusters, glowing lantern pillars, and crimson arena standards), fluttering Cave Bats in the gallery and puzzle rooms (snipe them for sapphire gems), a friendly Hall Dungeon Elder NPC with stage-aware RPG dialogue (`E`) and a live gem shop (`1` for +2 bombs, `2` for +5 arrows at 5 gems each), a right-sidebar Dungeon Minimap, live Quest Checklist, and Speedrun Timer (`BEST` tracking + Dash/Spin bars), `F` ranged Bow & Arrows (5 arrows tracked in the HUD), hold-Space 360° golden Charge Spin Attack, `B` Dungeon Bombs (3 bombs tracked in the HUD that blast open bombable boulders for hidden gold coins and deal 2 HP to the Slime), Shift quick-step dashing with dust trails and dodge i-frames, floating damage numbers (`-1`, `-2!`) & hit-combo badges (`2 HIT!`), Slime hit knockback & 1-HP enraged aura, a ranked (`S`/`A`/`B`) Dungeon Cleared victory banner, synthesized retro-toy SFX (with mute toggle), subtle impact screen shake, floating loot/heal popups, wall-base ambient occlusion, cap overhang shadows, warm overhead spotlighting, floating sunlit dust motes, torch/lantern/portal/chest light bounce, and grounded actor/prop contact shadows. Swing your sword with Space in any room to smash barrels and trim bushes for bouncing green/blue gems and gold coins tracked on the top-right Gem HUD pill (opening the hall treasure chest pops a bonus gold coin too). North walls feature native glowing wall torches and royal-blue crescent banners. Push the crate onto the hall pressure plate (with dust puff VFX), pick up the key in the L-shaped gallery (shown in the HUD badge), then return to open the chest and unlock the arena portal. Defeat the slime with Space, Charge Spin, Arrows, or Bombs — directional golden slash arcs and hit sparks align with all four strike sectors, native heart icons track hero HP in the HUD, and the slime drops a collectible red health potion at 1 HP — then leave through the north gate. South walls use a cutaway view with finished side-wall ends and a low floor edge. The room boundary still blocks movement. The web and Godot previews share the same room palettes, diorama lighting, NPC dialogue & shop, cave bats, arrows, spin attack, bombs, dash, minimap, breakables, gem loot, decor placements, combat VFX, HUD, procedural SFX and potion rules. Includes movement-driven animation, dedicated static idle poses, contact-aligned crate pushes, plate press/release, gate transitions, direction/step/FPS controls and light/dark/checker backgrounds. The rounded soft-stone enclosure now has a 168px projected height. Its doorway is carved into continuous masonry beneath an unbroken wall cap, with an embedded door leaf instead of a separate stone gate module. Inner/outer corners are rounded; visuals remain subject to user acceptance. [Kit guide and limitations](Assets/NLI_Prototype_Kit/README.md). The 224-sprite base pack remains unchanged.
+In addition to the unchanged 224-sprite base pack, [`Assets/NLI_Prototype_Kit`](Assets/NLI_Prototype_Kit/README.md) provides a modular *Link's Awakening*–inspired dungeon kit (sculpted stone floors, 168px rounded continuous walls with carved doorways, four-direction idle/walk/push/combat hero animations, enemies, NPC Elder, props, mechanisms, VFX, and HUD icons) exercised across three prototypes:
 
-The dungeon prototype HTML now embeds all required images, so it can be copied and opened on its own. Run `npm run build:preview` after changing its source/manifest; `npm run test:kit` verifies both a full checkout and preview-only hosting.
+- **Standalone Web Preview ([`Prototypes/DungeonWalk/index.html`](Prototypes/DungeonWalk/index.html))** — Self-contained offline HTML prototype with embedded native textures, four linked rooms (Hall, L-shaped Gallery, Puzzle Room, Slime Arena), crate/pressure-plate/key/chest/crystal-switch/spike mechanisms, Elder NPC dialogue & gem shop, combat (sword, charge spin, bow, bombs, dash), minimap, quest checklist, speedrun timer, and frame/background inspection controls. Rebuild with `npm run build:preview`; verify with `npm run test:kit`.
+- **Phaser 3 Vertical Slice ([`Prototypes/PhaserDungeon`](Prototypes/PhaserDungeon/README.md))** — WebGL prototype powered by an automatically packed `2048×2048` Phaser 3 MultiAtlas and tileable surface textures derived losslessly from the kit sprites. Build with `npm run build:phaser`; verify with `npm run test:phaser`.
+- **Godot 4 Import Trial ([`Prototypes/GodotImport`](Prototypes/GodotImport/README.md))** — Native Godot 4 project importing byte-identical kit PNGs and shared manifest coordinates. Stage assets with `npm run build:godot`; verify with `npm run test:godot` (or `GODOT_RENDER=1 npm run test:godot` for rendered screenshots). This does not establish Unity Editor acceptance or complete game integration.
 
-[Godot import trial](Prototypes/GodotImport/README.md): `npm run build:godot` stages byte-identical native images for the included Godot 4 project; `npm run test:godot` checks real engine resource import, directional animation and mechanism state transitions. This does not establish Unity Editor acceptance or complete game integration.
+See [`Assets/NLI_Prototype_Kit/README.md`](Assets/NLI_Prototype_Kit/README.md) and [`Tools/README.md`](Tools/README.md) for script usage and acceptance limits.

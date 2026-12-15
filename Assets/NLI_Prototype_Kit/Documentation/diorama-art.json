@@ -165,6 +165,30 @@
       "prompt": "Isolated 2D half-full RPG HUD heart icon matching HUD_Heart_Full crimson left half and HUD_Heart_Empty dusty-plum right half, transparent RGBA",
       "delivered_file": "Sprites/HUD_Heart_Half.png",
       "sha256": "9d6af7af5c4d9c82a3cf1997e5de657864e918f0ceb06c7efb8a69e122f2068a"
+    },
+    {
+      "id": "floor_grass",
+      "prompt": "Seamless top-down orthographic 2D overworld sunlit emerald meadow grass tile with soft grass tufts, clovers, and tiny daisies, Link's Awakening Switch diorama style",
+      "delivered_file": "Sprites/Floor_Overworld_Grass.jpg",
+      "sha256": "12c644ab0d86e5f1c266dfa4e9c07773933b83398cd81da0a2f6ddb2d05bdbb7"
+    },
+    {
+      "id": "prop_tree",
+      "prompt": "Isolated 3/4 top-down 2D fairytale rounded oak meadow tree with sunlit emerald-lime canopy, red berries, cream blossoms, and flared trunk, Link's Awakening Switch style, transparent RGBA",
+      "delivered_file": "Sprites/Prop_Tree_Canopy.png",
+      "sha256": "38c86814a9ae93e61d8573915b40067b1ac6a041a9614f43916f5ad069d05813"
+    },
+    {
+      "id": "prop_cottage",
+      "prompt": "Isolated 3/4 top-down 2D cozy fairytale village cottage with terracotta-red scalloped roof, limestone chimney, cream stucco walls, arched door, and glowing windows, Link's Awakening Switch style, transparent RGBA",
+      "delivered_file": "Sprites/Prop_Village_Cottage.png",
+      "sha256": "23869d55b70d2d78f67d7783c750abb2fc098c4506d5dba663966e3a3826be6c"
+    },
+    {
+      "id": "boss_golem",
+      "prompt": "Isolated 3/4 top-down 2D chunky Ancient Mossy Stone Guardian Golem dungeon boss with emerald moss, golden shoulder filigree, glowing sapphire chest crystal, and oversized stone fists, Link's Awakening Switch style, transparent RGBA",
+      "delivered_file": "Sprites/Enemy_Boss_Golem.png",
+      "sha256": "6e47115458e8d3940cd04f785e7bb326d7bc2f872bccbed43fc92b40cc010b34"
     }
   ]
 }

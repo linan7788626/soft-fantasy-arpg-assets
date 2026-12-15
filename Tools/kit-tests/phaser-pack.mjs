@@ -50,6 +50,7 @@ for (const tex of atlas.textures) {
 // 3. Verify all critical P0 + Hero + Enemy + HUD frames exist
 const requiredFrames = [
   'stairs_down', 'crystal_switch', 'floor_spikes',
+  'prop_tree', 'prop_cottage', 'boss_golem',
   'hud_heart_full', 'hud_heart_half', 'hud_heart_empty',
   'npc_elder', 'enemy_bat', 'item_bomb', 'item_arrow', 'vfx_explosion', 'vfx_spin_ring',
   'slime_1', 'slime_2', 'slime_3',
