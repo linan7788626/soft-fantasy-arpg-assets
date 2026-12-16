@@ -464,6 +464,21 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
   await page.locator('#inspector-seamgrid-btn').click({timeout: 20000});
   await page.waitForTimeout(40);
+  // Exit Tile Wrap and verify dynamic P1 actor animations in the Animation Scrubber
+  await page.locator('#inspector-tilewrap-btn').click({timeout: 20000});
+  await page.waitForFunction(
+    () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
+    {timeout: 20000}
+  );
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat']) {
+    await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
+    await page.waitForFunction(
+      key => window.__PHASER_PACK__.inspectorState.animKey === key,
+      animOpt,
+      {timeout: 20000}
+    );
+  }
+  await page.waitForTimeout(40);
 
   // Return to Play Showcase via real DOM button and verify room & run state preserved
   await page.locator('#mode-switch button[data-mode="play"]').click({timeout: 20000});

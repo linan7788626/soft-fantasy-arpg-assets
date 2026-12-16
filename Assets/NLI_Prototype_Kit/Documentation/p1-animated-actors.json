@@ -1,0 +1,76 @@
+{
+  "records": [
+    {
+      "id": "boss_golem_idle",
+      "delivered_file": "Sprites/Boss_Golem_Idle_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_boss_golem_walkidle_sheet_1797429883256.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal idle breathing & heavy stomp walk sheet for Ancient Mossy Stone Guardian Golem boss, transparent RGBA",
+      "sha256": "0e312ddb200530eb8c7090c9bc1732ded1916c0dca4ae29311b99031ce533874"
+    },
+    {
+      "id": "boss_golem_attack",
+      "delivered_file": "Sprites/Boss_Golem_Attack_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_boss_golem_attacksheet_1797429884435.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal windup telegraph + ground slam attack sheet for Boss Golem, transparent RGBA",
+      "sha256": "92b71926da03be6899860f48fd9d315bf993918eda5242918654e4927d4b65c0"
+    },
+    {
+      "id": "boss_golem_hurt",
+      "delivered_file": "Sprites/Boss_Golem_Hurt_3f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/boss_golem_hurt_defeat_sheet_v2_1797430124251.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "3-frame horizontal hit recoil, knee stagger, and crumbled stone rubble defeat sheet for Boss Golem, transparent RGBA",
+      "sha256": "b45cdfac4859f09d5022b95a51481ee5e38d619ac0dc2fc04ab0db5a7019d419"
+    },
+    {
+      "id": "enemy_bat_flap",
+      "delivered_file": "Sprites/Enemy_Bat_Flap_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_bat_flysheet_v3_1797429943015.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal wing-flap flying loop sheet for purple Cave Bat enemy, transparent RGBA",
+      "sha256": "110643edac1c104dd6028751bc074d233c2b9d337e25520feda560ba1d72b5cf"
+    },
+    {
+      "id": "npc_elder_anim",
+      "delivered_file": "Sprites/NPC_Elder_Anim_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/npc_elder_idletalk_sheet_v2_1797429935762.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal idle (2f) + friendly talking gesture (2f) sheet for Village/Dungeon Elder NPC, transparent RGBA",
+      "sha256": "c21efcc746aed8c69d7facbc537d2a5a09f5a5651d050bc2a646e61b2d2fde92"
+    },
+    {
+      "id": "hero_idle_breathe",
+      "delivered_file": "Sprites/Hero_Idle_Breathe_Four.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/hero_idle_four_breathe_v2_1797429907484.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-direction (East, South, West, North) calm breathing-exhale idle frame 2 sheet for NLI chibi knight, transparent RGBA",
+      "sha256": "78a0ae995d976efff3a4e6a67fe435087a9a7af98e82cba1b1a8a463d54bcd87"
+    },
+    {
+      "id": "hero_shield",
+      "delivered_file": "Sprites/Hero_Shield_Four.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/hero_guard_four_1797429887037.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-direction (East, South, West, North) defensive shield block/guard stance sheet for NLI chibi knight, transparent RGBA",
+      "sha256": "daca279f25482e342c26bc5c6118ac88ab95f8ce03643470dce0ed1ef061b8db"
+    },
+    {
+      "id": "hero_lift",
+      "delivered_file": "Sprites/Hero_Lift_Four.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/hero_carry_four_v2_1797429924105.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-direction (East, South, West, North) overhead lift/carry stance sheet for NLI chibi knight, transparent RGBA",
+      "sha256": "236cbf7a1dd45d4996b6e04482d09fe90c87073e8ebb2af9bfe1d04e6688bf81"
+    },
+    {
+      "id": "hero_defeat",
+      "delivered_file": "Sprites/Hero_Defeat_3f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/hero_defeat_sheet_1797429887638.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "3-frame horizontal defeat & collapse sequence (stagger, drop to knees, knocked out) for NLI chibi knight, transparent RGBA",
+      "sha256": "506692971efd2c1278a875a427fc6d1522b210d1635a7c8ee64d27316b7d5ae2"
+    }
+  ]
+}
