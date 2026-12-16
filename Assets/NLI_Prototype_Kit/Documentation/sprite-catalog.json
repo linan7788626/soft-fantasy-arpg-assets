@@ -247,7 +247,8 @@
       "alpha": false,
       "sha256": "239f483d8b3149d12ee4cce4c0ef60177c10f1b1cfe10d1389feae4e6d911bbf",
       "bytes": 747707,
-      "seamlessCertified": false,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "floor.jpg",
         "width": 512,
@@ -290,7 +291,8 @@
       "alpha": false,
       "sha256": "12c644ab0d86e5f1c266dfa4e9c07773933b83398cd81da0a2f6ddb2d05bdbb7",
       "bytes": 769087,
-      "seamlessCertified": false,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "grass.jpg",
         "width": 512,
@@ -333,7 +335,8 @@
       "alpha": false,
       "sha256": "b1be0da239c82f120a70513ebc762b65d0f88310877b54f3d287c544cbfa786d",
       "bytes": 584654,
-      "seamlessCertified": false,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "wall_cap.jpg",
         "width": 512,
@@ -376,7 +379,8 @@
       "alpha": false,
       "sha256": "4f2dd8f7d1ef75682bc26b23c67d25c9f7fe6137fe8a38d1721b27a7f5c9f8b8",
       "bytes": 595380,
-      "seamlessCertified": false,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "wall_face.jpg",
         "width": 512,
@@ -7628,7 +7632,8 @@
       {
         "id": "floor",
         "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Diorama_v6.jpg",
-        "seamlessCertified": false,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 6.126,
           "verticalMae": 8.65,
@@ -7639,7 +7644,8 @@
       {
         "id": "floor_grass",
         "file": "Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg",
-        "seamlessCertified": false,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 5.828,
           "verticalMae": 6.117,
@@ -7650,7 +7656,8 @@
       {
         "id": "wall_cap",
         "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg",
-        "seamlessCertified": false,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 6.769,
           "verticalMae": 8.821,
@@ -7661,7 +7668,8 @@
       {
         "id": "wall_face",
         "file": "Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg",
-        "seamlessCertified": false,
+        "seamlessAxis": "horizontal",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 6.434,
           "verticalMae": 66.734,

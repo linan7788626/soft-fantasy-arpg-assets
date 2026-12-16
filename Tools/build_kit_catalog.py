@@ -36,6 +36,7 @@ LEGACY_EXCLUDED_PATTERNS = (
 )
 PROTOTYPE_EDGE_ALPHA_MAX = 8
 SEAMLESS_CERTIFIED_MAX_MAE = 18.0
+ALLOWED_SEAMLESS_AXES = {'both', 'horizontal', 'vertical'}
 DIRECTIONS = ('east', 'south', 'west', 'north')
 
 
@@ -170,23 +171,31 @@ def build_asset_entry(raw: dict, qa: dict) -> tuple[dict, str]:
 
     if role == 'tile':
         assert isinstance(raw.get('seamlessCertified'), bool), f'Tile {asset_id} missing boolean seamlessCertified'
+        seamless_axis = raw.get('seamlessAxis', 'both')
+        assert seamless_axis in ALLOWED_SEAMLESS_AXES, (
+            f'Tile {asset_id} invalid seamlessAxis: {seamless_axis!r}'
+        )
         tile_export = raw.get('tileExport')
         assert isinstance(tile_export, dict) and {'out', 'width', 'height', 'quality'} <= set(tile_export), (
             f'Tile {asset_id} missing tileExport metadata'
         )
+        entry['seamlessAxis'] = seamless_axis
         entry['seamlessCertified'] = raw['seamlessCertified']
         entry['tileExport'] = tile_export
         entry['tileSeamScore'] = seam_score
         if raw['seamlessCertified']:
-            assert seam_score['horizontalMae'] <= SEAMLESS_CERTIFIED_MAX_MAE, (
-                f'Seamless-certified tile {asset_id} failed H MAE: {seam_score["horizontalMae"]}'
-            )
-            assert seam_score['verticalMae'] <= SEAMLESS_CERTIFIED_MAX_MAE, (
-                f'Seamless-certified tile {asset_id} failed V MAE: {seam_score["verticalMae"]}'
-            )
+            if seamless_axis in ('both', 'horizontal'):
+                assert seam_score['horizontalMae'] <= SEAMLESS_CERTIFIED_MAX_MAE, (
+                    f'Seamless-certified tile {asset_id} ({seamless_axis}) failed H MAE: {seam_score["horizontalMae"]}'
+                )
+            if seamless_axis in ('both', 'vertical'):
+                assert seam_score['verticalMae'] <= SEAMLESS_CERTIFIED_MAX_MAE, (
+                    f'Seamless-certified tile {asset_id} ({seamless_axis}) failed V MAE: {seam_score["verticalMae"]}'
+                )
         qa['tileContinuity'].append({
             'id': asset_id,
             'file': raw['file'],
+            'seamlessAxis': seamless_axis,
             'seamlessCertified': entry['seamlessCertified'],
             'tileSeamScore': seam_score,
         })
