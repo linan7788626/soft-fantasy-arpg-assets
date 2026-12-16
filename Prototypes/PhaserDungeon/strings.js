@@ -1,0 +1,165 @@
+/**
+ * Chinese UI text formatters for semantic keys emitted by sim.js.
+ * Pure ESM with zero Phaser or DOM dependencies.
+ */
+
+const ROOM_LABELS = {
+  overworld: '阳光村口 Overworld',
+  hall: '大厅 Hall',
+  elbow: '侧翼 Elbow',
+  puzzle: '机关房 Puzzle',
+  arena: '竞技场 Arena',
+};
+
+function unpack(keyOrObj, maybeParams) {
+  if (keyOrObj && typeof keyOrObj === 'object') {
+    return {key: keyOrObj.key || keyOrObj.lineKey || '', params: keyOrObj.params || {}};
+  }
+  return {key: keyOrObj || '', params: maybeParams || {}};
+}
+
+export function formatTimer(sec) {
+  const safe = Math.max(0, Number(sec) || 0);
+  const mins = Math.floor(safe / 60);
+  const rem = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`;
+}
+
+export function formatRoomLabel(roomId, worldSpec = null) {
+  const specLabel =
+    worldSpec?.rooms?.[roomId]?.label ||
+    worldSpec?.minimap?.rooms?.[roomId]?.label;
+  return specLabel || ROOM_LABELS[roomId] || String(roomId || '');
+}
+
+export function formatDialog(dialogOrKey, maybeParams = {}) {
+  if (!dialogOrKey) return null;
+  const isObj = typeof dialogOrKey === 'object';
+  const lineKey = isObj ? dialogOrKey.lineKey || dialogOrKey.key : dialogOrKey;
+  const params = isObj ? dialogOrKey.params || {} : maybeParams || {};
+  const shopCost = (isObj && dialogOrKey.shopCost) || params.cost || 5;
+  const shopBombs = (isObj && dialogOrKey.shopBombs) || 2;
+  const shopArrows = (isObj && dialogOrKey.shopArrows) || 5;
+
+  let text = '';
+  switch (lineKey) {
+    case 'dialog.elder.victory':
+      text = `精彩极了，勇者！你已通关整座地牢，并收集了 ${params.gems ?? 0} 枚宝石！`;
+      break;
+    case 'dialog.elder.complete':
+      text = '蓝色传送门已激活！进入战斗房后，可按 Shift 冲刺闪避史莱姆的蓄力扑击。';
+      break;
+    case 'dialog.elder.chest':
+      text = '金钥匙到手了！快去右侧打开蓝金宝箱，唤醒通往战斗房的传送门。';
+      break;
+    case 'dialog.elder.key':
+      text = '北门已开！沿门洞进入青苔回廊，取回右侧遗落的金钥匙吧。';
+      break;
+    case 'dialog.elder.gate':
+      text = '勇者，把木箱推上压力板就能打开北门！按空格还能砍碎角落木桶收集宝石。';
+      break;
+    case 'dialog.elder.not_enough_gems':
+      text = `宝石还不够 ${shopCost} 枚呢！去砍碎木桶或射落蝙蝠收集吧。`;
+      break;
+    case 'dialog.elder.bought_bombs':
+      text = `交易愉快！已为你补充 ${params.count ?? shopBombs} 枚炸弹，快去炸开角落石堆寻宝吧！`;
+      break;
+    case 'dialog.elder.bought_arrows':
+      text = `交易愉快！已为你补充 ${params.count ?? shopArrows} 支箭矢，按 F 瞄准远处的蝙蝠与史莱姆！`;
+      break;
+    default:
+      text = String(lineKey || '');
+  }
+
+  return {
+    speaker: '地牢长老',
+    text,
+    shopHint: `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`,
+  };
+}
+
+export function formatPopup(keyOrObj, maybeParams) {
+  const {key, params} = unpack(keyOrObj, maybeParams);
+  switch (key) {
+    case 'popup.damage':
+      return `-${params.amount ?? 1}`;
+    case 'popup.damage_crit':
+      return `-${params.amount ?? 2}!`;
+    case 'popup.gem':
+      return `+${params.amount ?? 1}`;
+    case 'popup.heal':
+      return `+${params.amount ?? 1} HP`;
+    case 'popup.key_acquired':
+      return '钥匙!';
+    case 'popup.crystal_blue':
+      return '蓝方格!';
+    case 'popup.crystal_red':
+      return '红方格!';
+    case 'popup.bombs_added':
+      return `+${params.count ?? 2} 炸弹`;
+    case 'popup.arrows_added':
+      return `+${params.count ?? 5} 箭矢`;
+    default:
+      return String(key || '');
+  }
+}
+
+export function formatToast(keyOrObj, maybeParams) {
+  const {key, params} = unpack(keyOrObj, maybeParams);
+  switch (key) {
+    case 'toast.crystal_blue':
+      return '水晶切换 → 蓝方格升起';
+    case 'toast.crystal_red':
+      return '水晶切换 → 红方格升起';
+    case 'toast.golem_defeated':
+      return '远古石像守卫击败！掉落双倍金币！';
+    case 'toast.slime_defeated':
+      return '史莱姆击败！北门已开启！';
+    case 'toast.victory':
+      return `地牢通关！用时 ${formatTimer(params.runTime ?? 0)} · 评级 ${params.rank ?? 'B'} · 宝石 ${params.gems ?? 0} 枚`;
+    case 'toast.revived':
+      return '生命归零，已自动在房间起点满血复活！';
+    case 'notice.chest_locked':
+      return '宝箱锁着。需要回廊里的钥匙。';
+    default:
+      return String(key || '');
+  }
+}
+
+export function formatObjective(keyOrObj, maybeParams) {
+  const {key, params} = unpack(keyOrObj, maybeParams);
+  switch (key) {
+    case 'notice.chest_locked':
+      return '宝箱锁着。需要回廊里的钥匙。';
+    case 'objective.overworld_golem':
+      return `阳光村口 · 击败远古石像守卫 (${params.hp ?? 0}/${params.maxHp ?? 6}) · 或从广场楼梯按 E 进入大厅`;
+    case 'objective.overworld_cleared':
+      return '远古石像已击败 · 从广场楼梯按 E 进入大厅';
+    case 'objective.arena_escaped':
+      return '地牢通关 · 已穿过战斗房出口';
+    case 'objective.arena_defeated':
+      return '主角倒下 · 按 R 或 E 重试战斗';
+    case 'objective.arena_slime_defeated':
+      return '史莱姆已击败 · 从北门离开';
+    case 'objective.arena_fight': {
+      const healHint = params.hasPotion ? ' · 拾取红药水回复生命' : '';
+      return `生命 ${params.heroHp ?? 3}/${params.maxHp ?? 3} · 史莱姆 ${params.enemyHp ?? 3}/${params.enemyMaxHp ?? 3} · 空格挥剑${healHint}`;
+    }
+    case 'objective.puzzle':
+      return `机关房 · ${params.crystalState === 'blue' ? '蓝方格升起' : '红方格升起'} · ${params.plateDown ? '压力板已触发' : '推箱压住压力板 / 躲避周期尖刺'}`;
+    case 'objective.quest_complete':
+      return '谜题完成 · 宝箱已打开 · 靠近大厅右下的蓝色传送门按 E';
+    case 'objective.quest_chest_hall':
+      return '已获得钥匙 · 靠近宝箱按 E 开锁';
+    case 'objective.quest_chest_elbow':
+      return '已获得钥匙 · 穿过北门，返回大厅';
+    case 'objective.quest_key_elbow':
+      return '走近回廊右侧的金钥匙即可拾取';
+    case 'objective.quest_key_hall':
+      return '沿北门进入回廊，寻找钥匙';
+    case 'objective.quest_gate':
+      return '大厅谜题 · 按 E 把木箱推上压力板';
+    default:
+      return String(key || '');
+  }
+}

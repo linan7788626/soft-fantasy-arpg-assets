@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NLI Soft Fantasy ARPG — Phaser 3 Vertical Slice</title>
+  <title>NLI Soft Fantasy ARPG — Phaser 3 Showcase &amp; Pack Inspector</title>
   <style>
     :root {
       color-scheme: dark;
@@ -23,21 +23,32 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 16px 24px;
+      padding: 12px 16px 24px;
       gap: 10px;
     }
     header {
       width: 100%;
       max-width: 960px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(24, 35, 42, 0.85);
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(24, 35, 42, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 12px;
       padding: 10px 14px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
     }
     h1 {
       margin: 0;
@@ -53,26 +64,44 @@
       color: var(--accent);
       border: 1px solid rgba(246, 211, 101, 0.35);
     }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      background: #17232b;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
     .rooms {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
-    button {
+    button, select {
       cursor: pointer;
       background: #2c414d;
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 13px;
+      padding: 5px 10px;
+      font-size: 12.5px;
       font-weight: 600;
     }
-    button:hover { background: #385260; }
+    button:hover, select:hover { background: #385260; }
     button.active {
       background: #e6b84c;
       color: #1c1914;
       border-color: #ffe394;
+    }
+    button.subtle {
+      background: #22333d;
+      font-weight: 500;
     }
     #game-wrap {
       border-radius: 14px;
@@ -81,6 +110,66 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: #25343d;
     }
+    .status-strip {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(24, 35, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    #objective-text { color: #ffe8a3; font-weight: 600; }
+    #quest-checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #quest-checklist span.done { color: #8cf5a8; }
+    #inspector-panel {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(24, 35, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    #inspector-panel.visible { display: flex; }
+    .insp-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .insp-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    #inspector-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 6px 12px;
+      background: rgba(17, 26, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #d7e3ea;
+    }
+    .meta-warn { color: #ff9aa2; font-weight: 600; }
+    .meta-ok { color: #8cf5a8; font-weight: 600; }
     .controls {
       width: 100%;
       max-width: 960px;
@@ -88,7 +177,7 @@
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px 18px;
+      gap: 8px 16px;
       justify-content: center;
     }
     kbd {
@@ -113,30 +202,80 @@
 </head>
 <body>
   <header>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <h1>Soft Fantasy ARPG · Phaser 3</h1>
-      <span class="badge">Single 2048×2048 MultiAtlas · 109 Frames</span>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Soft Fantasy ARPG · Phaser 3</h1>
+        <span class="badge" id="pack-stats-badge">Loading Pack...</span>
+      </div>
+      <div class="header-actions">
+        <div class="mode-switch" id="mode-switch">
+          <button type="button" data-mode="play" class="active">🎮 Play Showcase</button>
+          <button type="button" data-mode="inspector">🔍 Pack Inspector</button>
+        </div>
+        <button type="button" id="mute-btn" class="subtle">🔊 音效: 开</button>
+        <button type="button" id="reset-run-btn" class="subtle">↺ 重开 Run</button>
+      </div>
     </div>
-    <div class="rooms" id="room-buttons">
-      <button data-room="overworld">阳光村口 Overworld (Boss)</button>
-      <button data-room="hall" class="active">大厅 Hall</button>
-      <button data-room="elbow">侧翼 Elbow (密梯)</button>
-      <button data-room="puzzle">谜题室 Puzzle (水晶+尖刺)</button>
-      <button data-room="arena">竞技场 Arena (Boss)</button>
-    </div>
+    <div class="rooms" id="room-buttons"></div>
   </header>
 
   <div id="fallback-banner"></div>
+
+  <div id="inspector-panel">
+    <div class="insp-row" id="inspector-categories">
+      <span class="insp-label">分类:</span>
+    </div>
+    <div class="insp-row">
+      <span class="insp-label">背景:</span>
+      <select id="inspector-bg">
+        <option value="grass">Grass (草地)</option>
+        <option value="dungeon">Dungeon Stone (石板)</option>
+        <option value="dark">Dark (深色)</option>
+        <option value="light">Light (浅色)</option>
+        <option value="checker">Checker (棋盘格)</option>
+      </select>
+      <button type="button" id="inspector-lineup-btn">📏 Scale Lineup</button>
+      <button type="button" id="inspector-prev-page" class="subtle">◀ 上页</button>
+      <span id="inspector-page-label" class="insp-label">1 / 1</span>
+      <button type="button" id="inspector-next-page" class="subtle">下页 ▶</button>
+      <span class="insp-label" style="margin-left:8px;">动画测试:</span>
+      <select id="inspector-anim-key">
+        <option value="hero-walk">Hero Walk</option>
+        <option value="hero-push">Hero Push</option>
+        <option value="hero-idle">Hero Idle</option>
+        <option value="hero-attack">Hero Attack</option>
+        <option value="hero-hurt">Hero Hurt</option>
+        <option value="slime-idle">Slime Idle</option>
+      </select>
+      <select id="inspector-anim-dir">
+        <option value="south">South (南)</option>
+        <option value="north">North (北)</option>
+        <option value="east">East (东)</option>
+        <option value="west">West (西)</option>
+      </select>
+      <button type="button" id="inspector-anim-play" class="subtle">⏸ 暂停</button>
+      <input type="range" id="inspector-anim-scrubber" min="0" max="5" value="0" style="width:90px;" />
+      <span id="inspector-anim-frame-label" class="insp-label">1 / 6</span>
+    </div>
+    <div id="inspector-meta">选择一个素材以查看校准信息与图集元数据</div>
+  </div>
+
   <div id="game-wrap"></div>
 
-  <div class="controls">
+  <div class="status-strip" id="play-status-strip">
+    <span id="objective-text">正在初始化...</span>
+    <div id="quest-checklist"></div>
+  </div>
+
+  <div class="controls" id="play-controls">
     <span><kbd>WASD</kbd> / <kbd>方向键</kbd> 移动</span>
     <span><kbd>Space</kbd> 挥剑 · 长按回旋斩</span>
     <span><kbd>F</kbd> 弓箭</span>
     <span><kbd>B</kbd> 炸弹</span>
     <span><kbd>Shift</kbd> 冲刺</span>
-    <span><kbd>E</kbd> 对话 / 密梯 / 传送</span>
+    <span><kbd>E</kbd> 对话 / 推箱 / 密梯 / 传送</span>
     <span><kbd>1</kbd>/<kbd>2</kbd> 长老商店</span>
+    <span><kbd>R</kbd> 重试房间</span>
   </div>
 
   <!-- Load Phaser 3 from CDN with automatic fallback -->

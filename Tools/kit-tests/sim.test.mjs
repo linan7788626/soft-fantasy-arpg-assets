@@ -1,0 +1,767 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+
+import {createDungeonSimulation, routeSimEvents} from '../../Prototypes/PhaserDungeon/sim.js';
+import {createWebAudioAdapter} from '../../Prototypes/PhaserDungeon/audio.js';
+import {
+  formatDialog,
+  formatObjective,
+  formatPopup,
+  formatRoomLabel,
+  formatToast,
+} from '../../Prototypes/PhaserDungeon/strings.js';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const worldSpec = JSON.parse(
+  readFileSync(resolve(ROOT, 'Assets/NLI_Prototype_Kit/Documentation/world-spec.json'), 'utf8')
+);
+const sfxCues = JSON.parse(
+  readFileSync(resolve(ROOT, 'Assets/NLI_Prototype_Kit/Documentation/sfx-cues.json'), 'utf8')
+);
+const dungeonConfig = JSON.parse(
+  readFileSync(resolve(ROOT, 'Prototypes/PhaserDungeon/assets/dungeon-config.json'), 'utf8')
+);
+
+function makeSim(startRoomId) {
+  return createDungeonSimulation(worldSpec, {
+    startRoomId,
+    calibration: dungeonConfig.calibration,
+  });
+}
+
+function stepFor(sim, totalSeconds, input = {}, dt = 1 / 60) {
+  const events = [];
+  let remaining = totalSeconds;
+  while (remaining > 1e-6) {
+    const stepDt = Math.min(dt, remaining);
+    const res = sim.step(stepDt, input);
+    events.push(...res.events);
+    remaining -= stepDt;
+  }
+  return events;
+}
+
+function stepUntil(sim, predicate, maxSeconds = 8, inputFn = () => ({}), dt = 1 / 60) {
+  const events = [];
+  let elapsed = 0;
+  while (elapsed < maxSeconds) {
+    if (predicate(sim.room, sim.run)) return {met: true, elapsed, events};
+    const res = sim.step(dt, inputFn(elapsed, sim.room, sim.run));
+    events.push(...res.events);
+    elapsed += dt;
+  }
+  return {met: predicate(sim.room, sim.run), elapsed, events};
+}
+
+function inRoomBounds(room, x, y) {
+  const {width, height, cutouts = []} = room.grid;
+  if (!(x >= 0 && y >= 0 && x < width && y < height)) return false;
+  for (const c of cutouts) {
+    if (x >= c.xMin && x < c.xMax && y >= c.yMin && y < c.yMax) return false;
+  }
+  return true;
+}
+
+test('Overworld: Boss Golem chase -> windup -> slam VFX/SFX -> double loot_coin drop & stairs to hall', () => {
+  const sim = makeSim('overworld');
+  assert.equal(sim.room.id, 'overworld');
+  assert.equal(sim.room.enclosure, 'open_overworld');
+
+  // Solid village props block movement (cottage near [2.3, 2.05])
+  const golem0 = sim.room.enemies.find(e => e.id === 'overworld_golem');
+  assert(golem0 && golem0.profile === 'golem_boss' && golem0.hp === 6);
+
+  // Move hero east past village well into golem aggro & attack range
+  const approach = stepUntil(
+    sim,
+    r => {
+      const g = r.enemies.find(e => e.id === 'overworld_golem');
+      return Math.hypot(g.x - r.hero.x, g.y - r.hero.y) <= 1.3;
+    },
+    6,
+    () => ({move: {x: 1, y: 0}})
+  );
+  assert(approach.met, 'hero should approach golem cleanly');
+
+  // Verify golem enters windup and slams with slam SFX + rock/ground impact VFX + shake + hero damage
+  const slamWait = stepUntil(
+    sim,
+    () => false,
+    1.2,
+    () => ({})
+  );
+  const slamSfx = slamWait.events.filter(e => e.type === 'sfx' && e.cue === 'slam');
+  const slamVfx = slamWait.events.filter(
+    e => e.type === 'vfx' && (e.assetId === 'vfx_rock_impact_01' || e.assetId === 'vfx_ground_impact')
+  );
+  const slamShake = slamWait.events.filter(e => e.type === 'shake');
+  assert(slamSfx.length >= 1, 'golem slam should emit slam SFX');
+  assert(slamVfx.length >= 2, 'golem slam should emit rock & ground impact VFX');
+  assert(slamShake.length >= 1, 'golem slam should trigger camera shake');
+  assert(sim.run.hp < sim.run.maxHp, 'golem slam within slamRadius should damage hero');
+
+  // Defeat golem via spin attacks & arrows/sword swings
+  const combatEvents = [];
+  for (let i = 0; i < 6; i++) {
+    const g = sim.room.enemies.find(e => e.id === 'overworld_golem');
+    if (!g.alive) break;
+    // Wait out hurt/cooldowns and position just west of golem facing east
+    combatEvents.push(...stepFor(sim, 0.9, {intents: [{type: 'face', direction: 'east'}]}));
+    // Re-close gap if knocked slightly
+    const closeRes = stepUntil(
+      sim,
+      r => {
+        const gm = r.enemies.find(e => e.id === 'overworld_golem');
+        return !gm.alive || Math.hypot(gm.x - r.hero.x, gm.y - r.hero.y) <= 1.25;
+      },
+      2,
+      () => ({move: {x: 1, y: 0}})
+    );
+    combatEvents.push(...closeRes.events);
+    if (!sim.room.enemies.find(e => e.id === 'overworld_golem').alive) break;
+    combatEvents.push(...stepFor(sim, 0.02, {intents: [{type: 'face', direction: 'east'}, {type: 'attack'}]}));
+    combatEvents.push(...stepFor(sim, 0.4));
+  }
+
+  const golemEnd = sim.room.enemies.find(e => e.id === 'overworld_golem');
+  assert.equal(golemEnd.alive, false, 'golem should be defeated after 6 hits');
+  assert.equal(golemEnd.hp, 0);
+
+  const coinDrops = sim.room.loots.filter(l => l.assetId === 'loot_coin');
+  assert.equal(coinDrops.length, 2, 'golem must drop exactly 2 loot_coin items');
+  for (const drop of coinDrops) {
+    assert(Number.isFinite(drop.x) && Number.isFinite(drop.y), 'drop coords must be finite');
+    assert(inRoomBounds(sim.room, drop.x, drop.y), `drop (${drop.x}, ${drop.y}) must be in room bounds`);
+  }
+  assert(
+    Math.hypot(coinDrops[0].x - coinDrops[1].x, coinDrops[0].y - coinDrops[1].y) > 0.1,
+    'double coin drops must sit at distinct coordinates'
+  );
+
+  // Wait loot pickup delay and collect both coins (+20 gems)
+  stepFor(sim, 0.25);
+  const gemsBefore = sim.run.gems;
+  for (const target of [...sim.room.loots]) {
+    stepUntil(
+      sim,
+      r => !r.loots.some(l => l.id === target.id),
+      3,
+      (_, r) => ({
+        move: {
+          x: Math.sign(target.x - r.hero.x),
+          y: Math.sign(target.y - r.hero.y),
+        },
+      })
+    );
+  }
+  assert.equal(sim.run.gems, gemsBefore + 20, 'collecting 2 coins should award +20 gems');
+
+  // Walk to overworld dungeon stairs [6.0, 2.55] and press interact -> transitions to hall
+  const walkStairs = stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 6.0, r.hero.y - 2.55) <= 0.75,
+    8,
+    (_, r) => ({
+      move: {
+        x: Math.abs(6.0 - r.hero.x) > 0.08 ? Math.sign(6.0 - r.hero.x) : 0,
+        y: Math.abs(2.55 - r.hero.y) > 0.08 ? Math.sign(2.55 - r.hero.y) : 0,
+      },
+    })
+  );
+  assert(walkStairs.met, 'hero should walk around well to overworld stairs');
+  const stairRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'hall');
+  assert(stairRes.events.some(e => e.type === 'sfx' && e.cue === 'stairs'));
+  assert(stairRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'hall'));
+});
+
+test('Hall -> Elbow -> Hall -> Arena full quest loop: 3-phase push, northGateLatch, key, chest, Elder shop, portal', () => {
+  const sim = makeSim('hall');
+  assert.equal(sim.room.id, 'hall');
+  assert.equal(sim.run.questMilestone, 'gate');
+  assert.equal(sim.room.door, false);
+
+  // Chest locked notice before key
+  stepUntil(sim, r => r.hero.x >= 9.0, 5, () => ({move: {x: 1, y: 0}}));
+  stepUntil(sim, r => r.hero.y <= 2.9, 5, () => ({move: {x: 0, y: -1}}));
+  const lockedRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.questMilestone, 'gate');
+  assert(lockedRes.events.some(e => e.type === 'toast' && e.key === 'notice.chest_locked'));
+
+  // Walk to west side of hall crate [5, 4] and push twice onto plate [7, 4]
+  stepUntil(sim, r => r.hero.y >= 4.48, 5, () => ({move: {x: 0, y: 1}}));
+  stepUntil(sim, r => r.hero.x <= 4.5, 5, () => ({move: {x: -1, y: 0}}));
+
+  // Push #1: verify 3 phases (approach -> push -> release)
+  const p1 = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert(sim.room.pushing, 'push #1 should enter pushing state');
+  assert.equal(sim.room.hero.pushPhase, 'approach');
+  let sawPushPhase = false;
+  let sawReleasePhase = false;
+  const pushEvents = [...p1.events];
+  for (let i = 0; i < 60 && sim.room.pushing; i++) {
+    const r = sim.step(0.02);
+    pushEvents.push(...r.events);
+    if (sim.room.hero.pushPhase === 'push') sawPushPhase = true;
+    if (sim.room.hero.pushPhase === 'release') sawReleasePhase = true;
+  }
+  assert(sawPushPhase && sawReleasePhase, '3-phase push must pass through push and release');
+  assert.equal(sim.room.crate.x, 6);
+  assert.equal(sim.room.door, false);
+  assert(pushEvents.some(e => e.type === 'sfx' && e.cue === 'push'));
+
+  // Push #2 onto plate [7, 4]
+  sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  const p2Events = stepFor(sim, 0.8);
+  assert.equal(sim.room.crate.x, 7);
+  assert.equal(sim.room.plateDown, true);
+  assert.equal(sim.room.door, true);
+  assert.equal(sim.run.questMilestone, 'key');
+  assert(p2Events.some(e => e.type === 'sfx' && e.cue === 'door'));
+
+  // Walk north through open gate into elbow and verify northGateLatch prevents bounce-back
+  stepUntil(sim, r => r.hero.y <= 1.2, 5, () => ({move: {x: 0, y: -1}}));
+  stepUntil(sim, r => Math.abs(r.hero.x - 6.5) <= 0.15, 5, (_, r) => ({
+    move: {x: Math.sign(6.5 - r.hero.x), y: 0},
+  }));
+  const gateCross = stepUntil(sim, r => r.id === 'elbow', 4, () => ({move: {x: 0, y: -1}}));
+  assert(gateCross.met, 'hero should cross open north gate into elbow');
+  assert.equal(sim.room.door, true, 'elbow north door opens on arrival via gate');
+
+  // Keep holding north (y: -1): northGateLatch must hold hero inside elbow
+  stepFor(sim, 0.5, {move: {x: 0, y: -1}});
+  assert.equal(sim.room.id, 'elbow', 'northGateLatch must prevent bouncing back to hall while holding north');
+  assert.equal(sim.snapshot().latches.northGateLatch, true);
+  assert.equal(sim.snapshot().rooms.elbow.arrivedViaGate, true);
+
+  // Manual toggle_door must stay disabled while arrivedViaGate in elbow
+  sim.step(1 / 60, {intents: [{type: 'toggle_door'}]});
+  assert.equal(sim.room.door, true);
+
+  // Release north input -> latch clears
+  sim.step(1 / 60, {move: {x: 0, y: 0}});
+  assert.equal(sim.snapshot().latches.northGateLatch, false);
+
+  // Elbow bat orbit & arrow snipe
+  const bat0 = sim.room.enemies.find(e => e.id === 'elbow_bat_0');
+  assert(bat0 && bat0.profile === 'bat_orbit' && bat0.alive);
+  const bx0 = bat0.x;
+  stepFor(sim, 0.25);
+  assert.notEqual(sim.room.enemies.find(e => e.id === 'elbow_bat_0').x, bx0, 'bat should orbit deterministically');
+
+  // Collect quest key in elbow [9.5, 1.8]
+  stepUntil(sim, r => r.hero.y >= 1.75, 3, () => ({move: {x: 0, y: 1}}));
+  const keyPick = stepUntil(
+    sim,
+    (_, run) => run.questMilestone === 'chest',
+    4,
+    (_, r) => ({move: {x: Math.sign(9.5 - r.hero.x), y: Math.sign(1.8 - r.hero.y)}})
+  );
+  assert(keyPick.met, 'picking up quest key should advance questMilestone to chest');
+  assert(keyPick.events.some(e => e.type === 'sfx' && e.cue === 'key'));
+
+  // Return through elbow north gate back to hall
+  stepUntil(sim, r => Math.abs(r.hero.x - 6.5) <= 0.12, 4, (_, r) => ({
+    move: {x: Math.sign(6.5 - r.hero.x), y: 0},
+  }));
+  const backHall = stepUntil(sim, r => r.id === 'hall', 4, () => ({move: {x: 0, y: -1}}));
+  assert(backHall.met, 'hero should return to hall via north gate');
+  assert.equal(sim.room.crate.x, 7, 'hall crate progress must persist');
+  assert.equal(sim.room.door, true, 'hall door remains open');
+  sim.step(1 / 60, {move: {x: 0, y: 0}});
+
+  // Open Hall chest [9.5, 2.5] -> questMilestone === 'complete'
+  stepUntil(sim, r => r.hero.y >= 2.4, 4, () => ({move: {x: 0, y: 1}}));
+  stepUntil(sim, r => r.hero.x >= 8.8, 4, () => ({move: {x: 1, y: 0}}));
+  const chestRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.questMilestone, 'complete');
+  assert(chestRes.events.some(e => e.type === 'sfx' && e.cue === 'chest'));
+  assert(sim.room.loots.some(l => l.assetId === 'loot_coin'));
+
+  // Collect coin from chest so hero has >= 10 gems, then test Elder dialog & shop
+  stepFor(sim, 0.25);
+  const chestCoin = sim.room.loots[0];
+  stepUntil(sim, r => r.loots.length === 0, 3, (_, r) => ({
+    move: {
+      x: Math.abs(chestCoin.x - r.hero.x) > 0.08 ? Math.sign(chestCoin.x - r.hero.x) : 0,
+      y: Math.abs(chestCoin.y - r.hero.y) > 0.08 ? Math.sign(chestCoin.y - r.hero.y) : 0,
+    },
+  }));
+  assert(sim.run.gems >= 10);
+
+  // Move near Elder [3.65, 1.55] and interact + buy bombs (slot 1) and arrows (slot 2)
+  stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 3.65, r.hero.y - 2.35) <= 0.35,
+    6,
+    (_, r) => ({
+      move: {
+        x: Math.abs(3.65 - r.hero.x) > 0.1 ? Math.sign(3.65 - r.hero.x) : 0,
+        y: Math.abs(2.35 - r.hero.y) > 0.1 ? Math.sign(2.35 - r.hero.y) : 0,
+      },
+    })
+  );
+  const talkRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert(sim.run.dialog && sim.run.dialog.lineKey === 'dialog.elder.complete');
+  assert(talkRes.events.some(e => e.type === 'sfx' && e.cue === 'talk'));
+
+  const gems0 = sim.run.gems;
+  const bombs0 = sim.run.bombs;
+  const arrows0 = sim.run.arrows;
+  const buy1 = sim.step(1 / 60, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.gems, gems0 - 5);
+  assert.equal(sim.run.bombs, bombs0 + 2);
+  assert(buy1.events.some(e => e.type === 'sfx' && e.cue === 'buy'));
+
+  const buy2 = sim.step(1 / 60, {intents: [{type: 'shop_buy', slot: 2}]});
+  assert.equal(sim.run.gems, gems0 - 10);
+  assert.equal(sim.run.arrows, arrows0 + 5);
+  assert(buy2.events.some(e => e.type === 'sfx' && e.cue === 'buy'));
+
+  // Close dialog, test insufficient gems branch via reset_run + shop_buy, then restore
+  const snapBeforeReset = sim.snapshot();
+  sim.step(1 / 60, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+  assert.equal(sim.run.gems, 0);
+  assert.equal(sim.run.questMilestone, 'gate');
+  stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 3.65, r.hero.y - 2.35) <= 0.35,
+    6,
+    (_, r) => ({
+      move: {
+        x: Math.abs(3.65 - r.hero.x) > 0.1 ? Math.sign(3.65 - r.hero.x) : 0,
+        y: Math.abs(2.35 - r.hero.y) > 0.1 ? Math.sign(2.35 - r.hero.y) : 0,
+      },
+    })
+  );
+  sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  const poorBuy = sim.step(1 / 60, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.dialog.lineKey, 'dialog.elder.not_enough_gems');
+  assert(poorBuy.events.some(e => e.type === 'sfx' && e.cue === 'talk'));
+  sim.restore(snapBeforeReset);
+
+  // Close dialog, test Hall portal [9.5, 5.7] -> Arena
+  sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog, null);
+
+  stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 9.5, r.hero.y - 5.7) <= 0.65,
+    8,
+    (_, r) => ({
+      move: {
+        x: Math.abs(9.5 - r.hero.x) > 0.1 ? Math.sign(9.5 - r.hero.x) : 0,
+        y: Math.abs(5.7 - r.hero.y) > 0.1 ? Math.sign(5.7 - r.hero.y) : 0,
+      },
+    })
+  );
+  const portalRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'arena');
+  assert(portalRes.events.some(e => e.type === 'sfx' && e.cue === 'portal'));
+});
+
+test('Hall: breakable barrel sword smash, charge spin attack, bombable rock, dash, and Elbow secret stairs', () => {
+  const sim = makeSim('hall');
+
+  // Smash barrel near [1.46, 1.02]
+  stepUntil(sim, r => r.hero.x <= 1.5, 4, () => ({move: {x: -1, y: 0}}));
+  stepUntil(sim, r => r.hero.y <= 1.85, 4, () => ({move: {x: 0, y: -1}}));
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'north'}, {type: 'attack'}]});
+  const smashEvents = stepFor(sim, 0.35);
+  assert(smashEvents.some(e => e.type === 'sfx' && e.cue === 'smash'));
+  assert(sim.room.props.some(p => p.broken), 'barrel should be marked broken');
+  assert(sim.room.loots.length >= 1, 'smashed barrel should drop loot');
+
+  // Bomb the SW bombable rock at [0.92, 7.55]
+  stepUntil(sim, r => r.hero.y >= 6.8, 5, () => ({move: {x: 0, y: 1}}));
+  stepUntil(sim, r => r.hero.x <= 1.35, 3, () => ({move: {x: -1, y: 0}}));
+  const bombsBefore = sim.run.bombs;
+  const placeBombRes = sim.step(1 / 60, {intents: [{type: 'face', direction: 'south'}, {type: 'bomb'}]});
+  assert.equal(sim.run.bombs, bombsBefore - 1);
+  assert.equal(sim.room.bombs.length, 1);
+  assert(placeBombRes.events.some(e => e.type === 'sfx' && e.cue === 'fuse'));
+  const boomEvents = stepFor(sim, 1.2);
+  assert(boomEvents.some(e => e.type === 'sfx' && e.cue === 'boom'));
+  assert.equal(sim.room.bombs.length, 0);
+  const rock = sim.room.props.find(p => p.bombable);
+  assert.equal(rock.broken, true, 'bomb should destroy bombable rock');
+
+  // Charge spin attack & dash
+  const chargeEvents = stepFor(sim, 0.5, {chargeHold: true});
+  assert(chargeEvents.some(e => e.type === 'sfx' && e.cue === 'charge_ready'));
+  assert.equal(sim.run.chargeRatio, 1);
+  const spinRes = sim.step(1 / 60, {chargeHold: false, intents: [{type: 'spin_release'}]});
+  assert(spinRes.events.some(e => e.type === 'sfx' && e.cue === 'spin'));
+  assert.equal(sim.room.hero.activity, 'spin');
+  stepFor(sim, 0.4);
+
+  const xBeforeDash = sim.room.hero.x;
+  const dashRes = sim.step(1 / 60, {intents: [{type: 'face', direction: 'east'}, {type: 'dash'}]});
+  assert(dashRes.events.some(e => e.type === 'sfx' && e.cue === 'dash'));
+  stepFor(sim, 0.2);
+  assert(sim.room.hero.x > xBeforeDash + 0.6, 'dash should propel hero cleanly');
+
+  // Jump to elbow and take secret stairs -> arena
+  sim.step(1 / 60, {intents: [{type: 'jump_room', roomId: 'elbow', preserveRun: true}]});
+  assert.equal(sim.room.id, 'elbow');
+  const stepStairs = stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 10.25, r.hero.y - 2.85) <= 0.85,
+    8,
+    (_, r) => ({
+      move: {
+        x: Math.abs(10.25 - r.hero.x) > 0.1 ? Math.sign(10.25 - r.hero.x) : 0,
+        y: Math.abs(2.85 - r.hero.y) > 0.1 ? Math.sign(2.85 - r.hero.y) : 0,
+      },
+    })
+  );
+  assert(stepStairs.met);
+  const sRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'arena');
+  assert(sRes.events.some(e => e.type === 'sfx' && e.cue === 'stairs'));
+});
+
+test('Puzzle: crystal switch barriers toggle blue/red, arrow snipes bat, periodic spikes deal 0.5 heart damage', () => {
+  const sim = makeSim('puzzle');
+  assert.equal(sim.run.crystalState, 'blue');
+
+  // Move to crystal switch [5.2, 1.55] and strike north
+  stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 5.2, r.hero.y - 2.2) <= 0.25,
+    6,
+    (_, r) => ({
+      move: {
+        x: Math.abs(5.2 - r.hero.x) > 0.08 ? Math.sign(5.2 - r.hero.x) : 0,
+        y: Math.abs(2.2 - r.hero.y) > 0.08 ? Math.sign(2.2 - r.hero.y) : 0,
+      },
+    })
+  );
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'north'}, {type: 'attack'}]});
+  const crystalEvents = stepFor(sim, 0.35);
+  assert.equal(sim.run.crystalState, 'red');
+  assert(crystalEvents.some(e => e.type === 'sfx' && e.cue === 'crystal'));
+
+  // Blue barrier at [9.5, 4.5] is now lowered, red barrier at [9.5, 5.5] is raised
+  stepUntil(sim, r => r.hero.y >= 4.45 && r.hero.y <= 4.55, 5, () => ({move: {x: 0, y: 1}}));
+  stepUntil(sim, r => r.hero.x >= 9.45, 6, () => ({move: {x: 1, y: 0}}));
+  assert(sim.room.hero.x >= 9.45, 'hero should pass lowered blue barrier at [9.5, 4.5]');
+  // Moving south into raised red barrier at [9.5, 5.5] must be blocked (< 5.06)
+  stepFor(sim, 0.4, {move: {x: 0, y: 1}});
+  assert(sim.room.hero.y < 5.1, 'raised red barrier at [9.5, 5.5] must block hero');
+
+  const batBefore = sim.room.enemies.find(e => e.id === 'puzzle_bat_0');
+  assert(batBefore && batBefore.alive);
+  stepUntil(
+    sim,
+    r => {
+      const b = r.enemies.find(e => e.id === 'puzzle_bat_0');
+      return Math.abs(r.hero.y - b.y) <= 0.25 && r.hero.x <= b.x - 0.8;
+    },
+    6,
+    (_, r) => {
+      const b = r.enemies.find(e => e.id === 'puzzle_bat_0');
+      const tx = Math.max(8.6, b.x - 1.5);
+      return {
+        move: {
+          x: Math.abs(tx - r.hero.x) > 0.08 ? Math.sign(tx - r.hero.x) : 0,
+          y: Math.abs(b.y - r.hero.y) > 0.08 ? Math.sign(b.y - r.hero.y) : 0,
+        },
+      };
+    }
+  );
+  const arrowRes = sim.step(1 / 60, {intents: [{type: 'face', direction: 'east'}, {type: 'arrow'}]});
+  assert(arrowRes.events.some(e => e.type === 'sfx' && e.cue === 'bow'));
+  const batKill = stepUntil(sim, r => !r.enemies.find(e => e.id === 'puzzle_bat_0').alive, 2);
+  assert(batKill.met, 'arrow should snipe puzzle cave bat');
+  assert(sim.room.loots.some(l => l.assetId === 'loot_gem_blue'), 'defeated bat should drop blue gem');
+
+  // Walk to periodic spike trap [6.5, 5.5] and wait for active phase (< 1.1s of 2.4s period)
+  stepUntil(sim, r => r.hero.x <= 6.6, 4, () => ({move: {x: -1, y: 0}}));
+  stepUntil(
+    sim,
+    r => Math.hypot(r.hero.x - 6.5, r.hero.y - 5.5) <= 0.25,
+    4,
+    (_, r) => ({
+      move: {
+        x: Math.abs(6.5 - r.hero.x) > 0.06 ? Math.sign(6.5 - r.hero.x) : 0,
+        y: Math.abs(5.5 - r.hero.y) > 0.06 ? Math.sign(5.5 - r.hero.y) : 0,
+      },
+    })
+  );
+  const hpBefore = sim.run.hp;
+  const spikeHit = stepUntil(sim, (_, run) => run.hp < hpBefore, 3.0);
+  assert(spikeHit.met, 'active spike trap should deal 0.5 heart damage');
+  assert.equal(sim.run.hp, hpBefore - 0.5);
+  assert(spikeHit.events.some(e => e.type === 'sfx' && e.cue === 'hurt'));
+});
+
+test('Arena: Slime directional cone, windup attack, potion drop & heal, retry, defeat, gate escape & rank', () => {
+  const sim = makeSim('arena');
+  assert.equal(sim.room.door, false);
+  const slime = sim.room.enemies.find(e => e.id === 'arena_slime');
+  assert(slime && slime.profile === 'slime_boss' && slime.hp === 3);
+
+  // Move just west of slime and face AWAY (west) -> swing must miss
+  stepUntil(
+    sim,
+    r => {
+      const s = r.enemies.find(e => e.id === 'arena_slime');
+      return Math.hypot(r.hero.x - (s.x - 1.05), r.hero.y - s.y) <= 0.25;
+    },
+    6,
+    (_, r) => {
+      const s = r.enemies.find(e => e.id === 'arena_slime');
+      const tx = s.x - 1.05;
+      return {
+        move: {
+          x: Math.abs(tx - r.hero.x) > 0.06 ? Math.sign(tx - r.hero.x) : 0,
+          y: Math.abs(s.y - r.hero.y) > 0.06 ? Math.sign(s.y - r.hero.y) : 0,
+        },
+      };
+    }
+  );
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'west'}, {type: 'attack'}]});
+  stepFor(sim, 0.36);
+  assert.equal(sim.room.enemies.find(e => e.id === 'arena_slime').hp, 3, 'swing away from slime must miss');
+
+  // Face EAST toward slime and hit twice (3 -> 2 -> 1), verifying potion drop at 1 HP
+  for (const expectedHp of [2, 1]) {
+    stepUntil(
+      sim,
+      r => {
+        const s = r.enemies.find(e => e.id === 'arena_slime');
+        return !r.hero.hurtTimer && !r.hero.attack && Math.hypot(s.x - r.hero.x, s.y - r.hero.y) <= 1.25;
+      },
+      2,
+      (_, r) => {
+        const s = r.enemies.find(e => e.id === 'arena_slime');
+        return {move: {x: Math.sign(s.x - r.hero.x), y: Math.sign(s.y - r.hero.y)}};
+      }
+    );
+    const sNow = sim.room.enemies.find(e => e.id === 'arena_slime');
+    const faceDir = Math.abs(sNow.x - sim.room.hero.x) >= Math.abs(sNow.y - sim.room.hero.y)
+      ? (sNow.x >= sim.room.hero.x ? 'east' : 'west')
+      : (sNow.y >= sim.room.hero.y ? 'south' : 'north');
+    sim.step(1 / 60, {intents: [{type: 'face', direction: faceDir}, {type: 'attack'}]});
+    stepFor(sim, 0.36);
+    assert.equal(sim.room.enemies.find(e => e.id === 'arena_slime').hp, expectedHp);
+  }
+  assert.equal(sim.room.potions.length, 1, 'slime at 1 HP should drop a red health potion');
+
+  // Wait for slime windup attack to hurt hero (hero hp 3 -> 2), then pick up potion -> heals back to 3!
+  const hurtWait = stepUntil(sim, (_, run) => run.hp < 3, 4);
+  assert(hurtWait.met, 'slime should wind up and damage hero');
+  assert.equal(sim.run.hp, 2);
+  const pot = sim.room.potions[0];
+  const healRes = stepUntil(
+    sim,
+    r => r.potions.length === 0,
+    4,
+    (_, r) => ({
+      move: {
+        x: Math.abs(pot.x - r.hero.x) > 0.05 ? Math.sign(pot.x - r.hero.x) : 0,
+        y: Math.abs(pot.y - r.hero.y) > 0.05 ? Math.sign(pot.y - r.hero.y) : 0,
+      },
+    })
+  );
+  assert(healRes.met, 'injured hero should pick up potion');
+  assert.equal(sim.run.hp, 3);
+  assert(healRes.events.some(e => e.type === 'sfx' && e.cue === 'heal'));
+
+  // Defeat slime -> door opens
+  stepUntil(
+    sim,
+    r => {
+      const s = r.enemies.find(e => e.id === 'arena_slime');
+      return Math.hypot(s.x - r.hero.x, s.y - r.hero.y) <= 1.25;
+    },
+    3,
+    (_, r) => {
+      const s = r.enemies.find(e => e.id === 'arena_slime');
+      return {move: {x: Math.sign(s.x - r.hero.x), y: Math.sign(s.y - r.hero.y)}};
+    }
+  );
+  const sFinal = sim.room.enemies.find(e => e.id === 'arena_slime');
+  const dirFinal = Math.abs(sFinal.x - sim.room.hero.x) >= Math.abs(sFinal.y - sim.room.hero.y)
+    ? (sFinal.x >= sim.room.hero.x ? 'east' : 'west')
+    : (sFinal.y >= sim.room.hero.y ? 'south' : 'north');
+  sim.step(1 / 60, {intents: [{type: 'face', direction: dirFinal}, {type: 'attack'}]});
+  const killEvents = stepFor(sim, 0.36);
+  assert.equal(sim.room.enemies.find(e => e.id === 'arena_slime').alive, false);
+  assert.equal(sim.room.door, true);
+  assert(killEvents.some(e => e.type === 'sfx' && e.cue === 'door'));
+
+  // Walk north through open arena exit -> cleared & victory & rank S (< 25s)
+  stepUntil(sim, r => Math.abs(r.hero.x - 6.5) <= 0.12, 4, (_, r) => ({
+    move: {x: Math.sign(6.5 - r.hero.x), y: 0},
+  }));
+  const esc = stepUntil(sim, (_, run) => run.cleared, 5, () => ({move: {x: 0, y: -1}}));
+  assert(esc.met, 'exiting arena north gate should clear the run');
+  assert.equal(sim.run.rank, 'S');
+  assert(sim.run.bestTime > 0);
+  assert(esc.events.some(e => e.type === 'sfx' && e.cue === 'victory'));
+
+  // Verify retry_room resets Arena battle cleanly
+  sim.step(1 / 60, {intents: [{type: 'retry_room'}]});
+  assert.equal(sim.run.hp, 3);
+  assert.equal(sim.room.door, false);
+  assert.equal(sim.room.enemies.find(e => e.id === 'arena_slime').hp, 3);
+});
+
+test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen views, routeSimEvents, sfx-cues & strings', () => {
+  const simA = makeSim('hall');
+  // Sub-stepping coarse dt=0.5s does not tunnel past walls or fail bomb fuse
+  stepFor(simA, 0.5, {move: {x: -1, y: 0}}, 0.5);
+  assert(simA.room.hero.x >= 0, 'coarse dt sub-stepping must respect west wall');
+
+  // Cached frozen view invariants
+  const r1 = simA.room;
+  const r2 = simA.room;
+  assert.strictEqual(r1, r2, 'repeated sim.room getter must return cached frozen view');
+  assert.ok(Object.isFrozen(r1) && Object.isFrozen(simA.run), 'views must be frozen');
+
+  // Advance into elbow with northGateLatch active, then snapshot -> JSON round-trip -> restore
+  stepUntil(simA, r => r.hero.y >= 4.48, 5, () => ({move: {x: 0, y: 1}}));
+  stepUntil(simA, r => r.hero.x <= 4.5, 5, () => ({move: {x: -1, y: 0}}));
+  simA.step(1 / 60, {intents: [{type: 'interact'}]});
+  stepFor(simA, 0.8);
+  simA.step(1 / 60, {intents: [{type: 'interact'}]});
+  stepFor(simA, 0.8);
+  stepUntil(simA, r => r.hero.y <= 1.2, 5, () => ({move: {x: 0, y: -1}}));
+  stepUntil(simA, r => Math.abs(r.hero.x - 6.5) <= 0.15, 5, (_, r) => ({
+    move: {x: Math.sign(6.5 - r.hero.x), y: 0},
+  }));
+  stepUntil(simA, r => r.id === 'elbow', 4, () => ({move: {x: 0, y: -1}}));
+
+  const jsonSnap = JSON.parse(JSON.stringify(simA.snapshot()));
+  const simB = createDungeonSimulation(worldSpec, {
+    calibration: dungeonConfig.calibration,
+    initialSnapshot: jsonSnap,
+  });
+
+  // Step identically for 2 seconds and verify exact equality
+  const evA = stepFor(simA, 0.4, {move: {x: 0, y: -1}}); // tests northGateLatch preservation
+  const evB = stepFor(simB, 0.4, {move: {x: 0, y: -1}});
+  assert.deepEqual(evB, evA);
+  assert.deepEqual(simB.room, simA.room);
+  assert.deepEqual(simB.run, simA.run);
+  assert.deepEqual(simB.snapshot(), simA.snapshot());
+
+  // routeSimEvents coverage
+  const routed = [];
+  routeSimEvents(
+    [
+      {type: 'sfx', cue: 'slam'},
+      {type: 'vfx', assetId: 'vfx_rock_impact_01', x: 5, y: 5},
+      {type: 'shake', mag: 5, duration: 0.2},
+      {type: 'popup', key: 'popup.gem', params: {amount: 10}, x: 5, y: 5},
+      {type: 'dialog', dialog: {speakerKey: 'npc.elder', lineKey: 'dialog.elder.gate', params: {}}},
+      {type: 'toast', key: 'toast.golem_defeated', params: {}},
+      {type: 'room_changed', fromRoomId: 'overworld', toRoomId: 'hall', reason: 'stairs'},
+    ],
+    {
+      onEvent: ev => routed.push(`ev:${ev.type}`),
+      onSfx: cue => routed.push(`sfx:${cue}`),
+      onVfx: ev => routed.push(`vfx:${ev.assetId}`),
+      onShake: ev => routed.push(`shake:${ev.mag}`),
+      onPopup: ev => routed.push(`popup:${ev.key}`),
+      onDialog: ev => routed.push(`dialog:${ev.dialog.lineKey}`),
+      onToast: ev => routed.push(`toast:${ev.key}`),
+      onRoomChanged: ev => routed.push(`room:${ev.toRoomId}`),
+    }
+  );
+  assert.deepEqual(routed, [
+    'ev:sfx', 'sfx:slam',
+    'ev:vfx', 'vfx:vfx_rock_impact_01',
+    'ev:shake', 'shake:5',
+    'ev:popup', 'popup:popup.gem',
+    'ev:dialog', 'dialog:dialog.elder.gate',
+    'ev:toast', 'toast:toast.golem_defeated',
+    'ev:room_changed', 'room:hall',
+  ]);
+
+  // sfx-cues.json key completeness & audio adapter smoke (safe in Node without AudioContext)
+  const expectedSfx = [
+    'slash', 'hit', 'smash', 'gem', 'key', 'chest', 'heal', 'door', 'hurt',
+    'portal', 'push', 'dash', 'talk', 'charge_ready', 'spin', 'fuse', 'boom',
+    'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam',
+  ];
+  assert.deepEqual(Object.keys(sfxCues).sort(), [...expectedSfx].sort());
+  for (const cue of expectedSfx) {
+    assert(Array.isArray(sfxCues[cue]) && sfxCues[cue].length >= 1, `Invalid cue: ${cue}`);
+    for (const tuple of sfxCues[cue]) {
+      assert.equal(tuple.length, 6, `Cue ${cue} tone tuple must have 6 elements`);
+    }
+  }
+  const audio = createWebAudioAdapter(sfxCues, {enabled: true});
+  assert.equal(audio.isEnabled(), true);
+  audio.setEnabled(false);
+  assert.equal(audio.isEnabled(), false);
+  assert.equal(audio.play('slam'), false);
+
+  // strings.js formatter completeness
+  for (const roomId of ['overworld', 'hall', 'elbow', 'puzzle', 'arena']) {
+    const label = formatRoomLabel(roomId, worldSpec);
+    assert(typeof label === 'string' && label.length > 0 && label !== roomId);
+  }
+  for (const lineKey of [
+    'dialog.elder.gate',
+    'dialog.elder.key',
+    'dialog.elder.chest',
+    'dialog.elder.complete',
+    'dialog.elder.victory',
+    'dialog.elder.not_enough_gems',
+    'dialog.elder.bought_bombs',
+    'dialog.elder.bought_arrows',
+  ]) {
+    const dlg = formatDialog({speakerKey: 'npc.elder', lineKey, params: {gems: 10, cost: 5, count: 2}});
+    assert(dlg.speaker && dlg.text && !dlg.text.includes('undefined'));
+  }
+  for (const [k, p] of [
+    ['popup.damage', {amount: 1}],
+    ['popup.damage_crit', {amount: 2}],
+    ['popup.gem', {amount: 10}],
+    ['popup.heal', {amount: 1}],
+    ['popup.key_acquired', {}],
+    ['popup.crystal_blue', {}],
+    ['popup.crystal_red', {}],
+    ['popup.bombs_added', {count: 2}],
+    ['popup.arrows_added', {count: 5}],
+  ]) {
+    const txt = formatPopup({key: k, params: p});
+    assert(txt && !txt.includes('undefined'));
+  }
+  for (const [k, p] of [
+    ['toast.crystal_blue', {}],
+    ['toast.crystal_red', {}],
+    ['toast.golem_defeated', {}],
+    ['toast.slime_defeated', {}],
+    ['toast.victory', {runTime: 12.3, rank: 'S', gems: 25}],
+    ['toast.revived', {}],
+    ['notice.chest_locked', {}],
+  ]) {
+    const txt = formatToast({key: k, params: p});
+    assert(txt && !txt.includes('undefined'));
+  }
+  for (const [k, p] of [
+    ['objective.overworld_golem', {hp: 6, maxHp: 6}],
+    ['objective.overworld_cleared', {}],
+    ['objective.arena_escaped', {}],
+    ['objective.arena_defeated', {}],
+    ['objective.arena_slime_defeated', {}],
+    ['objective.arena_fight', {heroHp: 3, maxHp: 3, enemyHp: 2, enemyMaxHp: 3, hasPotion: false}],
+    ['objective.puzzle', {crystalState: 'blue', plateDown: false}],
+    ['objective.quest_complete', {}],
+    ['objective.quest_chest_hall', {}],
+    ['objective.quest_chest_elbow', {}],
+    ['objective.quest_key_elbow', {}],
+    ['objective.quest_key_hall', {}],
+    ['objective.quest_gate', {}],
+  ]) {
+    const txt = formatObjective({key: k, params: p});
+    assert(txt && !txt.includes('undefined'));
+  }
+});
