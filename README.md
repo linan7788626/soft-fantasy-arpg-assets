@@ -25,10 +25,14 @@ soft-fantasy-arpg-assets/
 ├─ overview.png                  # Pack style overview banner
 ├─ README.md                     # English guide (this file)
 ├─ README_START_HERE.md          # Chinese quick-start (v0.2.1 base pack)
-├─ package.json                  # Build & Playwright/Godot/Phaser test scripts
+├─ ASSETS_ROADMAP.md             # Link's Awakening visual spec, inventory baseline, and P0–P3 slices
+├─ GLOSSARY.md                   # Canonical domain vocabulary
+├─ package.json                  # Build & test scripts (catalog, sim, Phaser, frozen legacy targets)
+├─ docs/
+│  └─ adr/                       # Architecture Decision Records (ADR-0001..0003)
 ├─ Assets/
 │  ├─ NLI_SoftFantasy_ARPG/      # Unity base pack (224 static sprites + prefabs) — copy with its .meta
-│  │  ├─ Sprites/                # ★ 224 final sprites — primary asset source folder
+│  │  ├─ Sprites/                # ★ 224 final sprites — primary base-pack source folder
 │  │  ├─ Prefabs/                # 224 static SpriteRenderer prefabs (mirrors Sprites/)
 │  │  ├─ Source/                 # Legacy_Sprites/ (219 old images for comparison) + Approved_Reference
 │  │  ├─ Source_Crops/           # Legacy design-reference crops
@@ -37,14 +41,14 @@ soft-fantasy-arpg-assets/
 │  │  ├─ Reference_Panels/       # Per-category contact sheets
 │  │  ├─ Style/                  # Style card (NL-ARPG-SOFT-766DF2B7)
 │  │  └─ Editor/                 # Optional Unity editor browser (Tools menu)
-│  └─ NLI_Prototype_Kit/         # Modular dungeon & character action sprite kit + manifests
+│  └─ NLI_Prototype_Kit/         # Modular kit sprites + unified kit-assets.json / sprite-catalog.json / world-spec.json / sfx-cues.json
 ├─ Prototypes/
-│  ├─ DungeonWalk/               # Standalone HTML interactive dungeon prototype + validation snapshots
-│  ├─ PhaserDungeon/             # Phaser 3 (WebGL) MultiAtlas vertical slice
-│  └─ GodotImport/               # Godot 4.x native sprite import & runtime test project
+│  ├─ PhaserDungeon/             # ★ Active Phaser 3 (WebGL) MultiAtlas Showcase, Pack Inspector & ESM sim starter
+│  ├─ DungeonWalk/               # [Frozen per ADR-0003] Standalone HTML dungeon prototype
+│  └─ GodotImport/               # [Frozen per ADR-0003] Godot 4.x native sprite import trial
 ├─ Samples/
 │  └─ 2026-10-30/                # Early generation sample prompts, images & preview index
-└─ Tools/                        # Build scripts (preview/Godot/Phaser/manifest) & kit-tests/
+└─ Tools/                        # Catalog builder, Pillow MultiAtlas exporter, wall geometry & Art/Phaser/sim tests
 ```
 
 `Assets/NLI_SoftFantasy_ARPG/Sprites/` is the primary base-pack source folder; everything the base pack ships for game use is either in it or mirrors it (`Prefabs/`).
@@ -95,12 +99,15 @@ This repository contains **art assets only** — no PyQuest game runtime code wa
 - **0.2.1** (2026-10-28) — Added NPC Elder (`Sprites/Characters/NPCs/NPC_Elder.png`, 1254×1254, single static standing pose: cream robe, blue-gold shoulder cape, white beard, wooden staff).
 - **0.2.0** — Full redraw of 219 legacy assets; 4 approved originals retained.
 
-## Modular Dungeon Kit & Engine Prototypes
+## Curated *Link's Awakening* Kit & Phaser-First Showcase
 
-In addition to the unchanged 224-sprite base pack, [`Assets/NLI_Prototype_Kit`](Assets/NLI_Prototype_Kit/README.md) provides a modular *Link's Awakening*–inspired dungeon kit (sculpted stone floors, 168px rounded continuous walls with carved doorways, four-direction idle/walk/push/combat hero animations, enemies, NPC Elder, props, mechanisms, VFX, and HUD icons) exercised across three prototypes:
+Per [`ADR-0003`](docs/adr/0003-asset-pack-and-phaser-first-focus.md) and [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md), active development curates compatible sprites from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) alongside [`Assets/NLI_Prototype_Kit`](Assets/NLI_Prototype_Kit/README.md) with zero PNG byte duplication, driven by [`GLOSSARY.md`](GLOSSARY.md) domain terminology:
 
-- **Standalone Web Preview ([`Prototypes/DungeonWalk/index.html`](Prototypes/DungeonWalk/index.html))** — Self-contained offline HTML prototype with embedded native textures, four linked rooms (Hall, L-shaped Gallery, Puzzle Room, Slime Arena), crate/pressure-plate/key/chest/crystal-switch/spike mechanisms, Elder NPC dialogue & gem shop, combat (sword, charge spin, bow, bombs, dash), minimap, quest checklist, speedrun timer, and frame/background inspection controls. Rebuild with `npm run build:preview`; verify with `npm run test:kit`.
-- **Phaser 3 Vertical Slice ([`Prototypes/PhaserDungeon`](Prototypes/PhaserDungeon/README.md))** — WebGL prototype powered by an automatically packed `2048×2048` Phaser 3 MultiAtlas and tileable surface textures derived losslessly from the kit sprites. Build with `npm run build:phaser`; verify with `npm run test:phaser`.
-- **Godot 4 Import Trial ([`Prototypes/GodotImport`](Prototypes/GodotImport/README.md))** — Native Godot 4 project importing byte-identical kit PNGs and shared manifest coordinates. Stage assets with `npm run build:godot`; verify with `npm run test:godot` (or `GODOT_RENDER=1 npm run test:godot` for rendered screenshots). This does not establish Unity Editor acceptance or complete game integration.
+- **Unified Curated Catalog (`npm run build:catalog`):** [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) compiles [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) into [`sprite-catalog.json`](Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json) covering **182 unique native files** (`57` `prototype_kit` assets + `116` SHA-256 deduplicated `curated_legacy` assets + `9` hero clip sheets; `5` byte-identical legacy duplicates excluded), plus alpha-edge and tile-continuity QA metrics.
+- **Phaser 3 Showcase & Pack Inspector ([`Prototypes/PhaserDungeon`](Prototypes/PhaserDungeon/README.md)):**
+  - **Python Pillow Exporter (`npm run build:phaser`):** [`Tools/export_phaser_pack.py`](Tools/export_phaser_pack.py) packs **225 calibrated frames** across **2 MultiAtlas pages** (`dungeon-atlas-0.png` `2048×2048` + `dungeon-atlas-1.png` `2048×1024`), **4 `TileSprite` JPEGs** (`floor.jpg`, `grass.jpg`, `wall_cap.jpg`, `wall_face.jpg`), and **21 animations** (`8.91 MB` packed vs `172.79 MB` raw, `94.8%` reduction; optional `--tiled` `.tsx` output).
+  - **Play Showcase & Pack Inspector:** Powered by zero-Phaser ESM `sim.js` (`Dungeon Simulation`), `audio.js` (23 cues from [`sfx-cues.json`](Assets/NLI_Prototype_Kit/Documentation/sfx-cues.json)), `strings.js`, and [`world-spec.json`](Assets/NLI_Prototype_Kit/Documentation/world-spec.json) across **5 Rooms** (`overworld` village + Boss Golem AI, `hall`, `elbow`, `puzzle`, `arena`), with baked rounded diorama walls and a toggleable **Pack Inspector** (11 category filters, 5 backdrops, Scale Lineup, and 4-way animation scrubber with foot-pivot crosshairs).
+  - **Verification:** `python3 Tools/kit-tests/native_art.py`, `npm run test:sim`, and `npm run test:phaser`.
+- **Frozen Legacy Targets ([`ADR-0003`](docs/adr/0003-asset-pack-and-phaser-first-focus.md)):** [`Prototypes/DungeonWalk/index.html`](Prototypes/DungeonWalk/index.html), [`Prototypes/GodotImport`](Prototypes/GodotImport/README.md), and [`Assets/NLI_Prototype_Kit/Documentation/manifest.json`](Assets/NLI_Prototype_Kit/Documentation/manifest.json) remain frozen as-is without breaking changes until the Phaser kit and autotiles mature.
 
-See [`Assets/NLI_Prototype_Kit/README.md`](Assets/NLI_Prototype_Kit/README.md) and [`Tools/README.md`](Tools/README.md) for script usage and acceptance limits.
+See [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md), [`GLOSSARY.md`](GLOSSARY.md), and [`Tools/README.md`](Tools/README.md) for the production schedule, domain vocabulary, and script usage.
