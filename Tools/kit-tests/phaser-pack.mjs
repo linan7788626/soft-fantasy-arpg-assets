@@ -440,7 +440,24 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       document.getElementById('inspector-lineup-btn')?.classList.contains('active'),
     {timeout: 20000}
   );
-  await page.waitForTimeout(60);
+  await page.waitForTimeout(40);
+
+  // Verify 3x3 Tile Wrap inspector mode + seam grid toggle
+  await page.locator('#inspector-tilewrap-btn').click({timeout: 20000});
+  await page.waitForFunction(
+    () =>
+      window.__PHASER_PACK__.inspectorState.tileWrap === true &&
+      window.__PHASER_PACK__.inspectorState.lineup === false &&
+      document.getElementById('inspector-tilewrap-btn')?.classList.contains('active'),
+    {timeout: 20000}
+  );
+  await page.locator('#inspector-seamgrid-btn').click({timeout: 20000});
+  await page.waitForFunction(
+    () => window.__PHASER_PACK__.inspectorState.showSeamLines === false,
+    {timeout: 20000}
+  );
+  await page.locator('#inspector-seamgrid-btn').click({timeout: 20000});
+  await page.waitForTimeout(40);
 
   // Return to Play Showcase via real DOM button and verify room & run state preserved
   await page.locator('#mode-switch button[data-mode="play"]').click({timeout: 20000});

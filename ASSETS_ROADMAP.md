@@ -16,7 +16,7 @@ Generated from [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-as
 
 | Category | Catalog Entries | Contents & Current Readiness |
 |---|---:|---|
-| `tiles` | 4 | `floor`, `floor_grass`, `wall_cap`, `wall_face` (`TileSprite` 512×512 JPEGs; all `seamlessCertified: false`) |
+| `tiles` | 4 | `floor`, `floor_grass`, `wall_cap`, `wall_face` (`TileSprite` 512×512 JPEGs; all `seamlessCertified: true`, `wall_face` horizontal-only) |
 | `buildings` | 19 | Cottages, blue/orange houses, market stall, well, bench, fence, small/medium/large castles, towers, stone pillars, supply crates |
 | `nature` | 23 | Diorama trees (standard, large, autumn, snow), bush, rocks, stump, wildflowers, plants, wooden signs, ruins, wooden bridge |
 | `props` | 20 | Modular walls/pillars/doors, pushable crate, pressure plates, chests, portal, wall torch/banner, royal rug, grate, barrel, lantern, stairs down, crystal switch, floor spikes |
@@ -30,14 +30,14 @@ Generated from [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-as
 
 ### Seamless Tile Continuity Baseline
 
-Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated by [`Tools/kit-tests/native_art.py`](Tools/kit-tests/native_art.py) (`SEAMLESS_CERTIFIED_MAX_MAE = 18.0` across RGB `0..255` wrap edges). All 4 current tiles remain `seamlessCertified: false` until visually certified for 3×3 tiling:
+Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated by [`Tools/kit-tests/native_art.py`](Tools/kit-tests/native_art.py) (`SEAMLESS_CERTIFIED_MAX_MAE = 18.0` across RGB `0..255` wrap edges, respecting `seamlessAxis`: `both` | `horizontal` | `vertical`). All 4 base tiles passed 3×3 / 3×1 visual wrap inspection and are certified:
 
-| Tile ID | Source File | `seamlessCertified` | H_MAE | V_MAE | H_RMSE | V_RMSE | Notes |
-|---|---|---|---:|---:|---:|---:|---|
-| `floor` | [`Floor_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Floor_Diorama_v6.jpg) | `false` | 6.126 | 8.650 | 7.468 | 10.327 | Low wrap error; needs 3×3 seam inspection |
-| `floor_grass` | [`Floor_Overworld_Grass.jpg`](Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg) | `false` | 5.828 | 6.117 | 7.971 | 8.520 | Low wrap error; needs 3×3 seam inspection |
-| `wall_cap` | [`Wall_Cap_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg) | `false` | 6.769 | 8.821 | 8.235 | 10.241 | Low wrap error; needs cap-corner verification |
-| `wall_face` | [`Wall_Face_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg) | `false` | 6.434 | 66.734 | 9.094 | 68.050 | Horizontal wrap only (`V_MAE` reflects top molding + base trim) |
+| Tile ID | Source File | `seamlessAxis` | `seamlessCertified` | H_MAE | V_MAE | H_RMSE | V_RMSE | Notes |
+|---|---|---|---|---:|---:|---:|---:|---|
+| `floor` | [`Floor_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Floor_Diorama_v6.jpg) | `both` | `true` | 6.126 | 8.650 | 7.468 | 10.327 | 3×3 travertine grid visually seamless |
+| `floor_grass` | [`Floor_Overworld_Grass.jpg`](Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg) | `both` | `true` | 5.828 | 6.117 | 7.971 | 8.520 | 3×3 meadow grass visually seamless |
+| `wall_cap` | [`Wall_Cap_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg) | `both` | `true` | 6.769 | 8.821 | 8.235 | 10.241 | 3×3 slate wall cap visually seamless |
+| `wall_face` | [`Wall_Face_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg) | `horizontal` | `true` | 6.434 | 66.734 | 9.094 | 68.050 | 3×1 horizontal wrap seamless (top molding + base trim) |
 
 ---
 
@@ -77,7 +77,7 @@ Every asset update must pass all automated checks before committing:
 
 Goal: eliminate visible seams in open-world and dungeon layouts and provide complete modular terrain transitions.
 
-- [ ] **Certify Base 4 Tiles:** Inspect 3×3 tiled grids of `floor`, `floor_grass`, `wall_cap`, and horizontal `wall_face` in Pack Inspector; retouch wrap edges if any visual seam remains and set `seamlessCertified: true` in [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) (supporting horizontal-only certification mode for `wall_face` in `build_kit_catalog.py` / `native_art.py`).
+- [x] **Certify Base 4 Tiles:** Inspect 3×3 tiled grids of `floor`, `floor_grass`, `wall_cap`, and horizontal `wall_face` in Pack Inspector; retouch wrap edges if any visual seam remains and set `seamlessCertified: true` in [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) (supporting horizontal-only certification mode for `wall_face` in `build_kit_catalog.py` / `native_art.py`).
 - [ ] **Dirt & Cobblestone Path Autotiles (16-tile Blob / 9-slice):** Warm rounded paths over `floor_grass` (center, 4 edges, 4 outer corners, 4 inner corners, 3 end-caps/bridges) at `64px` cell alignment.
 - [ ] **Toy-Diorama Cliffs, Ledges & Stairs:** Raised grassy plateau rims (north/south/east/west faces, rounded inner/outer corners, jump-down ledges, and carved stone/wood staircases).
 - [ ] **Animated Water Shoreline & Waterfall:** 3-frame gentle wave cycle (shoreline foam corners/edges + deep water fill) and 3-frame vertical waterfall strip for cliff transitions.

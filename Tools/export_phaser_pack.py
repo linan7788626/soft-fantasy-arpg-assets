@@ -300,6 +300,8 @@ def build_catalog_meta(catalog: dict) -> dict:
             'rect': entry['rect'],
             'packMaxDim': entry['packMaxDim'],
         }
+        if 'seamlessAxis' in entry:
+            meta['seamlessAxis'] = entry['seamlessAxis']
         if 'seamlessCertified' in entry:
             meta['seamlessCertified'] = entry['seamlessCertified']
         if 'tileSeamScore' in entry:

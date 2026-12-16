@@ -24,6 +24,7 @@ LEGACY_EXCLUDED_PATTERNS = (
 )
 PROTOTYPE_EDGE_ALPHA_MAX = 8
 SEAMLESS_CERTIFIED_MAX_MAE = 18.0
+ALLOWED_SEAMLESS_AXES = {'both', 'horizontal', 'vertical'}
 
 
 def sha256_file(path: Path) -> str:
@@ -220,6 +221,10 @@ def verify_catalog_assets(catalog: dict) -> dict:
 
             if role == 'tile':
                 assert isinstance(entry.get('seamlessCertified'), bool), f'Tile {aid} missing seamlessCertified'
+                seamless_axis = entry.get('seamlessAxis', 'both')
+                assert seamless_axis in ALLOWED_SEAMLESS_AXES, (
+                    f'Tile {aid} invalid seamlessAxis: {seamless_axis!r}'
+                )
                 texp = entry.get('tileExport')
                 assert isinstance(texp, dict) and {'out', 'width', 'height', 'quality'} <= set(texp)
                 arr = np.asarray(im.convert('RGB'), dtype=np.float32)
@@ -229,11 +234,22 @@ def verify_catalog_assets(catalog: dict) -> dict:
                 assert abs(score['horizontalMae'] - h_mae) < 0.01
                 assert abs(score['verticalMae'] - v_mae) < 0.01
                 if entry['seamlessCertified']:
-                    assert h_mae <= SEAMLESS_CERTIFIED_MAX_MAE and v_mae <= SEAMLESS_CERTIFIED_MAX_MAE, (
-                        f'Seamless-certified tile {aid} exceeds {SEAMLESS_CERTIFIED_MAX_MAE} MAE: '
-                        f'H={h_mae:.2f}, V={v_mae:.2f}'
-                    )
-                tile_reports.append({'id': aid, 'seamlessCertified': entry['seamlessCertified'], **score})
+                    if seamless_axis in ('both', 'horizontal'):
+                        assert h_mae <= SEAMLESS_CERTIFIED_MAX_MAE, (
+                            f'Seamless-certified tile {aid} ({seamless_axis}) exceeds {SEAMLESS_CERTIFIED_MAX_MAE} H MAE: '
+                            f'H={h_mae:.2f}'
+                        )
+                    if seamless_axis in ('both', 'vertical'):
+                        assert v_mae <= SEAMLESS_CERTIFIED_MAX_MAE, (
+                            f'Seamless-certified tile {aid} ({seamless_axis}) exceeds {SEAMLESS_CERTIFIED_MAX_MAE} V MAE: '
+                            f'V={v_mae:.2f}'
+                        )
+                tile_reports.append({
+                    'id': aid,
+                    'seamlessAxis': seamless_axis,
+                    'seamlessCertified': entry['seamlessCertified'],
+                    **score,
+                })
 
     return {
         'seen_files': seen_files,
@@ -329,6 +345,9 @@ def verify_catalog_matches_kit_spec(catalog: dict, kit_spec: dict) -> None:
             f'Stale rectDivisor for {aid}: catalog={entry.get("rectDivisor")!r} vs kit-assets={raw.get("rectDivisor")!r}'
         )
         if raw['role'] == 'tile':
+            assert entry.get('seamlessAxis', 'both') == raw.get('seamlessAxis', 'both'), (
+                f'Stale seamlessAxis for tile {aid}: {entry.get("seamlessAxis")!r} vs {raw.get("seamlessAxis")!r}'
+            )
             assert entry.get('seamlessCertified') == raw.get('seamlessCertified'), (
                 f'Stale seamlessCertified for tile {aid}: {entry.get("seamlessCertified")!r} vs {raw.get("seamlessCertified")!r}'
             )
@@ -428,9 +447,10 @@ def main() -> None:
         print(f'  [WARN] curated_legacy edge alpha {w["canvasEdgeMaxAlpha"]} > {PROTOTYPE_EDGE_ALPHA_MAX}: {w["id"]} ({w["file"]})')
     print('Seamless tile-continuity report (RGB 0..255 wrap-edge MAE / RMSE):')
     for t in cat_summary['tile_reports']:
-        cert = 'CERTIFIED' if t['seamlessCertified'] else 'UNCERTIFIED (proto)'
+        axis = t.get('seamlessAxis', 'both')
+        cert = f'CERTIFIED:{axis}' if t['seamlessCertified'] else f'UNCERTIFIED:{axis}'
         print(
-            f'  - {t["id"]:12s} [{cert}]: '
+            f'  - {t["id"]:12s} [{cert:20s}]: '
             f'H_MAE={t["horizontalMae"]:6.3f} V_MAE={t["verticalMae"]:6.3f} '
             f'(H_RMSE={t["horizontalRmse"]:6.3f}, V_RMSE={t["verticalRmse"]:6.3f})'
         )

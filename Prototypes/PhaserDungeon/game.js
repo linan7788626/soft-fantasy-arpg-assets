@@ -486,6 +486,8 @@ class BootScene extends Phaser.Scene {
         category: 'all',
         backdrop: 'grass',
         lineup: false,
+        tileWrap: false,
+        showSeamLines: true,
         selectedId: 'prop_cottage',
         page: 0,
         pageSize: 16,
@@ -1426,10 +1428,21 @@ class InspectorScene extends Phaser.Scene {
     this.cfg = this.ctrl.cfg;
     this.stageLayer = this.add.layer();
     this.animAcc = 0;
+    this.tileWrapHits = [];
 
     this.input.on('pointerdown', pointer => {
       if (this.ctrl.mode !== 'inspector') return;
       const st = this.ctrl.inspectorState;
+      if (st.tileWrap) {
+        for (const hit of this.tileWrapHits) {
+          if (pointer.x >= hit.x && pointer.x <= hit.x + hit.w && pointer.y >= hit.y && pointer.y <= hit.y + hit.h) {
+            st.selectedId = hit.id;
+            this.refreshView();
+            return;
+          }
+        }
+        return;
+      }
       if (st.lineup) return;
       // Hit-test 4x4 grid (left 580px)
       const gx = Math.floor((pointer.x - 16) / 140);
@@ -1551,6 +1564,101 @@ class InspectorScene extends Phaser.Scene {
     );
   }
 
+  renderTileWrapInspector(st) {
+    this.tileWrapHits = [];
+    const tileIds = this.getFilteredIds('tiles');
+    if (tileIds.length === 0) return;
+    if (!tileIds.includes(st.selectedId)) {
+      st.selectedId = tileIds[0];
+    }
+
+    const media = resolvePreviewMedia(this.cfg, st.selectedId);
+    const meta = media.meta;
+    const axis = meta?.seamlessAxis || 'both';
+    const cols = axis === 'vertical' ? 1 : 3;
+    const rows = axis === 'horizontal' ? 1 : 3;
+
+    // Tile selector pills along the top
+    let pillX = 24;
+    const pillY = 18;
+    for (const tid of tileIds) {
+      const tMeta = this.cfg.catalogMeta.assets[tid];
+      const active = tid === st.selectedId;
+      const pillW = Math.max(116, tid.length * 9 + 36);
+      const pillH = 30;
+      const rect = this.add.rectangle(pillX, pillY, pillW, pillH, active ? 0xe6b84c : 0x16242d, active ? 0.96 : 0.85)
+        .setOrigin(0, 0)
+        .setStrokeStyle(1.5, active ? 0xffe394 : 0x5c7c8d, 0.9);
+      this.stageLayer.add(rect);
+      const certMark = tMeta?.seamlessCertified ? '✓' : '○';
+      this.stageLayer.add(
+        this.add.text(pillX + pillW / 2, pillY + pillH / 2, `${certMark} ${tid}`, {
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: active ? '#1c1914' : '#eef4f7',
+        }).setOrigin(0.5)
+      );
+      this.tileWrapHits.push({id: tid, x: pillX, y: pillY, w: pillW, h: pillH});
+      pillX += pillW + 10;
+    }
+
+    // Compute centered 3x3 / 3x1 tile block
+    const nativeW = meta?.nativeSize?.[0] || 512;
+    const nativeH = meta?.nativeSize?.[1] || 512;
+    const aspect = nativeH / Math.max(1, nativeW);
+    const maxStageW = 840;
+    const maxStageH = 528;
+    const tileW = Math.min(Math.floor(maxStageW / cols), Math.floor(maxStageH / (rows * aspect)));
+    const tileH = Math.max(1, Math.round(tileW * aspect));
+    const totalW = tileW * cols;
+    const totalH = tileH * rows;
+    const startX = Math.round((STAGE_W - totalW) / 2);
+    const startY = Math.round(74 + (564 - totalH) / 2);
+
+    this.stageLayer.add(
+      this.add.rectangle(startX - 8, startY - 8, totalW + 16, totalH + 16, 0x0f181f, 0.72)
+        .setOrigin(0, 0)
+        .setStrokeStyle(2, 0xf6d365, 0.65)
+    );
+
+    const tileSprite = this.add.tileSprite(startX, startY, totalW, totalH, media.textureKey).setOrigin(0, 0);
+    const texImg = this.textures.get(media.textureKey).getSourceImage();
+    tileSprite.setTileScale(tileW / Math.max(1, texImg.width), tileH / Math.max(1, texImg.height));
+    this.stageLayer.add(tileSprite);
+
+    if (st.showSeamLines) {
+      const g = this.add.graphics();
+      g.lineStyle(1.5, 0xff4fd8, 0.8);
+      for (let c = 1; c < cols; c++) {
+        g.lineBetween(startX + c * tileW, startY, startX + c * tileW, startY + totalH);
+      }
+      for (let r = 1; r < rows; r++) {
+        g.lineBetween(startX, startY + r * tileH, startX + totalW, startY + r * tileH);
+      }
+      this.stageLayer.add(g);
+    }
+
+    const sc = meta?.tileSeamScore;
+    const scoreStr = sc
+      ? `H_MAE=${sc.horizontalMae.toFixed(2)} · V_MAE=${sc.verticalMae.toFixed(2)} · H_RMSE=${sc.horizontalRmse.toFixed(2)} · V_RMSE=${sc.verticalRmse.toFixed(2)}`
+      : '';
+    const statusStr = meta?.seamlessCertified ? `CERTIFIED (${axis})` : `UNCERTIFIED (${axis})`;
+    this.stageLayer.add(
+      this.add.text(
+        STAGE_W / 2,
+        STAGE_H - 36,
+        `🧩 ${cols}×${rows} Tile Wrap · ${st.selectedId} [${statusStr}] · ${scoreStr}`,
+        {
+          fontSize: '12.5px',
+          fontStyle: 'bold',
+          color: meta?.seamlessCertified ? '#8cf5a8' : '#ffe694',
+          backgroundColor: '#121d24dd',
+          padding: {x: 12, y: 5},
+        }
+      ).setOrigin(0.5)
+    );
+  }
+
   renderGridAndDetail(st) {
     const startIdx = st.page * st.pageSize;
     const pageItems = st.filteredIds.slice(startIdx, startIdx + st.pageSize);
@@ -1627,32 +1735,64 @@ class InspectorScene extends Phaser.Scene {
       const previewAnchorX = panelX + panelW / 2;
       const previewAnchorY = meta.pivot[1] >= 0.8 ? 276 : 186;
 
-      // Tile footprint box around foot anchor
-      const fpW = (meta.tileFootprint?.[0] || 1) * CELL;
-      const fpH = (meta.tileFootprint?.[1] || 1) * CELL;
-      this.stageLayer.add(
-        this.add.rectangle(previewAnchorX, previewAnchorY - fpH / 2, fpW, fpH)
-          .setStrokeStyle(1.5, 0xf6d365, 0.75)
-      );
+      if (meta.role === 'tile') {
+        const axis = meta.seamlessAxis || 'both';
+        const cols = axis === 'vertical' ? 1 : 3;
+        const rows = axis === 'horizontal' ? 1 : 3;
+        const aspect = (meta.nativeSize?.[1] || 512) / Math.max(1, meta.nativeSize?.[0] || 512);
+        const cellW = Math.min(Math.floor(294 / cols), Math.floor(228 / (rows * aspect)));
+        const cellH = Math.max(1, Math.round(cellW * aspect));
+        const wrapW = cellW * cols;
+        const wrapH = cellH * rows;
+        const wx = Math.round(previewAnchorX - wrapW / 2);
+        const wy = Math.round(186 - wrapH / 2);
+        const ts = this.add.tileSprite(wx, wy, wrapW, wrapH, media.textureKey).setOrigin(0, 0);
+        const srcImg = this.textures.get(media.textureKey).getSourceImage();
+        ts.setTileScale(cellW / Math.max(1, srcImg.width), cellH / Math.max(1, srcImg.height));
+        this.stageLayer.add(ts);
+        if (st.showSeamLines) {
+          const g = this.add.graphics();
+          g.lineStyle(1, 0xff4fd8, 0.72);
+          for (let c = 1; c < cols; c++) g.lineBetween(wx + c * cellW, wy, wx + c * cellW, wy + wrapH);
+          for (let r = 1; r < rows; r++) g.lineBetween(wx, wy + r * cellH, wx + wrapW, wy + r * cellH);
+          this.stageLayer.add(g);
+        }
+        const certTag = meta.seamlessCertified ? `✓ ${axis}` : `○ ${axis}`;
+        this.stageLayer.add(
+          this.add.text(panelX + 12, 26, `Tile ${cols}×${rows}: ${st.selectedId} (${certTag})`, {
+            fontSize: '12px',
+            fontStyle: 'bold',
+            color: meta.seamlessCertified ? '#8cf5a8' : '#ffe694',
+          })
+        );
+      } else {
+        // Tile footprint box around foot anchor
+        const fpW = (meta.tileFootprint?.[0] || 1) * CELL;
+        const fpH = (meta.tileFootprint?.[1] || 1) * CELL;
+        this.stageLayer.add(
+          this.add.rectangle(previewAnchorX, previewAnchorY - fpH / 2, fpW, fpH)
+            .setStrokeStyle(1.5, 0xf6d365, 0.75)
+        );
 
-      const sp =
-        media.type === 'image'
-          ? this.add.image(previewAnchorX, previewAnchorY, media.textureKey).setOrigin(meta.pivot[0], meta.pivot[1])
-          : this.add.sprite(previewAnchorX, previewAnchorY, 'dungeon', media.frame).setOrigin(meta.pivot[0], meta.pivot[1]);
-      const targetW = Math.min(220, meta.displayWidth || 96);
-      const targetScale = targetW / Math.max(1, sp.width);
-      const clampedScale = Math.min(targetScale, 200 / Math.max(1, sp.height));
-      sp.setScale(clampedScale);
-      this.stageLayer.add(sp);
+        const sp =
+          media.type === 'image'
+            ? this.add.image(previewAnchorX, previewAnchorY, media.textureKey).setOrigin(meta.pivot[0], meta.pivot[1])
+            : this.add.sprite(previewAnchorX, previewAnchorY, 'dungeon', media.frame).setOrigin(meta.pivot[0], meta.pivot[1]);
+        const targetW = Math.min(220, meta.displayWidth || 96);
+        const targetScale = targetW / Math.max(1, sp.width);
+        const clampedScale = Math.min(targetScale, 200 / Math.max(1, sp.height));
+        sp.setScale(clampedScale);
+        this.stageLayer.add(sp);
 
-      this.drawCrosshair(this.stageLayer, previewAnchorX, previewAnchorY, 0xff4fd8);
-      this.stageLayer.add(
-        this.add.text(panelX + 12, 26, `Selected: ${st.selectedId} (${meta.displayWidth}px · ${fpW / CELL}×${fpH / CELL} tiles)`, {
-          fontSize: '12px',
-          fontStyle: 'bold',
-          color: '#ffe694',
-        })
-      );
+        this.drawCrosshair(this.stageLayer, previewAnchorX, previewAnchorY, 0xff4fd8);
+        this.stageLayer.add(
+          this.add.text(panelX + 12, 26, `Selected: ${st.selectedId} (${meta.displayWidth}px · ${fpW / CELL}×${fpH / CELL} tiles)`, {
+            fontSize: '12px',
+            fontStyle: 'bold',
+            color: '#ffe694',
+          })
+        );
+      }
     }
 
     // Right Pane Bottom: 4-Way Hero / Slime Animation Scrubber
@@ -1700,7 +1840,9 @@ class InspectorScene extends Phaser.Scene {
     this.stageLayer.removeAll(true);
     this.drawBackdrop(this.stageLayer, st.backdrop);
 
-    if (st.lineup) {
+    if (st.tileWrap) {
+      this.renderTileWrapInspector(st);
+    } else if (st.lineup) {
       this.renderScaleLineup(st);
     } else {
       this.renderGridAndDetail(st);
@@ -1712,7 +1854,7 @@ class InspectorScene extends Phaser.Scene {
   update(_time, deltaMs) {
     if (this.ctrl.mode !== 'inspector') return;
     const st = this.ctrl.inspectorState;
-    if (st.lineup || !st.animPlaying) return;
+    if (st.lineup || st.tileWrap || !st.animPlaying) return;
 
     const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
     const animDef = this.cfg.anims.find(a => a.key === fullAnimKey);
@@ -1769,6 +1911,12 @@ function syncInspectorDom(cfg, st) {
   const lineupBtn = document.getElementById('inspector-lineup-btn');
   if (lineupBtn) lineupBtn.classList.toggle('active', st.lineup);
 
+  const tileWrapBtn = document.getElementById('inspector-tilewrap-btn');
+  if (tileWrapBtn) tileWrapBtn.classList.toggle('active', st.tileWrap);
+
+  const seamGridBtn = document.getElementById('inspector-seamgrid-btn');
+  if (seamGridBtn) seamGridBtn.classList.toggle('active', st.showSeamLines);
+
   const bgSelect = document.getElementById('inspector-bg');
   if (bgSelect) bgSelect.value = st.backdrop;
 
@@ -1802,7 +1950,7 @@ function syncInspectorDom(cfg, st) {
       metaEl.innerHTML = '<span>请选择素材</span>';
     } else {
       const seam = meta.tileSeamScore
-        ? `H=${meta.tileSeamScore.horizontalMae.toFixed(1)}, V=${meta.tileSeamScore.verticalMae.toFixed(1)} (${meta.seamlessCertified ? 'Seamless' : 'Uncertified'})`
+        ? `H=${meta.tileSeamScore.horizontalMae.toFixed(1)}, V=${meta.tileSeamScore.verticalMae.toFixed(1)} [${meta.seamlessAxis || 'both'} · ${meta.seamlessCertified ? '<span class="meta-ok">CERTIFIED</span>' : '<span class="meta-warn">Uncertified</span>'}]`
         : 'N/A';
       const roleNote =
         meta.role === 'static_enemy_ref'
@@ -1865,6 +2013,7 @@ function bindDomAndPublicHandle(game, dungeonScene) {
         ctrl.inspectorState.category = catKey;
         ctrl.inspectorState.page = 0;
         ctrl.inspectorState.lineup = false;
+        ctrl.inspectorState.tileWrap = false;
         const insp = game.scene.getScene('InspectorScene');
         if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
       });
@@ -1963,6 +2112,32 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     if (lineupBtn) {
       lineupBtn.addEventListener('click', () => {
         ctrl.inspectorState.lineup = !ctrl.inspectorState.lineup;
+        if (ctrl.inspectorState.lineup) ctrl.inspectorState.tileWrap = false;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+
+    const tileWrapBtn = document.getElementById('inspector-tilewrap-btn');
+    if (tileWrapBtn) {
+      tileWrapBtn.addEventListener('click', () => {
+        ctrl.inspectorState.tileWrap = !ctrl.inspectorState.tileWrap;
+        if (ctrl.inspectorState.tileWrap) {
+          ctrl.inspectorState.lineup = false;
+          const tiles = cfg.catalogMeta.categories.tiles || [];
+          if (tiles.length && !tiles.includes(ctrl.inspectorState.selectedId)) {
+            ctrl.inspectorState.selectedId = tiles[0];
+          }
+        }
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+
+    const seamGridBtn = document.getElementById('inspector-seamgrid-btn');
+    if (seamGridBtn) {
+      seamGridBtn.addEventListener('click', () => {
+        ctrl.inspectorState.showSeamLines = !ctrl.inspectorState.showSeamLines;
         const insp = game.scene.getScene('InspectorScene');
         if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
       });
@@ -2061,6 +2236,7 @@ function bindDomAndPublicHandle(game, dungeonScene) {
       ctrl.inspectorState.category = category;
       ctrl.inspectorState.page = 0;
       ctrl.inspectorState.lineup = false;
+      ctrl.inspectorState.tileWrap = false;
       const insp = game.scene.getScene('InspectorScene');
       if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
     },
@@ -2071,6 +2247,24 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     },
     setInspectorLineup(lineup) {
       ctrl.inspectorState.lineup = Boolean(lineup);
+      if (ctrl.inspectorState.lineup) ctrl.inspectorState.tileWrap = false;
+      const insp = game.scene.getScene('InspectorScene');
+      if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+    },
+    setInspectorTileWrap(tileWrap) {
+      ctrl.inspectorState.tileWrap = Boolean(tileWrap);
+      if (ctrl.inspectorState.tileWrap) {
+        ctrl.inspectorState.lineup = false;
+        const tiles = cfg.catalogMeta.categories.tiles || [];
+        if (tiles.length && !tiles.includes(ctrl.inspectorState.selectedId)) {
+          ctrl.inspectorState.selectedId = tiles[0];
+        }
+      }
+      const insp = game.scene.getScene('InspectorScene');
+      if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+    },
+    setInspectorSeamLines(showSeamLines) {
+      ctrl.inspectorState.showSeamLines = Boolean(showSeamLines);
       const insp = game.scene.getScene('InspectorScene');
       if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
     },

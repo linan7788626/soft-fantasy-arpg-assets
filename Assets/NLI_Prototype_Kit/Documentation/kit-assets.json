@@ -19,7 +19,8 @@
         1
       ],
       "packMaxDim": 512,
-      "seamlessCertified": false,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "floor.jpg",
         "width": 512,
@@ -43,7 +44,8 @@
         1
       ],
       "packMaxDim": 512,
-      "seamlessCertified": false,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "grass.jpg",
         "width": 512,
@@ -67,7 +69,8 @@
         1
       ],
       "packMaxDim": 512,
-      "seamlessCertified": false,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "wall_cap.jpg",
         "width": 512,
@@ -91,7 +94,8 @@
         1
       ],
       "packMaxDim": 512,
-      "seamlessCertified": false,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
       "tileExport": {
         "out": "wall_face.jpg",
         "width": 512,

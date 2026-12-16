@@ -493,7 +493,8 @@
           1024
         ],
         "packMaxDim": 512,
-        "seamlessCertified": false,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 6.126,
           "verticalMae": 8.65,
@@ -526,7 +527,8 @@
           1024
         ],
         "packMaxDim": 512,
-        "seamlessCertified": false,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 5.828,
           "verticalMae": 6.117,
@@ -559,7 +561,8 @@
           1024
         ],
         "packMaxDim": 512,
-        "seamlessCertified": false,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 6.769,
           "verticalMae": 8.821,
@@ -592,7 +595,8 @@
           756
         ],
         "packMaxDim": 512,
-        "seamlessCertified": false,
+        "seamlessAxis": "horizontal",
+        "seamlessCertified": true,
         "tileSeamScore": {
           "horizontalMae": 6.434,
           "verticalMae": 66.734,
