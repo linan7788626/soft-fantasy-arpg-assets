@@ -22,7 +22,7 @@ npm run build:phaser
 
 - **引擎无关核心与适配器**：[`sim.js`](sim.js)（零 Phaser/DOM 的确定性 `Dungeon Simulation`）、[`audio.js`](audio.js)（消费 23 个 `sfx-cues.json` 音效键的 Web Audio 合成器）、[`strings.js`](strings.js)（语义文本格式化），以及 [`game.js`](game.js)（Phaser 3 `Presentation Adapter`）。
 - **Play Showcase（5 个 Room）**：
-  - `overworld`（阳光村口草地开场 + **Boss 傀儡 `boss_golem` AI** 与双倍金币掉落）
+  - `overworld`（阳光村口草地外景（大厅 hall 为默认起始房间） + **Boss 傀儡 `boss_golem` AI** 与双倍金币掉落）
   - `hall`（大厅 + 长老宝石商店、木箱压板、宝箱与传送门）
   - `elbow`（青苔侧翼：洞穴蝙蝠、金钥匙、密梯）
   - `puzzle`（机关房：红蓝水晶开关、周期地刺与原生半心 HUD）

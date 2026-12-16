@@ -604,11 +604,159 @@ test('Arena: Slime directional cone, windup attack, potion drop & heal, retry, d
   assert(sim.run.bestTime > 0);
   assert(esc.events.some(e => e.type === 'sfx' && e.cue === 'victory'));
 
-  // Verify retry_room resets Arena battle cleanly
-  sim.step(1 / 60, {intents: [{type: 'retry_room'}]});
+  // Verify retry_room resets Arena battle cleanly and emits room_changed (reason: 'retry')
+  const retryRes = sim.step(1 / 60, {intents: [{type: 'retry_room'}]});
   assert.equal(sim.run.hp, 3);
   assert.equal(sim.room.door, false);
   assert.equal(sim.room.enemies.find(e => e.id === 'arena_slime').hp, 3);
+  assert(
+    retryRes.events.some(
+      e => e.type === 'room_changed' && e.fromRoomId === 'arena' && e.toRoomId === 'arena' && e.reason === 'retry'
+    ),
+    'retry_room must emit room_changed (reason: retry)'
+  );
+});
+
+test('Best speedrun time survives reset_run unless clearBestTime is true', () => {
+  const sim = makeSim('arena');
+  // Defeat slime boss
+  for (let i = 0; i < 3; i++) {
+    stepUntil(
+      sim,
+      r => {
+        const s = r.enemies.find(e => e.id === 'arena_slime');
+        return !r.hero.hurtTimer && !r.hero.attack && Math.hypot(s.x - r.hero.x, s.y - r.hero.y) <= 1.25;
+      },
+      4,
+      (_, r) => {
+        const s = r.enemies.find(e => e.id === 'arena_slime');
+        return {move: {x: Math.sign(s.x - r.hero.x), y: Math.sign(s.y - r.hero.y)}};
+      }
+    );
+    const s = sim.room.enemies.find(e => e.id === 'arena_slime');
+    const dir = Math.abs(s.x - sim.room.hero.x) >= Math.abs(s.y - sim.room.hero.y)
+      ? (s.x >= sim.room.hero.x ? 'east' : 'west')
+      : (s.y >= sim.room.hero.y ? 'south' : 'north');
+    sim.step(1 / 60, {intents: [{type: 'face', direction: dir}, {type: 'attack'}]});
+    stepFor(sim, 0.36);
+  }
+  assert.equal(sim.room.door, true);
+
+  stepUntil(sim, r => Math.abs(r.hero.x - 6.5) <= 0.12, 4, (_, r) => ({
+    move: {x: Math.sign(6.5 - r.hero.x), y: 0},
+  }));
+  const cleared = stepUntil(sim, (_, run) => run.cleared, 5, () => ({move: {x: 0, y: -1}}));
+  assert(cleared.met, 'run should clear on arena gate exit');
+  const firstBest = sim.run.bestTime;
+  assert(typeof firstBest === 'number' && firstBest > 0, 'first clear must record bestTime');
+
+  sim.step(1 / 60, {intents: [{type: 'reset_run'}]});
+  assert.equal(sim.run.cleared, false);
+  assert.equal(sim.run.runTime, 0);
+  assert.equal(sim.run.bestTime, firstBest, 'reset_run must preserve bestTime');
+
+  sim.step(1 / 60, {intents: [{type: 'reset_run', clearBestTime: true}]});
+  assert.equal(sim.run.bestTime, null, 'clearBestTime: true should clear bestTime');
+});
+
+test('Arena defeat: jump_room revives hero without soft-lock and interact emits retry room_changed', () => {
+  const sim = makeSim('arena');
+  // Approach slime and let it defeat hero (3 HP -> 0 HP)
+  stepUntil(
+    sim,
+    (_, run) => run.hp === 0,
+    12,
+    (_, r) => {
+      const s = r.enemies.find(e => e.id === 'arena_slime');
+      return {move: {x: Math.sign(s.x - r.hero.x), y: Math.sign(s.y - r.hero.y)}};
+    }
+  );
+  assert.equal(sim.run.hp, 0, 'hero should reach 0 HP in arena');
+
+  // Movement is locked while defeated
+  const lockedX = sim.room.hero.x;
+  stepFor(sim, 0.25, {move: {x: 1, y: 0}});
+  assert.equal(sim.room.hero.x, lockedX, 'defeated hero cannot move before retry/jump');
+
+  const defeatedSnap = sim.snapshot();
+
+  // Branch A: interact (E) while defeated retries Arena and emits room_changed
+  const retryInteract = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.hp, sim.run.maxHp);
+  assert(
+    retryInteract.events.some(
+      e => e.type === 'room_changed' && e.fromRoomId === 'arena' && e.toRoomId === 'arena' && e.reason === 'retry'
+    ),
+    'defeated-arena interact must emit room_changed (reason: retry)'
+  );
+
+  // Branch B: jump_room while defeated revives hero and restores movement
+  sim.restore(defeatedSnap);
+  assert.equal(sim.run.hp, 0);
+  const jumpRes = sim.step(1 / 60, {intents: [{type: 'jump_room', roomId: 'hall'}]});
+  assert.equal(sim.room.id, 'hall');
+  assert.equal(sim.run.hp, sim.run.maxHp, 'jump_room after defeat must revive hero to maxHp');
+  assert.equal(sim.room.hero.invulnTimer, 0);
+  assert.equal(sim.room.hero.hurtTimer, 0);
+  assert(
+    jumpRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'hall' && e.reason === 'jump')
+  );
+
+  const hallStartX = sim.room.hero.x;
+  stepFor(sim, 0.25, {move: {x: 1, y: 0}});
+  assert(sim.room.hero.x > hallStartX + 0.2, 'revived hero after jump_room must move normally');
+});
+
+test('Overworld: Boss Golem defeated flush against east border/tree drops 2 separated walkable loot_coins', () => {
+  for (const pos of [
+    {golemX: 11.4, golemY: 2.42, heroX: 10.35, heroY: 2.42},
+    {golemX: 11.4, golemY: 4.9, heroX: 10.35, heroY: 4.9},
+  ]) {
+    const sim = makeSim('overworld');
+    const snap = sim.snapshot();
+    const g = snap.rooms.overworld.enemies.find(e => e.id === 'overworld_golem');
+    g.x = pos.golemX;
+    g.y = pos.golemY;
+    g.hp = 1;
+    g.aggroed = true;
+    snap.hero.x = pos.heroX;
+    snap.hero.y = pos.heroY;
+    snap.hero.facing = 'east';
+    sim.restore(snap);
+
+    sim.step(1 / 60, {intents: [{type: 'face', direction: 'east'}, {type: 'attack'}]});
+    stepFor(sim, 0.36);
+
+    const golemAfter = sim.room.enemies.find(e => e.id === 'overworld_golem');
+    assert.equal(golemAfter.alive, false, `golem at (${pos.golemX}, ${pos.golemY}) should be defeated`);
+
+    const coins = sim.room.loots.filter(l => l.assetId === 'loot_coin');
+    assert.equal(coins.length, 2, 'must drop 2 loot_coin items');
+    for (const c of coins) {
+      assert(inRoomBounds(sim.room, c.x, c.y), `coin (${c.x}, ${c.y}) must be in room bounds`);
+    }
+    const sep = Math.hypot(coins[0].x - coins[1].x, coins[0].y - coins[1].y);
+    assert(sep >= 0.35, `expected coin separation >= 0.35, got ${sep} at (${pos.golemX}, ${pos.golemY})`);
+
+    // Wait pickup delay and walk hero to each coin to prove both landed in walkable cells
+    stepFor(sim, 0.25);
+    const gems0 = sim.run.gems;
+    for (const c of [...coins]) {
+      const picked = stepUntil(
+        sim,
+        r => !r.loots.some(l => l.id === c.id),
+        4,
+        (_, r) => ({
+          move: {
+            x: Math.abs(c.x - r.hero.x) > 0.05 ? Math.sign(c.x - r.hero.x) : 0,
+            y: Math.abs(c.y - r.hero.y) > 0.05 ? Math.sign(c.y - r.hero.y) : 0,
+          },
+        })
+      );
+      assert(picked.met, `dropped coin at (${c.x}, ${c.y}) should be walkable & collectable`);
+    }
+    assert.equal(sim.run.gems, gems0 + 20);
+  }
 });
 
 test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen views, routeSimEvents, sfx-cues & strings', () => {

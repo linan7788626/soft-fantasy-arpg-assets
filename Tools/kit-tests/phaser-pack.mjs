@@ -284,8 +284,8 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
   assert.deepEqual(renderedRoomBtns, roomIds, 'Header room buttons must match worldSpec.rooms');
 
-  // Switch across all 5 rooms and back to overworld without texture collisions or errors
-  for (const targetRoom of ['hall', 'elbow', 'puzzle', 'arena', 'overworld']) {
+  // Switch across all 5 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
+  for (const targetRoom of ['overworld', 'hall', 'elbow', 'puzzle', 'arena', 'hall', 'overworld']) {
     await page.locator(`#room-buttons button[data-room="${targetRoom}"]`).click({timeout: 20000});
     await page.waitForFunction(
       id =>
@@ -397,8 +397,8 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     };
   });
 
-  // Toggle Pack Inspector mode, test category filter + backdrop + Scale Lineup + paused sim ticks
-  await page.evaluate(() => window.__PHASER_PACK__.setMode('inspector'));
+  // Toggle Pack Inspector mode via real DOM controls, test category filter + backdrop + Scale Lineup + paused sim ticks
+  await page.locator('#mode-switch button[data-mode="inspector"]').click({timeout: 20000});
   await page.waitForFunction(
     () =>
       window.__PHASER_PACK__.mode === 'inspector' &&
@@ -407,15 +407,21 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
 
   const runTimeAtEnter = await page.evaluate(() => window.__PHASER_PACK__.sim.run.runTime);
+  assert(runTimeAtEnter > 0, `Expected runTimeAtEnter > 0 before entering Pack Inspector, got ${runTimeAtEnter}`);
   await page.waitForTimeout(180);
   const runTimeWhileInspecting = await page.evaluate(() => window.__PHASER_PACK__.sim.run.runTime);
   assert.equal(runTimeWhileInspecting, runTimeAtEnter, 'Simulation ticks must pause while in Pack Inspector mode');
 
   for (const category of ['buildings', 'items', 'enemies_static_ref']) {
-    const inspState = await page.evaluate(cat => {
-      window.__PHASER_PACK__.setInspectorCategory(cat);
-      return window.__PHASER_PACK__.inspectorState;
-    }, category);
+    await page.locator(`#inspector-categories button[data-category="${category}"]`).click({timeout: 20000});
+    await page.waitForFunction(
+      cat =>
+        window.__PHASER_PACK__.inspectorState.category === cat &&
+        document.querySelector(`#inspector-categories button[data-category="${cat}"]`)?.classList.contains('active'),
+      category,
+      {timeout: 20000}
+    );
+    const inspState = await page.evaluate(() => window.__PHASER_PACK__.inspectorState);
     assert.equal(inspState.category, category);
     assert.deepEqual(
       inspState.filteredIds,
@@ -425,17 +431,19 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     await page.waitForTimeout(40);
   }
 
-  const afterBackdropAndLineup = await page.evaluate(() => {
-    window.__PHASER_PACK__.setInspectorBackdrop('checker');
-    window.__PHASER_PACK__.setInspectorLineup(true);
-    return window.__PHASER_PACK__.inspectorState;
-  });
-  assert.equal(afterBackdropAndLineup.backdrop, 'checker');
-  assert.equal(afterBackdropAndLineup.lineup, true);
+  await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
+  await page.locator('#inspector-lineup-btn').click({timeout: 20000});
+  await page.waitForFunction(
+    () =>
+      window.__PHASER_PACK__.inspectorState.backdrop === 'checker' &&
+      window.__PHASER_PACK__.inspectorState.lineup === true &&
+      document.getElementById('inspector-lineup-btn')?.classList.contains('active'),
+    {timeout: 20000}
+  );
   await page.waitForTimeout(60);
 
-  // Return to Play Showcase and verify room & run state preserved
-  await page.evaluate(() => window.__PHASER_PACK__.setMode('play'));
+  // Return to Play Showcase via real DOM button and verify room & run state preserved
+  await page.locator('#mode-switch button[data-mode="play"]').click({timeout: 20000});
   await page.waitForFunction(
     () =>
       window.__PHASER_PACK__.mode === 'play' &&
@@ -462,6 +470,81 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'Room loot drops must be preserved across Inspector toggle'
   );
 
+  // Verify retry_room ('R') rebuilds defeated enemy sprite cleanly in DungeonScene
+  const beforeRetryOverworld = await page.evaluate(() => window.__PHASER_PACK__.getSceneState());
+  assert.equal(
+    beforeRetryOverworld.enemies.some(e => e.id === 'overworld_golem'),
+    false,
+    'Defeated golem sprite should be removed before retry_room'
+  );
+  await page.locator('#game-wrap canvas').click({timeout: 20000});
+  await page.keyboard.press('r');
+  await page.waitForFunction(
+    () => {
+      const pack = window.__PHASER_PACK__;
+      const simGolem = pack.sim.room.enemies.find(e => e.id === 'overworld_golem');
+      const viewGolem = pack.getSceneState().enemies.find(e => e.id === 'overworld_golem');
+      return Boolean(simGolem?.alive && viewGolem?.visible && viewGolem?.active);
+    },
+    {timeout: 20000}
+  );
+
+  // Verify retry_room ('R') in hall also recreates smashed breakable prop sprites in DungeonScene
+  await page.locator('#room-buttons button[data-room="hall"]').click({timeout: 20000});
+  await page.waitForFunction(
+    () =>
+      window.__PHASER_PACK__.roomId === 'hall' &&
+      window.__PHASER_PACK__.getSceneState().renderedRoomId === 'hall',
+    {timeout: 20000}
+  );
+  const initialHallProps = await page.evaluate(() => window.__PHASER_PACK__.getSceneState().props.length);
+  assert(initialHallProps >= 6, `Expected >= 6 rendered props in hall, got ${initialHallProps}`);
+
+  const smashedPropId = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    const dt = 1 / 60;
+    const stepUntil = (predicate, maxSec, inputFn) => {
+      let t = 0;
+      while (t < maxSec) {
+        if (predicate(pack.sim.room)) return true;
+        pack.sim.step(dt, inputFn(pack.sim.room));
+        t += dt;
+      }
+      return Boolean(predicate(pack.sim.room));
+    };
+    stepUntil(r => r.hero.x <= 1.5, 4, () => ({move: {x: -1, y: 0}}));
+    stepUntil(r => r.hero.y <= 1.85, 4, () => ({move: {x: 0, y: -1}}));
+    pack.sim.step(dt, {intents: [{type: 'face', direction: 'north'}, {type: 'attack'}]});
+    for (let t = 0; t < 0.36; t += dt) pack.sim.step(dt, {});
+    const broken = pack.sim.room.props.find(p => p.broken);
+    return broken ? broken.id : null;
+  });
+  assert(smashedPropId, 'Expected a breakable hall prop to smash before retry_room');
+
+  await page.waitForFunction(
+    id => !window.__PHASER_PACK__.getSceneState().props.some(p => p.id === id),
+    smashedPropId,
+    {timeout: 20000}
+  );
+  await page.keyboard.press('r');
+  await page.waitForFunction(
+    ({id, count}) => {
+      const pack = window.__PHASER_PACK__;
+      const simProp = pack.sim.room.props.find(p => p.id === id);
+      const sceneState = pack.getSceneState();
+      const viewProp = sceneState.props.find(p => p.id === id);
+      return Boolean(
+        simProp &&
+        !simProp.broken &&
+        sceneState.props.length === count &&
+        viewProp?.visible &&
+        viewProp?.active
+      );
+    },
+    {id: smashedPropId, count: initialHallProps},
+    {timeout: 20000}
+  );
+
   assert.deepEqual(errors, [], `Expected 0 browser errors, got: ${errors.join('; ')}`);
 }
 
@@ -472,13 +555,16 @@ const config = JSON.parse(await readFile(resolve(assetsDir, 'dungeon-config.json
 const {frameNames, rectsByPage, expectedTiles} = await verifyStaticMultiAtlasAndConfig(catalog, atlas, config);
 
 const server = await startStaticServer(phaserDir);
-const browser = await chromium.launch({headless: true});
 try {
-  const page = await browser.newPage({viewport: {width: 1280, height: 960}});
-  await verifyDecodedAssetsInChromium(page, expectedTiles, rectsByPage);
-  await verifyPhaserRuntimeSmoke(page, server.baseUrl, config);
+  const browser = await chromium.launch({headless: true});
+  try {
+    const page = await browser.newPage({viewport: {width: 1280, height: 960}});
+    await verifyDecodedAssetsInChromium(page, expectedTiles, rectsByPage);
+    await verifyPhaserRuntimeSmoke(page, server.baseUrl, config);
+  } finally {
+    await browser.close();
+  }
 } finally {
-  await browser.close();
   await server.close();
 }
 

@@ -437,7 +437,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     return {phase, approach, u, release};
   }
 
-  function resolveLootDropPos(roomState, baseX, baseY, offsetX = 0, offsetY = 0) {
+  function resolveLootDropPos(roomState, baseX, baseY, offsetX = 0, offsetY = 0, avoid = []) {
     const spec = worldSpec.rooms[roomState.id];
     const minX = 0.85;
     const maxX = spec.grid.width - 0.85;
@@ -454,10 +454,28 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       [baseX, baseY - 0.55],
       [baseX, baseY],
     ];
+    for (const r of [0.55, 0.9, 1.25, 1.6]) {
+      for (let k = 0; k < 8; k++) {
+        const ang = (k * Math.PI) / 4;
+        candidates.push([baseX + Math.cos(ang) * r, baseY + Math.sin(ang) * r]);
+      }
+    }
+
+    const isClear = (tx, ty, checkAvoid) =>
+      !isSolid(roomState, tx, ty) &&
+      (!checkAvoid || avoid.every(a => Math.hypot(tx - a.x, ty - a.y) >= 0.35));
+
     for (const [cx, cy] of candidates) {
       const tx = clamp(cx, minX, maxX);
       const ty = clamp(cy, minY, maxY);
-      if (!isSolid(roomState, tx, ty)) return {x: tx, y: ty};
+      if (isClear(tx, ty, true)) return {x: tx, y: ty};
+    }
+    if (avoid.length > 0) {
+      for (const [cx, cy] of candidates) {
+        const tx = clamp(cx, minX, maxX);
+        const ty = clamp(cy, minY, maxY);
+        if (isClear(tx, ty, false)) return {x: tx, y: ty};
+      }
     }
     return {x: clamp(baseX, minX, maxX), y: clamp(baseY, minY, maxY)};
   }
@@ -536,6 +554,11 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     state.hero.spinAttack = null;
     state.hero.dash = null;
     state.hero.hurtTimer = 0;
+    if (state.hero.hp <= 0) {
+      state.hero.hp = state.hero.maxHp;
+      state.hero.invulnTimer = 0;
+      state.hero.hurtTimer = 0;
+    }
     state.hero.moving = false;
     state.hero.chargeTime = 0;
     state.hero.chargeChimed = false;
@@ -697,9 +720,11 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
       if (enemy.loot) {
         const count = Math.max(1, enemy.lootCount || 1);
+        const placed = [];
         for (let i = 0; i < count; i++) {
           const offsetX = count > 1 ? (i - (count - 1) / 2) * 0.72 : 0;
-          const pos = resolveLootDropPos(roomState, enemy.x, enemy.y, offsetX, 0);
+          const pos = resolveLootDropPos(roomState, enemy.x, enemy.y, offsetX, 0, placed);
+          placed.push(pos);
           spawnLoot(roomState, enemy.loot, enemy.x, enemy.y - 0.1, pos.x, pos.y);
         }
       }
@@ -953,12 +978,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     state.hero.invulnTimer = 0;
     state.hero.dash = null;
     state.hero.moving = false;
+    state.hero.chargeTime = 0;
+    state.hero.chargeChimed = false;
     state.latches.northGateLatch = false;
     state.run.questNotice = null;
     if (state.run.dialog) {
       state.run.dialog = null;
       events.push({type: 'dialog', dialog: null});
     }
+    events.push({type: 'room_changed', fromRoomId: roomId, toRoomId: roomId, reason: 'retry'});
   }
 
   function handleInteract(events) {
@@ -1314,8 +1342,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         case 'retry_room':
           retryCurrentRoom(events);
           break;
-        case 'reset_run':
+        case 'reset_run': {
+          const prevBestTime = intent.clearBestTime === true ? null : (state?.run?.bestTime ?? null);
           initFullState(intent.roomId || defaultStartRoomId);
+          state.run.bestTime = prevBestTime;
           events.push({
             type: 'room_changed',
             fromRoomId: null,
@@ -1323,6 +1353,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             reason: 'reset',
           });
           break;
+        }
         case 'toggle_door':
           handleToggleDoor(events);
           break;

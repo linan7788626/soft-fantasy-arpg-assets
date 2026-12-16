@@ -101,6 +101,9 @@ def shelf_pack_frames(frames: list[dict]) -> list[dict]:
         ratio = min(1.0, item['maxDim'] / max(sw, sh))
         dw = max(1, round_half_up(sw * ratio))
         dh = max(1, round_half_up(sh * ratio))
+        assert dw + 2 * PAD <= MAX_PAGE and dh + 2 * PAD <= MAX_PAGE, (
+            f'Scaled frame {item["filename"]} ({dw}x{dh}) exceeds MAX_PAGE={MAX_PAGE} with PAD={PAD}'
+        )
         prepared.append({**item, 'dw': dw, 'dh': dh})
 
     prepared.sort(key=lambda it: (-it['dh'], -it['dw'], it['filename']))

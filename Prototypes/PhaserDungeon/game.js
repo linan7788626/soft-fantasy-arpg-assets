@@ -1686,6 +1686,7 @@ class InspectorScene extends Phaser.Scene {
   }
 
   refreshView() {
+    if (!this.stageLayer) return;
     const st = this.ctrl.inspectorState;
     st.filteredIds = this.getFilteredIds(st.category);
     st.totalPages = Math.max(1, Math.ceil(st.filteredIds.length / st.pageSize));
@@ -2034,6 +2035,24 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     switchRoom,
     get stats() {
       return Object.freeze({...ctrl.cfg.stats});
+    },
+    getSceneState() {
+      return {
+        renderedRoomId: dungeonScene.renderedRoomId,
+        enemies: Array.from(dungeonScene.entityViews.enemies.entries()).map(([id, v]) => ({
+          id,
+          visible: Boolean(v.sprite?.visible),
+          active: Boolean(v.sprite?.active),
+          frame: v.sprite?.frame?.name || null,
+        })),
+        props: Array.from(dungeonScene.entityViews.props.entries()).map(([id, v]) => ({
+          id,
+          visible: Boolean(v.sprite?.visible),
+          active: Boolean(v.sprite?.active),
+          frame: v.sprite?.frame?.name || null,
+        })),
+        heroVisible: Boolean(dungeonScene.heroSprite?.visible && dungeonScene.heroSprite?.active),
+      };
     },
     get inspectorState() {
       return Object.freeze({...ctrl.inspectorState, filteredIds: [...ctrl.inspectorState.filteredIds]});
