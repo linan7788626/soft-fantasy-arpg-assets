@@ -1,122 +1,489 @@
-// Automated verification for the Phaser 3 MultiAtlas export & starter game.
+// Automated verification for the Phaser 3 Multi-Page MultiAtlas export & runtime showcase.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile, stat} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {createServer} from 'node:http';
+import {extname, resolve} from 'node:path';
 import {chromium} from 'playwright';
 
-const dir = resolve('Prototypes/PhaserDungeon');
-const assetsDir = resolve(dir, 'assets');
+const rootDir = resolve('.');
+const phaserDir = resolve(rootDir, 'Prototypes/PhaserDungeon');
+const assetsDir = resolve(phaserDir, 'assets');
+const catalogPath = resolve(rootDir, 'Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json');
 
-// 1. Verify JS syntax of Phaser 3 starter game
-execFileSync(process.execPath, ['--check', resolve(dir, 'game.js')]);
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.css': 'text/css; charset=utf-8',
+  '.tsx': 'application/xml; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+};
 
-// 2. Verify atlas & config JSON schema and total packed budget (< 6 MB)
-const atlas = JSON.parse(await readFile(resolve(assetsDir, 'dungeon-atlas.json'), 'utf8'));
-const config = JSON.parse(await readFile(resolve(assetsDir, 'dungeon-config.json'), 'utf8'));
+function deriveExpectedPackFromCatalog(catalog) {
+  const expectedFrames = new Set();
+  const expectedTiles = new Map();
 
-assert(Array.isArray(atlas.textures) && atlas.textures.length >= 1, 'MultiAtlas must contain >= 1 texture page');
-assert(config.stats.packed_bytes < 6 * 1024 * 1024, `Packed Phaser assets too large: ${config.stats.packed_bytes}`);
-assert(config.stats.savings_percent >= 85, `Expected >= 85% size reduction, got ${config.stats.savings_percent}%`);
+  const addFrame = name => {
+    assert(!expectedFrames.has(name), `Duplicate expected packed frame in catalog: ${name}`);
+    expectedFrames.add(name);
+  };
 
-const frameNames = new Set();
-const rectsByPage = new Map();
-
-for (const tex of atlas.textures) {
-  const pngPath = resolve(assetsDir, tex.image);
-  const st = await stat(pngPath);
-  assert(st.size > 50_000, `Atlas PNG too small: ${tex.image}`);
-  assert(tex.size.w <= 2048 && tex.size.h <= 2048, `Atlas page exceeds 2048x2048: ${tex.image}`);
-
-  const placed = [];
-  for (const fr of tex.frames) {
-    assert(!frameNames.has(fr.filename), `Duplicate frame name: ${fr.filename}`);
-    frameNames.add(fr.filename);
-    const {x, y, w, h} = fr.frame;
-    assert(x >= 0 && y >= 0 && w > 0 && h > 0, `Invalid frame rect: ${fr.filename}`);
-    assert(x + w <= tex.size.w && y + h <= tex.size.h, `Frame out of atlas bounds: ${fr.filename}`);
-    assert(fr.anchor.x >= 0 && fr.anchor.x <= 1 && fr.anchor.y >= 0 && fr.anchor.y <= 1, `Invalid anchor: ${fr.filename}`);
-
-    // Verify zero overlap with any other frame on the same page
-    for (const prev of placed) {
-      const overlaps = x < prev.x + prev.w && x + w > prev.x && y < prev.y + prev.h && y + h > prev.y;
-      assert(!overlaps, `Overlapping atlas frames: ${fr.filename} and ${prev.filename}`);
+  for (const asset of catalog.assets) {
+    if (asset.role === 'tile') {
+      assert(asset.tileExport && asset.tileExport.out, `Tile asset missing tileExport: ${asset.id}`);
+      expectedTiles.set(asset.id, {
+        out: asset.tileExport.out,
+        width: Number(asset.tileExport.width),
+        height: Number(asset.tileExport.height),
+      });
+    } else if (asset.role === 'sprite' || asset.role === 'static_enemy_ref') {
+      addFrame(asset.id);
     }
-    placed.push({filename: fr.filename, x, y, w, h});
   }
-  rectsByPage.set(tex.image, {size: tex.size, frames: placed});
-}
 
-// 3. Verify all critical P0 + Hero + Enemy + HUD frames exist
-const requiredFrames = [
-  'stairs_down', 'crystal_switch', 'floor_spikes',
-  'prop_tree', 'prop_cottage', 'boss_golem',
-  'hud_heart_full', 'hud_heart_half', 'hud_heart_empty',
-  'npc_elder', 'enemy_bat', 'item_bomb', 'item_arrow', 'vfx_explosion', 'vfx_spin_ring',
-  'slime_1', 'slime_2', 'slime_3',
-  'hero_walk_south_0', 'hero_walk_north_0', 'hero_walk_east_0', 'hero_walk_west_0',
-  'hero_attack_south_1', 'hero_attack_north_1', 'hero_hurt_east_0',
-];
-for (const req of requiredFrames) {
-  assert(frameNames.has(req), `Missing required frame in Phaser atlas: ${req}`);
-}
-
-// 4. Verify every Phaser animation in dungeon-config.json references valid atlas frames
-assert(config.anims.length >= 21, `Expected >= 21 Phaser animations, got ${config.anims.length}`);
-for (const anim of config.anims) {
-  assert(anim.frames.length >= 1, `Empty animation: ${anim.key}`);
-  for (const f of anim.frames) {
-    assert(frameNames.has(f), `Animation ${anim.key} references missing frame ${f}`);
+  for (const [groupKey, kindName] of [
+    ['walks', 'walk'],
+    ['pushes', 'push'],
+    ['idles', 'idle'],
+  ]) {
+    const group = catalog.clips?.[groupKey] || {};
+    for (const [direction, clip] of Object.entries(group)) {
+      for (const frame of clip.frames) {
+        addFrame(`hero_${kindName}_${direction}_${frame.index}`);
+      }
+    }
   }
+
+  const heroActions = catalog.combat?.heroActions || {};
+  for (const [direction, actions] of Object.entries(heroActions)) {
+    for (const actionName of ['attack', 'hurt']) {
+      const poses = actions[actionName] || [];
+      for (let idx = 0; idx < poses.length; idx++) {
+        addFrame(`hero_${actionName}_${direction}_${idx}`);
+      }
+    }
+  }
+
+  return {expectedFrames, expectedTiles};
 }
 
-// 5. Verify TileSprite textures exist and decode cleanly in Chromium, and sample atlas frames for non-empty pixels
-const browser = await chromium.launch();
-try {
-  const page = await browser.newPage();
-  for (const [key, filename] of Object.entries(config.textures.tiles)) {
-    const buf = await readFile(resolve(assetsDir, filename));
+async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
+  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js']) {
+    execFileSync(process.execPath, ['--check', resolve(phaserDir, jsFile)]);
+  }
+
+  const {expectedFrames, expectedTiles} = deriveExpectedPackFromCatalog(catalog);
+
+  assert(Array.isArray(atlas.textures) && atlas.textures.length >= 1, 'MultiAtlas must contain >= 1 texture page');
+  assert(
+    Array.isArray(config.stats?.atlas_pages) && config.stats.atlas_pages.length === atlas.textures.length,
+    `stats.atlas_pages length (${config.stats?.atlas_pages?.length}) must match atlas.textures length (${atlas.textures.length})`
+  );
+  assert(
+    config.stats.packed_bytes < 15 * 1024 * 1024,
+    `Packed Phaser assets exceed 15 MB ceiling: ${config.stats.packed_bytes}`
+  );
+  assert(config.stats.savings_percent >= 85, `Expected >= 85% size reduction, got ${config.stats.savings_percent}%`);
+
+  const configTiles = config.textures?.tiles || {};
+  assert.deepEqual(
+    Object.keys(configTiles).sort(),
+    [...expectedTiles.keys()].sort(),
+    'config.textures.tiles keys must match role=="tile" entries in sprite-catalog.json'
+  );
+  for (const [tileId, spec] of expectedTiles.entries()) {
+    assert.equal(configTiles[tileId], spec.out, `Tile output mismatch for ${tileId}`);
+    const tileStat = await stat(resolve(assetsDir, spec.out));
+    assert(tileStat.size > 0, `Tile JPEG empty or missing: ${spec.out}`);
+  }
+
+  const frameNames = new Set();
+  const rectsByPage = new Map();
+
+  for (let i = 0; i < atlas.textures.length; i++) {
+    const tex = atlas.textures[i];
+    const pageStat = config.stats.atlas_pages[i];
+    assert.equal(pageStat.image, tex.image, `stats.atlas_pages[${i}].image mismatch`);
+    assert.deepEqual(pageStat.size, [tex.size.w, tex.size.h], `stats.atlas_pages[${i}].size mismatch`);
+    assert.equal(pageStat.frames, tex.frames.length, `stats.atlas_pages[${i}].frames mismatch`);
+
+    const pngPath = resolve(assetsDir, tex.image);
+    const st = await stat(pngPath);
+    assert(st.size > 50_000, `Atlas PNG too small: ${tex.image}`);
+    assert(tex.size.w <= 2048 && tex.size.h <= 2048, `Atlas page exceeds 2048x2048: ${tex.image}`);
+
+    const placed = [];
+    for (const fr of tex.frames) {
+      assert(!frameNames.has(fr.filename), `Duplicate frame name across atlas pages: ${fr.filename}`);
+      frameNames.add(fr.filename);
+      const {x, y, w, h} = fr.frame;
+      assert(x >= 0 && y >= 0 && w > 0 && h > 0, `Invalid frame rect: ${fr.filename}`);
+      assert(x + w <= tex.size.w && y + h <= tex.size.h, `Frame out of atlas bounds: ${fr.filename}`);
+      assert(fr.anchor.x >= 0 && fr.anchor.x <= 1 && fr.anchor.y >= 0 && fr.anchor.y <= 1, `Invalid anchor: ${fr.filename}`);
+
+      for (const prev of placed) {
+        const overlaps = x < prev.x + prev.w && x + w > prev.x && y < prev.y + prev.h && y + h > prev.y;
+        assert(!overlaps, `Overlapping atlas frames on ${tex.image}: ${fr.filename} and ${prev.filename}`);
+      }
+      placed.push({filename: fr.filename, x, y, w, h});
+    }
+    rectsByPage.set(tex.image, {size: tex.size, frames: placed});
+  }
+
+  const missingFrames = [...expectedFrames].filter(f => !frameNames.has(f));
+  const extraFrames = [...frameNames].filter(f => !expectedFrames.has(f));
+  assert.deepEqual(missingFrames, [], `Missing catalog frames in MultiAtlas: ${missingFrames.join(', ')}`);
+  assert.deepEqual(extraFrames, [], `Unexpected extra frames in MultiAtlas: ${extraFrames.join(', ')}`);
+  assert.equal(
+    config.stats.total_frames,
+    frameNames.size,
+    `stats.total_frames (${config.stats.total_frames}) !== actual packed frame count (${frameNames.size})`
+  );
+
+  assert(config.anims.length >= 21, `Expected >= 21 Phaser animations, got ${config.anims.length}`);
+  for (const anim of config.anims) {
+    assert(anim.frames.length >= 1, `Empty animation: ${anim.key}`);
+    for (const f of anim.frames) {
+      assert(frameNames.has(f), `Animation ${anim.key} references missing frame ${f}`);
+    }
+  }
+
+  return {frameNames, rectsByPage, expectedTiles};
+}
+
+async function startStaticServer(serveDir) {
+  const server = createServer(async (req, res) => {
+    try {
+      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      let relPath = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, '');
+      if (!relPath) relPath = 'index.html';
+      const absPath = resolve(serveDir, relPath);
+      if (absPath !== serveDir && !absPath.startsWith(`${serveDir}/`)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+      const data = await readFile(absPath);
+      const ext = extname(absPath).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+        'Cache-Control': 'no-store',
+        Connection: 'close',
+      });
+      res.end(data);
+    } catch {
+      res.writeHead(404);
+      res.end('Not found');
+    }
+  });
+
+  await new Promise((resolveListen, rejectListen) => {
+    server.once('error', rejectListen);
+    server.listen(0, '127.0.0.1', resolveListen);
+  });
+  const addr = server.address();
+  const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+  return {
+    baseUrl,
+    async close() {
+      server.closeAllConnections?.();
+      await new Promise(resolveClose => server.close(resolveClose));
+    },
+  };
+}
+
+async function verifyDecodedAssetsInChromium(page, expectedTiles, rectsByPage) {
+  for (const [tileId, spec] of expectedTiles.entries()) {
+    const buf = await readFile(resolve(assetsDir, spec.out));
     const url = 'data:image/jpeg;base64,' + buf.toString('base64');
     const dims = await page.evaluate(async src => {
       const img = new Image();
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = rej;
+        img.src = src;
+      });
       return [img.naturalWidth, img.naturalHeight];
     }, url);
-    assert(dims[0] === 512 && dims[1] >= 256, `Unexpected tile size for ${key}: ${dims}`);
+    assert.deepEqual(dims, [spec.width, spec.height], `Unexpected tile dimensions for ${tileId} (${spec.out})`);
   }
 
   for (const [image, meta] of rectsByPage.entries()) {
     const buf = await readFile(resolve(assetsDir, image));
     const url = 'data:image/png;base64,' + buf.toString('base64');
-    const check = await page.evaluate(async ({src, size, sampleFrames}) => {
-      const img = new Image();
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth;
-      c.height = img.naturalHeight;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const nonEmpty = [];
-      for (const fr of sampleFrames) {
-        const d = ctx.getImageData(fr.x, fr.y, fr.w, fr.h).data;
-        let opaque = 0;
-        for (let i = 3; i < d.length; i += 4) if (d[i] > 128) opaque++;
-        nonEmpty.push({filename: fr.filename, opaque});
-      }
-      return {w: img.naturalWidth, h: img.naturalHeight, nonEmpty};
-    }, {
-      src: url,
-      size: meta.size,
-      sampleFrames: meta.frames.filter(f => requiredFrames.includes(f.filename)),
-    });
-    assert.equal(check.w, meta.size.w);
-    assert.equal(check.h, meta.size.h);
-    for (const s of check.nonEmpty) {
-      assert(s.opaque > 100, `Packed atlas frame appears blank: ${s.filename} (${s.opaque} opaque px)`);
+    const check = await page.evaluate(
+      async ({src, frames}) => {
+        const img = new Image();
+        await new Promise((res, rej) => {
+          img.onload = res;
+          img.onerror = rej;
+          img.src = src;
+        });
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const results = [];
+        for (const fr of frames) {
+          const d = ctx.getImageData(fr.x, fr.y, fr.w, fr.h).data;
+          let opaque = 0;
+          for (let i = 3; i < d.length; i += 4) {
+            if (d[i] > 128) opaque++;
+          }
+          results.push({filename: fr.filename, opaque});
+        }
+        return {w: img.naturalWidth, h: img.naturalHeight, results};
+      },
+      {src: url, frames: meta.frames}
+    );
+    assert.equal(check.w, meta.size.w, `${image} decoded width mismatch`);
+    assert.equal(check.h, meta.size.h, `${image} decoded height mismatch`);
+    for (const s of check.results) {
+      assert(s.opaque > 100, `Packed atlas frame appears blank on ${image}: ${s.filename} (${s.opaque} opaque px)`);
     }
   }
-} finally {
-  await browser.close();
 }
 
-console.log(`Phaser 3 pack verified: ${frameNames.size} non-overlapping frames, ${config.anims.length} animations, ${(config.stats.packed_bytes / (1024 * 1024)).toFixed(2)} MB (${config.stats.savings_percent}% smaller than raw kit).`);
+async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
+  const errors = [];
+  page.on('pageerror', err => errors.push(`pageerror: ${err.message}`));
+  page.on('console', msg => {
+    if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+  });
+
+  await page.goto(`${baseUrl}/index.html`, {waitUntil: 'domcontentloaded', timeout: 20000});
+  await page.waitForFunction(() => Boolean(window.__PHASER_PACK__), {timeout: 20000});
+
+  const bannerDisplay = await page.evaluate(() => {
+    const el = document.getElementById('fallback-banner');
+    return el ? getComputedStyle(el).display : null;
+  });
+  assert.equal(bannerDisplay, 'none', '#fallback-banner must stay hidden when Phaser boots');
+
+  await page.waitForFunction(
+    ({totalFrames, pageCount}) => {
+      const txt = document.getElementById('pack-stats-badge')?.textContent || '';
+      return txt.includes(`${totalFrames} Frames`) && txt.includes(`${pageCount} Atlas Pages`);
+    },
+    {totalFrames: config.stats.total_frames, pageCount: config.stats.atlas_pages.length},
+    {timeout: 20000}
+  );
+
+  const roomIds = Object.keys(config.worldSpec.rooms);
+  assert.deepEqual(roomIds, ['overworld', 'hall', 'elbow', 'puzzle', 'arena']);
+
+  const renderedRoomBtns = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('#room-buttons button')).map(b => b.dataset.room)
+  );
+  assert.deepEqual(renderedRoomBtns, roomIds, 'Header room buttons must match worldSpec.rooms');
+
+  // Switch across all 5 rooms and back to overworld without texture collisions or errors
+  for (const targetRoom of ['hall', 'elbow', 'puzzle', 'arena', 'overworld']) {
+    await page.locator(`#room-buttons button[data-room="${targetRoom}"]`).click({timeout: 20000});
+    await page.waitForFunction(
+      id =>
+        window.__PHASER_PACK__.roomId === id &&
+        document.querySelector('#room-buttons button.active')?.dataset.room === id,
+      targetRoom,
+      {timeout: 20000}
+    );
+    await page.waitForTimeout(50);
+  }
+
+  // In overworld, defeat Boss Golem through sim combat intents and verify 2 distinct loot_coin drops
+  const bossResult = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'overworld'}]});
+
+    const stepUntil = (predicate, maxSec, inputFn) => {
+      let elapsed = 0;
+      const dt = 1 / 60;
+      while (elapsed < maxSec) {
+        if (predicate(pack.sim.room, pack.sim.run)) return true;
+        pack.sim.step(dt, inputFn(pack.sim.room, pack.sim.run));
+        elapsed += dt;
+      }
+      return Boolean(predicate(pack.sim.room, pack.sim.run));
+    };
+
+    const stepFor = (sec, input = {}) => {
+      let rem = sec;
+      const dt = 1 / 60;
+      while (rem > 1e-6) {
+        const d = Math.min(dt, rem);
+        pack.sim.step(d, input);
+        rem -= d;
+      }
+    };
+
+    const approached = stepUntil(
+      r => {
+        const g = r.enemies.find(e => e.id === 'overworld_golem');
+        return Boolean(g && Math.hypot(g.x - r.hero.x, g.y - r.hero.y) <= 1.3);
+      },
+      6,
+      () => ({move: {x: 1, y: 0}})
+    );
+
+    for (let i = 0; i < 8; i++) {
+      const g = pack.sim.room.enemies.find(e => e.id === 'overworld_golem');
+      if (!g || !g.alive) break;
+      stepFor(0.9, {intents: [{type: 'face', direction: 'east'}]});
+      stepUntil(
+        r => {
+          const gm = r.enemies.find(e => e.id === 'overworld_golem');
+          return !gm || !gm.alive || Math.hypot(gm.x - r.hero.x, gm.y - r.hero.y) <= 1.25;
+        },
+        2,
+        () => ({move: {x: 1, y: 0}})
+      );
+      if (!pack.sim.room.enemies.find(e => e.id === 'overworld_golem')?.alive) break;
+      stepFor(0.02, {intents: [{type: 'face', direction: 'east'}, {type: 'attack'}]});
+      stepFor(0.4);
+    }
+
+    const golem = pack.sim.room.enemies.find(e => e.id === 'overworld_golem');
+    const coins = pack.sim.room.loots
+      .filter(l => l.assetId === 'loot_coin')
+      .map(l => ({id: l.id, x: l.x, y: l.y}));
+    const {width, height} = pack.sim.room.grid;
+
+    return {
+      approached,
+      roomId: pack.roomId,
+      golemAlive: golem?.alive,
+      golemHp: golem?.hp,
+      coins,
+      grid: {width, height},
+    };
+  });
+
+  assert.equal(bossResult.approached, true, 'Hero must approach Overworld Boss Golem');
+  assert.equal(bossResult.roomId, 'overworld');
+  assert.equal(bossResult.golemAlive, false, 'Overworld Boss Golem must be defeated');
+  assert.equal(bossResult.golemHp, 0);
+  assert.equal(bossResult.coins.length, 2, 'Defeating Boss Golem must spawn 2 loot_coin drops');
+  for (const coin of bossResult.coins) {
+    assert(Number.isFinite(coin.x) && Number.isFinite(coin.y), `Invalid coin coords: ${JSON.stringify(coin)}`);
+    assert(
+      coin.x >= 0 && coin.y >= 0 && coin.x < bossResult.grid.width && coin.y < bossResult.grid.height,
+      `Coin drop out of room bounds: ${JSON.stringify(coin)}`
+    );
+  }
+  assert(
+    Math.hypot(bossResult.coins[0].x - bossResult.coins[1].x, bossResult.coins[0].y - bossResult.coins[1].y) > 0.1,
+    'Double coin drops must spawn at distinct coordinates'
+  );
+
+  // Let Phaser render the defeated boss + 2 loot_coin sprites cleanly
+  await page.waitForTimeout(80);
+
+  // Snapshot Play state before entering Pack Inspector
+  const beforeInspector = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    return {
+      roomId: pack.roomId,
+      hp: pack.sim.run.hp,
+      gems: pack.sim.run.gems,
+      runTime: pack.sim.run.runTime,
+      lootCount: pack.sim.room.loots.filter(l => l.assetId === 'loot_coin').length,
+    };
+  });
+
+  // Toggle Pack Inspector mode, test category filter + backdrop + Scale Lineup + paused sim ticks
+  await page.evaluate(() => window.__PHASER_PACK__.setMode('inspector'));
+  await page.waitForFunction(
+    () =>
+      window.__PHASER_PACK__.mode === 'inspector' &&
+      document.getElementById('inspector-panel')?.classList.contains('visible'),
+    {timeout: 20000}
+  );
+
+  const runTimeAtEnter = await page.evaluate(() => window.__PHASER_PACK__.sim.run.runTime);
+  await page.waitForTimeout(180);
+  const runTimeWhileInspecting = await page.evaluate(() => window.__PHASER_PACK__.sim.run.runTime);
+  assert.equal(runTimeWhileInspecting, runTimeAtEnter, 'Simulation ticks must pause while in Pack Inspector mode');
+
+  for (const category of ['buildings', 'items', 'enemies_static_ref']) {
+    const inspState = await page.evaluate(cat => {
+      window.__PHASER_PACK__.setInspectorCategory(cat);
+      return window.__PHASER_PACK__.inspectorState;
+    }, category);
+    assert.equal(inspState.category, category);
+    assert.deepEqual(
+      inspState.filteredIds,
+      config.catalogMeta.categories[category],
+      `Inspector category "${category}" filteredIds mismatch`
+    );
+    await page.waitForTimeout(40);
+  }
+
+  const afterBackdropAndLineup = await page.evaluate(() => {
+    window.__PHASER_PACK__.setInspectorBackdrop('checker');
+    window.__PHASER_PACK__.setInspectorLineup(true);
+    return window.__PHASER_PACK__.inspectorState;
+  });
+  assert.equal(afterBackdropAndLineup.backdrop, 'checker');
+  assert.equal(afterBackdropAndLineup.lineup, true);
+  await page.waitForTimeout(60);
+
+  // Return to Play Showcase and verify room & run state preserved
+  await page.evaluate(() => window.__PHASER_PACK__.setMode('play'));
+  await page.waitForFunction(
+    () =>
+      window.__PHASER_PACK__.mode === 'play' &&
+      !document.getElementById('inspector-panel')?.classList.contains('visible'),
+    {timeout: 20000}
+  );
+  await page.waitForTimeout(60);
+
+  const afterPlayReturn = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    return {
+      roomId: pack.roomId,
+      hp: pack.sim.run.hp,
+      gems: pack.sim.run.gems,
+      lootCount: pack.sim.room.loots.filter(l => l.assetId === 'loot_coin').length,
+    };
+  });
+  assert.equal(afterPlayReturn.roomId, beforeInspector.roomId, 'Room ID must be preserved across Inspector toggle');
+  assert.equal(afterPlayReturn.hp, beforeInspector.hp, 'Hero HP must be preserved across Inspector toggle');
+  assert.equal(afterPlayReturn.gems, beforeInspector.gems, 'Gems must be preserved across Inspector toggle');
+  assert.equal(
+    afterPlayReturn.lootCount,
+    beforeInspector.lootCount,
+    'Room loot drops must be preserved across Inspector toggle'
+  );
+
+  assert.deepEqual(errors, [], `Expected 0 browser errors, got: ${errors.join('; ')}`);
+}
+
+const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+const atlas = JSON.parse(await readFile(resolve(assetsDir, 'dungeon-atlas.json'), 'utf8'));
+const config = JSON.parse(await readFile(resolve(assetsDir, 'dungeon-config.json'), 'utf8'));
+
+const {frameNames, rectsByPage, expectedTiles} = await verifyStaticMultiAtlasAndConfig(catalog, atlas, config);
+
+const server = await startStaticServer(phaserDir);
+const browser = await chromium.launch({headless: true});
+try {
+  const page = await browser.newPage({viewport: {width: 1280, height: 960}});
+  await verifyDecodedAssetsInChromium(page, expectedTiles, rectsByPage);
+  await verifyPhaserRuntimeSmoke(page, server.baseUrl, config);
+} finally {
+  await browser.close();
+  await server.close();
+}
+
+console.log(
+  `Phaser 3 MultiAtlas & runtime verified: ${frameNames.size} non-overlapping frames across ${atlas.textures.length} pages, ` +
+    `${config.anims.length} animations, ${(config.stats.packed_bytes / (1024 * 1024)).toFixed(2)} MB ` +
+    `(${config.stats.savings_percent}% smaller than raw kit), 5 rooms + Boss Golem + Pack Inspector passed with 0 errors.`
+);
