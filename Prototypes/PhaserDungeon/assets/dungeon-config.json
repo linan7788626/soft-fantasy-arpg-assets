@@ -15,7 +15,7 @@
     }
   },
   "stats": {
-    "total_frames": 234,
+    "total_frames": 268,
     "atlas_pages": [
       {
         "image": "dungeon-atlas-0.png",
@@ -23,7 +23,7 @@
           2048,
           2048
         ],
-        "frames": 107
+        "frames": 83
       },
       {
         "image": "dungeon-atlas-1.png",
@@ -31,12 +31,12 @@
           2048,
           2048
         ],
-        "frames": 127
+        "frames": 185
       }
     ],
-    "raw_kit_bytes": 186348621,
-    "packed_bytes": 10791839,
-    "savings_percent": 94.2
+    "raw_kit_bytes": 191734445,
+    "packed_bytes": 12687363,
+    "savings_percent": 93.4
   },
   "anims": [
     {
@@ -66,10 +66,11 @@
     {
       "key": "hero-idle-south",
       "frames": [
-        "hero_idle_south_0"
+        "hero_idle_south_0",
+        "hero_breathe_south_0"
       ],
-      "frameRate": 1,
-      "repeat": 0
+      "frameRate": 2,
+      "repeat": -1
     },
     {
       "key": "hero-attack-south",
@@ -117,10 +118,11 @@
     {
       "key": "hero-idle-north",
       "frames": [
-        "hero_idle_north_0"
+        "hero_idle_north_0",
+        "hero_breathe_north_0"
       ],
-      "frameRate": 1,
-      "repeat": 0
+      "frameRate": 2,
+      "repeat": -1
     },
     {
       "key": "hero-attack-north",
@@ -168,10 +170,11 @@
     {
       "key": "hero-idle-east",
       "frames": [
-        "hero_idle_east_0"
+        "hero_idle_east_0",
+        "hero_breathe_east_0"
       ],
-      "frameRate": 1,
-      "repeat": 0
+      "frameRate": 2,
+      "repeat": -1
     },
     {
       "key": "hero-attack-east",
@@ -219,10 +222,11 @@
     {
       "key": "hero-idle-west",
       "frames": [
-        "hero_idle_west_0"
+        "hero_idle_west_0",
+        "hero_breathe_west_0"
       ],
-      "frameRate": 1,
-      "repeat": 0
+      "frameRate": 2,
+      "repeat": -1
     },
     {
       "key": "hero-attack-west",
@@ -274,6 +278,188 @@
       ],
       "frameRate": 6.0,
       "repeat": -1
+    },
+    {
+      "key": "boss-golem-idle",
+      "frames": [
+        "boss_golem_idle_0",
+        "boss_golem_idle_2"
+      ],
+      "frameRate": 2.5,
+      "repeat": -1
+    },
+    {
+      "key": "boss-golem-walk",
+      "frames": [
+        "boss_golem_idle_0",
+        "boss_golem_idle_1",
+        "boss_golem_idle_2",
+        "boss_golem_idle_3"
+      ],
+      "frameRate": 5.0,
+      "repeat": -1
+    },
+    {
+      "key": "boss-golem-windup",
+      "frames": [
+        "boss_golem_attack_0",
+        "boss_golem_attack_1"
+      ],
+      "frameRate": 4.0,
+      "repeat": 0
+    },
+    {
+      "key": "boss-golem-slam",
+      "frames": [
+        "boss_golem_attack_2",
+        "boss_golem_attack_3"
+      ],
+      "frameRate": 5.0,
+      "repeat": 0
+    },
+    {
+      "key": "boss-golem-attack",
+      "frames": [
+        "boss_golem_attack_0",
+        "boss_golem_attack_1",
+        "boss_golem_attack_2",
+        "boss_golem_attack_3"
+      ],
+      "frameRate": 5.0,
+      "repeat": -1
+    },
+    {
+      "key": "boss-golem-hurt",
+      "frames": [
+        "boss_golem_hurt_0",
+        "boss_golem_hurt_1"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "boss-golem-crumble",
+      "frames": [
+        "boss_golem_hurt_0",
+        "boss_golem_hurt_1",
+        "boss_golem_hurt_2"
+      ],
+      "frameRate": 5.0,
+      "repeat": 0
+    },
+    {
+      "key": "bat-flap",
+      "frames": [
+        "enemy_bat_flap_0",
+        "enemy_bat_flap_1",
+        "enemy_bat_flap_2",
+        "enemy_bat_flap_3"
+      ],
+      "frameRate": 10.0,
+      "repeat": -1
+    },
+    {
+      "key": "elder-idle",
+      "frames": [
+        "npc_elder_anim_0",
+        "npc_elder_anim_1"
+      ],
+      "frameRate": 2.5,
+      "repeat": -1
+    },
+    {
+      "key": "elder-talk",
+      "frames": [
+        "npc_elder_anim_2",
+        "npc_elder_anim_3"
+      ],
+      "frameRate": 5.0,
+      "repeat": -1
+    },
+    {
+      "key": "hero-breathe-turnaround",
+      "frames": [
+        "hero_breathe_east_0",
+        "hero_breathe_south_0",
+        "hero_breathe_west_0",
+        "hero_breathe_north_0"
+      ],
+      "frameRate": 2.0,
+      "repeat": -1
+    },
+    {
+      "key": "hero-shield-east",
+      "frames": [
+        "hero_shield_east_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-shield-south",
+      "frames": [
+        "hero_shield_south_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-shield-west",
+      "frames": [
+        "hero_shield_west_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-shield-north",
+      "frames": [
+        "hero_shield_north_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-lift-east",
+      "frames": [
+        "hero_lift_east_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-lift-south",
+      "frames": [
+        "hero_lift_south_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-lift-west",
+      "frames": [
+        "hero_lift_west_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-lift-north",
+      "frames": [
+        "hero_lift_north_0"
+      ],
+      "frameRate": 1.0,
+      "repeat": 0
+    },
+    {
+      "key": "hero-defeat",
+      "frames": [
+        "hero_defeat_0",
+        "hero_defeat_1",
+        "hero_defeat_2"
+      ],
+      "frameRate": 4.0,
+      "repeat": 0
     }
   ],
   "catalogMeta": {
@@ -493,10 +679,10 @@
     "sourceCounts": {
       "prototype_kit_assets": 63,
       "prototype_kit_clip_sheets": 9,
-      "prototype_kit_anim_sheets": 2,
+      "prototype_kit_anim_sheets": 11,
       "curated_legacy_assets": 116,
       "total_assets": 179,
-      "total_unique_files": 190
+      "total_unique_files": 199
     },
     "assets": {
       "floor": {
@@ -5365,6 +5551,393 @@
             ],
             "frameRate": 6,
             "repeat": -1
+          }
+        ]
+      },
+      "boss_golem_idle": {
+        "id": "boss_golem_idle",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 116,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.96
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "boss_golem_idle_0",
+          "boss_golem_idle_1",
+          "boss_golem_idle_2",
+          "boss_golem_idle_3"
+        ],
+        "anims": [
+          {
+            "key": "boss-golem-idle",
+            "frames": [
+              0,
+              2
+            ],
+            "frameRate": 2.5,
+            "repeat": -1
+          },
+          {
+            "key": "boss-golem-walk",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 5,
+            "repeat": -1
+          }
+        ]
+      },
+      "boss_golem_attack": {
+        "id": "boss_golem_attack",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 116,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.96
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "boss_golem_attack_0",
+          "boss_golem_attack_1",
+          "boss_golem_attack_2",
+          "boss_golem_attack_3"
+        ],
+        "anims": [
+          {
+            "key": "boss-golem-windup",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 4,
+            "repeat": 0
+          },
+          {
+            "key": "boss-golem-slam",
+            "frames": [
+              2,
+              3
+            ],
+            "frameRate": 5,
+            "repeat": 0
+          },
+          {
+            "key": "boss-golem-attack",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 5,
+            "repeat": -1
+          }
+        ]
+      },
+      "boss_golem_hurt": {
+        "id": "boss_golem_hurt",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 116,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.96
+        ],
+        "frameCount": 3,
+        "frameNames": [
+          "boss_golem_hurt_0",
+          "boss_golem_hurt_1",
+          "boss_golem_hurt_2"
+        ],
+        "anims": [
+          {
+            "key": "boss-golem-hurt",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          },
+          {
+            "key": "boss-golem-crumble",
+            "frames": [
+              0,
+              1,
+              2
+            ],
+            "frameRate": 5,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_bat_flap": {
+        "id": "enemy_bat_flap",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 48,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_bat_flap_0",
+          "enemy_bat_flap_1",
+          "enemy_bat_flap_2",
+          "enemy_bat_flap_3"
+        ],
+        "anims": [
+          {
+            "key": "bat-flap",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 10,
+            "repeat": -1
+          }
+        ]
+      },
+      "npc_elder_anim": {
+        "id": "npc_elder_anim",
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 58,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.96
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "npc_elder_anim_0",
+          "npc_elder_anim_1",
+          "npc_elder_anim_2",
+          "npc_elder_anim_3"
+        ],
+        "anims": [
+          {
+            "key": "elder-idle",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 2.5,
+            "repeat": -1
+          },
+          {
+            "key": "elder-talk",
+            "frames": [
+              2,
+              3
+            ],
+            "frameRate": 5,
+            "repeat": -1
+          }
+        ]
+      },
+      "hero_idle_breathe": {
+        "id": "hero_idle_breathe",
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 72,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.99
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "hero_breathe_east_0",
+          "hero_breathe_south_0",
+          "hero_breathe_west_0",
+          "hero_breathe_north_0"
+        ],
+        "anims": [
+          {
+            "key": "hero-breathe-turnaround",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 2,
+            "repeat": -1
+          }
+        ]
+      },
+      "hero_shield": {
+        "id": "hero_shield",
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 72,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.99
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "hero_shield_east_0",
+          "hero_shield_south_0",
+          "hero_shield_west_0",
+          "hero_shield_north_0"
+        ],
+        "anims": [
+          {
+            "key": "hero-shield-east",
+            "frames": [
+              0
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          },
+          {
+            "key": "hero-shield-south",
+            "frames": [
+              1
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          },
+          {
+            "key": "hero-shield-west",
+            "frames": [
+              2
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          },
+          {
+            "key": "hero-shield-north",
+            "frames": [
+              3
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          }
+        ]
+      },
+      "hero_lift": {
+        "id": "hero_lift",
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 72,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.99
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "hero_lift_east_0",
+          "hero_lift_south_0",
+          "hero_lift_west_0",
+          "hero_lift_north_0"
+        ],
+        "anims": [
+          {
+            "key": "hero-lift-east",
+            "frames": [
+              0
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          },
+          {
+            "key": "hero-lift-south",
+            "frames": [
+              1
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          },
+          {
+            "key": "hero-lift-west",
+            "frames": [
+              2
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          },
+          {
+            "key": "hero-lift-north",
+            "frames": [
+              3
+            ],
+            "frameRate": 1,
+            "repeat": 0
+          }
+        ]
+      },
+      "hero_defeat": {
+        "id": "hero_defeat",
+        "category": "characters",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 76,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.98
+        ],
+        "frameCount": 3,
+        "frameNames": [
+          "hero_defeat_0",
+          "hero_defeat_1",
+          "hero_defeat_2"
+        ],
+        "anims": [
+          {
+            "key": "hero-defeat",
+            "frames": [
+              0,
+              1,
+              2
+            ],
+            "frameRate": 4,
+            "repeat": 0
           }
         ]
       }

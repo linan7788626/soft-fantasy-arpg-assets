@@ -10,27 +10,27 @@ Canonical domain terms (`Room`, `Run`, `Dungeon Simulation`, `Presentation Adapt
 
 Generated from [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) into [`sprite-catalog.json`](Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json) via [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) (`npm run build:catalog`), then packed into WebGL textures via [`Tools/export_phaser_pack.py`](Tools/export_phaser_pack.py) (`npm run build:phaser`).
 
-- **Unique Native Files:** `182` (`57` `prototype_kit` assets + `116` byte-deduplicated `curated_legacy` assets from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) + `9` hero directional clip sheets; `31` cross-pack byte-identical legacy duplicates excluded via SHA-256, including `5` caught from curated candidates).
-- **Phaser 3 MultiAtlas Export (Python Pillow `LANCZOS`):** `225` packed frames across `2` atlas pages (`dungeon-atlas-0.png` `2048×2048` · `129` frames, `dungeon-atlas-1.png` `2048×1024` · `96` frames) + `4` `TileSprite` JPEGs (`floor.jpg`, `grass.jpg`, `wall_cap.jpg`, `wall_face.jpg`) + `21` animations (`hero-walk-*`, `hero-push-*`, `hero-idle-*`, `hero-attack-*`, `hero-hurt-*` × 4 directions + `slime-idle`).
-- **Payload Savings:** `8.91 MB` (`9,340,534` bytes) packed vs. `172.79 MB` (`181,183,381` bytes) raw (`94.8%` reduction). Optional `--tiled` flag emits `diorama-tileset.tsx`.
+- **Unique Native Files:** `199` (`63` `prototype_kit` assets + `116` byte-deduplicated `curated_legacy` assets from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) + `9` hero directional clip sheets + `11` animated terrain/actor sheets; `31` cross-pack byte-identical legacy duplicates excluded via SHA-256, including `5` caught from curated candidates).
+- **Phaser 3 MultiAtlas Export (Python Pillow `LANCZOS`):** `268` packed frames across `2` atlas pages (`dungeon-atlas-0.png` `2048×2048` · `83` frames, `dungeon-atlas-1.png` `2048×2048` · `185` frames) + `7` `TileSprite` JPEGs (`floor.jpg`, `grass.jpg`, `wall_cap.jpg`, `wall_face.jpg`, `path_dirt.jpg`, `cliff_wall.jpg`, `water.jpg`) + `43` animations (4-way Hero walk/push/breathing-idle/attack/hurt/shield/lift + `hero-defeat`, `slime-idle`, Boss Golem idle/walk/windup/slam/attack/hurt/crumble, `bat-flap`, Elder idle/talk, `water-shoreline`, `waterfall-loop`).
+- **Payload Savings:** `12.10 MB` packed vs. `182.85 MB` raw (`93.4%` reduction). Optional `--tiled` flag emits `diorama-tileset.tsx`.
 
 | Category | Catalog Entries | Contents & Current Readiness |
 |---|---:|---|
-| `tiles` | 4 | `floor`, `floor_grass`, `wall_cap`, `wall_face` (`TileSprite` 512×512 JPEGs; all `seamlessCertified: true`, `wall_face` horizontal-only) |
+| `tiles` | 9 (+1 anim) | `7` certified seamless `TileSprite` JPEGs (`floor`, `floor_grass`, `wall_cap`, `wall_face`, `tile_path_dirt`, `tile_cliff_wall`, `tile_water`) + `autotile_path_9slice`, `autotile_cliff_9slice` + 3-frame `water_shoreline` anim sheet |
 | `buildings` | 19 | Cottages, blue/orange houses, market stall, well, bench, fence, small/medium/large castles, towers, stone pillars, supply crates |
 | `nature` | 23 | Diorama trees (standard, large, autumn, snow), bush, rocks, stump, wildflowers, plants, wooden signs, ruins, wooden bridge |
-| `props` | 20 | Modular walls/pillars/doors, pushable crate, pressure plates, chests, portal, wall torch/banner, royal rug, grate, barrel, lantern, stairs down, crystal switch, floor spikes |
-| `characters` | 9 (+9 clips) | NPC Elder (`npc_elder` static pose) + 8 hero combat sheets (`20` calibrated directional attack/hurt regions) + `9` directional walk/push/idle clip sheets |
-| `enemies` | 5 | Slime 3-frame animated loop (`slime_1..3`), Cave Bat (`enemy_bat`, static), Boss Golem (`boss_golem`, static) |
+| `props` | 21 | Modular walls/pillars/doors, pushable crate, pressure plates, chests, portal, wall torch/banner, royal rug, grate, barrel, lantern, dungeon & cliff stairs, crystal switch, floor spikes |
+| `characters` | 9 (+9 clips, +5 anims) | Elder NPC (`elder-idle` / `elder-talk`) + 8 hero combat sheets (`20` directional attack/hurt regions) + `9` walk/push/idle clip sheets + Hero 2f breathing idle, 4-way shield, 4-way lift/carry, and 3f defeat |
+| `enemies` | 5 (+4 anims) | Slime 3f loop (`slime_1..3`), Cave Bat 4f `bat-flap`, Boss Golem 4-state sheets (`idle`/`walk`/`windup`/`slam`/`hurt`/`crumble`) |
 | `enemies_static_ref` | 5 | Curated static reference poses awaiting animation (`Boar`, `Goblin`, `Mushroom`, `Skeleton`, `Crimson Knight`) |
 | `items` | 38 | Keys, gems, coins, potions, weapons, shields, bows, bombs, scrolls, quest pickups |
 | `ui` | 28 | Full/half/empty hearts, HUD frames, slots, badges, meters |
-| `vfx` | 22 | Sword slash arcs, hit stars, dust puffs, magic sparkles, explosions |
-| **Total** | **173 assets + 9 clip sheets** | **182 unique native files -> 225 packed MultiAtlas frames** |
+| `vfx` | 22 (+1 anim) | Sword slash arcs, hit stars, dust puffs, magic sparkles, explosions + 3-frame `waterfall-loop` |
+| **Total** | **179 assets + 9 clip + 11 anim sheets** | **199 unique native files -> 268 packed MultiAtlas frames + 7 TileSprites (43 animations)** |
 
 ### Seamless Tile Continuity Baseline
 
-Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated by [`Tools/kit-tests/native_art.py`](Tools/kit-tests/native_art.py) (`SEAMLESS_CERTIFIED_MAX_MAE = 18.0` across RGB `0..255` wrap edges, respecting `seamlessAxis`: `both` | `horizontal` | `vertical`). All 4 base tiles passed 3×3 / 3×1 visual wrap inspection and are certified:
+Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated by [`Tools/kit-tests/native_art.py`](Tools/kit-tests/native_art.py) (`SEAMLESS_CERTIFIED_MAX_MAE = 18.0` across RGB `0..255` wrap edges, respecting `seamlessAxis`: `both` | `horizontal` | `vertical`). All 7 base & overworld tiles passed 3×3 / 3×1 visual wrap inspection and are certified:
 
 | Tile ID | Source File | `seamlessAxis` | `seamlessCertified` | H_MAE | V_MAE | H_RMSE | V_RMSE | Notes |
 |---|---|---|---|---:|---:|---:|---:|---|
@@ -38,6 +38,9 @@ Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated
 | `floor_grass` | [`Floor_Overworld_Grass.jpg`](Assets/NLI_Prototype_Kit/Sprites/Floor_Overworld_Grass.jpg) | `both` | `true` | 5.828 | 6.117 | 7.971 | 8.520 | 3×3 meadow grass visually seamless |
 | `wall_cap` | [`Wall_Cap_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Wall_Cap_Diorama_v6.jpg) | `both` | `true` | 6.769 | 8.821 | 8.235 | 10.241 | 3×3 slate wall cap visually seamless |
 | `wall_face` | [`Wall_Face_Diorama_v6.jpg`](Assets/NLI_Prototype_Kit/Sprites/Wall_Face_Diorama_v6.jpg) | `horizontal` | `true` | 6.434 | 66.734 | 9.094 | 68.050 | 3×1 horizontal wrap seamless (top molding + base trim) |
+| `tile_path_dirt` | [`Tile_Overworld_DirtPath.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_DirtPath.jpg) | `both` | `true` | 4.906 | 6.592 | 6.623 | 9.563 | 3×3 dirt & rounded cobble path visually seamless |
+| `tile_cliff_wall` | [`Tile_Overworld_Cliff_Wall.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Cliff_Wall.jpg) | `horizontal` | `true` | 6.740 | 35.546 | 9.281 | 47.767 | 3×1 horizontal wrap seamless (grass rim + cliff strata) |
+| `tile_water` | [`Tile_Overworld_Water.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Water.jpg) | `both` | `true` | 4.652 | 7.526 | 6.227 | 9.125 | 3×3 sunlit turquoise water caustics visually seamless |
 
 ---
 
@@ -87,14 +90,14 @@ Goal: eliminate visible seams in open-world and dungeon layouts and provide comp
 
 Goal: replace single-frame stand-ins in [`Prototypes/PhaserDungeon/`](Prototypes/PhaserDungeon/README.md) with calibrated multi-frame animations matching Hero fidelity.
 
-- [ ] **Boss Golem (`boss_golem`) 4-State Sheet:** Idle breathing (2–4 frames), heavy stomp walk (4 frames), windup telegraph + ground slam (4 frames), and hurt/crumble defeat (2–3 frames) at `2×2` footprint (`116px–128px`).
-- [ ] **Cave Bat (`enemy_bat`) Animated Sheet:** 4-frame wing-flap hover loop + dive/swoop + hit recoil (`1×1` footprint, `44px–52px`).
-- [ ] **Elder NPC (`npc_elder`) Idle & Talk Sheet:** 2-frame robe/beard breathing idle + 2-frame staff/hand talking gesture (`1×1` footprint, `58px`).
-- [ ] **Hero Missing Action Clips (4 Directions):**
-  - [ ] 2-frame calm breathing idle (replacing 1-frame static idle hold).
-  - [ ] Shield raise / block pose (4 directions).
-  - [ ] Lift / carry / throw sequence for pots, crates, and bombs (4 directions).
-  - [ ] Defeat / collapse sequence.
+- [x] **Boss Golem (`boss_golem`) 4-State Sheets:** Idle breathing & heavy stomp walk (`Boss_Golem_Idle_4f.png` -> `boss-golem-idle`, `boss-golem-walk`), windup telegraph + ground slam (`Boss_Golem_Attack_4f.png` -> `boss-golem-windup`, `boss-golem-slam`, `boss-golem-attack`), and hurt/crumble defeat (`Boss_Golem_Hurt_3f.png` -> `boss-golem-hurt`, `boss-golem-crumble`) at `2×2` footprint (`116px`), wired live into Overworld Boss AI.
+- [x] **Cave Bat (`enemy_bat`) Animated Sheet:** 4-frame wing-flap flying loop (`Enemy_Bat_Flap_4f.png` -> `bat-flap`, `10 fps`, `1×1` footprint, `48px`), wired live into Puzzle/Dungeon bats.
+- [x] **Elder NPC (`npc_elder`) Idle & Talk Sheet:** 2-frame calm breathing idle + 2-frame friendly talking/staff gesture (`NPC_Elder_Anim_4f.png` -> `elder-idle`, `elder-talk`, `58px`), wired live to Hall dialog state.
+- [x] **Hero Missing Action Clips (4 Directions):**
+  - [x] 2-frame calm breathing idle (`Hero_Idle_Breathe_Four.png` paired into `hero-idle-{east,south,west,north}` at `2 fps`).
+  - [x] Shield raise / block pose (`Hero_Shield_Four.png` -> `hero-shield-{east,south,west,north}`).
+  - [x] Lift / carry overhead stance (`Hero_Lift_Four.png` -> `hero-lift-{east,south,west,north}`).
+  - [x] Defeat / collapse sequence (`Hero_Defeat_3f.png` -> `hero-defeat`, wired live when `hp <= 0`).
 
 ### P2 — Enemy Archetype Animations & Biomes
 

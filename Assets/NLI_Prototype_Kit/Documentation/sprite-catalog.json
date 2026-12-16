@@ -6,10 +6,10 @@
   "sourceCounts": {
     "prototype_kit_assets": 63,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 2,
+    "prototype_kit_anim_sheets": 11,
     "curated_legacy_assets": 116,
     "total_assets": 179,
-    "total_unique_files": 190
+    "total_unique_files": 199
   },
   "categoryCounts": {
     "tiles": 9,
@@ -7641,6 +7641,1181 @@
           ],
           "frameRate": 6,
           "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_golem_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Golem_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "0e312ddb200530eb8c7090c9bc1732ded1916c0dca4ae29311b99031ce533874",
+      "bytes": 675380,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_golem_idle_0",
+          "rect": [
+            19,
+            232,
+            318,
+            320
+          ],
+          "pivot": [
+            0.5,
+            0.9875
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            23,
+            236,
+            333,
+            548
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_golem_idle_1",
+          "rect": [
+            349,
+            214,
+            318,
+            338
+          ],
+          "pivot": [
+            0.5,
+            0.9881656804733728
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            353,
+            218,
+            663,
+            548
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_golem_idle_2",
+          "rect": [
+            675,
+            250,
+            324,
+            302
+          ],
+          "pivot": [
+            0.5,
+            0.9867549668874173
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            679,
+            254,
+            995,
+            548
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_golem_idle_3",
+          "rect": [
+            1008,
+            230,
+            316,
+            322
+          ],
+          "pivot": [
+            0.5,
+            0.9875776397515528
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            1012,
+            234,
+            1320,
+            548
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "boss-golem-idle",
+          "frames": [
+            0,
+            2
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "boss-golem-walk",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_golem_attack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Golem_Attack_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1519,
+        481
+      ],
+      "alpha": true,
+      "sha256": "92b71926da03be6899860f48fd9d315bf993918eda5242918654e4927d4b65c0",
+      "bytes": 687691,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_golem_attack_0",
+          "rect": [
+            36,
+            108,
+            344,
+            341
+          ],
+          "pivot": [
+            0.5,
+            0.9882697947214076
+          ],
+          "footY": 445.0,
+          "coreBbox": [
+            40,
+            112,
+            376,
+            445
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_golem_attack_1",
+          "rect": [
+            436,
+            40,
+            320,
+            408
+          ],
+          "pivot": [
+            0.5,
+            0.9901960784313726
+          ],
+          "footY": 444.0,
+          "coreBbox": [
+            440,
+            44,
+            752,
+            444
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_golem_attack_2",
+          "rect": [
+            812,
+            154,
+            278,
+            295
+          ],
+          "pivot": [
+            0.5,
+            0.9864406779661017
+          ],
+          "footY": 445.0,
+          "coreBbox": [
+            816,
+            158,
+            1086,
+            445
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_golem_attack_3",
+          "rect": [
+            1146,
+            118,
+            337,
+            331
+          ],
+          "pivot": [
+            0.5,
+            0.9879154078549849
+          ],
+          "footY": 445.0,
+          "coreBbox": [
+            1150,
+            122,
+            1479,
+            445
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "boss-golem-windup",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 4,
+          "repeat": 0
+        },
+        {
+          "key": "boss-golem-slam",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": 0
+        },
+        {
+          "key": "boss-golem-attack",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_golem_hurt",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Golem_Hurt_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 116,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "b45cdfac4859f09d5022b95a51481ee5e38d619ac0dc2fc04ab0db5a7019d419",
+      "bytes": 625680,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_golem_hurt_0",
+          "rect": [
+            38,
+            172,
+            441,
+            425
+          ],
+          "pivot": [
+            0.5,
+            0.9905882352941177
+          ],
+          "footY": 593.0,
+          "coreBbox": [
+            42,
+            176,
+            475,
+            593
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_golem_hurt_1",
+          "rect": [
+            493,
+            250,
+            373,
+            348
+          ],
+          "pivot": [
+            0.5,
+            0.9885057471264368
+          ],
+          "footY": 594.0,
+          "coreBbox": [
+            497,
+            254,
+            862,
+            594
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_golem_hurt_2",
+          "rect": [
+            897,
+            354,
+            410,
+            244
+          ],
+          "pivot": [
+            0.5,
+            0.9836065573770492
+          ],
+          "footY": 594.0,
+          "coreBbox": [
+            901,
+            358,
+            1303,
+            594
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "boss-golem-hurt",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "boss-golem-crumble",
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "frameRate": 5,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_bat_flap",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Bat_Flap_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "110643edac1c104dd6028751bc074d233c2b9d337e25520feda560ba1d72b5cf",
+      "bytes": 269929,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_bat_flap_0",
+          "rect": [
+            23,
+            237,
+            294,
+            238
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 356.0,
+          "coreBbox": [
+            27,
+            241,
+            313,
+            471
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_bat_flap_1",
+          "rect": [
+            335,
+            314,
+            337,
+            161
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 394.5,
+          "coreBbox": [
+            339,
+            318,
+            668,
+            471
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_bat_flap_2",
+          "rect": [
+            697,
+            304,
+            287,
+            247
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 427.5,
+          "coreBbox": [
+            701,
+            308,
+            980,
+            547
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_bat_flap_3",
+          "rect": [
+            1009,
+            287,
+            321,
+            188
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 381.0,
+          "coreBbox": [
+            1013,
+            291,
+            1326,
+            471
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "bat-flap",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 10,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_elder_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Elder_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1574,
+        495
+      ],
+      "alpha": true,
+      "sha256": "c21efcc746aed8c69d7facbc537d2a5a09f5a5651d050bc2a646e61b2d2fde92",
+      "bytes": 752532,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_elder_anim_0",
+          "rect": [
+            36,
+            81,
+            351,
+            382
+          ],
+          "pivot": [
+            0.5,
+            0.9895287958115183
+          ],
+          "footY": 459.0,
+          "coreBbox": [
+            40,
+            85,
+            383,
+            459
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_elder_anim_1",
+          "rect": [
+            443,
+            81,
+            298,
+            382
+          ],
+          "pivot": [
+            0.5,
+            0.9895287958115183
+          ],
+          "footY": 459.0,
+          "coreBbox": [
+            447,
+            85,
+            737,
+            459
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_elder_anim_2",
+          "rect": [
+            797,
+            81,
+            342,
+            382
+          ],
+          "pivot": [
+            0.5,
+            0.9895287958115183
+          ],
+          "footY": 459.0,
+          "coreBbox": [
+            801,
+            85,
+            1135,
+            459
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_elder_anim_3",
+          "rect": [
+            1195,
+            40,
+            343,
+            423
+          ],
+          "pivot": [
+            0.5,
+            0.9905437352245863
+          ],
+          "footY": 459.0,
+          "coreBbox": [
+            1199,
+            44,
+            1534,
+            459
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "elder-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "elder-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "hero_idle_breathe",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Idle_Breathe_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "78a0ae995d976efff3a4e6a67fe435087a9a7af98e82cba1b1a8a463d54bcd87",
+      "bytes": 613932,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "hero_breathe_east_0",
+          "rect": [
+            70,
+            189,
+            234,
+            442
+          ],
+          "pivot": [
+            0.5,
+            0.9909502262443439
+          ],
+          "footY": 627.0,
+          "coreBbox": [
+            74,
+            193,
+            300,
+            627
+          ]
+        },
+        {
+          "index": 1,
+          "name": "hero_breathe_south_0",
+          "rect": [
+            372,
+            189,
+            264,
+            441
+          ],
+          "pivot": [
+            0.5,
+            0.9909297052154195
+          ],
+          "footY": 626.0,
+          "coreBbox": [
+            376,
+            193,
+            632,
+            626
+          ]
+        },
+        {
+          "index": 2,
+          "name": "hero_breathe_west_0",
+          "rect": [
+            742,
+            188,
+            219,
+            443
+          ],
+          "pivot": [
+            0.5,
+            0.9909706546275395
+          ],
+          "footY": 627.0,
+          "coreBbox": [
+            746,
+            192,
+            957,
+            627
+          ]
+        },
+        {
+          "index": 3,
+          "name": "hero_breathe_north_0",
+          "rect": [
+            1018,
+            190,
+            253,
+            440
+          ],
+          "pivot": [
+            0.5,
+            0.990909090909091
+          ],
+          "footY": 626.0,
+          "coreBbox": [
+            1022,
+            194,
+            1267,
+            626
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "hero-breathe-turnaround",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 2,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "hero_shield",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Shield_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "daca279f25482e342c26bc5c6118ac88ab95f8ce03643470dce0ed1ef061b8db",
+      "bytes": 570280,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "hero_shield_east_0",
+          "rect": [
+            49,
+            198,
+            287,
+            383
+          ],
+          "pivot": [
+            0.5,
+            0.9895561357702349
+          ],
+          "footY": 577.0,
+          "coreBbox": [
+            53,
+            202,
+            332,
+            577
+          ]
+        },
+        {
+          "index": 1,
+          "name": "hero_shield_south_0",
+          "rect": [
+            393,
+            198,
+            245,
+            382
+          ],
+          "pivot": [
+            0.5,
+            0.9895287958115183
+          ],
+          "footY": 576.0,
+          "coreBbox": [
+            397,
+            202,
+            634,
+            576
+          ]
+        },
+        {
+          "index": 2,
+          "name": "hero_shield_west_0",
+          "rect": [
+            698,
+            198,
+            278,
+            383
+          ],
+          "pivot": [
+            0.5,
+            0.9895561357702349
+          ],
+          "footY": 577.0,
+          "coreBbox": [
+            702,
+            202,
+            972,
+            577
+          ]
+        },
+        {
+          "index": 3,
+          "name": "hero_shield_north_0",
+          "rect": [
+            1014,
+            198,
+            263,
+            379
+          ],
+          "pivot": [
+            0.5,
+            0.9894459102902374
+          ],
+          "footY": 573.0,
+          "coreBbox": [
+            1018,
+            202,
+            1273,
+            573
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "hero-shield-east",
+          "frames": [
+            0
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-shield-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-shield-west",
+          "frames": [
+            2
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-shield-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "hero_lift",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Lift_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "236cbf7a1dd45d4996b6e04482d09fe90c87073e8ebb2af9bfe1d04e6688bf81",
+      "bytes": 630287,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "hero_lift_east_0",
+          "rect": [
+            72,
+            184,
+            238,
+            417
+          ],
+          "pivot": [
+            0.5,
+            0.9904076738609112
+          ],
+          "footY": 597.0,
+          "coreBbox": [
+            76,
+            188,
+            306,
+            597
+          ]
+        },
+        {
+          "index": 1,
+          "name": "hero_lift_south_0",
+          "rect": [
+            382,
+            185,
+            262,
+            414
+          ],
+          "pivot": [
+            0.5,
+            0.9903381642512077
+          ],
+          "footY": 595.0,
+          "coreBbox": [
+            386,
+            189,
+            640,
+            595
+          ]
+        },
+        {
+          "index": 2,
+          "name": "hero_lift_west_0",
+          "rect": [
+            718,
+            185,
+            234,
+            417
+          ],
+          "pivot": [
+            0.5,
+            0.9904076738609112
+          ],
+          "footY": 598.0,
+          "coreBbox": [
+            722,
+            189,
+            948,
+            598
+          ]
+        },
+        {
+          "index": 3,
+          "name": "hero_lift_north_0",
+          "rect": [
+            1006,
+            186,
+            270,
+            413
+          ],
+          "pivot": [
+            0.5,
+            0.9903147699757869
+          ],
+          "footY": 595.0,
+          "coreBbox": [
+            1010,
+            190,
+            1272,
+            595
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "hero-lift-east",
+          "frames": [
+            0
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-lift-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-lift-west",
+          "frames": [
+            2
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-lift-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "hero_defeat",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Defeat_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.98
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "506692971efd2c1278a875a427fc6d1522b210d1635a7c8ee64d27316b7d5ae2",
+      "bytes": 560113,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "hero_defeat_0",
+          "rect": [
+            86,
+            147,
+            339,
+            469
+          ],
+          "pivot": [
+            0.5,
+            0.9914712153518124
+          ],
+          "footY": 612.0,
+          "coreBbox": [
+            90,
+            151,
+            421,
+            612
+          ]
+        },
+        {
+          "index": 1,
+          "name": "hero_defeat_1",
+          "rect": [
+            461,
+            215,
+            351,
+            394
+          ],
+          "pivot": [
+            0.5,
+            0.9898477157360406
+          ],
+          "footY": 605.0,
+          "coreBbox": [
+            465,
+            219,
+            808,
+            605
+          ]
+        },
+        {
+          "index": 2,
+          "name": "hero_defeat_2",
+          "rect": [
+            844,
+            409,
+            446,
+            221
+          ],
+          "pivot": [
+            0.5,
+            0.9819004524886877
+          ],
+          "footY": 626.0,
+          "coreBbox": [
+            848,
+            413,
+            1286,
+            626
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "hero-defeat",
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "frameRate": 4,
+          "repeat": 0
         }
       ]
     }

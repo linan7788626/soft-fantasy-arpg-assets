@@ -48,6 +48,42 @@ const COMBAT_SHEET_PREVIEW_FRAME = {
   combat_north: 'hero_attack_north_1',
 };
 
+const DIRECTIONAL_ANIM_PREFIXES = new Set([
+  'hero-walk',
+  'hero-push',
+  'hero-idle',
+  'hero-attack',
+  'hero-hurt',
+  'hero-shield',
+  'hero-lift',
+]);
+
+function resolveInspectorAnimDef(cfg, animKey, animDir) {
+  if (DIRECTIONAL_ANIM_PREFIXES.has(animKey)) {
+    const dirKey = `${animKey}-${animDir}`;
+    const found = cfg.anims.find(a => a.key === dirKey);
+    if (found) return found;
+  }
+  return cfg.anims.find(a => a.key === animKey) || cfg.anims[0];
+}
+
+function getInspectorAnimOptions(cfg) {
+  const options = [];
+  const seen = new Set();
+  for (const anim of cfg.anims) {
+    const match = anim.key.match(/^(hero-(?:walk|push|idle|attack|hurt|shield|lift))-(south|north|east|west)$/);
+    const baseKey = match ? match[1] : anim.key;
+    if (seen.has(baseKey)) continue;
+    seen.add(baseKey);
+    const label = baseKey
+      .split('-')
+      .map(s => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(' ');
+    options.push({value: baseKey, label, directional: Boolean(match)});
+  }
+  return options;
+}
+
 function hexToInt(hex) {
   return parseInt(String(hex || '#ffffff').replace('#', ''), 16);
 }
@@ -866,8 +902,12 @@ class DungeonScene extends Phaser.Scene {
     if (room.elder) {
       const ep = this.cellToWorld(room.elder.x, room.elder.y);
       const shadow = this.add.ellipse(ep.x, ep.y - 2, 44, 15, 0x000000, 0.36).setDepth(9);
-      const sp = this.add.sprite(ep.x, ep.y, 'dungeon', room.elder.assetId).setOriginFromFrame();
-      sp.setScale((room.elder.width || 58) / sp.width).setDepth(10 + ep.y * 0.01);
+      const hasElderAnim = this.anims.exists('elder-idle') && this.textures.get('dungeon').has('npc_elder_anim_0');
+      const sp = this.add.sprite(ep.x, ep.y, 'dungeon', hasElderAnim ? 'npc_elder_anim_0' : room.elder.assetId)
+        .setOriginFromFrame();
+      const baseScale = (room.elder.width || 58) / Math.max(1, sp.width);
+      sp.setScale(baseScale).setDepth(10 + ep.y * 0.01);
+      if (hasElderAnim) sp.play('elder-idle');
       const cue = this.add.text(ep.x, ep.y - sp.displayHeight - 10, 'E 对话', {
         fontSize: '11px',
         fontStyle: 'bold',
@@ -878,7 +918,7 @@ class DungeonScene extends Phaser.Scene {
       this.roomLayer.add(shadow);
       this.roomLayer.add(sp);
       this.roomLayer.add(cue);
-      this.elderView = {sprite: sp, baseY: ep.y, cue};
+      this.elderView = {sprite: sp, baseY: ep.y, baseScale, animated: hasElderAnim, cue};
     }
 
     // Quest Key & Quest Chest
@@ -972,12 +1012,22 @@ class DungeonScene extends Phaser.Scene {
       this.roomLayer.add(telegraph);
     }
 
-    const sp = this.add.sprite(pos.x, pos.y, 'dungeon', enemy.assetId);
+    const atlas = this.textures.get('dungeon');
+    const hasGolemAnim = enemy.profile === 'golem_boss' && this.anims.exists('boss-golem-idle') && atlas.has('boss_golem_idle_0');
+    const hasBatAnim = enemy.profile === 'bat_orbit' && this.anims.exists('bat-flap') && atlas.has('enemy_bat_flap_0');
+    const initialFrame = hasGolemAnim
+      ? 'boss_golem_idle_0'
+      : hasBatAnim
+        ? 'enemy_bat_flap_0'
+        : enemy.assetId;
+    const sp = this.add.sprite(pos.x, pos.y, 'dungeon', initialFrame);
     if (enemy.profile !== 'bat_orbit') sp.setOriginFromFrame();
-    const baseScale = (enemy.width || 64) / sp.width;
+    const baseScale = (enemy.width || 64) / Math.max(1, sp.width);
     sp.setScale(baseScale);
     sp.setDepth(enemy.profile === 'bat_orbit' ? 22 : 10 + pos.y * 0.01);
     if (enemy.profile === 'slime_boss') sp.play('slime-idle');
+    else if (hasGolemAnim) sp.play('boss-golem-idle');
+    else if (hasBatAnim) sp.play('bat-flap');
     this.roomLayer.add(sp);
 
     let hpBg = null;
@@ -996,6 +1046,7 @@ class DungeonScene extends Phaser.Scene {
       hpBg,
       hpFill,
       baseScale,
+      animated: hasGolemAnim || hasBatAnim,
       profile: enemy.profile,
       maxHp: enemy.maxHp,
     });
@@ -1110,7 +1161,15 @@ class DungeonScene extends Phaser.Scene {
 
     // Elder & Quest items
     if (this.elderView && room.elder) {
-      this.elderView.sprite.setY(this.elderView.baseY + Math.sin(t * 2.4) * 1.5);
+      if (this.elderView.animated) {
+        const targetAnim = run.dialog ? 'elder-talk' : 'elder-idle';
+        if (this.elderView.sprite.anims.currentAnim?.key !== targetAnim && this.anims.exists(targetAnim)) {
+          this.elderView.sprite.play(targetAnim, true);
+        }
+        this.elderView.sprite.setOriginFromFrame();
+      } else {
+        this.elderView.sprite.setY(this.elderView.baseY + Math.sin(t * 2.4) * 1.5);
+      }
       const near = Math.hypot(room.hero.x - room.elder.x, room.hero.y - room.elder.y) <= room.elder.talkRadius + 0.2;
       this.elderView.cue.setVisible(near && !run.dialog);
     }
@@ -1140,6 +1199,21 @@ class DungeonScene extends Phaser.Scene {
     for (const [id, view] of this.entityViews.enemies.entries()) {
       const e = room.enemies.find(item => item.id === id);
       if (!e || !e.alive) {
+        if (view.profile === 'golem_boss' && this.anims.exists('boss-golem-crumble')) {
+          const crumble = this.add.sprite(view.sprite.x, view.sprite.y, 'dungeon', 'boss_golem_hurt_0')
+            .setOriginFromFrame()
+            .setScale(view.baseScale)
+            .setDepth(view.sprite.depth);
+          this.vfxLayer.add(crumble);
+          crumble.play('boss-golem-crumble');
+          this.tweens.add({
+            targets: crumble,
+            alpha: 0,
+            delay: 550,
+            duration: 600,
+            onComplete: () => crumble.destroy(),
+          });
+        }
         view.sprite.destroy();
         view.shadow?.destroy();
         view.telegraph?.destroy();
@@ -1150,9 +1224,11 @@ class DungeonScene extends Phaser.Scene {
       }
       const pos = this.cellToWorld(e.x, e.y);
       if (e.profile === 'bat_orbit') {
-        const flap = Math.sin(t * 14);
-        view.sprite.setPosition(pos.x, pos.y - 34 - flap * 4);
-        view.sprite.setScale(view.baseScale, view.baseScale * (1 + flap * 0.12));
+        const hover = Math.sin(t * 9);
+        view.sprite.setPosition(pos.x, pos.y - 34 - hover * 4);
+        if (!view.animated) {
+          view.sprite.setScale(view.baseScale, view.baseScale * (1 + Math.sin(t * 14) * 0.12));
+        }
         view.sprite.setFlipX(e.vx < 0);
         view.shadow.setPosition(pos.x, pos.y - 2);
       } else {
@@ -1162,8 +1238,26 @@ class DungeonScene extends Phaser.Scene {
         else view.sprite.clearTint();
 
         if (e.profile === 'golem_boss') {
-          const breathe = e.phase === 'windup' ? 0.92 + Math.sin(t * 24) * 0.06 : 1 + Math.sin(t * 4.5) * 0.03;
-          view.sprite.setScale(view.baseScale, view.baseScale * breathe);
+          if (view.animated) {
+            const targetAnim =
+              e.hurtTimer > 0
+                ? 'boss-golem-hurt'
+                : e.phase === 'windup'
+                  ? 'boss-golem-windup'
+                  : e.phase === 'recover'
+                    ? 'boss-golem-slam'
+                    : e.aggroed
+                      ? 'boss-golem-walk'
+                      : 'boss-golem-idle';
+            if (view.sprite.anims.currentAnim?.key !== targetAnim && this.anims.exists(targetAnim)) {
+              view.sprite.play(targetAnim, true);
+            }
+            view.sprite.setOriginFromFrame();
+            view.sprite.setScale(view.baseScale);
+          } else {
+            const breathe = e.phase === 'windup' ? 0.92 + Math.sin(t * 24) * 0.06 : 1 + Math.sin(t * 4.5) * 0.03;
+            view.sprite.setScale(view.baseScale, view.baseScale * breathe);
+          }
           if (view.telegraph) {
             const winding = e.phase === 'windup';
             view.telegraph.setVisible(winding).setPosition(pos.x, pos.y - 4);
@@ -1305,7 +1399,13 @@ class DungeonScene extends Phaser.Scene {
       const alpha = h.activity === 'push' && h.pushRelease > 0 ? 1 - h.pushRelease : blink ? 0.52 : 1;
       this.heroSprite.setAlpha(alpha);
 
-      if (h.activity === 'attack' || h.activity === 'hurt') {
+      if (run.hp <= 0 && this.anims.exists('hero-defeat')) {
+        if (this.heroSprite.anims.currentAnim?.key !== 'hero-defeat') {
+          this.heroSprite.play('hero-defeat', true);
+        }
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(0.55);
+      } else if (h.activity === 'attack' || h.activity === 'hurt') {
         const frameName = `hero_${h.pose.kind}_${h.pose.direction}_${h.pose.frameIndex}`;
         this.heroSprite.anims.stop();
         this.heroSprite.setFrame(frameName);
@@ -1881,23 +1981,25 @@ class InspectorScene extends Phaser.Scene {
       }
     }
 
-    // Right Pane Bottom: 4-Way Hero / Slime Animation Scrubber
+    // Right Pane Bottom: Multi-Actor & 4-Way Animation Scrubber
     const animTop = 360;
     this.stageLayer.add(
       this.add.rectangle(panelX, animTop, panelW, 342, 0x101a21, 0.56).setOrigin(0, 0).setStrokeStyle(1.5, 0x628091, 0.5)
     );
     this.drawTileGrid(this.stageLayer, panelX + 16, animTop + 42, 320, 256, 0xffffff, 0.14);
 
-    const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
-    const animDef = this.cfg.anims.find(a => a.key === fullAnimKey) || this.cfg.anims[0];
+    const animDef = resolveInspectorAnimDef(this.cfg, st.animKey, st.animDir);
     const frames = animDef.frames;
     const frameIdx = ((st.animFrame % frames.length) + frames.length) % frames.length;
     st.animFrame = frameIdx;
 
     const animX = panelX + panelW / 2;
-    const animY = animTop + 266;
-    this.animSprite = this.add.sprite(animX, animY, 'dungeon', frames[frameIdx]).setOriginFromFrame();
-    const zoomScale = st.animKey === 'slime-idle' ? (108 / this.animSprite.width) : 0.95;
+    this.animSprite = this.add.sprite(animX, animTop + 266, 'dungeon', frames[frameIdx]).setOriginFromFrame();
+    const isCentered = this.animSprite.originY < 0.7;
+    const animY = isCentered ? animTop + 172 : animTop + 266;
+    this.animSprite.setPosition(animX, animY);
+    const fitScale = Math.min(188 / Math.max(1, this.animSprite.width), 196 / Math.max(1, this.animSprite.height));
+    const zoomScale = st.animKey.startsWith('hero-') ? Math.min(0.95, fitScale) : fitScale;
     this.animSprite.setScale(zoomScale);
     this.stageLayer.add(this.animSprite);
     this.drawCrosshair(this.stageLayer, animX, animY, 0x58e8d8);
@@ -1942,19 +2044,19 @@ class InspectorScene extends Phaser.Scene {
     const st = this.ctrl.inspectorState;
     if (st.lineup || st.tileWrap || !st.animPlaying) return;
 
-    const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
-    const animDef = this.cfg.anims.find(a => a.key === fullAnimKey);
+    const animDef = resolveInspectorAnimDef(this.cfg, st.animKey, st.animDir);
     if (!animDef || animDef.frames.length <= 1) return;
 
     this.animAcc += deltaMs / 1000;
-    const stepDur = 1 / Math.max(1, animDef.frameRate);
+    const stepDur = 1 / Math.max(0.5, animDef.frameRate);
     if (this.animAcc >= stepDur) {
       this.animAcc %= stepDur;
       st.animFrame = (st.animFrame + 1) % animDef.frames.length;
       if (this.animSprite && this.animHeaderText) {
         this.animSprite.setFrame(animDef.frames[st.animFrame]);
         this.animSprite.setOriginFromFrame();
-        const zoomScale = st.animKey === 'slime-idle' ? (108 / this.animSprite.width) : 0.95;
+        const fitScale = Math.min(188 / Math.max(1, this.animSprite.width), 196 / Math.max(1, this.animSprite.height));
+        const zoomScale = st.animKey.startsWith('hero-') ? Math.min(0.95, fitScale) : fitScale;
         this.animSprite.setScale(zoomScale);
         this.animHeaderText.setText(
           `Anim: ${animDef.key} · ${animDef.frameRate} fps · Frame ${st.animFrame + 1}/${animDef.frames.length}`
@@ -2010,13 +2112,15 @@ function syncInspectorDom(cfg, st) {
   if (animKeySel) animKeySel.value = st.animKey;
 
   const animDirSel = document.getElementById('inspector-anim-dir');
-  if (animDirSel) animDirSel.value = st.animDir;
+  if (animDirSel) {
+    animDirSel.value = st.animDir;
+    animDirSel.disabled = !DIRECTIONAL_ANIM_PREFIXES.has(st.animKey);
+  }
 
   const catButtons = document.querySelectorAll('#inspector-categories button');
   catButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.category === st.category));
 
-  const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
-  const animDef = cfg.anims.find(a => a.key === fullAnimKey) || cfg.anims[0];
+  const animDef = resolveInspectorAnimDef(cfg, st.animKey, st.animDir);
   const scrubber = document.getElementById('inspector-anim-scrubber');
   const frameLabel = document.getElementById('inspector-anim-frame-label');
   if (scrubber) {
@@ -2254,6 +2358,11 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     const animScrubber = document.getElementById('inspector-anim-scrubber');
 
     if (animKeySel) {
+      const options = getInspectorAnimOptions(cfg);
+      animKeySel.innerHTML = options
+        .map(o => `<option value="${o.value}">${o.label}</option>`)
+        .join('');
+      animKeySel.value = ctrl.inspectorState.animKey;
       animKeySel.addEventListener('change', e => {
         ctrl.inspectorState.animKey = e.target.value;
         ctrl.inspectorState.animFrame = 0;
