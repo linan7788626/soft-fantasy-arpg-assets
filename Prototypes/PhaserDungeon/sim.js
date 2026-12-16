@@ -1,0 +1,2100 @@
+/**
+ * Engine-agnostic Dungeon Simulation core.
+ * Pure ESM: zero DOM, zero Phaser, zero wall-clock timers, zero Math.random(), zero pixel math, zero UI strings.
+ */
+
+const MAX_SUBSTEP = 0.05;
+
+const FACING_VECTORS = {
+  east: [1, 0],
+  south: [0, 1],
+  west: [-1, 0],
+  north: [0, -1],
+};
+
+const DEFAULT_PUSH_CONTACT_OFFSETS = {
+  north: {dx: 0.5, dy: 1.6479166666666667},
+  south: {dx: 0.5, dy: 0.6642368708971553},
+  east: {dx: -0.5133495145631068, dy: 1.1608009708737863},
+  west: {dx: 1.415392685851319, dy: 1.1603717026378897},
+};
+
+function deepClone(value) {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(deepClone);
+  const out = {};
+  for (const k of Object.keys(value)) {
+    out[k] = deepClone(value[k]);
+  }
+  return out;
+}
+
+function deepFreeze(value) {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) deepFreeze(value[i]);
+  } else {
+    for (const k of Object.keys(value)) deepFreeze(value[k]);
+  }
+  return Object.freeze(value);
+}
+
+function roundHalf(hp) {
+  return Math.max(0, Math.round(hp * 2) / 2);
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function dirFromVector(dx, dy, fallback = 'south') {
+  if (!dx && !dy) return fallback;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'east' : 'west';
+  return dy > 0 ? 'south' : 'north';
+}
+
+export function routeSimEvents(events, adapter = {}) {
+  if (!Array.isArray(events) || !adapter) return;
+  for (const ev of events) {
+    if (!ev || typeof ev !== 'object') continue;
+    adapter.onEvent?.(ev);
+    switch (ev.type) {
+      case 'sfx':
+        adapter.onSfx?.(ev.cue, ev);
+        break;
+      case 'vfx':
+        adapter.onVfx?.(ev);
+        break;
+      case 'shake':
+        adapter.onShake?.(ev);
+        break;
+      case 'popup':
+        adapter.onPopup?.(ev);
+        break;
+      case 'dialog':
+        adapter.onDialog?.(ev);
+        break;
+      case 'toast':
+        adapter.onToast?.(ev);
+        break;
+      case 'room_changed':
+        adapter.onRoomChanged?.(ev);
+        break;
+      default:
+        break;
+    }
+  }
+}
+
+export function createDungeonSimulation(worldSpec, options = {}) {
+  if (!worldSpec || !worldSpec.rooms) {
+    throw new Error('createDungeonSimulation requires a valid worldSpec with rooms');
+  }
+
+  const rules = worldSpec.rules || {};
+  const heroRules = rules.hero || {};
+  const combatRules = rules.combat || {};
+  const abilityRules = rules.abilities || {};
+  const dashRules = rules.dash || {};
+  const lootValues = rules.lootValues || {};
+  const speedrunRanks = rules.speedrun?.ranks || [
+    {rank: 'S', maxSeconds: 25},
+    {rank: 'A', maxSeconds: 45},
+    {rank: 'B', maxSeconds: null},
+  ];
+  const pushContactOffsets =
+    options?.calibration?.pushContactOffsets || DEFAULT_PUSH_CONTACT_OFFSETS;
+
+  const defaultStartRoomId = options.startRoomId || worldSpec.startRoomId || 'hall';
+
+  let state = null;
+  let cachedRoomView = null;
+  let cachedRunView = null;
+
+  function invalidateCache() {
+    cachedRoomView = null;
+    cachedRunView = null;
+  }
+
+  function makeInitialRoomState(roomId) {
+    const spec = worldSpec.rooms[roomId];
+    return {
+      id: roomId,
+      door: spec.gate ? Boolean(spec.gate.initiallyOpen) : false,
+      crate: spec.cratePlate
+        ? {x: spec.cratePlate.crate[0], y: spec.cratePlate.crate[1]}
+        : null,
+      plate: spec.cratePlate
+        ? {x: spec.cratePlate.plate[0], y: spec.cratePlate.plate[1]}
+        : null,
+      plateBlend: 0,
+      pushing: null,
+      props: (spec.props || []).map((p, idx) => ({
+        id: `${roomId}:prop:${idx}`,
+        assetId: p.assetId,
+        x: p.x,
+        y: p.y,
+        width: p.width,
+        solid: Boolean(p.solid),
+        breakable: Boolean(p.breakable),
+        bombable: Boolean(p.bombable),
+        loot: p.loot || null,
+        glow: Boolean(p.glow),
+        flip: Boolean(p.flip),
+        layer: p.layer || null,
+        collisionBox: p.collisionBox ? deepClone(p.collisionBox) : null,
+        broken: false,
+      })),
+      enemies: (spec.enemies || []).map((e, idx) => ({
+        id: e.id || `${roomId}:enemy:${idx}`,
+        assetId: e.assetId,
+        profile: e.profile,
+        spawnX: e.x,
+        spawnY: e.y,
+        x: e.x,
+        y: e.y,
+        width: e.width || 64,
+        hp: e.hp,
+        maxHp: e.hp,
+        speed: e.speed,
+        damage: e.damage,
+        loot: e.loot || null,
+        lootCount: e.lootCount || 1,
+        rx: e.rx || 0,
+        ry: e.ry || 0,
+        attackRange: e.attackRange || 1.0,
+        windup: e.windup || 0.45,
+        recovery: e.recovery || 0.75,
+        slamRadius: e.slamRadius || 1.5,
+        dropsPotionAtHp: e.dropsPotionAtHp ?? null,
+        alive: true,
+        aggroed: e.profile === 'slime_boss',
+        phase: e.profile === 'bat_orbit' ? 'orbit' : 'chase',
+        timer: 0,
+        hurtTimer: 0,
+        vx: 0,
+        vy: 0,
+        facing: 'south',
+        slamTarget: null,
+      })),
+      loots: [],
+      potions: [],
+      potionDropped: false,
+      potionCollected: false,
+      crystalSwitches: (spec.crystalSwitches || []).map((sw, idx) => ({
+        id: sw.id || `${roomId}:switch:${idx}`,
+        assetId: sw.assetId,
+        x: sw.x,
+        y: sw.y,
+        width: sw.width,
+        radius: sw.radius,
+        cooldown: 0,
+        barriers: (sw.barriers || []).map((b, bi) => ({
+          id: `${sw.id || `${roomId}:switch:${idx}`}:barrier:${bi}`,
+          x: b.x,
+          y: b.y,
+          color: b.color,
+        })),
+      })),
+      spikeTraps: (spec.spikeTraps || []).map((st, idx) => ({
+        id: st.id || `${roomId}:spike:${idx}`,
+        assetId: st.assetId,
+        baseAssetId: st.baseAssetId,
+        x: st.x,
+        y: st.y,
+        width: st.width,
+        period: st.period,
+        activeWindow: st.activeWindow,
+        damage: st.damage,
+        hitRadius: st.hitRadius,
+        active: false,
+      })),
+      questKey: spec.questKey
+        ? {
+            id: `${roomId}:quest_key`,
+            assetId: spec.questKey.assetId,
+            x: spec.questKey.x,
+            y: spec.questKey.y,
+            width: spec.questKey.width,
+            pickupRadius: spec.questKey.pickupRadius,
+            collected: false,
+          }
+        : null,
+      questChest: spec.questChest
+        ? {
+            id: `${roomId}:quest_chest`,
+            closedAssetId: spec.questChest.closedAssetId,
+            openAssetId: spec.questChest.openAssetId,
+            x: spec.questChest.x,
+            y: spec.questChest.y,
+            width: spec.questChest.width,
+            openRadius: spec.questChest.openRadius,
+            rewardLoot: spec.questChest.rewardLoot,
+            opened: false,
+          }
+        : null,
+      elder: spec.elder
+        ? {
+            id: `${roomId}:elder`,
+            ...deepClone(spec.elder),
+          }
+        : null,
+      portals: (spec.portals || []).map((p, idx) => ({
+        id: p.id || `${roomId}:portal:${idx}`,
+        ...deepClone(p),
+      })),
+      stairs: (spec.stairs || []).map((st, idx) => ({
+        id: st.id || `${roomId}:stairs:${idx}`,
+        ...deepClone(st),
+      })),
+      bombs: [],
+      arrows: [],
+      arrivedViaGate: false,
+      escaped: false,
+    };
+  }
+
+  function initFullState(startRoomId) {
+    const targetRoomId = worldSpec.rooms[startRoomId] ? startRoomId : defaultStartRoomId;
+    const startSpec = worldSpec.rooms[targetRoomId];
+    const rooms = {};
+    for (const rid of Object.keys(worldSpec.rooms)) {
+      rooms[rid] = makeInitialRoomState(rid);
+    }
+
+    state = {
+      version: worldSpec.version,
+      activeRoomId: targetRoomId,
+      simTime: 0,
+      nextSeq: 1,
+      hero: {
+        x: startSpec.spawn[0],
+        y: startSpec.spawn[1],
+        facing: heroRules.defaultFacing || 'south',
+        hp: heroRules.hp ?? 3,
+        maxHp: heroRules.maxHp ?? 3,
+        invulnTimer: 0,
+        hurtTimer: 0,
+        hurtDirection: heroRules.defaultFacing || 'south',
+        moving: false,
+        dash: null,
+        dashCooldown: 0,
+        arrowCooldown: 0,
+        attack: null,
+        spinAttack: null,
+        chargeTime: 0,
+        chargeChimed: false,
+      },
+      run: {
+        gems: 0,
+        bombs: abilityRules.bombCount ?? 3,
+        arrows: abilityRules.arrowCount ?? 5,
+        crystalState: 'blue',
+        questStage: 'gate',
+        questNotice: null,
+        comboCount: 0,
+        comboTimer: 0,
+        runStarted: false,
+        runTime: 0,
+        bestTime: null,
+        cleared: false,
+        dialog: null,
+      },
+      latches: {
+        northGateLatch: false,
+        spikeInvuln: 0,
+      },
+      rooms,
+    };
+    invalidateCache();
+  }
+
+  function activeRoom() {
+    return state.rooms[state.activeRoomId];
+  }
+
+  function activeSpec() {
+    return worldSpec.rooms[state.activeRoomId];
+  }
+
+  function inRoomCell(spec, ix, iy) {
+    const {width, height, cutouts = []} = spec.grid;
+    if (ix < 0 || iy < 0 || ix >= width || iy >= height) return false;
+    for (const cut of cutouts) {
+      if (ix >= cut.xMin && ix < cut.xMax && iy >= cut.yMin && iy < cut.yMax) return false;
+    }
+    return true;
+  }
+
+  function isFloorCell(roomState, ix, iy) {
+    const spec = worldSpec.rooms[roomState.id];
+    if (inRoomCell(spec, ix, iy)) return true;
+    if (roomState.door && spec.gate && iy === -1 && ix === spec.gate.passageCell) return true;
+    return false;
+  }
+
+  function isObstacleCell(roomState, ix, iy) {
+    if (!isFloorCell(roomState, ix, iy)) return true;
+    const spec = worldSpec.rooms[roomState.id];
+    for (const part of spec.grid.partitions || []) {
+      if (ix === part.col && (iy < part.openRowStart || iy >= part.openRowEnd)) return true;
+    }
+    return false;
+  }
+
+  function isSolid(roomState, x, y) {
+    const spec = worldSpec.rooms[roomState.id];
+    if (spec.enclosure === 'open_overworld') {
+      if (x < 0.25 || x > spec.grid.width - 0.25 || y < 0.35 || y > spec.grid.height - 0.15) {
+        return true;
+      }
+    }
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    if (isObstacleCell(roomState, ix, iy)) return true;
+
+    if (roomState.crate) {
+      const c = roomState.crate;
+      if (x > c.x + 0.08 && x < c.x + 0.92 && y > c.y + 0.84 && y < c.y + 1) return true;
+    }
+    if (roomState.pushing && ix === roomState.pushing.from.x && iy === roomState.pushing.from.y) {
+      return true;
+    }
+
+    for (const sw of roomState.crystalSwitches) {
+      for (const b of sw.barriers) {
+        if (b.color === state.run.crystalState && Math.abs(x - b.x) < 0.44 && Math.abs(y - b.y) < 0.44) {
+          return true;
+        }
+      }
+    }
+
+    for (const prop of roomState.props) {
+      if (prop.broken || !prop.solid) continue;
+      if (prop.collisionBox) {
+        const box = prop.collisionBox;
+        if (Math.abs(x - box.cx) < box.rx && Math.abs(y - box.cy) < box.ry) return true;
+      } else if (Math.abs(x - prop.x) < 0.4 && Math.abs(y - prop.y) < 0.3) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isSolidForEnemy(roomState, x, y, pad = 0.28) {
+    const spec = worldSpec.rooms[roomState.id];
+    if (x < 0.55 || x > spec.grid.width - 0.55 || y < 0.65 || y > spec.grid.height - 0.35) {
+      return true;
+    }
+    if (isObstacleCell(roomState, Math.floor(x), Math.floor(y))) return true;
+    for (const sw of roomState.crystalSwitches) {
+      for (const b of sw.barriers) {
+        if (b.color === state.run.crystalState && Math.abs(x - b.x) < 0.44 + pad && Math.abs(y - b.y) < 0.44 + pad) {
+          return true;
+        }
+      }
+    }
+    for (const prop of roomState.props) {
+      if (prop.broken || !prop.solid) continue;
+      if (prop.collisionBox) {
+        const box = prop.collisionBox;
+        if (Math.abs(x - box.cx) < box.rx + pad && Math.abs(y - box.cy) < box.ry + pad) return true;
+      }
+    }
+    return false;
+  }
+
+  function isPlateDown(roomState) {
+    return (
+      Boolean(roomState.crate && roomState.plate) &&
+      !roomState.pushing &&
+      roomState.crate.x === roomState.plate.x &&
+      roomState.crate.y === roomState.plate.y
+    );
+  }
+
+  function getCrateVisual(roomState) {
+    if (!roomState.crate) return null;
+    if (!roomState.pushing) return {x: roomState.crate.x, y: roomState.crate.y};
+    const p = roomState.pushing;
+    const moveTime = p.elapsed - p.approach;
+    const u = clamp(moveTime / p.slide, 0, 1);
+    const k = u * u * (3 - 2 * u);
+    return {
+      x: p.from.x + (p.to.x - p.from.x) * k,
+      y: p.from.y + (p.to.y - p.from.y) * k,
+    };
+  }
+
+  function getPushPhaseInfo(roomState) {
+    const p = roomState.pushing;
+    if (!p) return null;
+    const moveTime = p.elapsed - p.approach;
+    const phase = p.elapsed < p.approach ? 'approach' : moveTime < p.slide ? 'push' : 'release';
+    const approach = clamp(p.elapsed / p.approach, 0, 1);
+    const u = clamp(moveTime / p.slide, 0, 1);
+    const release = clamp((moveTime - p.slide) / p.release, 0, 1);
+    return {phase, approach, u, release};
+  }
+
+  function resolveLootDropPos(roomState, baseX, baseY, offsetX = 0, offsetY = 0) {
+    const spec = worldSpec.rooms[roomState.id];
+    const minX = 0.85;
+    const maxX = spec.grid.width - 0.85;
+    const minY = 0.85;
+    const maxY = spec.grid.height - 0.85;
+
+    const candidates = [
+      [baseX + offsetX, baseY + offsetY],
+      [baseX - offsetX, baseY - offsetY],
+      [baseX + offsetX, baseY + 0.55],
+      [baseX - 0.55, baseY],
+      [baseX + 0.55, baseY],
+      [baseX, baseY + 0.55],
+      [baseX, baseY - 0.55],
+      [baseX, baseY],
+    ];
+    for (const [cx, cy] of candidates) {
+      const tx = clamp(cx, minX, maxX);
+      const ty = clamp(cy, minY, maxY);
+      if (!isSolid(roomState, tx, ty)) return {x: tx, y: ty};
+    }
+    return {x: clamp(baseX, minX, maxX), y: clamp(baseY, minY, maxY)};
+  }
+
+  function spawnLoot(roomState, assetId, fromX, fromY, toX, toY) {
+    const id = `${roomState.id}:loot:${state.nextSeq++}`;
+    roomState.loots.push({
+      id,
+      assetId,
+      fromX,
+      fromY,
+      x: toX,
+      y: toY,
+      age: 0,
+      value: lootValues[assetId] ?? 1,
+    });
+  }
+
+  function emitSfx(events, cue) {
+    events.push({type: 'sfx', cue});
+  }
+
+  function emitVfx(events, assetId, x, y, size = 76, duration = 0.36, rise = 14, extra = {}) {
+    events.push({type: 'vfx', assetId, x, y, size, duration, rise, ...extra});
+  }
+
+  function emitShake(events, mag = 4, duration = 0.14) {
+    events.push({type: 'shake', mag, duration});
+  }
+
+  function emitPopup(events, key, x, y, params = {}, color = '#ffe694') {
+    events.push({type: 'popup', key, params, x, y, color});
+  }
+
+  function emitToast(events, key, params = {}) {
+    events.push({type: 'toast', key, params});
+  }
+
+  function registerCombatHit(dmg, x, y, events) {
+    state.run.comboCount += 1;
+    state.run.comboTimer = 2.8;
+    emitPopup(
+      events,
+      dmg > 1 ? 'popup.damage_crit' : 'popup.damage',
+      x,
+      y - 0.52,
+      {amount: dmg},
+      dmg > 1 ? '#ffcf5c' : '#ff8a7a'
+    );
+  }
+
+  function computeRank(runTime) {
+    for (const entry of speedrunRanks) {
+      if (entry.maxSeconds === null || runTime < entry.maxSeconds) return entry.rank;
+    }
+    return 'B';
+  }
+
+  function switchToRoom(targetRoomId, targetSpawn, reason, events, {preserveRun = true, fromGate = false} = {}) {
+    const fromRoomId = state.activeRoomId;
+    const prevRoom = activeRoom();
+    if (!preserveRun) {
+      initFullState(targetRoomId);
+      const nextRoom = activeRoom();
+      if (targetSpawn) {
+        state.hero.x = targetSpawn[0];
+        state.hero.y = targetSpawn[1];
+      }
+      events.push({type: 'room_changed', fromRoomId, toRoomId: nextRoom.id, reason});
+      return;
+    }
+
+    prevRoom.pushing = null;
+    prevRoom.plateBlend = isPlateDown(prevRoom) ? 1 : 0;
+    state.hero.attack = null;
+    state.hero.spinAttack = null;
+    state.hero.dash = null;
+    state.hero.hurtTimer = 0;
+    state.hero.moving = false;
+    state.hero.chargeTime = 0;
+    state.hero.chargeChimed = false;
+    state.run.questNotice = null;
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+    }
+
+    state.activeRoomId = targetRoomId;
+    const nextRoom = activeRoom();
+    const nextSpec = activeSpec();
+    const spawn = targetSpawn || nextSpec.spawn;
+    state.hero.x = spawn[0];
+    state.hero.y = spawn[1];
+
+    if (fromGate) {
+      if (targetRoomId === 'elbow') {
+        nextRoom.arrivedViaGate = true;
+        nextRoom.door = true;
+      }
+      state.hero.facing = 'south';
+      state.latches.northGateLatch = true;
+    } else {
+      state.latches.northGateLatch = false;
+      state.hero.facing = heroRules.defaultFacing || 'south';
+    }
+
+    nextRoom.plateBlend = isPlateDown(nextRoom) ? 1 : 0;
+    events.push({type: 'room_changed', fromRoomId, toRoomId: targetRoomId, reason});
+  }
+
+  function checkQuestKeyPickup(roomState, events) {
+    const qk = roomState.questKey;
+    if (!qk || qk.collected || state.run.questStage !== 'key') return;
+    if (Math.hypot(state.hero.x - qk.x, state.hero.y - qk.y) <= qk.pickupRadius) {
+      qk.collected = true;
+      state.run.questStage = 'chest';
+      emitVfx(events, 'vfx_sparks', qk.x, qk.y - 0.25, 68, 0.4, 16);
+      emitPopup(events, 'popup.key_acquired', qk.x, qk.y - 0.48, {}, '#ffe694');
+      emitSfx(events, 'key');
+    }
+  }
+
+  function checkPotionPickup(roomState, events) {
+    if (state.hero.hp <= 0 || state.hero.hp >= state.hero.maxHp) return false;
+    for (let i = roomState.potions.length - 1; i >= 0; i--) {
+      const pot = roomState.potions[i];
+      if (Math.hypot(state.hero.x - pot.x, state.hero.y - pot.y) <= (combatRules.potionPickupRadius ?? 0.65)) {
+        state.hero.hp = roundHalf(Math.min(state.hero.maxHp, state.hero.hp + pot.heal));
+        emitVfx(events, 'vfx_sparks', pot.x, pot.y - 0.25, 76, 0.42, 18);
+        emitPopup(events, 'popup.heal', pot.x, pot.y - 0.45, {amount: pot.heal}, '#ff8d96');
+        emitSfx(events, 'heal');
+        roomState.potions.splice(i, 1);
+        roomState.potionCollected = true;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function damageHero(amount, knockDx, knockDy, knockDist, events, {setHurtState = true} = {}) {
+    if (state.hero.invulnTimer > 0 || state.hero.hp === 0) return false;
+    const roomState = activeRoom();
+    const spec = activeSpec();
+    state.hero.hp = roundHalf(Math.max(0, state.hero.hp - amount));
+    state.hero.invulnTimer = combatRules.invulnerability ?? heroRules.invulnerability ?? 0.85;
+    if (setHurtState) {
+      state.hero.hurtDirection = state.hero.attack?.direction ?? state.hero.facing;
+      state.hero.hurtTimer = combatRules.hurtDuration ?? heroRules.hurtDuration ?? 0.3;
+      state.hero.attack = null;
+    }
+    emitSfx(events, 'hurt');
+    emitShake(events, 4.8, 0.16);
+    emitPopup(events, 'popup.damage', state.hero.x, state.hero.y - 0.52, {amount}, '#ff8a7a');
+
+    if (knockDist > 0.001) {
+      const nx = state.hero.x + (knockDx / knockDist) * 0.28;
+      const ny = state.hero.y + (knockDy / knockDist) * 0.28;
+      if (!isSolid(roomState, nx, ny)) {
+        state.hero.x = nx;
+        state.hero.y = ny;
+      }
+    }
+
+    if (state.hero.hp <= 0 && spec.id !== 'arena') {
+      state.hero.hp = state.hero.maxHp;
+      state.hero.hurtTimer = 0;
+      state.hero.x = spec.spawn[0];
+      state.hero.y = spec.spawn[1];
+      emitToast(events, 'toast.revived');
+    }
+    return true;
+  }
+
+  function damageBoss(roomState, enemy, amount, fromX, fromY, knock, events) {
+    if (!enemy || !enemy.alive || enemy.hp <= 0) return false;
+    const dx = enemy.x - fromX;
+    const dy = enemy.y - fromY;
+    const dist = Math.hypot(dx, dy);
+
+    enemy.hp = Math.max(0, enemy.hp - amount);
+    enemy.hurtTimer = 0.24;
+    enemy.aggroed = true;
+
+    if (enemy.profile === 'slime_boss') {
+      enemy.timer = enemy.phase === 'recover' ? Math.max(enemy.timer, 0.28) : 0.28;
+      enemy.phase = 'recover';
+    }
+
+    if (enemy.hp > 0 && knock > 0 && dist > 0.001) {
+      const nx = clamp(enemy.x + (dx / dist) * knock, 1.2, 10.8);
+      const ny = clamp(enemy.y + (dy / dist) * knock, 1.2, 6.8);
+      if (!isSolidForEnemy(roomState, nx, ny, 0.22)) {
+        enemy.x = nx;
+        enemy.y = ny;
+      }
+    }
+
+    emitVfx(events, 'vfx_sparks', enemy.x, enemy.y - 0.35, 84, 0.38, 14);
+    registerCombatHit(amount, enemy.x, enemy.y, events);
+    emitSfx(events, 'hit');
+    emitShake(events, amount > 1 ? 5.2 : 3.8, 0.15);
+
+    if (
+      !roomState.potionDropped &&
+      enemy.hp > 0 &&
+      enemy.dropsPotionAtHp != null &&
+      enemy.hp <= enemy.dropsPotionAtHp
+    ) {
+      const ux = dist > 0.001 ? dx / dist : 1;
+      const uy = dist > 0.001 ? dy / dist : 0;
+      const pos = resolveLootDropPos(roomState, enemy.x, enemy.y, ux * 0.7, uy * 0.7);
+      roomState.potions.push({
+        id: `${roomState.id}:potion:${state.nextSeq++}`,
+        assetId: 'item_potion',
+        x: pos.x,
+        y: pos.y,
+        heal: combatRules.potionHeal ?? 1,
+      });
+      roomState.potionDropped = true;
+      emitVfx(events, 'vfx_sparks', pos.x, pos.y - 0.2, 56, 0.32, 10);
+    }
+
+    if (enemy.hp === 0) {
+      enemy.alive = false;
+      enemy.phase = 'defeated';
+      enemy.slamTarget = null;
+      const spec = worldSpec.rooms[roomState.id];
+
+      if (enemy.profile === 'golem_boss') {
+        emitVfx(events, 'vfx_rock_impact_01', enemy.x, enemy.y - 0.15, 118, 0.48, 6);
+        emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.08, 104, 0.48, 8);
+        emitSfx(events, 'boom');
+        emitShake(events, 6.2, 0.22);
+      } else {
+        emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.08, 94, 0.48, 8);
+      }
+
+      if (enemy.loot) {
+        const count = Math.max(1, enemy.lootCount || 1);
+        for (let i = 0; i < count; i++) {
+          const offsetX = count > 1 ? (i - (count - 1) / 2) * 0.72 : 0;
+          const pos = resolveLootDropPos(roomState, enemy.x, enemy.y, offsetX, 0);
+          spawnLoot(roomState, enemy.loot, enemy.x, enemy.y - 0.1, pos.x, pos.y);
+        }
+      }
+
+      if (spec.gate && spec.gate.opensOnClear && !roomState.door) {
+        const allCleared = roomState.enemies.every(e => !e.alive);
+        if (allCleared) {
+          roomState.door = true;
+          emitSfx(events, 'door');
+        }
+      }
+
+      if (enemy.profile === 'golem_boss') {
+        emitToast(events, 'toast.golem_defeated');
+      } else if (enemy.profile === 'slime_boss') {
+        emitToast(events, 'toast.slime_defeated');
+      }
+    }
+    return true;
+  }
+
+  function smashPropsInArc(roomState, swingDir, events) {
+    const [fx, fy] = FACING_VECTORS[swingDir];
+    const dotMin = (combatRules.attackDot ?? 0.35) - (combatRules.explorePropDotPenalty ?? 0.12);
+    const maxRange = (combatRules.attackRange ?? 1.45) + (combatRules.explorePropRangeBoost ?? 0.18);
+    let count = 0;
+    for (const prop of roomState.props) {
+      if (!prop.breakable || prop.broken) continue;
+      const dx = prop.x - state.hero.x;
+      const dy = prop.y - state.hero.y;
+      const dist = Math.hypot(dx, dy);
+      const aimed = dist < 0.001 || (fx * dx + fy * dy) / dist >= dotMin;
+      if (aimed && dist <= maxRange) {
+        prop.broken = true;
+        count += 1;
+        emitVfx(events, 'vfx_dust', prop.x, prop.y - 0.12, 68, 0.42, 8);
+        emitVfx(events, 'vfx_sparks', prop.x, prop.y - 0.22, 64, 0.36, 14);
+        emitSfx(events, 'smash');
+        emitShake(events, 3.2, 0.12);
+        const dropPos = resolveLootDropPos(
+          roomState,
+          prop.x,
+          prop.y,
+          prop.x < 6 ? 0.58 : -0.58,
+          prop.y < 4 ? 0.46 : -0.46
+        );
+        spawnLoot(roomState, prop.loot || 'loot_gem_green', prop.x, prop.y - 0.1, dropPos.x, dropPos.y);
+      }
+    }
+    return count;
+  }
+
+  function smashPropsInRadius(roomState, cx, cy, radius, includeBombable, events) {
+    let count = 0;
+    for (const prop of roomState.props) {
+      if (prop.broken) continue;
+      const valid = prop.breakable || (includeBombable && prop.bombable);
+      if (!valid) continue;
+      if (Math.hypot(prop.x - cx, prop.y - cy) <= radius) {
+        prop.broken = true;
+        count += 1;
+        emitVfx(events, 'vfx_dust', prop.x, prop.y - 0.12, 72, 0.44, 8);
+        emitVfx(events, 'vfx_sparks', prop.x, prop.y - 0.22, 68, 0.38, 14);
+        const dropPos = resolveLootDropPos(
+          roomState,
+          prop.x,
+          prop.y,
+          prop.x < 6 ? 0.58 : -0.58,
+          prop.y < 4 ? 0.46 : -0.46
+        );
+        spawnLoot(roomState, prop.loot || 'loot_gem_green', prop.x, prop.y - 0.1, dropPos.x, dropPos.y);
+      }
+    }
+    return count;
+  }
+
+  function toggleCrystalSwitchesInRadius(roomState, cx, cy, radius, events) {
+    let toggled = 0;
+    for (const sw of roomState.crystalSwitches) {
+      if (sw.cooldown <= 0 && Math.hypot(sw.x - cx, sw.y - cy) <= radius) {
+        sw.cooldown = combatRules.crystalSwitchCooldown ?? 0.45;
+        state.run.crystalState = state.run.crystalState === 'blue' ? 'red' : 'blue';
+        toggled += 1;
+        emitVfx(events, 'vfx_sparks', sw.x, sw.y - 0.32, 74, 0.4, 16);
+        emitPopup(
+          events,
+          state.run.crystalState === 'blue' ? 'popup.crystal_blue' : 'popup.crystal_red',
+          sw.x,
+          sw.y - 0.56,
+          {},
+          state.run.crystalState === 'blue' ? '#7ee2ff' : '#ff8a96'
+        );
+        emitToast(
+          events,
+          state.run.crystalState === 'blue' ? 'toast.crystal_blue' : 'toast.crystal_red'
+        );
+        emitSfx(events, 'crystal');
+        emitShake(events, 2.8, 0.11);
+      }
+    }
+    return toggled;
+  }
+
+  function hitBatsInRadius(roomState, cx, cy, radius, events) {
+    let hits = 0;
+    for (const enemy of roomState.enemies) {
+      if (!enemy.alive || enemy.profile !== 'bat_orbit') continue;
+      if (Math.hypot(enemy.x - cx, enemy.y - cy) <= radius) {
+        enemy.alive = false;
+        enemy.hp = 0;
+        hits += 1;
+        emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.35, 64, 0.4, 8);
+        emitVfx(events, 'vfx_sparks', enemy.x, enemy.y - 0.42, 72, 0.38, 14);
+        registerCombatHit(1, enemy.x, enemy.y - 0.15, events);
+        emitSfx(events, 'hit');
+        emitShake(events, 3.2, 0.11);
+        const pos = resolveLootDropPos(roomState, enemy.x, enemy.y, 0, 0.25);
+        spawnLoot(roomState, enemy.loot || 'loot_gem_blue', enemy.x, enemy.y - 0.2, pos.x, pos.y);
+      }
+    }
+    return hits;
+  }
+
+  function hitBossesInRadius(roomState, cx, cy, radius, dmg, knock, events) {
+    let hits = 0;
+    for (const enemy of roomState.enemies) {
+      if (!enemy.alive || enemy.profile === 'bat_orbit') continue;
+      const extra = enemy.profile === 'golem_boss' ? 0.45 : 0;
+      if (Math.hypot(enemy.x - cx, enemy.y - cy) <= radius + extra) {
+        if (damageBoss(roomState, enemy, dmg, cx, cy, knock, events)) {
+          hits += 1;
+        }
+      }
+    }
+    return hits;
+  }
+
+  function startPush(events) {
+    const roomState = activeRoom();
+    if (!roomState.crate || roomState.pushing) return false;
+    const dx = roomState.crate.x + 0.5 - state.hero.x;
+    const dy = roomState.crate.y + 0.96 - state.hero.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > (heroRules.pushDetectRadius ?? 1.8) || dist < 0.2) return false;
+
+    const stepX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+    const stepY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+    const nx = roomState.crate.x + stepX;
+    const ny = roomState.crate.y + stepY;
+    if (isObstacleCell(roomState, nx, ny)) return false;
+
+    const dir = dirFromVector(stepX, stepY, state.hero.facing);
+    state.hero.facing = dir;
+    const off = pushContactOffsets[dir] || DEFAULT_PUSH_CONTACT_OFFSETS[dir];
+    const contactRoot = {
+      x: roomState.crate.x + off.dx,
+      y: roomState.crate.y + off.dy,
+    };
+
+    const approachSteps = Math.max(
+      1,
+      Math.ceil(Math.hypot(contactRoot.x - state.hero.x, contactRoot.y - state.hero.y) * 16)
+    );
+    for (let i = 1; i <= approachSteps; i++) {
+      const px = state.hero.x + ((contactRoot.x - state.hero.x) * i) / approachSteps;
+      const py = state.hero.y + ((contactRoot.y - state.hero.y) * i) / approachSteps;
+      if (isSolid(roomState, px, py)) return false;
+    }
+    if (isObstacleCell(roomState, Math.floor(contactRoot.x + stepX), Math.floor(contactRoot.y + stepY))) {
+      return false;
+    }
+
+    const approach = Math.max(
+      heroRules.pushApproachMinSec ?? 0.06,
+      Math.hypot(contactRoot.x - state.hero.x, contactRoot.y - state.hero.y) /
+        (heroRules.pushApproachSpeed ?? 2.2)
+    );
+
+    roomState.pushing = {
+      from: {x: roomState.crate.x, y: roomState.crate.y},
+      to: {x: nx, y: ny},
+      elapsed: 0,
+      approach,
+      slide: heroRules.pushSlideDuration ?? 0.32,
+      release: heroRules.pushReleaseDuration ?? 0.1,
+      playerFrom: {x: state.hero.x, y: state.hero.y},
+      contactRoot,
+      playerTo: {x: contactRoot.x + stepX, y: contactRoot.y + stepY},
+    };
+    roomState.crate = {x: nx, y: ny};
+    void events;
+    return true;
+  }
+
+  function stepPush(roomState, dt, events) {
+    const p = roomState.pushing;
+    if (!p) return false;
+    p.elapsed += dt;
+    const moveTime = p.elapsed - p.approach;
+    const phase = p.elapsed < p.approach ? 'approach' : moveTime < p.slide ? 'push' : 'release';
+    const approachRatio = clamp(p.elapsed / p.approach, 0, 1);
+    const u = clamp(moveTime / p.slide, 0, 1);
+    const k = u * u * (3 - 2 * u);
+    const releaseRatio = clamp((moveTime - p.slide) / p.release, 0, 1);
+
+    if (phase === 'approach') {
+      state.hero.x = p.playerFrom.x + (p.contactRoot.x - p.playerFrom.x) * approachRatio;
+      state.hero.y = p.playerFrom.y + (p.contactRoot.y - p.playerFrom.y) * approachRatio;
+    } else {
+      state.hero.x = p.contactRoot.x + (p.playerTo.x - p.contactRoot.x) * k;
+      state.hero.y = p.contactRoot.y + (p.playerTo.y - p.contactRoot.y) * k;
+    }
+
+    if (releaseRatio >= 1) {
+      roomState.pushing = null;
+      emitVfx(events, 'vfx_dust', roomState.crate.x + 0.5, roomState.crate.y + 0.92, 68, 0.42, 4);
+      emitSfx(events, 'push');
+      const spec = worldSpec.rooms[roomState.id];
+      const prevDoor = roomState.door;
+      if (spec.gate && spec.gate.opensOnPlate) {
+        roomState.door =
+          (roomState.id === 'elbow' && roomState.arrivedViaGate) || isPlateDown(roomState);
+        if (roomState.door !== prevDoor) emitSfx(events, 'door');
+      }
+      if (roomState.id === 'hall' && isPlateDown(roomState) && state.run.questStage === 'gate') {
+        state.run.questStage = 'key';
+      }
+    }
+    return Boolean(roomState.pushing);
+  }
+
+  function elderLineKey() {
+    if (state.run.cleared) return 'dialog.elder.victory';
+    if (state.run.questStage === 'complete') return 'dialog.elder.complete';
+    if (state.run.questStage === 'chest') return 'dialog.elder.chest';
+    if (state.run.questStage === 'key') return 'dialog.elder.key';
+    return 'dialog.elder.gate';
+  }
+
+  function retryCurrentRoom(events) {
+    const roomId = state.activeRoomId;
+    const spec = activeSpec();
+    state.rooms[roomId] = makeInitialRoomState(roomId);
+    state.hero.hp = state.hero.maxHp;
+    state.hero.x = spec.spawn[0];
+    state.hero.y = spec.spawn[1];
+    state.hero.facing = heroRules.defaultFacing || 'south';
+    state.hero.attack = null;
+    state.hero.spinAttack = null;
+    state.hero.hurtTimer = 0;
+    state.hero.invulnTimer = 0;
+    state.hero.dash = null;
+    state.hero.moving = false;
+    state.latches.northGateLatch = false;
+    state.run.questNotice = null;
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+    }
+  }
+
+  function handleInteract(events) {
+    const roomState = activeRoom();
+    const spec = activeSpec();
+    if (roomState.pushing) return false;
+    state.run.runStarted = true;
+
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+      return true;
+    }
+
+    if (state.hero.hp === 0) {
+      retryCurrentRoom(events);
+      return true;
+    }
+
+    if (
+      roomState.elder &&
+      Math.hypot(state.hero.x - roomState.elder.x, state.hero.y - roomState.elder.y) <=
+        roomState.elder.talkRadius
+    ) {
+      const dialog = {
+        speakerKey: 'npc.elder',
+        lineKey: elderLineKey(),
+        params: {
+          gems: state.run.gems,
+          cost: roomState.elder.shopCost,
+        },
+        shopCost: roomState.elder.shopCost,
+        shopBombs: roomState.elder.shopBombs,
+        shopArrows: roomState.elder.shopArrows,
+      };
+      state.run.dialog = dialog;
+      emitSfx(events, 'talk');
+      events.push({type: 'dialog', dialog: deepClone(dialog)});
+      return true;
+    }
+
+    for (const portal of roomState.portals) {
+      const reqOk = !portal.requiresQuestStage || state.run.questStage === portal.requiresQuestStage;
+      if (reqOk && Math.hypot(state.hero.x - portal.x, state.hero.y - portal.y) <= portal.radius) {
+        emitSfx(events, 'portal');
+        switchToRoom(portal.targetRoomId, portal.targetSpawn, 'portal', events, {preserveRun: true});
+        return true;
+      }
+    }
+
+    for (const st of roomState.stairs) {
+      const rad = st.radius ?? 1.05;
+      if (Math.hypot(state.hero.x - st.x, state.hero.y - st.y) <= rad) {
+        emitSfx(events, 'stairs');
+        switchToRoom(st.targetRoomId, st.targetSpawn, 'stairs', events, {preserveRun: true});
+        return true;
+      }
+    }
+
+    if (
+      roomState.questChest &&
+      Math.hypot(state.hero.x - roomState.questChest.x, state.hero.y - roomState.questChest.y) <=
+        roomState.questChest.openRadius
+    ) {
+      if (state.run.questStage === 'chest' && !roomState.questChest.opened) {
+        roomState.questChest.opened = true;
+        state.run.questStage = 'complete';
+        emitVfx(
+          events,
+          'vfx_sparks',
+          roomState.questChest.x,
+          roomState.questChest.y - 0.35,
+          84,
+          0.48,
+          18
+        );
+        const dropPos = resolveLootDropPos(
+          roomState,
+          roomState.questChest.x,
+          roomState.questChest.y,
+          0,
+          0.65
+        );
+        spawnLoot(
+          roomState,
+          roomState.questChest.rewardLoot || 'loot_coin',
+          roomState.questChest.x,
+          roomState.questChest.y - 0.1,
+          dropPos.x,
+          dropPos.y
+        );
+        emitSfx(events, 'chest');
+      } else if (state.run.questStage !== 'complete') {
+        state.run.questNotice = {key: 'notice.chest_locked', params: {}};
+        emitToast(events, 'notice.chest_locked');
+      }
+      return true;
+    }
+
+    if (spec.cratePlate) {
+      return startPush(events);
+    }
+    return false;
+  }
+
+  function handleAttack(events) {
+    const roomState = activeRoom();
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+    }
+    if (
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.hp <= 0 ||
+      state.hero.hurtTimer > 0 ||
+      state.hero.attack ||
+      state.hero.spinAttack
+    ) {
+      return false;
+    }
+    state.run.runStarted = true;
+    state.hero.attack = {
+      elapsed: 0,
+      hit: false,
+      direction: state.hero.facing,
+      duration: combatRules.attackDuration ?? 0.34,
+      impact: combatRules.attackImpact ?? 0.13,
+      recover: combatRules.attackRecover ?? 0.23,
+    };
+    emitSfx(events, 'slash');
+    return true;
+  }
+
+  function handleSpinRelease(events) {
+    const roomState = activeRoom();
+    const minCharge = abilityRules.spinCharge ?? 0.45;
+    const charged = state.hero.chargeTime >= minCharge;
+    state.hero.chargeTime = 0;
+    state.hero.chargeChimed = false;
+    if (!charged) return false;
+    if (
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.hp <= 0 ||
+      state.hero.hurtTimer > 0 ||
+      state.hero.spinAttack
+    ) {
+      return false;
+    }
+    state.run.runStarted = true;
+    state.hero.attack = null;
+    state.hero.spinAttack = {
+      elapsed: 0,
+      hit: false,
+      duration: abilityRules.spinDuration ?? 0.36,
+      hitDelay: abilityRules.spinHitDelay ?? 0.08,
+    };
+    emitSfx(events, 'spin');
+    emitShake(events, 4.2, 0.16);
+    emitVfx(events, 'vfx_spin_ring', state.hero.x, state.hero.y - 0.35, 168, abilityRules.spinDuration ?? 0.36, 0);
+    return true;
+  }
+
+  function handleArrow(events) {
+    const roomState = activeRoom();
+    if (
+      state.run.arrows <= 0 ||
+      state.hero.arrowCooldown > 0 ||
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.hp <= 0
+    ) {
+      return false;
+    }
+    state.run.runStarted = true;
+    const [fx, fy] = FACING_VECTORS[state.hero.facing];
+    state.run.arrows -= 1;
+    state.hero.arrowCooldown = abilityRules.arrowCooldown ?? 0.22;
+    roomState.arrows.push({
+      id: `${roomState.id}:arrow:${state.nextSeq++}`,
+      x: state.hero.x + fx * 0.35,
+      y: state.hero.y - 0.1 + fy * 0.35,
+      dx: fx,
+      dy: fy,
+      age: 0,
+    });
+    emitSfx(events, 'bow');
+    return true;
+  }
+
+  function handleBomb(events) {
+    const roomState = activeRoom();
+    if (
+      state.run.bombs <= 0 ||
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.hp <= 0
+    ) {
+      return false;
+    }
+    state.run.runStarted = true;
+    const [fx, fy] = FACING_VECTORS[state.hero.facing];
+    const spec = activeSpec();
+    const bx = clamp(state.hero.x + fx * 0.46, 0.8, spec.grid.width - 0.8);
+    const by = clamp(state.hero.y + fy * 0.46, 0.8, spec.grid.height - 0.7);
+    const solidTarget = isSolid(roomState, bx, by);
+    state.run.bombs -= 1;
+    roomState.bombs.push({
+      id: `${roomState.id}:bomb:${state.nextSeq++}`,
+      x: solidTarget ? state.hero.x : bx,
+      y: solidTarget ? state.hero.y : by,
+      age: 0,
+      fuse: abilityRules.bombFuse ?? 1.1,
+      tickStep: 0,
+    });
+    emitSfx(events, 'fuse');
+    return true;
+  }
+
+  function handleDash(moveVec, intent, events) {
+    const roomState = activeRoom();
+    if (
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.dash ||
+      state.hero.dashCooldown > 0 ||
+      state.hero.attack ||
+      state.hero.spinAttack ||
+      state.hero.hurtTimer > 0 ||
+      state.hero.hp <= 0
+    ) {
+      return false;
+    }
+    let dx = intent.dx ?? moveVec?.x ?? 0;
+    let dy = intent.dy ?? moveVec?.y ?? 0;
+    if (!dx && !dy) {
+      [dx, dy] = FACING_VECTORS[state.hero.facing];
+    }
+    const len = Math.hypot(dx, dy) || 1;
+    state.run.runStarted = true;
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+    }
+    state.hero.dash = {
+      dx: dx / len,
+      dy: dy / len,
+      elapsed: 0,
+      duration: dashRules.duration ?? 0.18,
+      dust2: false,
+    };
+    state.hero.dashCooldown = dashRules.cooldown ?? 0.55;
+    state.hero.invulnTimer = Math.max(state.hero.invulnTimer, dashRules.invulnerability ?? 0.22);
+    emitVfx(events, 'vfx_dust', state.hero.x, state.hero.y - 0.04, 54, 0.32, 4);
+    emitSfx(events, 'dash');
+    return true;
+  }
+
+  function handleShopBuy(slot, events) {
+    const roomState = activeRoom();
+    const elder = roomState.elder;
+    if (!state.run.dialog || !elder) return false;
+    const cost = elder.shopCost ?? 5;
+    if (state.run.gems < cost) {
+      state.run.dialog = {
+        ...state.run.dialog,
+        lineKey: 'dialog.elder.not_enough_gems',
+        params: {cost},
+      };
+      emitSfx(events, 'talk');
+      events.push({type: 'dialog', dialog: deepClone(state.run.dialog)});
+      return false;
+    }
+
+    state.run.gems -= cost;
+    if (slot === 1) {
+      const add = elder.shopBombs ?? 2;
+      state.run.bombs += add;
+      emitVfx(events, 'vfx_sparks', elder.x, elder.y - 0.4, 72, 0.42, 16);
+      emitPopup(events, 'popup.bombs_added', state.hero.x, state.hero.y - 0.52, {count: add}, '#ffd5b0');
+      state.run.dialog = {
+        ...state.run.dialog,
+        lineKey: 'dialog.elder.bought_bombs',
+        params: {count: add},
+      };
+    } else {
+      const add = elder.shopArrows ?? 5;
+      state.run.arrows += add;
+      emitVfx(events, 'vfx_sparks', elder.x, elder.y - 0.4, 72, 0.42, 16);
+      emitPopup(events, 'popup.arrows_added', state.hero.x, state.hero.y - 0.52, {count: add}, '#ffe496');
+      state.run.dialog = {
+        ...state.run.dialog,
+        lineKey: 'dialog.elder.bought_arrows',
+        params: {count: add},
+      };
+    }
+    emitSfx(events, 'buy');
+    events.push({type: 'dialog', dialog: deepClone(state.run.dialog)});
+    return true;
+  }
+
+  function handleToggleDoor(events) {
+    const roomState = activeRoom();
+    const spec = activeSpec();
+    if (!spec.gate) return false;
+    if (roomState.id === 'elbow' && roomState.arrivedViaGate) return false;
+    roomState.door = !roomState.door;
+    if (!roomState.door && state.hero.y < 0) state.hero.y = 0.5;
+    emitSfx(events, 'door');
+    return true;
+  }
+
+  function processIntents(intents, moveVec, events) {
+    if (!Array.isArray(intents)) return;
+    for (const intent of intents) {
+      if (!intent || typeof intent !== 'object') continue;
+      switch (intent.type) {
+        case 'face':
+          if (intent.direction && FACING_VECTORS[intent.direction]) {
+            state.hero.facing = intent.direction;
+          } else if (intent.dx != null || intent.dy != null) {
+            state.hero.facing = dirFromVector(intent.dx || 0, intent.dy || 0, state.hero.facing);
+          }
+          break;
+        case 'interact':
+          handleInteract(events);
+          break;
+        case 'attack':
+          handleAttack(events);
+          break;
+        case 'spin_release':
+          handleSpinRelease(events);
+          break;
+        case 'arrow':
+          handleArrow(events);
+          break;
+        case 'bomb':
+          handleBomb(events);
+          break;
+        case 'dash':
+          handleDash(moveVec, intent, events);
+          break;
+        case 'shop_buy':
+          handleShopBuy(intent.slot === 2 ? 2 : 1, events);
+          break;
+        case 'jump_room':
+          if (intent.roomId && worldSpec.rooms[intent.roomId]) {
+            const preserve = intent.preserveRun !== false;
+            switchToRoom(intent.roomId, intent.spawn || null, 'jump', events, {preserveRun: preserve});
+          }
+          break;
+        case 'retry_room':
+          retryCurrentRoom(events);
+          break;
+        case 'reset_run':
+          initFullState(intent.roomId || defaultStartRoomId);
+          events.push({
+            type: 'room_changed',
+            fromRoomId: null,
+            toRoomId: state.activeRoomId,
+            reason: 'reset',
+          });
+          break;
+        case 'toggle_door':
+          handleToggleDoor(events);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  function moveHero(dx, dy, events) {
+    const roomState = activeRoom();
+    const spec = activeSpec();
+    if (dy >= 0) state.latches.northGateLatch = false;
+    if (state.latches.northGateLatch && dy < 0) dy = 0;
+
+    if (dx || dy) {
+      state.hero.facing = dirFromVector(dx, dy, state.hero.facing);
+    }
+
+    const oldX = state.hero.x;
+    const oldY = state.hero.y;
+    if (!isSolid(roomState, state.hero.x + dx, state.hero.y)) state.hero.x += dx;
+    if (!isSolid(roomState, state.hero.x, state.hero.y + dy)) state.hero.y += dy;
+
+    const northExitY = heroRules.northExitY ?? -0.8;
+    if (spec.gate && roomState.door && state.hero.y <= northExitY) {
+      if (spec.gate.triggersVictory) {
+        if (!roomState.escaped) {
+          roomState.escaped = true;
+          state.run.cleared = true;
+          if (state.run.bestTime === null || state.run.runTime < state.run.bestTime) {
+            state.run.bestTime = state.run.runTime;
+          }
+          const rank = computeRank(state.run.runTime);
+          emitSfx(events, 'victory');
+          emitToast(events, 'toast.victory', {
+            runTime: state.run.runTime,
+            rank,
+            gems: state.run.gems,
+          });
+        }
+        state.hero.y = northExitY + 0.02;
+        return false;
+      }
+      if (dy < 0 && spec.gate.targetRoomId && worldSpec.rooms[spec.gate.targetRoomId]) {
+        emitSfx(events, 'door');
+        switchToRoom(spec.gate.targetRoomId, spec.gate.targetSpawn, 'gate', events, {
+          preserveRun: true,
+          fromGate: true,
+        });
+        return false;
+      }
+    }
+
+    const moved = Math.hypot(state.hero.x - oldX, state.hero.y - oldY) > 0.00001;
+    if (moved) {
+      state.run.questNotice = null;
+      checkQuestKeyPickup(roomState, events);
+      checkPotionPickup(roomState, events);
+    }
+    return moved;
+  }
+
+  function stepAttack(roomState, dt, events) {
+    const atk = state.hero.attack;
+    if (!atk) return;
+    atk.elapsed += dt;
+    if (!atk.hit && atk.elapsed >= atk.impact) {
+      atk.hit = true;
+      const [fx, fy] = FACING_VECTORS[atk.direction];
+      emitVfx(events, 'vfx_slash', state.hero.x + fx * 0.45, state.hero.y - 0.35 + fy * 0.4, 96, 0.18, 0, {
+        direction: atk.direction,
+      });
+
+      smashPropsInArc(roomState, atk.direction, events);
+      const hitOffset = combatRules.exploreHitOffset ?? 0.75;
+      const batRad = combatRules.exploreBatRadius ?? 1.05;
+      hitBatsInRadius(roomState, state.hero.x + fx * hitOffset, state.hero.y + fy * hitOffset, batRad, events);
+      toggleCrystalSwitchesInRadius(
+        roomState,
+        state.hero.x + fx * hitOffset,
+        state.hero.y + fy * hitOffset,
+        batRad,
+        events
+      );
+
+      for (const enemy of roomState.enemies) {
+        if (!enemy.alive || enemy.profile === 'bat_orbit') continue;
+        const dx = enemy.x - state.hero.x;
+        const dy = enemy.y - state.hero.y;
+        const dist = Math.hypot(dx, dy);
+        const aimed = dist < 0.00001 || (fx * dx + fy * dy) / dist >= (combatRules.attackDot ?? 0.35);
+        const maxRange = (combatRules.attackRange ?? 1.45) + (enemy.profile === 'golem_boss' ? 0.45 : 0);
+        if (aimed && dist <= maxRange) {
+          damageBoss(
+            roomState,
+            enemy,
+            1,
+            state.hero.x,
+            state.hero.y,
+            enemy.profile === 'golem_boss' ? 0.12 : 0.2,
+            events
+          );
+        }
+      }
+    }
+    if (atk.elapsed >= atk.duration) {
+      state.hero.attack = null;
+    }
+  }
+
+  function stepSpinAttack(roomState, dt, events) {
+    const spin = state.hero.spinAttack;
+    if (!spin) return;
+    spin.elapsed += dt;
+    if (!spin.hit && spin.elapsed >= spin.hitDelay) {
+      spin.hit = true;
+      const range = abilityRules.spinRange ?? 1.65;
+      if (smashPropsInRadius(roomState, state.hero.x, state.hero.y, range, false, events) > 0) {
+        emitSfx(events, 'smash');
+      }
+      hitBatsInRadius(roomState, state.hero.x, state.hero.y, range + 0.15, events);
+      toggleCrystalSwitchesInRadius(roomState, state.hero.x, state.hero.y, range, events);
+      hitBossesInRadius(
+        roomState,
+        state.hero.x,
+        state.hero.y,
+        range,
+        abilityRules.spinDamage ?? 2,
+        0.34,
+        events
+      );
+    }
+    if (spin.elapsed >= spin.duration) {
+      state.hero.spinAttack = null;
+    }
+  }
+
+  function stepBombs(dt, events) {
+    const activeId = state.activeRoomId;
+    for (const roomId of Object.keys(state.rooms)) {
+      const rs = state.rooms[roomId];
+      for (let i = rs.bombs.length - 1; i >= 0; i--) {
+        const b = rs.bombs[i];
+        b.age += dt;
+        const stepNum = Math.floor(b.age / 0.28);
+        if (stepNum > b.tickStep && b.age < b.fuse) {
+          b.tickStep = stepNum;
+          if (roomId === activeId) emitSfx(events, 'fuse');
+        }
+        if (b.age >= b.fuse) {
+          rs.bombs.splice(i, 1);
+          const radius = abilityRules.bombRadius ?? 1.95;
+          const dmg = abilityRules.bombDamage ?? 2;
+          if (roomId === activeId) {
+            emitVfx(events, 'vfx_explosion', b.x, b.y - 0.2, 162, 0.54, 10);
+            emitVfx(events, 'vfx_dust', b.x, b.y - 0.06, 112, 0.48, 6);
+            emitVfx(events, 'vfx_sparks', b.x, b.y - 0.25, 96, 0.42, 16);
+            emitSfx(events, 'boom');
+            emitShake(events, 6.5, 0.22);
+          }
+          const targetEvents = roomId === activeId ? events : [];
+          smashPropsInRadius(rs, b.x, b.y, radius, true, targetEvents);
+          hitBatsInRadius(rs, b.x, b.y, radius, targetEvents);
+          toggleCrystalSwitchesInRadius(rs, b.x, b.y, radius, targetEvents);
+          hitBossesInRadius(rs, b.x, b.y, radius, dmg, 0.38, targetEvents);
+        }
+      }
+    }
+  }
+
+  function stepArrows(roomState, dt, events) {
+    if (state.hero.arrowCooldown > 0) {
+      state.hero.arrowCooldown = Math.max(0, state.hero.arrowCooldown - dt);
+    }
+    const speed = abilityRules.arrowSpeed ?? 9.5;
+    const dmg = abilityRules.arrowDamage ?? 1;
+    const maxAge = abilityRules.arrowMaxAge ?? 1.8;
+    const spec = worldSpec.rooms[roomState.id];
+
+    for (let i = roomState.arrows.length - 1; i >= 0; i--) {
+      const a = roomState.arrows[i];
+      a.age += dt;
+      a.x += a.dx * speed * dt;
+      a.y += a.dy * speed * dt;
+
+      if (a.age > maxAge || !inRoomCell(spec, Math.floor(a.x), Math.floor(a.y))) {
+        if (a.age <= maxAge) {
+          emitVfx(events, 'vfx_sparks', a.x - a.dx * 0.18, a.y - a.dy * 0.18, 40, 0.22, 6);
+        }
+        roomState.arrows.splice(i, 1);
+        continue;
+      }
+
+      if (hitBatsInRadius(roomState, a.x, a.y, 0.74, events) > 0) {
+        roomState.arrows.splice(i, 1);
+        continue;
+      }
+      if (toggleCrystalSwitchesInRadius(roomState, a.x, a.y, 0.66, events) > 0) {
+        roomState.arrows.splice(i, 1);
+        continue;
+      }
+      if (hitBossesInRadius(roomState, a.x, a.y, 0.68, dmg, 0.16, events) > 0) {
+        roomState.arrows.splice(i, 1);
+        continue;
+      }
+      if (smashPropsInRadius(roomState, a.x, a.y, 0.62, false, events) > 0) {
+        emitSfx(events, 'smash');
+        roomState.arrows.splice(i, 1);
+        continue;
+      }
+      if (isSolid(roomState, a.x, a.y)) {
+        emitVfx(events, 'vfx_sparks', a.x - a.dx * 0.15, a.y - a.dy * 0.15, 36, 0.2, 4);
+        roomState.arrows.splice(i, 1);
+      }
+    }
+  }
+
+  function stepEnemies(roomState, dt, events) {
+    if (roomState.escaped) return;
+    let batIdx = 0;
+
+    for (const enemy of roomState.enemies) {
+      if (!enemy.alive) continue;
+      if (enemy.hurtTimer > 0) enemy.hurtTimer = Math.max(0, enemy.hurtTimer - dt);
+
+      if (enemy.profile === 'bat_orbit') {
+        const t = state.simTime * (enemy.speed || 1.7) + batIdx * 2.1;
+        batIdx += 1;
+        enemy.x = enemy.spawnX + Math.sin(t) * (enemy.rx || 1.0);
+        enemy.y = enemy.spawnY + Math.sin(t * 2) * (enemy.ry || 0.5);
+        enemy.vx = Math.cos(t) * (enemy.rx || 1.0);
+        if (
+          !state.hero.dash &&
+          state.hero.hp > 0 &&
+          Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y) < 0.48
+        ) {
+          damageHero(
+            enemy.damage ?? 0.5,
+            state.hero.x - enemy.x,
+            state.hero.y - enemy.y,
+            Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y),
+            events
+          );
+        }
+        continue;
+      }
+
+      if (state.hero.hp <= 0) continue;
+
+      const dx = state.hero.x - enemy.x;
+      const dy = state.hero.y - enemy.y;
+      const dist = Math.hypot(dx, dy);
+      enemy.facing = dirFromVector(dx, dy, enemy.facing);
+
+      if (enemy.profile === 'golem_boss') {
+        if (!enemy.aggroed && dist <= 5.2) {
+          enemy.aggroed = true;
+        }
+        if (!enemy.aggroed) continue;
+
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange + 0.002) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup;
+            enemy.slamTarget = {x: enemy.x, y: enemy.y};
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange);
+            const stepX = (dx / dist) * stepDist;
+            const stepY = (dy / dist) * stepDist;
+            if (!isSolidForEnemy(roomState, enemy.x + stepX, enemy.y)) enemy.x += stepX;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + stepY)) enemy.y += stepY;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              emitSfx(events, 'slam');
+              emitVfx(events, 'vfx_rock_impact_01', enemy.x, enemy.y - 0.1, 124, 0.48, 4);
+              emitVfx(events, 'vfx_ground_impact', enemy.x, enemy.y + 0.05, 142, 0.42, 0);
+              emitShake(events, 7.2, 0.24);
+              const slamDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
+              if (slamDist <= enemy.slamRadius) {
+                damageHero(
+                  enemy.damage ?? 1,
+                  state.hero.x - enemy.x,
+                  state.hero.y - enemy.y,
+                  slamDist,
+                  events
+                );
+              }
+              enemy.slamTarget = null;
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'slime_boss') {
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange + 0.002) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange);
+            const stepX = (dx / dist) * stepDist;
+            const stepY = (dy / dist) * stepDist;
+            if (!isSolidForEnemy(roomState, enemy.x + stepX, enemy.y, 0.2)) enemy.x += stepX;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + stepY, 0.2)) enemy.y += stepY;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              if (dist <= enemy.attackRange + 0.13) {
+                damageHero(enemy.damage ?? 1, dx, dy, dist, events);
+              }
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function stepSpikeTraps(roomState, dt, events) {
+    if (state.latches.spikeInvuln > 0) {
+      state.latches.spikeInvuln = Math.max(0, state.latches.spikeInvuln - dt);
+    }
+    for (const st of roomState.spikeTraps) {
+      const phase = state.simTime % (st.period || 2.4);
+      st.active = phase < (st.activeWindow || 1.1);
+      if (
+        st.active &&
+        state.latches.spikeInvuln <= 0 &&
+        !state.hero.dash &&
+        state.hero.hp > 0 &&
+        Math.hypot(state.hero.x - st.x, state.hero.y - st.y) <= (st.hitRadius || 0.44)
+      ) {
+        const dmg = st.damage || 0.5;
+        state.latches.spikeInvuln = 0.9;
+        damageHero(dmg, 0, 0, 0, events, {setHurtState: false});
+      }
+    }
+  }
+
+  function stepLoots(roomState, dt, events) {
+    const pickupDelay = combatRules.lootPickupDelay ?? 0.18;
+    const pickupRadius = combatRules.lootPickupRadius ?? 0.65;
+    for (let i = roomState.loots.length - 1; i >= 0; i--) {
+      const item = roomState.loots[i];
+      item.age += dt;
+      if (item.age >= pickupDelay && Math.hypot(state.hero.x - item.x, state.hero.y - item.y) <= pickupRadius) {
+        state.run.gems += item.value;
+        emitVfx(events, 'vfx_sparks', item.x, item.y - 0.22, 62, 0.36, 16);
+        emitPopup(
+          events,
+          'popup.gem',
+          item.x,
+          item.y - 0.42,
+          {amount: item.value, assetId: item.assetId},
+          item.assetId === 'loot_gem_blue' ? '#7ee2ff' : item.assetId === 'loot_coin' ? '#ffe480' : '#8cf5a8'
+        );
+        emitSfx(events, 'gem');
+        roomState.loots.splice(i, 1);
+      }
+    }
+  }
+
+  function stepSub(dt, moveVec, chargeHold, events) {
+    const roomState = activeRoom();
+    state.simTime += dt;
+
+    if (state.run.runStarted && !state.run.cleared) {
+      state.run.runTime += dt;
+    }
+
+    if (state.hero.hurtTimer > 0) state.hero.hurtTimer = Math.max(0, state.hero.hurtTimer - dt);
+    if (state.hero.invulnTimer > 0) state.hero.invulnTimer = Math.max(0, state.hero.invulnTimer - dt);
+    if (state.hero.dashCooldown > 0) state.hero.dashCooldown = Math.max(0, state.hero.dashCooldown - dt);
+    for (const sw of roomState.crystalSwitches) {
+      if (sw.cooldown > 0) sw.cooldown = Math.max(0, sw.cooldown - dt);
+    }
+    if (state.run.comboTimer > 0) {
+      state.run.comboTimer = Math.max(0, state.run.comboTimer - dt);
+      if (state.run.comboTimer === 0) state.run.comboCount = 0;
+    }
+
+    if (chargeHold && !roomState.pushing && !roomState.escaped && state.hero.hurtTimer === 0 && state.hero.hp > 0) {
+      state.hero.chargeTime += dt;
+      const minCharge = abilityRules.spinCharge ?? 0.45;
+      if (!state.hero.chargeChimed && state.hero.chargeTime >= minCharge) {
+        state.hero.chargeChimed = true;
+        emitSfx(events, 'charge_ready');
+      }
+    }
+
+    const pushed = stepPush(roomState, dt, events);
+    stepAttack(roomState, dt, events);
+    stepSpinAttack(roomState, dt, events);
+    stepBombs(dt, events);
+    stepArrows(roomState, dt, events);
+    stepEnemies(roomState, dt, events);
+    stepSpikeTraps(roomState, dt, events);
+    checkPotionPickup(roomState, events);
+    stepLoots(roomState, dt, events);
+
+    const plateTarget = isPlateDown(roomState) ? 1 : 0;
+    roomState.plateBlend +=
+      Math.sign(plateTarget - roomState.plateBlend) *
+      Math.min(Math.abs(plateTarget - roomState.plateBlend), dt / 0.12);
+
+    const mx = moveVec?.x || 0;
+    const my = moveVec?.y || 0;
+    if (my >= 0) state.latches.northGateLatch = false;
+
+    const actionLocked = Boolean(
+      state.hero.attack || state.hero.hurtTimer > 0 || state.hero.hp === 0 || roomState.escaped
+    );
+    const speed = heroRules.moveSpeed ?? 2.2;
+    let moving = pushed;
+
+    if (state.hero.dash) {
+      state.run.runStarted = true;
+      const d = state.hero.dash;
+      d.elapsed += dt;
+      if (!d.dust2 && d.elapsed >= d.duration * 0.5) {
+        d.dust2 = true;
+        emitVfx(events, 'vfx_dust', state.hero.x, state.hero.y - 0.04, 48, 0.28, 3);
+      }
+      const dashSpeed = speed * (dashRules.speedMult ?? 3.2);
+      moving = moveHero(d.dx * dt * dashSpeed, d.dy * dt * dashSpeed, events);
+      if (d.elapsed >= d.duration) state.hero.dash = null;
+    } else if (!pushed && !actionLocked && (mx !== 0 || my !== 0)) {
+      state.run.runStarted = true;
+      const norm = Math.hypot(mx, my) || 1;
+      moving = moveHero((mx / norm) * dt * speed, (my / norm) * dt * speed, events);
+    }
+
+    state.hero.moving = Boolean(moving);
+
+    // Auto-close Elder dialog when hero walks away
+    if (state.run.dialog) {
+      const curRoom = activeRoom();
+      if (
+        !curRoom.elder ||
+        Math.hypot(state.hero.x - curRoom.elder.x, state.hero.y - curRoom.elder.y) >
+          curRoom.elder.talkRadius + 0.55
+      ) {
+        state.run.dialog = null;
+        events.push({type: 'dialog', dialog: null});
+      }
+    }
+  }
+
+  function computeObjective() {
+    if (state.run.questNotice) return state.run.questNotice;
+    const roomState = activeRoom();
+    const rid = roomState.id;
+
+    if (rid === 'overworld') {
+      const golem = roomState.enemies.find(e => e.profile === 'golem_boss');
+      if (golem && golem.alive) {
+        return {key: 'objective.overworld_golem', params: {hp: golem.hp, maxHp: golem.maxHp}};
+      }
+      return {key: 'objective.overworld_cleared', params: {}};
+    }
+
+    if (rid === 'arena') {
+      if (roomState.escaped) return {key: 'objective.arena_escaped', params: {}};
+      if (state.hero.hp === 0) return {key: 'objective.arena_defeated', params: {}};
+      const slime = roomState.enemies.find(e => e.profile === 'slime_boss');
+      if (!slime || !slime.alive) return {key: 'objective.arena_slime_defeated', params: {}};
+      return {
+        key: 'objective.arena_fight',
+        params: {
+          heroHp: state.hero.hp,
+          maxHp: state.hero.maxHp,
+          enemyHp: slime.hp,
+          enemyMaxHp: slime.maxHp,
+          hasPotion: roomState.potions.length > 0 && state.hero.hp < state.hero.maxHp,
+        },
+      };
+    }
+
+    if (rid === 'puzzle') {
+      return {
+        key: 'objective.puzzle',
+        params: {
+          crystalState: state.run.crystalState,
+          plateDown: isPlateDown(roomState),
+        },
+      };
+    }
+
+    const stage = state.run.questStage;
+    if (stage === 'complete') return {key: 'objective.quest_complete', params: {}};
+    if (stage === 'chest') {
+      return {
+        key: rid === 'hall' ? 'objective.quest_chest_hall' : 'objective.quest_chest_elbow',
+        params: {},
+      };
+    }
+    if (stage === 'key') {
+      return {
+        key: rid === 'elbow' ? 'objective.quest_key_elbow' : 'objective.quest_key_hall',
+        params: {},
+      };
+    }
+    return {key: 'objective.quest_gate', params: {}};
+  }
+
+  function buildRoomView() {
+    const roomState = activeRoom();
+    const spec = activeSpec();
+    const pushInfo = getPushPhaseInfo(roomState);
+    const h = state.hero;
+
+    let activity = 'idle';
+    if (h.hp === 0 || h.hurtTimer > 0) activity = 'hurt';
+    else if (h.spinAttack) activity = 'spin';
+    else if (h.attack) activity = 'attack';
+    else if (pushInfo) activity = pushInfo.phase === 'approach' ? 'walk' : 'push';
+    else if (h.dash) activity = 'dash';
+    else if (h.moving) activity = 'walk';
+
+    let pose = {kind: activity, direction: h.facing, frameIndex: 0};
+    if (activity === 'attack' && h.attack) {
+      const idx = h.attack.elapsed < h.attack.impact ? 0 : h.attack.elapsed < h.attack.recover ? 1 : 2;
+      pose = {kind: 'attack', direction: h.attack.direction, frameIndex: idx};
+    } else if (activity === 'hurt') {
+      const hurtDur = combatRules.hurtDuration ?? heroRules.hurtDuration ?? 0.3;
+      const idx = h.hp > 0 && h.hurtTimer > hurtDur / 2 ? 0 : 1;
+      pose = {kind: 'hurt', direction: h.hurtDirection, frameIndex: idx};
+    } else if (pushInfo && activity === 'push') {
+      pose = {kind: 'push', direction: h.facing, frameIndex: Math.min(3, Math.floor(pushInfo.u * 4))};
+    }
+
+    const barriers = [];
+    for (const sw of roomState.crystalSwitches) {
+      for (const b of sw.barriers) {
+        barriers.push({
+          id: b.id,
+          x: b.x,
+          y: b.y,
+          color: b.color,
+          raised: b.color === state.run.crystalState,
+        });
+      }
+    }
+
+    return deepFreeze({
+      id: roomState.id,
+      label: spec.label,
+      enclosure: spec.enclosure,
+      floorTile: spec.floorTile,
+      palette: spec.palette ? deepClone(spec.palette) : null,
+      grid: deepClone(spec.grid),
+      spawn: [...spec.spawn],
+      gate: spec.gate ? deepClone(spec.gate) : null,
+      door: roomState.door,
+      plateDown: isPlateDown(roomState),
+      plateBlend: roomState.plateBlend,
+      crate: roomState.crate ? {...roomState.crate} : null,
+      crateVisual: getCrateVisual(roomState),
+      plate: roomState.plate ? {...roomState.plate} : null,
+      pushing: Boolean(roomState.pushing),
+      escaped: roomState.escaped,
+      simTime: state.simTime,
+      decor: deepClone(spec.decor || {wall: [], floor: []}),
+      crystalSwitches: roomState.crystalSwitches.map(sw => ({
+        id: sw.id,
+        assetId: sw.assetId,
+        x: sw.x,
+        y: sw.y,
+        width: sw.width,
+        radius: sw.radius,
+        cooldown: sw.cooldown,
+      })),
+      barriers,
+      spikeTraps: roomState.spikeTraps.map(st => ({
+        id: st.id,
+        assetId: st.assetId,
+        baseAssetId: st.baseAssetId,
+        x: st.x,
+        y: st.y,
+        width: st.width,
+        active: st.active,
+      })),
+      portals: roomState.portals.map(p => ({
+        ...p,
+        active: !p.requiresQuestStage || state.run.questStage === p.requiresQuestStage,
+      })),
+      stairs: deepClone(roomState.stairs),
+      elder: roomState.elder ? deepClone(roomState.elder) : null,
+      questKey: roomState.questKey ? deepClone(roomState.questKey) : null,
+      questChest: roomState.questChest ? deepClone(roomState.questChest) : null,
+      props: roomState.props.map(p => deepClone(p)),
+      enemies: roomState.enemies.map(e => ({
+        id: e.id,
+        assetId: e.assetId,
+        profile: e.profile,
+        x: e.x,
+        y: e.y,
+        width: e.width,
+        hp: e.hp,
+        maxHp: e.maxHp,
+        alive: e.alive,
+        aggroed: e.aggroed,
+        phase: e.phase,
+        timer: e.timer,
+        windup: e.windup,
+        slamRadius: e.slamRadius,
+        hurtTimer: e.hurtTimer,
+        vx: e.vx,
+        vy: e.vy,
+        facing: e.facing,
+        slamTarget: e.slamTarget ? {...e.slamTarget} : null,
+      })),
+      loots: roomState.loots.map(l => ({...l})),
+      potions: roomState.potions.map(p => ({...p})),
+      bombs: roomState.bombs.map(b => ({...b})),
+      arrows: roomState.arrows.map(a => ({...a})),
+      hero: {
+        x: h.x,
+        y: h.y,
+        facing: h.facing,
+        activity,
+        pose,
+        moving: h.moving,
+        hp: h.hp,
+        maxHp: h.maxHp,
+        invulnTimer: h.invulnTimer,
+        hurtTimer: h.hurtTimer,
+        hurtDirection: h.hurtDirection,
+        dashing: Boolean(h.dash),
+        attack: h.attack ? {...h.attack} : null,
+        spinning: Boolean(h.spinAttack),
+        spinProgress: h.spinAttack ? clamp(h.spinAttack.elapsed / h.spinAttack.duration, 0, 1) : 0,
+        pushPhase: pushInfo ? pushInfo.phase : null,
+        pushProgress: pushInfo ? pushInfo.u : 0,
+        pushRelease: pushInfo ? pushInfo.release : 0,
+      },
+    });
+  }
+
+  function buildRunView() {
+    const dashCd = dashRules.cooldown ?? 0.55;
+    const spinCharge = abilityRules.spinCharge ?? 0.45;
+    const hallRoom = state.rooms.hall;
+    const hallOpen =
+      Boolean(hallRoom && hallRoom.door) ||
+      Boolean(state.rooms.elbow?.arrivedViaGate) ||
+      state.run.questStage !== 'gate';
+    const portalOpen = state.run.questStage === 'complete';
+    const arenaSlime = state.rooms.arena?.enemies?.find(e => e.profile === 'slime_boss');
+    const minimapRooms = {};
+    for (const [id, meta] of Object.entries(worldSpec.minimap?.rooms || {})) {
+      minimapRooms[id] = {
+        ...deepClone(meta),
+        active: id === state.activeRoomId,
+        heroPos: id === state.activeRoomId ? {x: state.hero.x, y: state.hero.y} : null,
+      };
+    }
+
+    return deepFreeze({
+      hp: state.hero.hp,
+      maxHp: state.hero.maxHp,
+      gems: state.run.gems,
+      bombs: state.run.bombs,
+      arrows: state.run.arrows,
+      crystalState: state.run.crystalState,
+      combo: state.run.comboCount,
+      questMilestone: state.run.questStage,
+      objective: computeObjective(),
+      dashReadyRatio: state.hero.dashCooldown <= 0 ? 1 : clamp(1 - state.hero.dashCooldown / dashCd, 0, 1),
+      chargeRatio: clamp(state.hero.chargeTime / spinCharge, 0, 1),
+      runTime: state.run.runTime,
+      bestTime: state.run.bestTime,
+      rank: computeRank(state.run.runTime),
+      cleared: state.run.cleared,
+      dialog: state.run.dialog ? deepClone(state.run.dialog) : null,
+      minimap: {
+        activeRoomId: state.activeRoomId,
+        hallOpen,
+        portalOpen,
+        questMilestone: state.run.questStage,
+        slimeAlive: Boolean(arenaSlime && arenaSlime.alive),
+        rooms: minimapRooms,
+      },
+    });
+  }
+
+  function getRoomView() {
+    if (!cachedRoomView) cachedRoomView = buildRoomView();
+    return cachedRoomView;
+  }
+
+  function getRunView() {
+    if (!cachedRunView) cachedRunView = buildRunView();
+    return cachedRunView;
+  }
+
+  function step(dt = 0, input = {}) {
+    invalidateCache();
+    const events = [];
+    const safeDt = Math.max(0, Number(dt) || 0);
+    const moveVec = input?.move || null;
+    const chargeHold = Boolean(input?.chargeHold);
+
+    processIntents(input?.intents, moveVec, events);
+
+    if (input?.chargeHold === false) {
+      state.hero.chargeTime = 0;
+      state.hero.chargeChimed = false;
+    }
+
+    if (safeDt === 0) {
+      if (!moveVec || moveVec.y >= 0) {
+        state.latches.northGateLatch = false;
+      }
+    } else {
+      let remaining = safeDt;
+      while (remaining > 1e-9) {
+        const subDt = Math.min(MAX_SUBSTEP, remaining);
+        stepSub(subDt, moveVec, chargeHold, events);
+        remaining -= subDt;
+      }
+    }
+
+    invalidateCache();
+    return {
+      room: getRoomView(),
+      run: getRunView(),
+      events,
+    };
+  }
+
+  function snapshot() {
+    return deepClone(state);
+  }
+
+  function restore(snap) {
+    if (!snap || typeof snap !== 'object' || !snap.rooms || !snap.hero || !snap.run) {
+      throw new Error('Invalid simulation snapshot');
+    }
+    state = deepClone(snap);
+    invalidateCache();
+  }
+
+  if (options.initialSnapshot) {
+    restore(options.initialSnapshot);
+  } else {
+    initFullState(defaultStartRoomId);
+  }
+
+  return {
+    step,
+    get room() {
+      return getRoomView();
+    },
+    get run() {
+      return getRunView();
+    },
+    snapshot,
+    restore,
+  };
+}

@@ -1,49 +1,411 @@
-// Soft Fantasy ARPG — Phaser 3 Vertical Slice (v0.15)
-// Loads the packed single-page 2048x2048 MultiAtlas (4.35 MB vs 60.94 MB raw kit).
-// Run via any static HTTP server, e.g.: `npx serve Prototypes/PhaserDungeon` or `python3 -m http.server`.
+/**
+ * Soft Fantasy ARPG — Phaser 3 Presentation Adapter & Pack Inspector.
+ * Pure ESM loaded directly by Prototypes/PhaserDungeon/index.html.
+ * Gameplay rules live in ./sim.js; audio in ./audio.js; UI strings in ./strings.js.
+ */
+
+import {createDungeonSimulation, routeSimEvents} from './sim.js';
+import {createWebAudioAdapter} from './audio.js';
+import {
+  formatDialog,
+  formatObjective,
+  formatPopup,
+  formatRoomLabel,
+  formatTimer,
+  formatToast,
+} from './strings.js';
 
 const CELL = 64;
 const OX = 96;
 const OY = 152;
-const ROOM_W = 12 * CELL;
-const ROOM_H = 8 * CELL;
+const ROOM_W = 12 * CELL; // 768
+const ROOM_H = 8 * CELL;  // 512
 const STAGE_W = OX * 2 + ROOM_W; // 960
 const STAGE_H = OY + ROOM_H + 56; // 720
+
+const CATEGORY_LABELS = {
+  all: '全部 All',
+  tiles: 'Tiles 地形',
+  buildings: 'Buildings 建筑',
+  nature: 'Nature 自然',
+  props: 'Props 道具',
+  characters: 'Characters 角色',
+  enemies: 'Enemies 敌人',
+  items: 'Items 物品',
+  ui: 'UI 界面',
+  vfx: 'VFX 特效',
+  enemies_static_ref: 'Static Enemy Refs',
+};
+
+const COMBAT_SHEET_PREVIEW_FRAME = {
+  attack_1: 'hero_attack_east_0',
+  attack_2: 'hero_attack_east_1',
+  attack_3: 'hero_attack_east_2',
+  hurt_1: 'hero_hurt_east_0',
+  hurt_2: 'hero_hurt_east_1',
+  combat_south: 'hero_attack_south_1',
+  combat_west: 'hero_attack_west_1',
+  combat_north: 'hero_attack_north_1',
+};
 
 function hexToInt(hex) {
   return parseInt(String(hex || '#ffffff').replace('#', ''), 16);
 }
 
-// Lightweight Web Audio retro ARPG SFX (no external audio files required)
-const SFX = (() => {
-  let ctx = null;
-  function tone(freq, dur, type = 'triangle', vol = 0.08, slide = 1) {
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, ctx.currentTime);
-      if (slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), ctx.currentTime + dur);
-      g.gain.setValueAtTime(vol, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start();
-      o.stop(ctx.currentTime + dur);
-    } catch {}
+function getTintedCanvas(scene, textureKey, hexColor) {
+  if (!scene.game.__tintedMaterials) {
+    scene.game.__tintedMaterials = new Map();
   }
-  return {
-    sword: () => tone(380, 0.09, 'sawtooth', 0.06, 0.45),
-    spin: () => { tone(520, 0.16, 'sawtooth', 0.07, 1.4); tone(760, 0.18, 'triangle', 0.05, 0.7); },
-    arrow: () => tone(740, 0.08, 'triangle', 0.05, 0.4),
-    bomb: () => tone(110, 0.28, 'sawtooth', 0.11, 0.35),
-    crystal: () => { tone(660, 0.12, 'sine', 0.09, 1.5); setTimeout(() => tone(990, 0.14, 'sine', 0.07, 1.2), 70); },
-    hurt: () => tone(190, 0.18, 'square', 0.08, 0.55),
-    loot: () => { tone(780, 0.08, 'sine', 0.06, 1.25); setTimeout(() => tone(1040, 0.1, 'sine', 0.06, 1.1), 65); },
-    stairs: () => { tone(440, 0.09, 'triangle', 0.06, 0.8); setTimeout(() => tone(330, 0.14, 'triangle', 0.06, 0.75), 90); },
+  const cache = scene.game.__tintedMaterials;
+  const cacheKey = `${textureKey}:${hexColor}`;
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
+
+  const src = scene.textures.get(textureKey).getSourceImage();
+  const canvas = document.createElement('canvas');
+  canvas.width = src.width;
+  canvas.height = src.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(src, 0, 0);
+  if (hexColor) {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = hexColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(src, 0, 0);
+  }
+  cache.set(cacheKey, canvas);
+  return canvas;
+}
+
+function makeRadialGradientCanvas(stops) {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const [t, col] of stops) grad.addColorStop(t, col);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  return c;
+}
+
+function buildPortalPath(wallsCfg, extend = 0) {
+  const p = wallsCfg.gate.opening.contour;
+  const path = new Path2D();
+  path.moveTo(p[0][0], p[0][1] + extend);
+  for (let i = 1; i < p.length; i++) {
+    path.lineTo(p[i][0], p[i][1] + (i === p.length - 1 ? extend : 0));
+  }
+  path.closePath();
+  return path;
+}
+
+function drawBakedFloorAO(ctx, cfg, roomId) {
+  const spec = cfg.worldSpec.rooms[roomId];
+  const half = cfg.walls.thickness / 2;
+  const gateOpen = cfg.walls.gate.opening.rect;
+
+  const fillGrad = (x, y, w, h, x1, y1, x2, y2, stops) => {
+    const g = ctx.createLinearGradient(x1, y1, x2, y2);
+    for (const [t, col] of stops) g.addColorStop(t, col);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
   };
-})();
+  const ao = [[0, 'rgba(32,20,12,.44)'], [0.42, 'rgba(32,20,12,.16)'], [1, 'rgba(32,20,12,0)']];
+  const aoSide = [[0, 'rgba(32,20,12,.34)'], [0.48, 'rgba(32,20,12,.12)'], [1, 'rgba(32,20,12,0)']];
+
+  // North wall plinth shadow (split around carved doorway opening)
+  fillGrad(half, half, gateOpen[0] - half, 34, 0, half, 0, half + 34, ao);
+  const rightStart = gateOpen[0] + gateOpen[2];
+  fillGrad(rightStart, half, 12 * CELL - half - rightStart, 34, 0, half, 0, half + 34, ao);
+
+  // West perimeter wall AO
+  fillGrad(half, half, 24, 8 * CELL - half, half, 0, half + 24, 0, aoSide);
+
+  // East perimeter / Elbow cutout wall AO
+  if (roomId === 'elbow') {
+    fillGrad(12 * CELL - half - 24, half, 24, 4 * CELL - half, 12 * CELL - half, 0, 12 * CELL - half - 24, 0, aoSide);
+    fillGrad(6 * CELL - half - 24, 4 * CELL, 24, 4 * CELL, 6 * CELL - half, 0, 6 * CELL - half - 24, 0, aoSide);
+    fillGrad(6 * CELL + half, 4 * CELL - 14, 6 * CELL - 2 * half, 14, 0, 4 * CELL, 0, 4 * CELL - 14, [
+      [0, 'rgba(32,20,12,.22)'],
+      [1, 'rgba(32,20,12,0)'],
+    ]);
+  } else {
+    fillGrad(12 * CELL - half - 24, half, 24, 8 * CELL - half, 12 * CELL - half, 0, 12 * CELL - half - 24, 0, aoSide);
+  }
+
+  // Puzzle internal partition AO
+  for (const part of spec.grid.partitions || []) {
+    const wx = part.col * CELL;
+    const [openStart, openEnd] = [part.openRowStart, part.openRowEnd];
+    fillGrad(wx - half - 22, half, 22, openStart * CELL - half, wx - half, 0, wx - half - 22, 0, aoSide);
+    fillGrad(wx + half, half, 22, openStart * CELL - half, wx + half, 0, wx + half + 22, 0, aoSide);
+    fillGrad(wx - half - 22, openEnd * CELL, 22, (8 - openEnd) * CELL, wx - half, 0, wx - half - 22, 0, aoSide);
+    fillGrad(wx + half, openEnd * CELL, 22, (8 - openEnd) * CELL, wx + half, 0, wx + half + 22, 0, aoSide);
+    fillGrad(wx - half, openStart * CELL, 2 * half, 26, 0, openStart * CELL, 0, openStart * CELL + 26, ao);
+  }
+
+  // Cutaway bottom edge shadow
+  fillGrad(half, 8 * CELL - 14, (roomId === 'elbow' ? 6 * CELL : 12 * CELL) - 2 * half, 14, 0, 8 * CELL, 0, 8 * CELL - 14, [
+    [0, 'rgba(26,18,12,.20)'],
+    [1, 'rgba(26,18,12,0)'],
+  ]);
+}
+
+function drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground}) {
+  const wallsCfg = cfg.walls;
+  const g = wallsCfg.layouts[roomId];
+  const [nativeW, nativeH] = nativeFaceSize;
+  const sxScale = tintedFace.width / nativeW;
+  const syScale = tintedFace.height / nativeH;
+
+  // Faces clipped around carved doorway opening
+  const faceMask = new Path2D();
+  faceMask.rect(...g.bounds);
+  faceMask.addPath(buildPortalPath(wallsCfg, 2));
+  ctx.save();
+  ctx.clip(faceMask, 'evenodd');
+  for (const q of g.faces) {
+    if (Boolean(q.foreground) !== foreground) continue;
+    ctx.save();
+    ctx.transform(...q.transform);
+    const [sx, sy, sw, sh] = q.src;
+    ctx.drawImage(tintedFace, sx * sxScale, sy * syScale, sw * sxScale, sh * syScale, 0, 0, 1, 1);
+    ctx.restore();
+
+    const [a, , , d, e, f] = q.transform;
+    const x0 = Math.min(e, e + a);
+    const w = Math.abs(a);
+    const h = Math.abs(d);
+    if (w > 2 && h > 24) {
+      const topShade = ctx.createLinearGradient(0, f, 0, f + 22);
+      topShade.addColorStop(0, 'rgba(26,20,18,.44)');
+      topShade.addColorStop(0.55, 'rgba(26,20,18,.16)');
+      topShade.addColorStop(1, 'rgba(26,20,18,0)');
+      ctx.fillStyle = topShade;
+      ctx.fillRect(x0, f, w, 22);
+
+      const baseShade = ctx.createLinearGradient(0, f + h - 12, 0, f + h);
+      baseShade.addColorStop(0, 'rgba(26,18,12,0)');
+      baseShade.addColorStop(1, 'rgba(26,18,12,.26)');
+      ctx.fillStyle = baseShade;
+      ctx.fillRect(x0, f + h - 12, w, 12);
+    }
+  }
+  ctx.restore();
+
+  // Rounded wall cap contours
+  const cap = new Path2D();
+  for (const p of g.cap_contours) {
+    cap.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length; i++) cap.lineTo(p[i][0], p[i][1]);
+    cap.closePath();
+  }
+  ctx.save();
+  ctx.clip(cap, 'evenodd');
+  const region = new Path2D();
+  if (!foreground) region.rect(...g.bounds);
+  for (const r of g.foreground_rects) region.rect(...r);
+  ctx.clip(region, 'evenodd');
+  const capPattern = ctx.createPattern(tintedCap, 'repeat');
+  capPattern.setTransform(
+    new DOMMatrix().scale(wallsCfg.texture_period / tintedCap.width, wallsCfg.texture_period / tintedCap.height)
+  );
+  ctx.fillStyle = capPattern;
+  ctx.fill(cap, 'evenodd');
+  ctx.restore();
+
+  // Beveled wall cap outlines
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const line of g.outlines) {
+    if (Boolean(line.foreground) !== foreground) continue;
+    ctx.beginPath();
+    ctx.moveTo(line.points[0][0], line.points[0][1]);
+    for (let i = 1; i < line.points.length; i++) ctx.lineTo(line.points[i][0], line.points[i][1]);
+    ctx.strokeStyle = 'rgba(44,38,36,.42)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(-0.6, -0.6);
+    ctx.strokeStyle = 'rgba(255,248,228,.58)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function ensureBakedRoomShell(scene, cfg, roomId) {
+  const g = cfg.walls.layouts[roomId];
+  const spec = cfg.worldSpec.rooms[roomId];
+  if (!g || !spec || spec.enclosure !== 'dungeon_walls') return null;
+
+  const [bx, by, bw, bh] = g.bounds;
+  const bgKey = `diorama-bg-${roomId}`;
+  const fgKey = `diorama-fg-${roomId}`;
+  const lintelKey = `diorama-lintel-${roomId}`;
+  const pal = spec.palette || {};
+  const tintedFloor = getTintedCanvas(scene, 'tile-floor', pal.floor || '#ffffff');
+  const tintedFace = getTintedCanvas(scene, 'tile-wall-face', pal.wallFace || '#ffffff');
+  const tintedCap = getTintedCanvas(scene, 'tile-wall-cap', pal.wallCap || '#ffffff');
+  const nativeFaceSize = cfg.catalogMeta.assets.wall_face.nativeSize;
+
+  if (!scene.textures.exists(bgKey)) {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(bw);
+    c.height = Math.ceil(bh);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(-bx, -by);
+
+    // Clipped room flagstones (respecting Elbow SE cutout & carved gate cell)
+    ctx.save();
+    ctx.beginPath();
+    for (let gy = -1; gy < spec.grid.height; gy++) {
+      for (let gx = 0; gx < spec.grid.width; gx++) {
+        const inGrid =
+          gx >= 0 &&
+          gy >= 0 &&
+          gx < spec.grid.width &&
+          gy < spec.grid.height &&
+          !(spec.grid.cutouts || []).some(ct => gx >= ct.xMin && gx < ct.xMax && gy >= ct.yMin && gy < ct.yMax);
+        const inGate = spec.gate && gy === -1 && gx === spec.gate.passageCell;
+        if (inGrid || inGate) ctx.rect(gx * CELL, gy * CELL, CELL, CELL);
+      }
+    }
+    ctx.clip();
+    const floorPat = ctx.createPattern(tintedFloor, 'repeat');
+    floorPat.setTransform(
+      new DOMMatrix().scale((CELL * 4) / tintedFloor.width, (CELL * 4) / tintedFloor.height)
+    );
+    ctx.fillStyle = floorPat;
+    ctx.fillRect(0, -CELL, spec.grid.width * CELL, (spec.grid.height + 1) * CELL);
+    drawBakedFloorAO(ctx, cfg, roomId);
+    ctx.restore();
+
+    drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground: false});
+
+    // Cutaway lips & ends
+    for (const [left, y, right] of g.cutaway_lips) {
+      ctx.fillStyle = 'rgba(20,24,28,.76)';
+      ctx.fillRect(left, y, right - left, 5);
+      ctx.fillStyle = 'rgba(244,210,148,.62)';
+      ctx.fillRect(left, y - 2, right - left, 2);
+    }
+    const capPat = ctx.createPattern(tintedCap, 'repeat');
+    capPat.setTransform(
+      new DOMMatrix().scale(cfg.walls.texture_period / tintedCap.width, cfg.walls.texture_period / tintedCap.height)
+    );
+    for (const pts of g.cutaway_ends) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = capPat;
+      ctx.fill();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(37,48,59,.28)';
+      ctx.stroke();
+    }
+
+    // Carved doorway inner shadow & arch stroke
+    const opening = cfg.walls.gate.opening;
+    const pPath = buildPortalPath(cfg.walls, 0);
+    const [ox0, oy0, , oh] = opening.rect;
+    ctx.save();
+    ctx.clip(pPath);
+    const archShade = ctx.createLinearGradient(0, oy0, 0, oy0 + oh);
+    archShade.addColorStop(0, 'rgba(44,36,28,.48)');
+    archShade.addColorStop(1, 'rgba(44,36,28,0)');
+    ctx.fillStyle = archShade;
+    ctx.fill(pPath);
+    ctx.restore();
+
+    const oc = opening.contour;
+    ctx.beginPath();
+    ctx.moveTo(oc[0][0], oc[0][1]);
+    for (let i = 1; i < oc.length; i++) ctx.lineTo(oc[i][0], oc[i][1]);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(65,49,31,.30)';
+    ctx.stroke();
+    ctx.translate(-0.5, -0.5);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,239,199,.45)';
+    ctx.stroke();
+
+    ctx.restore();
+    scene.textures.addCanvas(bgKey, c);
+  }
+
+  if (!scene.textures.exists(fgKey)) {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(bw);
+    c.height = Math.ceil(bh);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(-bx, -by);
+    drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground: true});
+    ctx.restore();
+    scene.textures.addCanvas(fgKey, c);
+  }
+
+  if (!scene.textures.exists(lintelKey)) {
+    const [lx, ly, lw, lh] = cfg.walls.gate.occlusion_rect;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(lw);
+    c.height = Math.ceil(lh);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(-lx, -ly);
+    drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground: false});
+    ctx.restore();
+    scene.textures.addCanvas(lintelKey, c);
+  }
+
+  return {bgKey, fgKey, lintelKey, bounds: g.bounds, occlusionRect: cfg.walls.gate.occlusion_rect};
+}
+
+function ensureCheckerTexture(scene) {
+  const key = 'inspector-checker-bg';
+  if (scene.textures.exists(key)) return key;
+  const c = document.createElement('canvas');
+  c.width = 48;
+  c.height = 48;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#dde2e6';
+  ctx.fillRect(0, 0, 24, 24);
+  ctx.fillRect(24, 24, 24, 24);
+  ctx.fillStyle = '#aab7be';
+  ctx.fillRect(24, 0, 24, 24);
+  ctx.fillRect(0, 24, 24, 24);
+  scene.textures.addCanvas(key, c);
+  return key;
+}
+
+function heroPoseScale(cfg, kind, direction, frameIndex, frameObj) {
+  if (kind === 'attack' || kind === 'hurt') {
+    const pose = cfg.catalogMeta?.combat?.heroActions?.[direction]?.[kind]?.[frameIndex];
+    if (pose && frameObj && frameObj.height > 0) {
+      return (pose.rect[3] * pose.scale) / frameObj.height;
+    }
+  }
+  return 0.55;
+}
+
+function resolvePreviewMedia(cfg, assetId) {
+  const meta = cfg.catalogMeta.assets[assetId];
+  if (!meta) return {type: 'atlas', frame: assetId, meta: null};
+  if (meta.role === 'tile') {
+    const texKey = `tile-${assetId.replace(/_/g, '-')}`;
+    return {type: 'image', textureKey: texKey, meta};
+  }
+  if (meta.role === 'combat_sheet') {
+    const mapped = COMBAT_SHEET_PREVIEW_FRAME[assetId] || 'hero_attack_south_1';
+    return {type: 'atlas', frame: mapped, meta, mappedFrame: mapped};
+  }
+  return {type: 'atlas', frame: assetId, meta};
+}
 
 class BootScene extends Phaser.Scene {
   constructor() {
@@ -70,6 +432,7 @@ class BootScene extends Phaser.Scene {
     this.load.json('dungeon-config', 'assets/dungeon-config.json');
     this.load.multiatlas('dungeon', 'assets/dungeon-atlas.json', 'assets');
     this.load.image('tile-floor', 'assets/floor.jpg');
+    this.load.image('tile-floor-grass', 'assets/grass.jpg');
     this.load.image('tile-grass', 'assets/grass.jpg');
     this.load.image('tile-wall-cap', 'assets/wall_cap.jpg');
     this.load.image('tile-wall-face', 'assets/wall_face.jpg');
@@ -86,7 +449,57 @@ class BootScene extends Phaser.Scene {
         repeat: anim.repeat,
       });
     }
-    this.scene.start('DungeonScene', {room: 'hall'});
+
+    if (!this.textures.exists('glow-warm')) {
+      this.textures.addCanvas(
+        'glow-warm',
+        makeRadialGradientCanvas([
+          [0, 'rgba(255,214,128,.65)'],
+          [0.45, 'rgba(255,176,78,.28)'],
+          [1, 'rgba(255,150,52,0)'],
+        ])
+      );
+    }
+    if (!this.textures.exists('glow-blue')) {
+      this.textures.addCanvas(
+        'glow-blue',
+        makeRadialGradientCanvas([
+          [0, 'rgba(92,216,255,.58)'],
+          [0.48, 'rgba(56,164,255,.22)'],
+          [1, 'rgba(40,120,255,0)'],
+        ])
+      );
+    }
+
+    const sim = createDungeonSimulation(cfg.worldSpec, {
+      startRoomId: cfg.worldSpec.startRoomId || 'hall',
+      calibration: cfg.calibration,
+    });
+    const audio = createWebAudioAdapter(cfg.sfxCues, {enabled: true});
+
+    const controller = {
+      cfg,
+      sim,
+      audio,
+      mode: 'play',
+      inspectorState: {
+        category: 'all',
+        backdrop: 'grass',
+        lineup: false,
+        selectedId: 'prop_cottage',
+        page: 0,
+        pageSize: 16,
+        totalPages: 1,
+        filteredIds: [],
+        animKey: 'hero-walk',
+        animDir: 'south',
+        animFrame: 0,
+        animPlaying: true,
+      },
+    };
+    this.game.__packController = controller;
+
+    this.scene.start('DungeonScene');
     this.scene.launch('HudScene');
   }
 }
@@ -96,669 +509,788 @@ class DungeonScene extends Phaser.Scene {
     super('DungeonScene');
   }
 
-  init(data) {
-    this.roomId = (data && data.room) || 'hall';
-    this.heroHp = data && typeof data.heroHp === 'number' ? data.heroHp : 3;
-    this.maxHp = 3;
-    this.gems = (data && data.gems) || 0;
-    this.bombs = data && typeof data.bombs === 'number' ? data.bombs : 3;
-    this.arrows = data && typeof data.arrows === 'number' ? data.arrows : 5;
-    this.crystalState = (data && data.crystalState) || 'blue';
-  }
-
-  create() {
-    this.cfg = this.cache.json.get('dungeon-config');
-    this.facing = 'south';
-    this.attackTimer = 0;
-    this.spinTimer = 0;
-    this.chargeTime = 0;
-    this.invulnTimer = 0;
-    this.dashTimer = 0;
-    this.dashCooldown = 0;
-    this.arrowCooldown = 0;
-    this.elderOpen = false;
-    this.elapsed = 0;
-
-    this.cameras.main.setBackgroundColor('#25343d');
-    this.drawDioramaShell();
-    this.buildEntities();
-    this.setupInputs();
-    this.syncHud();
-
-    window.__PHASER_DUNGEON__ = this;
-  }
-
   cellToWorld(cx, cy) {
     return {x: OX + cx * CELL, y: OY + cy * CELL};
   }
 
-  drawDioramaShell() {
-    if (this.roomId === 'overworld') {
-      this.cameras.main.setBackgroundColor('#2e5932');
-      this.floorTile = this.add.tileSprite(0, 0, STAGE_W, STAGE_H, 'tile-grass')
-        .setOrigin(0, 0)
-        .setTileScale(0.35, 0.35)
-        .setDepth(0);
-      // Warm flagstone courtyard path linking Cottage -> Dungeon Entrance Stairs
-      this.add.tileSprite(OX + 2.2 * CELL, OY + 2.2 * CELL, 4.4 * CELL, 1.4 * CELL, 'tile-floor')
-        .setOrigin(0, 0)
-        .setTileScale(0.22, 0.22)
-        .setAlpha(0.88)
-        .setDepth(1);
-      this.torchGlows = [];
-      return;
-    }
-    const pal = this.cfg.palette[this.roomId] || this.cfg.palette.hall;
-    const isElbow = this.roomId === 'elbow';
+  create() {
+    this.ctrl = this.game.__packController;
+    this.cfg = this.ctrl.cfg;
+    this.sim = this.ctrl.sim;
+    this.audio = this.ctrl.audio;
 
-    // Seamless diorama floor TileSprite tinted by room biome palette
-    this.floorTile = this.add.tileSprite(OX, OY, ROOM_W, ROOM_H, 'tile-floor')
-      .setOrigin(0, 0)
-      .setTileScale(0.25, 0.25)
-      .setTint(hexToInt(pal.floor))
-      .setDepth(0);
-
-    // Sculpted north wall face + top ceramic cap
-    this.add.tileSprite(OX, OY - 98, ROOM_W, 98, 'tile-wall-face')
-      .setOrigin(0, 0)
-      .setTileScale(0.35, 0.35)
-      .setTint(hexToInt(pal.wall_face))
-      .setDepth(1);
-    this.add.tileSprite(OX - 40, OY - 138, ROOM_W + 80, 42, 'tile-wall-cap')
-      .setOrigin(0, 0)
-      .setTileScale(0.25, 0.25)
-      .setTint(hexToInt(pal.wall_cap))
-      .setDepth(2);
-
-    // Left & right ceramic wall caps + south cutaway edge
-    this.add.tileSprite(OX - 40, OY - 96, 40, ROOM_H + 108, 'tile-wall-cap')
-      .setOrigin(0, 0)
-      .setTileScale(0.25, 0.25)
-      .setTint(hexToInt(pal.wall_cap))
-      .setDepth(2);
-    this.add.tileSprite(OX + ROOM_W, OY - 96, 40, ROOM_H + 108, 'tile-wall-cap')
-      .setOrigin(0, 0)
-      .setTileScale(0.25, 0.25)
-      .setTint(hexToInt(pal.wall_cap))
-      .setDepth(2);
-
-    // Wall-base AO shadow & sculpted cutaway border
-    const g = this.add.graphics().setDepth(3);
-    g.fillStyle(0x1b242c, 0.28);
-    g.fillRect(OX, OY, ROOM_W, 18);
-    g.fillRect(OX, OY, 12, ROOM_H);
-    g.fillRect(OX + ROOM_W - 12, OY, 12, ROOM_H);
-    g.lineStyle(3, 0x3b2f26, 0.85);
-    g.strokeRect(OX, OY, ROOM_W, ROOM_H);
-
-    // Elbow room SE cutout wall block (x >= 6, y >= 4)
-    if (isElbow) {
-      this.add.tileSprite(OX + 6 * CELL, OY + 4 * CELL, 6 * CELL + 40, 4 * CELL + 12, 'tile-wall-cap')
-        .setOrigin(0, 0)
-        .setTileScale(0.25, 0.25)
-        .setTint(hexToInt(pal.wall_cap))
-        .setDepth(25);
-    }
-
-    // North wall banners & flickering torches
+    this.roomLayer = this.add.layer();
+    this.vfxLayer = this.add.layer();
+    this.pendingIntents = [];
+    this.entityViews = {
+      props: new Map(),
+      enemies: new Map(),
+      loots: new Map(),
+      potions: new Map(),
+      bombs: new Map(),
+      arrows: new Map(),
+      switches: new Map(),
+      barriers: [],
+      spikes: [],
+      portals: [],
+      stairs: [],
+    };
     this.torchGlows = [];
-    for (const d of (this.cfg.decor[this.roomId] || [])) {
-      const wx = OX + d.cell_x * CELL;
-      const wy = OY + d.wall_y + 12;
-      const sp = this.add.sprite(wx, wy, 'dungeon', d.id).setDepth(4);
-      sp.setScale(d.width / sp.width);
-      if (d.glow) {
-        const glow = this.add.circle(wx, wy - 6, 36, 0xffb347, 0.24)
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(5);
-        this.torchGlows.push(glow);
-      }
-    }
+    this.renderedRoomId = null;
 
-    // Floor props: stone grates & royal runner rugs
-    for (const fp of (this.cfg.floor_props[this.roomId] || [])) {
-      const pos = this.cellToWorld(fp.x, fp.y);
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', fp.id).setDepth(4);
-      sp.setScale(fp.width / sp.width);
-    }
-  }
+    this.eventAdapter = {
+      onSfx: cue => this.audio.play(cue),
+      onVfx: ev => this.spawnVfxSprite(ev),
+      onShake: ev => this.cameras.main.shake((ev.duration || 0.14) * 1000, Math.min(0.025, (ev.mag || 4) * 0.0014)),
+      onPopup: ev => this.spawnPopupText(ev),
+      onToast: ev => this.game.events.emit('pack-toast', formatToast(ev)),
+      onDialog: ev => this.game.events.emit('pack-dialog', formatDialog(ev.dialog)),
+      onRoomChanged: ev => {
+        this.rebuildRoom(this.sim.room);
+        this.game.events.emit('pack-room-changed', ev.toRoomId);
+      },
+    };
 
-  buildEntities() {
-    this.breakables = [];
-    this.loots = [];
-    this.arrowsActive = [];
-    this.bombsActive = [];
-    this.bats = [];
-    this.crystalSwitches = [];
-    this.barriers = [];
-    this.spikes = [];
-    this.stairs = [];
-
-    // Corner dressing props (breakable barrels/bushes, bombable rocks, lanterns, banners)
-    for (const rp of (this.cfg.room_props[this.roomId] || [])) {
-      const pos = this.cellToWorld(rp.x, rp.y);
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', rp.id).setOriginFromFrame();
-      sp.setScale(rp.width / sp.width);
-      if (rp.flip) sp.setFlipX(true);
-      sp.setDepth(10 + pos.y * 0.01);
-      if (rp.breakable || rp.bombable) {
-        this.breakables.push({cfg: rp, sprite: sp, broken: false, x: pos.x, y: pos.y});
-      }
-    }
-
-    // Room-specific interactive landmarks
-    if (this.roomId === 'hall') {
-      const ep = this.cellToWorld(...this.cfg.npc.elder_pos);
-      this.elder = this.add.sprite(ep.x, ep.y, 'dungeon', 'npc_elder').setOriginFromFrame();
-      this.elder.setScale(58 / this.elder.width).setDepth(10 + ep.y * 0.01);
-
-      const pp = this.cellToWorld(...this.cfg.combat.hall_portal);
-      this.portal = this.add.sprite(pp.x, pp.y, 'dungeon', 'arena_portal');
-      this.portal.setScale(68 / this.portal.width).setDepth(6);
-      this.tweens.add({targets: this.portal, scaleX: this.portal.scaleX * 1.06, scaleY: this.portal.scaleY * 1.06, duration: 900, yoyo: true, repeat: -1});
-    }
-
-    if (this.roomId === 'puzzle') {
-      const platePos = this.cellToWorld(7.5, 3.5);
-      this.plate = this.add.sprite(platePos.x, platePos.y, 'dungeon', 'plate');
-      this.plate.setScale(60 / this.plate.width).setDepth(5);
-
-      const cratePos = this.cellToWorld(4.5, 3.5);
-      this.crate = this.add.sprite(cratePos.x, cratePos.y, 'dungeon', 'crate');
-      this.crate.setScale(56 / this.crate.width).setDepth(10 + cratePos.y * 0.01);
-
-      const chestPos = this.cellToWorld(...this.cfg.quest.chest_pos);
-      this.chest = this.add.sprite(chestPos.x, chestPos.y, 'dungeon', 'chest_closed').setOriginFromFrame();
-      this.chest.setScale(58 / this.chest.width).setDepth(10 + chestPos.y * 0.01);
-    }
-
-    // P0 Crystal Switches & color-toggled Barrier Blocks
-    const swList = (this.cfg.mechanisms_v2 && this.cfg.mechanisms_v2.crystal_switches && this.cfg.mechanisms_v2.crystal_switches[this.roomId]) || [];
-    for (const sw of swList) {
-      const pos = this.cellToWorld(sw.x, sw.y);
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'crystal_switch').setOriginFromFrame();
-      sp.setScale(sw.width / sp.width).setDepth(10 + pos.y * 0.01);
-      if (this.crystalState === 'red') sp.setTint(0xff6b7a);
-      this.crystalSwitches.push({cfg: sw, sprite: sp, x: pos.x, y: pos.y, cooldown: 0});
-
-      for (const b of (sw.barriers || [])) {
-        const bp = this.cellToWorld(b.x, b.y);
-        const rect = this.add.rectangle(bp.x, bp.y, 48, 48, b.color === 'blue' ? 0x4ba8ff : 0xff6b7a, 0.85)
-          .setStrokeStyle(3, 0x222933)
-          .setDepth(9);
-        this.barriers.push({color: b.color, x: bp.x, y: bp.y, node: rect});
-      }
-    }
-    this.refreshBarriers();
-
-    // P0 Retractable Floor Spike Traps (0.5 heart damage → showcases HUD_Heart_Half!)
-    const spikeList = (this.cfg.mechanisms_v2 && this.cfg.mechanisms_v2.spike_traps && this.cfg.mechanisms_v2.spike_traps[this.roomId]) || [];
-    for (const st of spikeList) {
-      const pos = this.cellToWorld(st.x, st.y);
-      const plate = this.add.sprite(pos.x, pos.y, 'dungeon', 'plate').setDepth(4);
-      plate.setScale(st.width / plate.width).setTint(0x9b9286);
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'floor_spikes').setDepth(5);
-      sp.setScale(st.width / sp.width);
-      this.spikes.push({cfg: st, base: plate, sprite: sp, x: pos.x, y: pos.y, active: true});
-    }
-
-    // P0 Descending Dungeon Stairs
-    const stairList = (this.cfg.mechanisms_v2 && this.cfg.mechanisms_v2.stairs && this.cfg.mechanisms_v2.stairs[this.roomId]) || [];
-    for (const st of stairList) {
-      const pos = this.cellToWorld(st.x, st.y);
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'stairs_down').setDepth(5);
-      sp.setScale(st.width / sp.width);
-      this.stairs.push({cfg: st, sprite: sp, x: pos.x, y: pos.y});
-    }
-
-    // Cave Bats
-    for (const b of (this.cfg.bats[this.roomId] || [])) {
-      const pos = this.cellToWorld(b.x, b.y);
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'enemy_bat').setDepth(18);
-      sp.setScale(44 / sp.width);
-      this.bats.push({cfg: b, sprite: sp, alive: true, x: pos.x, y: pos.y});
-    }
-
-    // Overworld Village: Cottage, Fairytale Trees, Dungeon Entrance Stairs & Ancient Stone Golem Boss
-    this.golem = null;
-    if (this.roomId === 'overworld' && this.cfg.overworld) {
-      const ow = this.cfg.overworld;
-      for (const c of (ow.cottages || [])) {
-        const pos = this.cellToWorld(c.x, c.y);
-        this.add.ellipse(pos.x, pos.y - 6, c.width * 0.45, 22, 0x000000, 0.28).setDepth(5);
-        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'prop_cottage').setOriginFromFrame();
-        sp.setScale(c.width / sp.width).setDepth(10 + pos.y * 0.01);
-      }
-      for (const tr of (ow.trees || [])) {
-        const pos = this.cellToWorld(tr.x, tr.y);
-        this.add.ellipse(pos.x, pos.y - 4, tr.width * 0.36, 14, 0x000000, 0.26).setDepth(5);
-        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'prop_tree').setOriginFromFrame();
-        sp.setScale(tr.width / sp.width).setDepth(10 + pos.y * 0.01);
-      }
-      if (ow.dungeon_stairs) {
-        const st = ow.dungeon_stairs;
-        const pos = this.cellToWorld(st.x, st.y);
-        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'stairs_down').setDepth(5);
-        sp.setScale(st.width / sp.width);
-        this.stairs.push({cfg: st, sprite: sp, x: pos.x, y: pos.y});
-      }
-      if (ow.golem) {
-        const gcfg = ow.golem;
-        const pos = this.cellToWorld(gcfg.x, gcfg.y);
-        const shadow = this.add.ellipse(pos.x, pos.y - 6, 60, 20, 0x000000, 0.36).setDepth(8);
-        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', 'boss_golem').setOriginFromFrame();
-        sp.setScale(gcfg.width / sp.width).setDepth(10 + pos.y * 0.01);
-        this.tweens.add({targets: sp, scaleY: sp.scaleY * 0.95, duration: 520, yoyo: true, repeat: -1});
-        this.golem = {sprite: sp, shadow, cfg: gcfg, hp: gcfg.hp, maxHp: gcfg.hp, alive: true};
-      }
-    }
-
-    // Arena Slime Boss
-    this.slime = null;
-    if (this.roomId === 'arena') {
-      const spPos = this.cellToWorld(...this.cfg.combat.enemy_spawn);
-      const sp = this.add.sprite(spPos.x, spPos.y, 'dungeon', 'slime_1').setOriginFromFrame();
-      sp.setScale(68 / sp.width).setDepth(10 + spPos.y * 0.01);
-      sp.play('slime-idle');
-      this.slime = {sprite: sp, hp: this.cfg.combat.enemy_hp, maxHp: this.cfg.combat.enemy_hp, alive: true};
-    }
-
-    // Hero sprite using calibrated boot-anchor origin from atlas!
-    const startCell = this.roomId === 'puzzle' ? [2.5, 5.5] : [2.5, 4.5];
-    const hPos = this.cellToWorld(...startCell);
-    this.heroShadow = this.add.ellipse(hPos.x, hPos.y - 2, 34, 12, 0x000000, 0.34).setDepth(9);
-    this.hero = this.physics.add.sprite(hPos.x, hPos.y, 'dungeon', 'hero_idle_south_0');
-    this.hero.setOriginFromFrame();
-    this.hero.setScale(0.55);
-    this.hero.setDepth(10 + hPos.y * 0.01);
-    this.hero.play('hero-idle-south');
-  }
-
-  refreshBarriers() {
-    for (const b of this.barriers) {
-      const raised = b.color === this.crystalState;
-      b.raised = raised;
-      b.node.setAlpha(raised ? 0.92 : 0.22);
-      b.node.setScale(raised ? 1.0 : 0.86);
-    }
+    this.setupInputs();
+    this.rebuildRoom(this.sim.room);
+    this.syncVisuals();
+    bindDomAndPublicHandle(this.game, this);
   }
 
   setupInputs() {
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,E,F,B,SHIFT,ONE,TWO');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,E,F,B,SHIFT,ONE,TWO,R');
 
-    this.keys.SPACE.on('down', () => {
-      this.chargeTime = 0;
-      this.triggerSword();
+    const queueIfActive = intent => {
+      if (this.ctrl.mode !== 'play' || this.scene.isSleeping()) return;
+      this.pendingIntents.push(intent);
+    };
+
+    this.keys.SPACE.on('down', () => queueIfActive({type: 'attack'}));
+    this.keys.SPACE.on('up', () => queueIfActive({type: 'spin_release'}));
+    this.keys.F.on('down', () => queueIfActive({type: 'arrow'}));
+    this.keys.B.on('down', () => queueIfActive({type: 'bomb'}));
+    this.keys.SHIFT.on('down', () => queueIfActive({type: 'dash'}));
+    this.keys.E.on('down', () => queueIfActive({type: 'interact'}));
+    this.keys.ONE.on('down', () => queueIfActive({type: 'shop_buy', slot: 1}));
+    this.keys.TWO.on('down', () => queueIfActive({type: 'shop_buy', slot: 2}));
+    this.keys.R.on('down', () => queueIfActive({type: 'retry_room'}));
+  }
+
+  submitIntents(intents) {
+    const res = this.sim.step(0, {intents});
+    routeSimEvents(res.events, this.eventAdapter);
+    if (res.room.id !== this.renderedRoomId) {
+      this.rebuildRoom(res.room);
+    }
+    this.syncVisuals();
+    return res;
+  }
+
+  clearRoomViews() {
+    this.roomLayer.removeAll(true);
+    this.vfxLayer.removeAll(true);
+    this.entityViews.props.clear();
+    this.entityViews.enemies.clear();
+    this.entityViews.loots.clear();
+    this.entityViews.potions.clear();
+    this.entityViews.bombs.clear();
+    this.entityViews.arrows.clear();
+    this.entityViews.switches.clear();
+    this.entityViews.barriers = [];
+    this.entityViews.spikes = [];
+    this.entityViews.portals = [];
+    this.entityViews.stairs = [];
+    this.torchGlows = [];
+    this.doorSprite = null;
+    this.fgWallSprite = null;
+    this.lintelSprite = null;
+    this.plateSprite = null;
+    this.crateSprite = null;
+    this.crateShadow = null;
+    this.elderView = null;
+    this.questKeyView = null;
+    this.questChestView = null;
+    this.heroShadow = null;
+    this.heroSprite = null;
+    this.heroChargeRing = null;
+  }
+
+  rebuildRoom(room) {
+    this.clearRoomViews();
+    this.renderedRoomId = room.id;
+
+    if (room.enclosure === 'open_overworld') {
+      this.cameras.main.setBackgroundColor('#2e5932');
+      const grass = this.add.tileSprite(0, 0, STAGE_W, STAGE_H, 'tile-grass')
+        .setOrigin(0, 0)
+        .setTileScale(0.35, 0.35)
+        .setDepth(0);
+      this.roomLayer.add(grass);
+
+      for (const fp of room.decor?.floorPaths || []) {
+        const pathTile = this.add.tileSprite(
+          OX + fp.x * CELL,
+          OY + fp.y * CELL,
+          fp.width * CELL,
+          fp.height * CELL,
+          fp.tile === 'floor_grass' ? 'tile-grass' : 'tile-floor'
+        )
+          .setOrigin(0, 0)
+          .setTileScale(0.24, 0.24)
+          .setAlpha(fp.alpha ?? 0.86)
+          .setDepth(1);
+        this.roomLayer.add(pathTile);
+      }
+    } else {
+      this.cameras.main.setBackgroundColor('#25343d');
+      const shell = ensureBakedRoomShell(this, this.cfg, room.id);
+      if (shell) {
+        const [bx, by] = shell.bounds;
+        const bgImg = this.add.image(OX + bx, OY + by, shell.bgKey).setOrigin(0, 0).setDepth(2);
+        this.roomLayer.add(bgImg);
+
+        this.fgWallSprite = this.add.image(OX + bx, OY + by, shell.fgKey).setOrigin(0, 0).setDepth(30);
+        this.roomLayer.add(this.fgWallSprite);
+
+        const [lx, ly] = shell.occlusionRect;
+        this.lintelSprite = this.add.image(OX + lx, OY + ly, shell.lintelKey)
+          .setOrigin(0, 0)
+          .setDepth(28)
+          .setVisible(false);
+        this.roomLayer.add(this.lintelSprite);
+
+        if (room.gate) {
+          const leaf = this.cfg.walls.gate.opening.leaf_rect;
+          this.doorSprite = this.add.sprite(OX + leaf[0], OY + leaf[1], 'dungeon', 'door_closed')
+            .setOrigin(0, 0)
+            .setDisplaySize(leaf[2], leaf[3])
+            .setTint(hexToInt(room.palette?.doorClosed || '#c0ecff'))
+            .setDepth(4);
+          this.roomLayer.add(this.doorSprite);
+        }
+      }
+
+      // Wall torches & banners
+      for (const d of room.decor?.wall || []) {
+        const wx = OX + d.cellX * CELL;
+        const wy = OY + d.wallY + 12;
+        const sp = this.add.sprite(wx, wy, 'dungeon', d.assetId).setDepth(5);
+        sp.setScale(d.width / sp.width);
+        this.roomLayer.add(sp);
+        if (d.glow) {
+          const glow = this.add.image(wx, wy - 6, 'glow-warm')
+            .setDisplaySize(86, 86)
+            .setBlendMode(Phaser.BlendModes.ADD)
+            .setAlpha(0.28)
+            .setDepth(6);
+          this.roomLayer.add(glow);
+          this.torchGlows.push(glow);
+        }
+      }
+
+      // Floor decor: grates & rugs
+      for (const fp of room.decor?.floor || []) {
+        const pos = this.cellToWorld(fp.x, fp.y);
+        if (fp.assetId === 'floor_rug') {
+          const rugShadow = this.add.rectangle(pos.x + 2, pos.y + 4, fp.width - 4, 48, 0x1a120a, 0.22).setDepth(3.5);
+          this.roomLayer.add(rugShadow);
+        }
+        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', fp.assetId).setDepth(4);
+        sp.setScale(fp.width / sp.width);
+        this.roomLayer.add(sp);
+      }
+    }
+
+    // Plate & Crate
+    if (room.plate) {
+      this.plateSprite = this.add.sprite(OX + room.plate.x * CELL, OY + room.plate.y * CELL, 'dungeon', 'plate')
+        .setOrigin(0, 0)
+        .setDisplaySize(CELL, CELL * 0.7)
+        .setDepth(5);
+      this.roomLayer.add(this.plateSprite);
+    }
+    if (room.crate) {
+      this.crateShadow = this.add.ellipse(0, 0, 58, 20, 0x000000, 0.38).setDepth(9);
+      this.crateSprite = this.add.sprite(0, 0, 'dungeon', 'crate')
+        .setOrigin(0.5, 1)
+        .setDisplaySize(CELL, 72)
+        .setDepth(12);
+      this.roomLayer.add(this.crateShadow);
+      this.roomLayer.add(this.crateSprite);
+    }
+
+    // Crystal switches & color barriers
+    for (const sw of room.crystalSwitches) {
+      const pos = this.cellToWorld(sw.x, sw.y);
+      const glow = this.add.image(pos.x, pos.y - 14, 'glow-blue').setDisplaySize(88, 60).setDepth(8);
+      const shadow = this.add.ellipse(pos.x, pos.y - 2, 42, 16, 0x000000, 0.34).setDepth(8.5);
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', sw.assetId).setOriginFromFrame();
+      sp.setScale(sw.width / sp.width).setDepth(10 + pos.y * 0.01);
+      this.roomLayer.add(glow);
+      this.roomLayer.add(shadow);
+      this.roomLayer.add(sp);
+      this.entityViews.switches.set(sw.id, {sprite: sp, glow});
+    }
+    for (const b of room.barriers) {
+      const bp = this.cellToWorld(b.x, b.y);
+      const rect = this.add.rectangle(bp.x, bp.y, 48, 48, b.color === 'blue' ? 0x2a84e8 : 0xe24a5e, 0.9)
+        .setStrokeStyle(3, 0x1e2530)
+        .setDepth(9);
+      this.roomLayer.add(rect);
+      this.entityViews.barriers.push({id: b.id, color: b.color, node: rect});
+    }
+
+    // Spike traps
+    for (const st of room.spikeTraps) {
+      const pos = this.cellToWorld(st.x, st.y);
+      const base = this.add.sprite(pos.x, pos.y, 'dungeon', st.baseAssetId || 'plate').setDepth(4);
+      base.setScale(st.width / base.width).setTint(0x9b9286).setAlpha(0.72);
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', st.assetId).setDepth(5);
+      sp.setScale(st.width / sp.width);
+      this.roomLayer.add(base);
+      this.roomLayer.add(sp);
+      this.entityViews.spikes.push({id: st.id, sprite: sp});
+    }
+
+    // Stairs
+    for (const st of room.stairs) {
+      const pos = this.cellToWorld(st.x, st.y);
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', st.assetId).setDepth(5);
+      sp.setScale((st.width || 62) / sp.width);
+      const hint = this.add.text(pos.x, pos.y - 34, '[E] 楼梯', {
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#ffe69c',
+        backgroundColor: '#101d26cc',
+        padding: {x: 5, y: 2},
+      }).setOrigin(0.5).setDepth(26).setVisible(false);
+      this.roomLayer.add(sp);
+      this.roomLayer.add(hint);
+      this.entityViews.stairs.push({id: st.id, x: st.x, y: st.y, radius: st.radius || 1.05, hint});
+    }
+
+    // Portals
+    for (const p of room.portals) {
+      const pos = this.cellToWorld(p.x, p.y);
+      const glow = this.add.image(pos.x, pos.y - 6, 'glow-blue').setDisplaySize(128, 80).setDepth(5);
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', p.assetId).setDepth(6);
+      sp.setScale((p.width || 68) / sp.width);
+      this.roomLayer.add(glow);
+      this.roomLayer.add(sp);
+      this.entityViews.portals.push({id: p.id, sprite: sp, glow, baseScale: sp.scaleX});
+    }
+
+    // Elder NPC
+    if (room.elder) {
+      const ep = this.cellToWorld(room.elder.x, room.elder.y);
+      const shadow = this.add.ellipse(ep.x, ep.y - 2, 44, 15, 0x000000, 0.36).setDepth(9);
+      const sp = this.add.sprite(ep.x, ep.y, 'dungeon', room.elder.assetId).setOriginFromFrame();
+      sp.setScale((room.elder.width || 58) / sp.width).setDepth(10 + ep.y * 0.01);
+      const cue = this.add.text(ep.x, ep.y - sp.displayHeight - 10, 'E 对话', {
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#ffe69c',
+        backgroundColor: '#0f1c24cc',
+        padding: {x: 6, y: 3},
+      }).setOrigin(0.5).setDepth(26).setVisible(false);
+      this.roomLayer.add(shadow);
+      this.roomLayer.add(sp);
+      this.roomLayer.add(cue);
+      this.elderView = {sprite: sp, baseY: ep.y, cue};
+    }
+
+    // Quest Key & Quest Chest
+    if (room.questKey) {
+      const kp = this.cellToWorld(room.questKey.x, room.questKey.y);
+      const glow = this.add.image(kp.x, kp.y - 4, 'glow-warm').setDisplaySize(64, 44).setDepth(8);
+      const sp = this.add.sprite(kp.x, kp.y, 'dungeon', room.questKey.assetId).setDepth(11);
+      sp.setScale((room.questKey.width || 40) / sp.width);
+      this.roomLayer.add(glow);
+      this.roomLayer.add(sp);
+      this.questKeyView = {sprite: sp, glow, baseY: kp.y};
+    }
+    if (room.questChest) {
+      const cp = this.cellToWorld(room.questChest.x, room.questChest.y);
+      const glow = this.add.image(cp.x, cp.y - 16, 'glow-warm').setDisplaySize(108, 72).setDepth(8).setVisible(false);
+      const shadow = this.add.ellipse(cp.x, cp.y - 3, 52, 18, 0x000000, 0.38).setDepth(9);
+      const sp = this.add.sprite(cp.x, cp.y, 'dungeon', room.questChest.closedAssetId).setOriginFromFrame();
+      sp.setScale((room.questChest.width || 58) / sp.width).setDepth(10 + cp.y * 0.01);
+      this.roomLayer.add(glow);
+      this.roomLayer.add(shadow);
+      this.roomLayer.add(sp);
+      this.questChestView = {sprite: sp, glow, cfg: room.questChest};
+    }
+
+    // Room props (buildings, trees, fences, flowers, barrels, rocks, bushes, lanterns)
+    for (const prop of room.props) {
+      if (prop.broken) continue;
+      const pos = this.cellToWorld(prop.x, prop.y);
+      const isFloor = prop.layer === 'floor';
+      let shadow = null;
+      if (!isFloor) {
+        const sw = Math.max(26, prop.width * 0.5);
+        shadow = this.add.ellipse(pos.x, pos.y - 3, sw, Math.max(10, sw * 0.34), 0x000000, 0.3).setDepth(5);
+        this.roomLayer.add(shadow);
+      }
+      let glow = null;
+      if (prop.glow) {
+        glow = this.add.image(pos.x, pos.y - 16, 'glow-warm')
+          .setDisplaySize(120, 76)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(0.36)
+          .setDepth(5.5);
+        this.roomLayer.add(glow);
+        this.torchGlows.push(glow);
+      }
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', prop.assetId).setOriginFromFrame();
+      sp.setScale(prop.width / sp.width);
+      if (prop.flip) sp.setFlipX(true);
+      sp.setDepth(isFloor ? 4 : 10 + pos.y * 0.01);
+      this.roomLayer.add(sp);
+      this.entityViews.props.set(prop.id, {sprite: sp, shadow, glow});
+    }
+
+    // Enemies
+    for (const enemy of room.enemies) {
+      if (!enemy.alive) continue;
+      this.createEnemyView(enemy);
+    }
+
+    // Hero
+    const hPos = this.cellToWorld(room.hero.x, room.hero.y);
+    this.heroShadow = this.add.ellipse(hPos.x, hPos.y - 2, 34, 12, 0x000000, 0.34).setDepth(9);
+    this.heroChargeRing = this.add.circle(hPos.x, hPos.y - 12, 30, 0xffe46b, 0.14)
+      .setStrokeStyle(3, 0xfff099, 0.9)
+      .setDepth(9.5)
+      .setVisible(false);
+    this.heroSprite = this.add.sprite(hPos.x, hPos.y, 'dungeon', `hero_idle_${room.hero.facing}_0`);
+    this.heroSprite.setOriginFromFrame();
+    this.heroSprite.setScale(0.55);
+    this.heroSprite.setDepth(10 + hPos.y * 0.01);
+    this.roomLayer.add(this.heroShadow);
+    this.roomLayer.add(this.heroChargeRing);
+    this.roomLayer.add(this.heroSprite);
+  }
+
+  createEnemyView(enemy) {
+    const pos = this.cellToWorld(enemy.x, enemy.y);
+    const shadowW = enemy.profile === 'golem_boss' ? 76 : enemy.profile === 'slime_boss' ? 54 : 32;
+    const shadow = this.add.ellipse(pos.x, pos.y - 3, shadowW, Math.round(shadowW * 0.34), 0x000000, 0.36).setDepth(8);
+    this.roomLayer.add(shadow);
+
+    let telegraph = null;
+    if (enemy.profile === 'golem_boss') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, (enemy.slamRadius || 1.55) * CELL, 0xff7838, 0.16)
+        .setStrokeStyle(3, 0xffb347, 0.85)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'slime_boss') {
+      telegraph = this.add.ellipse(pos.x, pos.y - 7, 74, 42, 0xf39242, 0.25).setDepth(7).setVisible(false);
+      this.roomLayer.add(telegraph);
+    }
+
+    const sp = this.add.sprite(pos.x, pos.y, 'dungeon', enemy.assetId);
+    if (enemy.profile !== 'bat_orbit') sp.setOriginFromFrame();
+    const baseScale = (enemy.width || 64) / sp.width;
+    sp.setScale(baseScale);
+    sp.setDepth(enemy.profile === 'bat_orbit' ? 22 : 10 + pos.y * 0.01);
+    if (enemy.profile === 'slime_boss') sp.play('slime-idle');
+    this.roomLayer.add(sp);
+
+    let hpBg = null;
+    let hpFill = null;
+    if (enemy.maxHp > 1) {
+      hpBg = this.add.rectangle(pos.x, pos.y, 52, 6, 0x131a20, 0.85).setStrokeStyle(1, 0x4b5c68).setDepth(24);
+      hpFill = this.add.rectangle(pos.x - 25, pos.y, 50, 4, 0xff6b7a, 1).setOrigin(0, 0.5).setDepth(24.5);
+      this.roomLayer.add(hpBg);
+      this.roomLayer.add(hpFill);
+    }
+
+    this.entityViews.enemies.set(enemy.id, {
+      sprite: sp,
+      shadow,
+      telegraph,
+      hpBg,
+      hpFill,
+      baseScale,
+      profile: enemy.profile,
+      maxHp: enemy.maxHp,
     });
-    this.keys.SPACE.on('up', () => {
-      if (this.chargeTime >= this.cfg.abilities.spin_charge) {
-        this.triggerSpinAttack();
-      }
-      this.chargeTime = 0;
-    });
-    this.keys.F.on('down', () => this.fireArrow());
-    this.keys.B.on('down', () => this.placeBomb());
-    this.keys.SHIFT.on('down', () => this.triggerDash());
-    this.keys.E.on('down', () => this.triggerInteract());
-    this.keys.ONE.on('down', () => this.buyFromElder('bombs'));
-    this.keys.TWO.on('down', () => this.buyFromElder('arrows'));
   }
 
-  dirVec(dir = this.facing) {
-    if (dir === 'north') return {x: 0, y: -1};
-    if (dir === 'south') return {x: 0, y: 1};
-    if (dir === 'west') return {x: -1, y: 0};
-    return {x: 1, y: 0};
-  }
-
-  triggerSword() {
-    if (this.attackTimer > 0) return;
-    this.attackTimer = 0.28;
-    SFX.sword();
-    this.hero.play(`hero-attack-${this.facing}`, true);
-    const v = this.dirVec();
-    const sx = this.hero.x + v.x * 46;
-    const sy = this.hero.y - 16 + v.y * 46;
-    const slash = this.add.sprite(sx, sy, 'dungeon', 'vfx_slash').setDepth(22);
-    slash.setScale(0.45).setRotation(Math.atan2(v.y, v.x));
-    this.tweens.add({targets: slash, alpha: 0, scale: 0.6, duration: 180, onComplete: () => slash.destroy()});
-    this.hitArea(sx, sy, 66, 1);
-  }
-
-  triggerSpinAttack() {
-    this.spinTimer = this.cfg.abilities.spin_duration;
-    SFX.spin();
-    const ring = this.add.sprite(this.hero.x, this.hero.y - 12, 'dungeon', 'vfx_spin_ring').setDepth(22);
-    ring.setScale(0.85);
-    this.tweens.add({targets: ring, angle: 360, alpha: 0, scale: 1.15, duration: 360, onComplete: () => ring.destroy()});
-    this.hitArea(this.hero.x, this.hero.y - 10, this.cfg.abilities.spin_range * CELL, this.cfg.abilities.spin_damage);
-  }
-
-  fireArrow() {
-    if (this.arrows <= 0 || this.arrowCooldown > 0) return;
-    this.arrows -= 1;
-    this.arrowCooldown = this.cfg.abilities.arrow_cooldown;
-    SFX.arrow();
-    const v = this.dirVec();
-    const sp = this.add.sprite(this.hero.x + v.x * 26, this.hero.y - 18 + v.y * 26, 'dungeon', 'item_arrow').setDepth(20);
-    sp.setScale(0.36).setRotation(Math.atan2(v.y, v.x) + Math.PI / 4);
-    this.arrowsActive.push({sprite: sp, vx: v.x * this.cfg.abilities.arrow_speed * CELL, vy: v.y * this.cfg.abilities.arrow_speed * CELL});
-    this.syncHud();
-  }
-
-  placeBomb() {
-    if (this.bombs <= 0) return;
-    this.bombs -= 1;
-    const v = this.dirVec();
-    const bx = this.hero.x + v.x * 34;
-    const by = this.hero.y - 6 + v.y * 34;
-    const sp = this.add.sprite(bx, by, 'dungeon', 'item_bomb').setDepth(15);
-    sp.setScale(0.36);
-    this.tweens.add({targets: sp, scale: 0.44, duration: 150, yoyo: true, repeat: -1});
-    this.bombsActive.push({sprite: sp, x: bx, y: by, fuse: this.cfg.abilities.bomb_fuse});
-    this.syncHud();
-  }
-
-  triggerDash() {
-    if (this.dashCooldown > 0) return;
-    this.dashTimer = this.cfg.dash.duration;
-    this.dashCooldown = this.cfg.dash.cooldown;
-    this.invulnTimer = Math.max(this.invulnTimer, this.cfg.dash.duration + 0.08);
-    const dust = this.add.sprite(this.hero.x, this.hero.y, 'dungeon', 'vfx_dust').setDepth(9).setScale(0.4);
-    this.tweens.add({targets: dust, alpha: 0, scale: 0.6, duration: 240, onComplete: () => dust.destroy()});
-  }
-
-  triggerInteract() {
-    if (this.elder && Phaser.Math.Distance.Between(this.hero.x, this.hero.y, this.elder.x, this.elder.y) < 92) {
-      this.elderOpen = !this.elderOpen;
-      this.events.emit('toast', this.elderOpen ? '长老商店：[1] 5宝石→+2炸弹  [2] 5宝石→+5箭矢' : '');
-      return;
+  spawnVfxSprite(ev) {
+    const pos = this.cellToWorld(ev.x, ev.y);
+    const assetId = this.textures.get('dungeon').has(ev.assetId) ? ev.assetId : 'vfx_sparks';
+    const sp = this.add.sprite(pos.x, pos.y, 'dungeon', assetId).setDepth(25);
+    const targetScale = (ev.size || 76) / Math.max(1, sp.width);
+    sp.setScale(targetScale * 0.72);
+    if (ev.direction) {
+      const angles = {east: 0, south: Math.PI / 2, west: Math.PI, north: -Math.PI / 2};
+      sp.setRotation(angles[ev.direction] || 0);
     }
-    if (this.portal && Phaser.Math.Distance.Between(this.hero.x, this.hero.y, this.portal.x, this.portal.y) < 76) {
-      this.switchRoom('arena');
-      return;
-    }
-    for (const st of this.stairs) {
-      if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, st.x, st.y) < 74) {
-        SFX.stairs();
-        this.switchRoom(st.cfg.target || 'arena');
-        return;
-      }
-    }
-  }
-
-  buyFromElder(kind) {
-    if (!this.elderOpen) return;
-    const cost = this.cfg.npc.shop_cost || 5;
-    if (this.gems < cost) {
-      this.events.emit('toast', '宝石不足（打破木桶可掉落宝石）');
-      return;
-    }
-    this.gems -= cost;
-    if (kind === 'bombs') this.bombs += this.cfg.npc.shop_bombs || 2;
-    else this.arrows += this.cfg.npc.shop_arrows || 5;
-    SFX.loot();
-    this.syncHud();
-  }
-
-  hitArea(x, y, radius, dmg, isBomb = false) {
-    // Toggle Crystal Switches
-    for (const sw of this.crystalSwitches) {
-      if (sw.cooldown <= 0 && Phaser.Math.Distance.Between(x, y, sw.x, sw.y) <= radius) {
-        sw.cooldown = 0.45;
-        this.crystalState = this.crystalState === 'blue' ? 'red' : 'blue';
-        SFX.crystal();
-        if (this.crystalState === 'red') sw.sprite.setTint(0xff6b7a);
-        else sw.sprite.clearTint();
-        this.refreshBarriers();
-        this.spawnSparks(sw.x, sw.y - 16);
-        this.events.emit('toast', `水晶切换 → ${this.crystalState === 'blue' ? '蓝方格升起' : '红方格升起'}`);
-      }
-    }
-
-    // Breakable barrels/bushes & bombable rocks
-    for (const b of this.breakables) {
-      if (b.broken) continue;
-      if (b.cfg.bombable && !isBomb) continue;
-      if (Phaser.Math.Distance.Between(x, y, b.x, b.y) <= radius) {
-        b.broken = true;
-        b.sprite.destroy();
-        this.spawnSparks(b.x, b.y - 12);
-        if (b.cfg.loot) this.spawnLoot(b.x, b.y, b.cfg.loot);
-      }
-    }
-
-    // Cave Bats
-    for (const bat of this.bats) {
-      if (!bat.alive) continue;
-      if (Phaser.Math.Distance.Between(x, y, bat.x, bat.y) <= radius) {
-        bat.alive = false;
-        bat.sprite.destroy();
-        this.spawnSparks(bat.x, bat.y);
-        if (bat.cfg.loot) this.spawnLoot(bat.x, bat.y, bat.cfg.loot);
-      }
-    }
-
-    // Slime Boss
-    if (this.slime && this.slime.alive && Phaser.Math.Distance.Between(x, y, this.slime.sprite.x, this.slime.sprite.y) <= radius + 14) {
-      this.slime.hp = Math.max(0, this.slime.hp - dmg);
-      this.spawnSparks(this.slime.sprite.x, this.slime.sprite.y - 18);
-      this.cameras.main.shake(110, 0.006);
-      if (this.slime.hp <= 0) {
-        this.slime.alive = false;
-        this.slime.sprite.destroy();
-        this.spawnLoot(this.slime.sprite.x, this.slime.sprite.y, 'loot_coin');
-        this.events.emit('toast', '史莱姆击败！地牢试玩通关！');
-      } else {
-        this.slime.sprite.setTint(0xff9aa2);
-        this.time.delayedCall(120, () => this.slime && this.slime.alive && this.slime.sprite.clearTint());
-      }
-    }
-
-    // Ancient Stone Golem Boss (Overworld)
-    if (this.golem && this.golem.alive && Phaser.Math.Distance.Between(x, y, this.golem.sprite.x, this.golem.sprite.y - 36) <= radius + 34) {
-      this.golem.hp = Math.max(0, this.golem.hp - dmg);
-      this.spawnSparks(this.golem.sprite.x, this.golem.sprite.y - 44);
-      this.cameras.main.shake(150, 0.009);
-      if (this.golem.hp <= 0) {
-        this.golem.alive = false;
-        const gx = this.golem.sprite.x, gy = this.golem.sprite.y - 20;
-        this.golem.sprite.destroy();
-        this.golem.shadow.destroy();
-        SFX.bomb();
-        this.spawnLoot('loot_coin', gx - 24, gy);
-        this.spawnLoot('loot_coin', gx + 24, gy);
-        this.events.emit('toast', '远古石像守卫击败！掉落双倍金币！');
-      } else {
-        this.golem.sprite.setTint(0xff9aa2);
-        this.time.delayedCall(140, () => this.golem && this.golem.alive && this.golem.sprite.clearTint());
-      }
-    }
-  }
-
-  spawnSparks(x, y) {
-    const sp = this.add.sprite(x, y, 'dungeon', 'vfx_sparks').setDepth(24).setScale(0.38);
-    this.tweens.add({targets: sp, alpha: 0, scale: 0.62, duration: 220, onComplete: () => sp.destroy()});
-  }
-
-  spawnLoot(x, y, id) {
-    const sp = this.add.sprite(x, y, 'dungeon', id).setDepth(12).setScale(0.32);
-    this.tweens.add({targets: sp, y: y - 10, duration: 480, yoyo: true, repeat: -1});
-    this.loots.push({id, sprite: sp, x, y, collected: false});
-  }
-
-  damageHero(amount) {
-    if (this.invulnTimer > 0) return;
-    this.heroHp = Math.max(0, Number((this.heroHp - amount).toFixed(1)));
-    this.invulnTimer = 0.9;
-    SFX.hurt();
-    this.cameras.main.shake(120, 0.008);
-    this.hero.play(`hero-hurt-${this.facing}`, true);
-    if (this.heroHp <= 0) {
-      this.heroHp = this.maxHp;
-      this.events.emit('toast', '生命归零，已自动在房间起点满血复活！');
-      const pos = this.cellToWorld(2.5, 4.5);
-      this.hero.setPosition(pos.x, pos.y);
-    }
-    this.syncHud();
-  }
-
-  switchRoom(roomId) {
-    this.scene.restart({
-      room: roomId,
-      heroHp: this.heroHp,
-      gems: this.gems,
-      bombs: this.bombs,
-      arrows: this.arrows,
-      crystalState: this.crystalState,
-    });
-    document.querySelectorAll('#room-buttons button').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.room === roomId);
+    this.vfxLayer.add(sp);
+    this.tweens.add({
+      targets: sp,
+      y: pos.y - (ev.rise || 0),
+      scale: targetScale * 1.12,
+      alpha: 0,
+      duration: Math.max(120, (ev.duration || 0.36) * 1000),
+      onComplete: () => sp.destroy(),
     });
   }
 
-  syncHud() {
-    this.game.events.emit('hud-update', {
-      room: this.roomId,
-      hp: this.heroHp,
-      maxHp: this.maxHp,
-      gems: this.gems,
-      bombs: this.bombs,
-      arrows: this.arrows,
-      crystalState: this.crystalState,
+  spawnPopupText(ev) {
+    const pos = this.cellToWorld(ev.x, ev.y);
+    const txt = this.add.text(pos.x, pos.y, formatPopup(ev), {
+      fontSize: '15px',
+      fontStyle: 'bold',
+      color: ev.color || '#ffe694',
+      stroke: '#12181e',
+      strokeThickness: 4,
+    }).setOrigin(0.5).setDepth(29);
+    this.vfxLayer.add(txt);
+    this.tweens.add({
+      targets: txt,
+      y: pos.y - 24,
+      alpha: 0,
+      duration: 680,
+      onComplete: () => txt.destroy(),
     });
   }
 
-  update(_time, deltaMs) {
-    const dt = Math.min(0.05, deltaMs / 1000);
-    this.elapsed += dt;
-
-    if (this.attackTimer > 0) this.attackTimer = Math.max(0, this.attackTimer - dt);
-    if (this.spinTimer > 0) this.spinTimer = Math.max(0, this.spinTimer - dt);
-    if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
-    if (this.dashTimer > 0) this.dashTimer = Math.max(0, this.dashTimer - dt);
-    if (this.dashCooldown > 0) this.dashCooldown = Math.max(0, this.dashCooldown - dt);
-    if (this.arrowCooldown > 0) this.arrowCooldown = Math.max(0, this.arrowCooldown - dt);
-    if (this.keys.SPACE.isDown) this.chargeTime += dt;
-    for (const sw of this.crystalSwitches) sw.cooldown = Math.max(0, sw.cooldown - dt);
+  syncVisuals() {
+    const room = this.sim.room;
+    const run = this.sim.run;
+    const t = room.simTime;
 
     // Torch glow flicker
     for (let i = 0; i < this.torchGlows.length; i++) {
-      this.torchGlows[i].setAlpha(0.2 + Math.sin(this.elapsed * 7 + i * 1.7) * 0.06);
+      this.torchGlows[i].setAlpha(0.24 + Math.sin(t * 7 + i * 1.7) * 0.06);
     }
 
-    // Hero movement & 4-dir animation
-    let mx = 0, my = 0;
+    // Door, lintel, & south foreground cutaway alpha
+    if (this.doorSprite) this.doorSprite.setVisible(!room.door);
+    if (this.lintelSprite) this.lintelSprite.setVisible(room.hero.y < 0);
+    if (this.fgWallSprite) {
+      const nearSouth = room.hero.y > 6.9;
+      this.fgWallSprite.setAlpha(nearSouth ? 0.35 : 1);
+    }
+
+    // Plate & Crate
+    if (this.plateSprite) {
+      this.plateSprite.setFrame(room.plateDown ? 'plate_pressed' : 'plate');
+    }
+    if (this.crateSprite && room.crateVisual) {
+      const cx = OX + (room.crateVisual.x + 0.5) * CELL;
+      const cy = OY + (room.crateVisual.y + 1) * CELL;
+      this.crateSprite.setPosition(cx, cy).setDepth(10 + cy * 0.01);
+      if (this.crateShadow) this.crateShadow.setPosition(cx, cy - 3);
+    }
+
+    // Crystal switches & barriers
+    for (const sw of room.crystalSwitches) {
+      const view = this.entityViews.switches.get(sw.id);
+      if (!view) continue;
+      if (run.crystalState === 'red') {
+        view.sprite.setTint(0xff8a96);
+        view.glow.setTexture('glow-warm');
+      } else {
+        view.sprite.clearTint();
+        view.glow.setTexture('glow-blue');
+      }
+      view.glow.setAlpha(0.4 + Math.sin(t * 5) * 0.08);
+    }
+    for (const bv of this.entityViews.barriers) {
+      const state = room.barriers.find(b => b.id === bv.id);
+      const raised = state ? state.raised : bv.color === run.crystalState;
+      bv.node.setAlpha(raised ? 0.92 : 0.22).setScale(raised ? 1 : 0.86);
+    }
+
+    // Spike traps
+    for (const sv of this.entityViews.spikes) {
+      const state = room.spikeTraps.find(s => s.id === sv.id);
+      sv.sprite.setVisible(Boolean(state && state.active));
+    }
+
+    // Portals & stairs cues
+    for (const pv of this.entityViews.portals) {
+      const state = room.portals.find(p => p.id === pv.id);
+      const active = !state || state.active;
+      const pulse = active ? 1 + Math.sin(t * 4.2) * 0.05 : 0.92;
+      pv.sprite.setAlpha(active ? 1 : 0.4).setScale(pv.baseScale * pulse);
+      pv.glow.setVisible(active).setAlpha(0.45 + Math.sin(t * 4.2) * 0.08);
+    }
+    for (const stv of this.entityViews.stairs) {
+      const near = Math.hypot(room.hero.x - stv.x, room.hero.y - stv.y) <= stv.radius;
+      stv.hint.setVisible(near);
+    }
+
+    // Elder & Quest items
+    if (this.elderView && room.elder) {
+      this.elderView.sprite.setY(this.elderView.baseY + Math.sin(t * 2.4) * 1.5);
+      const near = Math.hypot(room.hero.x - room.elder.x, room.hero.y - room.elder.y) <= room.elder.talkRadius + 0.2;
+      this.elderView.cue.setVisible(near && !run.dialog);
+    }
+    if (this.questKeyView) {
+      const visible = Boolean(room.questKey && !room.questKey.collected);
+      this.questKeyView.sprite.setVisible(visible).setY(this.questKeyView.baseY + Math.sin(t * 4.6) * 3);
+      this.questKeyView.glow.setVisible(visible);
+    }
+    if (this.questChestView && room.questChest) {
+      const opened = room.questChest.opened;
+      this.questChestView.sprite.setFrame(opened ? room.questChest.openAssetId : room.questChest.closedAssetId);
+      this.questChestView.glow.setVisible(opened);
+    }
+
+    // Breakable / bombable props cleanup
+    for (const [id, view] of this.entityViews.props.entries()) {
+      const prop = room.props.find(p => p.id === id);
+      if (!prop || prop.broken) {
+        view.sprite.destroy();
+        view.shadow?.destroy();
+        view.glow?.destroy();
+        this.entityViews.props.delete(id);
+      }
+    }
+
+    // Enemies sync
+    for (const [id, view] of this.entityViews.enemies.entries()) {
+      const e = room.enemies.find(item => item.id === id);
+      if (!e || !e.alive) {
+        view.sprite.destroy();
+        view.shadow?.destroy();
+        view.telegraph?.destroy();
+        view.hpBg?.destroy();
+        view.hpFill?.destroy();
+        this.entityViews.enemies.delete(id);
+        continue;
+      }
+      const pos = this.cellToWorld(e.x, e.y);
+      if (e.profile === 'bat_orbit') {
+        const flap = Math.sin(t * 14);
+        view.sprite.setPosition(pos.x, pos.y - 34 - flap * 4);
+        view.sprite.setScale(view.baseScale, view.baseScale * (1 + flap * 0.12));
+        view.sprite.setFlipX(e.vx < 0);
+        view.shadow.setPosition(pos.x, pos.y - 2);
+      } else {
+        view.sprite.setPosition(pos.x, pos.y).setDepth(10 + pos.y * 0.01);
+        view.shadow.setPosition(pos.x, pos.y - 3);
+        if (e.hurtTimer > 0) view.sprite.setTint(0xff9aa2);
+        else view.sprite.clearTint();
+
+        if (e.profile === 'golem_boss') {
+          const breathe = e.phase === 'windup' ? 0.92 + Math.sin(t * 24) * 0.06 : 1 + Math.sin(t * 4.5) * 0.03;
+          view.sprite.setScale(view.baseScale, view.baseScale * breathe);
+          if (view.telegraph) {
+            const winding = e.phase === 'windup';
+            view.telegraph.setVisible(winding).setPosition(pos.x, pos.y - 4);
+            if (winding) {
+              const p = 1 - Math.max(0, e.timer / (e.windup || 0.65));
+              view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.35 + 0.4 * p);
+            }
+          }
+        } else if (e.profile === 'slime_boss' && view.telegraph) {
+          view.telegraph.setVisible(e.phase === 'windup').setPosition(pos.x, pos.y - 7);
+        }
+
+        if (view.hpBg && view.hpFill) {
+          const showHp = e.aggroed || e.hp < e.maxHp;
+          const barY = pos.y - view.sprite.displayHeight - 8;
+          view.hpBg.setVisible(showHp).setPosition(pos.x, barY);
+          view.hpFill
+            .setVisible(showHp)
+            .setPosition(pos.x - 25, barY)
+            .setDisplaySize(Math.max(1, 50 * (e.hp / view.maxHp)), 4);
+        }
+      }
+    }
+
+    // Loots sync
+    const activeLootIds = new Set(room.loots.map(l => l.id));
+    for (const [id, view] of this.entityViews.loots.entries()) {
+      if (!activeLootIds.has(id)) {
+        view.sprite.destroy();
+        view.shadow.destroy();
+        view.glow.destroy();
+        this.entityViews.loots.delete(id);
+      }
+    }
+    for (const loot of room.loots) {
+      let view = this.entityViews.loots.get(loot.id);
+      if (!view) {
+        const sp = this.add.sprite(0, 0, 'dungeon', loot.assetId).setDepth(12);
+        sp.setScale((loot.assetId === 'loot_coin' ? 24 : 26) / sp.width);
+        const shadow = this.add.ellipse(0, 0, 22, 9, 0x000000, 0.34).setDepth(10);
+        const glow = this.add.image(0, 0, loot.assetId === 'loot_gem_blue' ? 'glow-blue' : 'glow-warm')
+          .setDisplaySize(48, 30)
+          .setDepth(11);
+        this.roomLayer.add(glow);
+        this.roomLayer.add(shadow);
+        this.roomLayer.add(sp);
+        view = {sprite: sp, shadow, glow};
+        this.entityViews.loots.set(loot.id, view);
+      }
+      const popT = Math.min(1, loot.age / 0.34);
+      const u = popT * popT * (3 - 2 * popT);
+      const px = loot.fromX + (loot.x - loot.fromX) * u;
+      const py = loot.fromY + (loot.y - loot.fromY) * u;
+      const arc = popT < 1 ? Math.sin(popT * Math.PI) * 20 : Math.sin(t * 5.2 + loot.x * 2) * 3;
+      const pos = this.cellToWorld(px, py);
+      view.sprite.setPosition(pos.x, pos.y - 12 - arc);
+      view.shadow.setPosition(pos.x, pos.y - 2);
+      view.glow.setPosition(pos.x, pos.y - 10).setAlpha(0.36 + Math.sin(t * 5.5) * 0.06);
+    }
+
+    // Potions sync
+    const activePotionIds = new Set(room.potions.map(p => p.id));
+    for (const [id, view] of this.entityViews.potions.entries()) {
+      if (!activePotionIds.has(id)) {
+        view.sprite.destroy();
+        view.shadow.destroy();
+        this.entityViews.potions.delete(id);
+      }
+    }
+    for (const pot of room.potions) {
+      let view = this.entityViews.potions.get(pot.id);
+      if (!view) {
+        const sp = this.add.sprite(0, 0, 'dungeon', pot.assetId).setDepth(12);
+        sp.setScale(32 / sp.width);
+        const shadow = this.add.ellipse(0, 0, 26, 10, 0x000000, 0.34).setDepth(10);
+        this.roomLayer.add(shadow);
+        this.roomLayer.add(sp);
+        view = {sprite: sp, shadow};
+        this.entityViews.potions.set(pot.id, view);
+      }
+      const pos = this.cellToWorld(pot.x, pot.y);
+      view.sprite.setPosition(pos.x, pos.y - 16 + Math.sin(t * 4.5) * 3);
+      view.shadow.setPosition(pos.x, pos.y - 3);
+    }
+
+    // Bombs sync
+    const activeBombIds = new Set(room.bombs.map(b => b.id));
+    for (const [id, view] of this.entityViews.bombs.entries()) {
+      if (!activeBombIds.has(id)) {
+        view.sprite.destroy();
+        view.ring.destroy();
+        this.entityViews.bombs.delete(id);
+      }
+    }
+    for (const b of room.bombs) {
+      let view = this.entityViews.bombs.get(b.id);
+      if (!view) {
+        const sp = this.add.sprite(0, 0, 'dungeon', 'item_bomb').setDepth(15);
+        const ring = this.add.ellipse(0, 0, 38, 20, 0xff6c3a, 0.35).setDepth(14);
+        this.roomLayer.add(ring);
+        this.roomLayer.add(sp);
+        view = {sprite: sp, ring, baseScale: 32 / sp.width};
+        this.entityViews.bombs.set(b.id, view);
+      }
+      const pos = this.cellToWorld(b.x, b.y);
+      const progress = Math.min(1, b.age / b.fuse);
+      const pulse = 1 + 0.14 * Math.sin(b.age * (10 + progress * 18));
+      view.sprite.setPosition(pos.x, pos.y - 12).setScale(view.baseScale * pulse);
+      view.ring.setPosition(pos.x, pos.y - 4).setAlpha(0.28 + 0.35 * Math.abs(Math.sin(b.age * (8 + progress * 20))));
+    }
+
+    // Arrows sync
+    const activeArrowIds = new Set(room.arrows.map(a => a.id));
+    for (const [id, sp] of this.entityViews.arrows.entries()) {
+      if (!activeArrowIds.has(id)) {
+        sp.destroy();
+        this.entityViews.arrows.delete(id);
+      }
+    }
+    for (const a of room.arrows) {
+      let sp = this.entityViews.arrows.get(a.id);
+      if (!sp) {
+        sp = this.add.sprite(0, 0, 'dungeon', 'item_arrow').setDepth(21);
+        sp.setScale(42 / sp.width).setRotation(Math.atan2(a.dy, a.dx) + Math.PI / 4);
+        this.roomLayer.add(sp);
+        this.entityViews.arrows.set(a.id, sp);
+      }
+      const pos = this.cellToWorld(a.x, a.y);
+      sp.setPosition(pos.x, pos.y - 20);
+    }
+
+    // Hero sync
+    if (this.heroSprite) {
+      const h = room.hero;
+      const pos = this.cellToWorld(h.x, h.y);
+      this.heroSprite.setPosition(pos.x, pos.y).setDepth(10 + pos.y * 0.01);
+      this.heroShadow.setPosition(pos.x, pos.y - 2);
+      const blink = h.invulnTimer > 0 && Math.floor(t * 18) % 2 === 0;
+      const alpha = h.activity === 'push' && h.pushRelease > 0 ? 1 - h.pushRelease : blink ? 0.52 : 1;
+      this.heroSprite.setAlpha(alpha);
+
+      if (h.activity === 'attack' || h.activity === 'hurt') {
+        const frameName = `hero_${h.pose.kind}_${h.pose.direction}_${h.pose.frameIndex}`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(heroPoseScale(this.cfg, h.pose.kind, h.pose.direction, h.pose.frameIndex, this.heroSprite.frame));
+      } else if (h.activity === 'push') {
+        const frameName = `hero_push_${h.pose.direction}_${h.pose.frameIndex}`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(0.55);
+      } else if (h.activity === 'walk' || h.activity === 'dash') {
+        const animKey = `hero-walk-${h.facing}`;
+        if (this.heroSprite.anims.currentAnim?.key !== animKey) {
+          this.heroSprite.play(animKey, true);
+        }
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(0.55);
+      } else {
+        const animKey = `hero-idle-${h.facing}`;
+        if (this.heroSprite.anims.currentAnim?.key !== animKey) {
+          this.heroSprite.play(animKey, true);
+        }
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(0.55);
+      }
+
+      if (run.chargeRatio >= 0.22 && !h.spinning) {
+        this.heroChargeRing
+          .setVisible(true)
+          .setPosition(pos.x, pos.y - 22)
+          .setScale(0.75 + 0.35 * run.chargeRatio)
+          .setStrokeStyle(run.chargeRatio >= 1 ? 3.5 : 2, run.chargeRatio >= 1 ? 0xfff099 : 0xffd668, 0.9);
+      } else {
+        this.heroChargeRing.setVisible(false);
+      }
+    }
+
+    // Update HTML objective strip + HudScene
+    syncStatusStripAndButtons(this.cfg, room, run);
+    this.game.events.emit('hud-update', {room, run});
+  }
+
+  update(_time, deltaMs) {
+    if (this.ctrl.mode !== 'play') return;
+    const dt = Math.min(0.1, Math.max(0, deltaMs / 1000));
+
+    let mx = 0;
+    let my = 0;
     if (this.cursors.left.isDown || this.keys.A.isDown) mx -= 1;
     if (this.cursors.right.isDown || this.keys.D.isDown) mx += 1;
     if (this.cursors.up.isDown || this.keys.W.isDown) my -= 1;
     if (this.cursors.down.isDown || this.keys.S.isDown) my += 1;
 
-    if (mx !== 0 || my !== 0) {
-      if (Math.abs(mx) >= Math.abs(my)) this.facing = mx > 0 ? 'east' : 'west';
-      else this.facing = my > 0 ? 'south' : 'north';
-    }
-    const baseSpeed = 205;
-    const speed = this.dashTimer > 0 ? baseSpeed * this.cfg.dash.speed_mult : baseSpeed;
-    const len = Math.hypot(mx, my) || 1;
-    const vx = (mx / len) * speed;
-    const vy = (my / len) * speed;
+    const intents = this.pendingIntents.splice(0, this.pendingIntents.length);
+    const res = this.sim.step(dt, {
+      move: {x: mx, y: my},
+      chargeHold: this.keys.SPACE.isDown,
+      intents,
+    });
+    routeSimEvents(res.events, this.eventAdapter);
 
-    const nx = Phaser.Math.Clamp(this.hero.x + vx * dt, OX + 24, OX + ROOM_W - 24);
-    const ny = Phaser.Math.Clamp(this.hero.y + vy * dt, OY + 26, OY + ROOM_H - 12);
-    // Respect elbow room SE cutout & raised crystal barriers
-    let blocked = this.roomId === 'elbow' && nx > OX + 6 * CELL - 18 && ny > OY + 4 * CELL - 8;
-    for (const b of this.barriers) {
-      if (b.raised && Math.abs(nx - b.x) < 34 && Math.abs(ny - b.y) < 34) blocked = true;
+    if (res.room.id !== this.renderedRoomId) {
+      this.rebuildRoom(res.room);
     }
-    if (!blocked) this.hero.setPosition(nx, ny);
-    this.hero.setDepth(10 + this.hero.y * 0.01);
-    this.heroShadow.setPosition(this.hero.x, this.hero.y - 2);
-    this.hero.setAlpha(this.invulnTimer > 0 && Math.floor(this.elapsed * 18) % 2 === 0 ? 0.55 : 1);
-
-    if (this.attackTimer <= 0 && this.spinTimer <= 0) {
-      const targetAnim = (mx !== 0 || my !== 0) ? `hero-walk-${this.facing}` : `hero-idle-${this.facing}`;
-      if (this.hero.anims.currentAnim?.key !== targetAnim) this.hero.play(targetAnim, true);
-    }
-
-    // Update Floor Spikes cycle (safe / warning / extended 0.5-heart hazard)
-    for (const st of this.spikes) {
-      const phase = this.elapsed % st.cfg.period;
-      st.active = phase < st.cfg.active_window;
-      st.sprite.setVisible(st.active);
-      if (st.active && Phaser.Math.Distance.Between(this.hero.x, this.hero.y - 8, st.x, st.y) < 30) {
-        this.damageHero(st.cfg.damage || 0.5);
-      }
-    }
-
-    // Update Cave Bats
-    for (const bat of this.bats) {
-      if (!bat.alive) continue;
-      const t = this.elapsed * bat.cfg.speed;
-      const center = this.cellToWorld(bat.cfg.x, bat.cfg.y);
-      bat.x = center.x + Math.cos(t) * bat.cfg.rx * CELL;
-      bat.y = center.y + Math.sin(t * 2) * bat.cfg.ry * CELL;
-      bat.sprite.setPosition(bat.x, bat.y);
-      bat.sprite.setScale(44 / bat.sprite.width, (44 / bat.sprite.width) * (0.9 + Math.sin(this.elapsed * 16) * 0.14));
-      if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y - 14, bat.x, bat.y) < 30) {
-        this.damageHero(0.5);
-      }
-    }
-
-    // Update Slime Boss chase
-    if (this.slime && this.slime.alive) {
-      const dx = this.hero.x - this.slime.sprite.x;
-      const dy = this.hero.y - this.slime.sprite.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      if (dist > 34) {
-        const sp = this.cfg.combat.enemy_speed * CELL;
-        this.slime.sprite.x += (dx / dist) * sp * dt;
-        this.slime.sprite.y += (dy / dist) * sp * dt;
-        this.slime.sprite.setDepth(10 + this.slime.sprite.y * 0.01);
-      } else {
-        this.damageHero(1);
-      }
-    }
-
-    // Update Arrows
-    for (let i = this.arrowsActive.length - 1; i >= 0; i--) {
-      const a = this.arrowsActive[i];
-      a.sprite.x += a.vx * dt;
-      a.sprite.y += a.vy * dt;
-      this.hitArea(a.sprite.x, a.sprite.y, 26, this.cfg.abilities.arrow_damage);
-      if (a.sprite.x < OX || a.sprite.x > OX + ROOM_W || a.sprite.y < OY || a.sprite.y > OY + ROOM_H) {
-        a.sprite.destroy();
-        this.arrowsActive.splice(i, 1);
-      }
-    }
-
-    // Update Bombs
-    for (let i = this.bombsActive.length - 1; i >= 0; i--) {
-      const bm = this.bombsActive[i];
-      bm.fuse -= dt;
-      if (bm.fuse <= 0) {
-        bm.sprite.destroy();
-        SFX.bomb();
-        const blast = this.add.sprite(bm.x, bm.y, 'dungeon', 'vfx_explosion').setDepth(24).setScale(0.75);
-        this.tweens.add({targets: blast, alpha: 0, scale: 1.05, duration: 320, onComplete: () => blast.destroy()});
-        this.cameras.main.shake(160, 0.01);
-        this.hitArea(bm.x, bm.y, this.cfg.abilities.bomb_radius * CELL, this.cfg.abilities.bomb_damage, true);
-        this.bombsActive.splice(i, 1);
-      }
-    }
-
-    // Loot pickups
-    for (const l of this.loots) {
-      if (l.collected) continue;
-      if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y - 10, l.x, l.y) < 34) {
-        l.collected = true;
-        l.sprite.destroy();
-        this.gems += this.cfg.loot_values[l.id] || 1;
-        SFX.loot();
-        this.syncHud();
-      }
-    }
+    this.syncVisuals();
   }
 }
 
@@ -768,61 +1300,781 @@ class HudScene extends Phaser.Scene {
   }
 
   create() {
+    this.ctrl = this.game.__packController;
     this.hearts = [];
     for (let i = 0; i < 3; i++) {
-      const h = this.add.sprite(28 + i * 32, 26, 'dungeon', 'hud_heart_full').setScale(0.24);
+      const h = this.add.sprite(26 + i * 30, 22, 'dungeon', 'hud_heart_full').setScale(0.22);
       this.hearts.push(h);
     }
-    this.counters = this.add.text(136, 17, '', {fontSize: '15px', fontStyle: 'bold', color: '#ffe8a3'});
-    this.toast = this.add.text(STAGE_W / 2, STAGE_H - 22, '', {
+
+    this.counters = this.add.text(120, 13, '', {
+      fontSize: '14px',
+      fontStyle: 'bold',
+      color: '#ffe8a3',
+      stroke: '#101820',
+      strokeThickness: 3,
+    });
+
+    this.crystalBadge = this.add.text(STAGE_W - 18, 13, '', {
+      fontSize: '13px',
+      fontStyle: 'bold',
+      color: '#bfe8ff',
+      backgroundColor: '#13202acc',
+      padding: {x: 8, y: 4},
+    }).setOrigin(1, 0);
+
+    // Elder Dialog panel
+    this.dialogBox = this.add.container(STAGE_W / 2, STAGE_H - 72).setVisible(false).setDepth(40);
+    const dlgBg = this.add.rectangle(0, 0, 720, 96, 0x0f1c24, 0.92).setStrokeStyle(2, 0xe6bf70, 0.75);
+    const dlgPortrait = this.add.sprite(-312, 0, 'dungeon', 'npc_elder');
+    dlgPortrait.setScale(52 / dlgPortrait.width);
+    this.dlgSpeaker = this.add.text(-264, -30, '地牢长老', {fontSize: '14px', fontStyle: 'bold', color: '#ffd97d'});
+    this.dlgText = this.add.text(-264, -8, '', {fontSize: '14px', color: '#f7eed8', wordWrap: {width: 590}});
+    this.dlgHint = this.add.text(344, 30, '', {fontSize: '11.5px', color: '#ffe29c'}).setOrigin(1, 0.5);
+    this.dialogBox.add([dlgBg, dlgPortrait, this.dlgSpeaker, this.dlgText, this.dlgHint]);
+
+    // Victory banner
+    this.victoryBox = this.add.container(STAGE_W / 2, 260).setVisible(false).setDepth(45);
+    const vicBg = this.add.rectangle(0, 0, 520, 114, 0x0f1c24, 0.92).setStrokeStyle(2, 0xffe27a, 0.85);
+    const vicTitle = this.add.text(0, -28, '地牢通关 · DUNGEON CLEARED!', {
+      fontSize: '23px',
+      fontStyle: 'bold',
+      color: '#ffe27a',
+    }).setOrigin(0.5);
+    this.vicSub = this.add.text(0, 8, '', {fontSize: '15px', color: '#f6eed9'}).setOrigin(0.5);
+    const vicHint = this.add.text(0, 36, '点击上方「重开 Run」可刷新最佳速通成绩', {
+      fontSize: '12px',
+      color: '#ffe29c',
+    }).setOrigin(0.5);
+    this.victoryBox.add([vicBg, vicTitle, this.vicSub, vicHint]);
+
+    // Toast banner
+    this.toastText = this.add.text(STAGE_W / 2, STAGE_H - 22, '', {
       fontSize: '14px',
       color: '#ffffff',
-      backgroundColor: '#162128cc',
+      backgroundColor: '#162128dd',
       padding: {x: 12, y: 5},
-    }).setOrigin(0.5).setVisible(false);
+    }).setOrigin(0.5).setVisible(false).setDepth(50);
 
-    this.game.events.on('hud-update', state => {
-      for (let i = 0; i < this.hearts.length; i++) {
-        const diff = state.hp - i;
-        const frame = diff >= 1 ? 'hud_heart_full' : (diff >= 0.5 ? 'hud_heart_half' : 'hud_heart_empty');
-        this.hearts[i].setFrame(frame);
+    this.toastTimer = null;
+
+    this.game.events.on('hud-update', ({room, run}) => this.renderHud(room, run));
+    this.game.events.on('pack-toast', msg => {
+      if (!msg) {
+        this.toastText.setVisible(false);
+        return;
       }
-      this.counters.setText(`💎 ${state.gems}   💣 ${state.bombs}   🏹 ${state.arrows}   Room: ${state.room.toUpperCase()}`);
+      this.toastText.setText(msg).setVisible(true);
+      if (this.toastTimer) this.toastTimer.remove(false);
+      this.toastTimer = this.time.delayedCall(2600, () => this.toastText.setVisible(false));
+    });
+    this.game.events.on('pack-dialog', dlg => this.renderDialog(dlg));
+
+    this.renderHud(this.ctrl.sim.room, this.ctrl.sim.run);
+  }
+
+  renderDialog(dlg) {
+    if (!dlg) {
+      this.dialogBox.setVisible(false);
+      return;
+    }
+    this.dlgSpeaker.setText(dlg.speaker);
+    this.dlgText.setText(dlg.text);
+    this.dlgHint.setText(dlg.shopHint);
+    this.dialogBox.setVisible(true);
+  }
+
+  renderHud(room, run) {
+    for (let i = 0; i < this.hearts.length; i++) {
+      const diff = run.hp - i;
+      const frame = diff >= 1 ? 'hud_heart_full' : diff >= 0.5 ? 'hud_heart_half' : 'hud_heart_empty';
+      this.hearts[i].setFrame(frame);
+    }
+
+    const comboStr = run.combo >= 2 ? `  ·  ${run.combo} HIT!` : '';
+    const bestStr = run.bestTime !== null ? `  BEST ${formatTimer(run.bestTime)}` : '';
+    this.counters.setText(
+      `💎 ${run.gems}   💣 ${run.bombs}   🏹 ${run.arrows}   ⏱ ${formatTimer(run.runTime)}${bestStr}${comboStr}`
+    );
+
+    const crystalLabel = run.crystalState === 'blue' ? '🔵 蓝方格' : '🔴 红方格';
+    this.crystalBadge.setText(`${formatRoomLabel(room.id, this.ctrl.cfg.worldSpec)} · ${crystalLabel}`);
+    this.crystalBadge.setColor(run.crystalState === 'blue' ? '#8ce0ff' : '#ff9ca6');
+
+    if (run.dialog) {
+      this.renderDialog(formatDialog(run.dialog));
+    } else {
+      this.dialogBox.setVisible(false);
+    }
+
+    if (room.id === 'arena' && room.escaped) {
+      this.victoryBox.setVisible(true);
+      this.vicSub.setText(`用时 ${formatTimer(run.runTime)} · 评级 ${run.rank} · 收集宝石 ${run.gems} 枚`);
+    } else {
+      this.victoryBox.setVisible(false);
+    }
+  }
+}
+
+class InspectorScene extends Phaser.Scene {
+  constructor() {
+    super('InspectorScene');
+  }
+
+  create() {
+    this.ctrl = this.game.__packController;
+    this.cfg = this.ctrl.cfg;
+    this.stageLayer = this.add.layer();
+    this.animAcc = 0;
+
+    this.input.on('pointerdown', pointer => {
+      if (this.ctrl.mode !== 'inspector') return;
+      const st = this.ctrl.inspectorState;
+      if (st.lineup) return;
+      // Hit-test 4x4 grid (left 580px)
+      const gx = Math.floor((pointer.x - 16) / 140);
+      const gy = Math.floor((pointer.y - 18) / 168);
+      if (gx >= 0 && gx < 4 && gy >= 0 && gy < 4) {
+        const idx = st.page * st.pageSize + gy * 4 + gx;
+        if (idx < st.filteredIds.length) {
+          st.selectedId = st.filteredIds[idx];
+          this.refreshView();
+        }
+      }
     });
 
-    const dungeon = this.scene.get('DungeonScene');
-    dungeon.events.on('toast', msg => {
-      if (!msg) { this.toast.setVisible(false); return; }
-      this.toast.setText(msg).setVisible(true);
-      this.time.delayedCall(2600, () => this.toast.setVisible(false));
-    });
+    this.refreshView();
   }
+
+  getFilteredIds(category) {
+    const cats = this.cfg.catalogMeta.categories;
+    if (category === 'all') {
+      return Object.keys(this.cfg.catalogMeta.assets);
+    }
+    return cats[category] ? [...cats[category]] : [];
+  }
+
+  drawBackdrop(layer, backdrop) {
+    if (backdrop === 'grass') {
+      layer.add(this.add.tileSprite(0, 0, STAGE_W, STAGE_H, 'tile-grass').setOrigin(0, 0).setTileScale(0.35, 0.35));
+    } else if (backdrop === 'dungeon') {
+      layer.add(this.add.tileSprite(0, 0, STAGE_W, STAGE_H, 'tile-floor').setOrigin(0, 0).setTileScale(0.28, 0.28));
+    } else if (backdrop === 'light') {
+      layer.add(this.add.rectangle(0, 0, STAGE_W, STAGE_H, 0xe8e2d7).setOrigin(0, 0));
+    } else if (backdrop === 'checker') {
+      const ck = ensureCheckerTexture(this);
+      layer.add(this.add.tileSprite(0, 0, STAGE_W, STAGE_H, ck).setOrigin(0, 0));
+    } else {
+      layer.add(this.add.rectangle(0, 0, STAGE_W, STAGE_H, 0x18232a).setOrigin(0, 0));
+    }
+  }
+
+  drawTileGrid(layer, x0, y0, w, h, color = 0xffffff, alpha = 0.14) {
+    const g = this.add.graphics();
+    g.lineStyle(1, color, alpha);
+    for (let x = x0; x <= x0 + w; x += CELL) {
+      g.lineBetween(x, y0, x, y0 + h);
+    }
+    for (let y = y0; y <= y0 + h; y += CELL) {
+      g.lineBetween(x0, y, x0 + w, y);
+    }
+    layer.add(g);
+  }
+
+  drawCrosshair(layer, x, y, color = 0xff4fd8) {
+    const g = this.add.graphics();
+    g.lineStyle(2, color, 0.95);
+    g.lineBetween(x - 10, y, x + 10, y);
+    g.lineBetween(x, y - 10, x, y + 10);
+    g.strokeCircle(x, y, 4);
+    layer.add(g);
+  }
+
+  renderScaleLineup(st) {
+    this.drawTileGrid(this.stageLayer, 0, 0, STAGE_W, STAGE_H, st.backdrop === 'light' ? 0x22323c : 0xffffff, 0.16);
+    const baselineY = 532;
+
+    // Ground baseline bar
+    const gLine = this.add.graphics();
+    gLine.lineStyle(2, 0xf6d365, 0.85);
+    gLine.lineBetween(20, baselineY, STAGE_W - 20, baselineY);
+    this.stageLayer.add(gLine);
+
+    const lineupSpecs = [
+      {label: 'Hero', kind: 'hero', frame: 'hero_idle_south_0', footprint: [1, 1], x: 64},
+      {label: 'Slime', kind: 'atlas', id: 'slime_1', width: 68, x: 148},
+      {label: 'Elder', kind: 'atlas', id: 'npc_elder', width: 58, x: 232},
+      {label: 'Boss Golem', kind: 'atlas', id: 'boss_golem', width: 116, x: 344},
+      {label: 'Tree', kind: 'atlas', id: 'prop_tree', width: 104, x: 478},
+      {label: 'Cottage', kind: 'atlas', id: 'prop_cottage', width: 182, x: 642},
+      {label: 'House Blue', kind: 'atlas', id: 'building_house_blue', width: 196, x: 846},
+    ];
+
+    const textColor = st.backdrop === 'light' ? '#1c242b' : '#f4f7f9';
+    for (const item of lineupSpecs) {
+      if (item.kind === 'hero') {
+        const sp = this.add.sprite(item.x, baselineY, 'dungeon', item.frame).setOriginFromFrame().setScale(0.55);
+        this.stageLayer.add(sp);
+        this.drawCrosshair(this.stageLayer, item.x, baselineY, 0x58e8d8);
+        this.stageLayer.add(
+          this.add.text(item.x, baselineY + 14, `${item.label}\n~97px · 1×1`, {
+            fontSize: '11px',
+            color: textColor,
+            align: 'center',
+          }).setOrigin(0.5, 0)
+        );
+      } else {
+        const meta = this.cfg.catalogMeta.assets[item.id];
+        const sp = this.add.sprite(item.x, baselineY, 'dungeon', item.id).setOriginFromFrame();
+        sp.setScale((meta?.displayWidth || item.width) / sp.width);
+        this.stageLayer.add(sp);
+        this.drawCrosshair(this.stageLayer, item.x, baselineY, 0xff4fd8);
+        const fp = meta?.tileFootprint || [1, 1];
+        this.stageLayer.add(
+          this.add.text(item.x, baselineY + 14, `${item.label}\n${meta?.displayWidth || item.width}px · ${fp[0]}×${fp[1]}`, {
+            fontSize: '11px',
+            color: textColor,
+            align: 'center',
+          }).setOrigin(0.5, 0)
+        );
+      }
+    }
+
+    this.stageLayer.add(
+      this.add.text(24, 20, '📏 Scale Lineup · 64px Diorama Grid + Calibrated Foot-Pivot Crosshairs', {
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: '#ffe694',
+        backgroundColor: '#121d24cc',
+        padding: {x: 10, y: 5},
+      })
+    );
+  }
+
+  renderGridAndDetail(st) {
+    const startIdx = st.page * st.pageSize;
+    const pageItems = st.filteredIds.slice(startIdx, startIdx + st.pageSize);
+    const labelColor = st.backdrop === 'light' ? '#1a232b' : '#eef4f7';
+
+    // Left 4x4 Thumbnail Grid
+    for (let i = 0; i < pageItems.length; i++) {
+      const id = pageItems[i];
+      const col = i % 4;
+      const row = Math.floor(i / 4);
+      const cx = 16 + col * 140;
+      const cy = 18 + row * 168;
+      const isSelected = id === st.selectedId;
+
+      const card = this.add.rectangle(cx, cy, 132, 158, 0x121d24, isSelected ? 0.56 : 0.34)
+        .setOrigin(0, 0)
+        .setStrokeStyle(isSelected ? 2.5 : 1, isSelected ? 0xf6d365 : 0x5c7c8d, isSelected ? 1 : 0.45);
+      this.stageLayer.add(card);
+
+      const media = resolvePreviewMedia(this.cfg, id);
+      const sp =
+        media.type === 'image'
+          ? this.add.image(cx + 66, cy + 68, media.textureKey)
+          : this.add.sprite(cx + 66, cy + 68, 'dungeon', media.frame);
+      const maxFit = 94;
+      const fitScale = Math.min(maxFit / Math.max(1, sp.width), maxFit / Math.max(1, sp.height));
+      sp.setScale(fitScale);
+      this.stageLayer.add(sp);
+
+      const meta = media.meta;
+      if (meta?.role === 'static_enemy_ref') {
+        this.stageLayer.add(
+          this.add.text(cx + 6, cy + 5, 'STATIC REF', {
+            fontSize: '9px',
+            fontStyle: 'bold',
+            color: '#1b1610',
+            backgroundColor: '#ffb347',
+            padding: {x: 4, y: 1},
+          })
+        );
+      } else if (meta?.alphaEdgeWarning) {
+        this.stageLayer.add(
+          this.add.text(cx + 6, cy + 5, 'EDGE', {
+            fontSize: '9px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+            backgroundColor: '#c94f5c',
+            padding: {x: 4, y: 1},
+          })
+        );
+      }
+
+      const shortId = id.length > 18 ? `${id.slice(0, 16)}…` : id;
+      this.stageLayer.add(
+        this.add.text(cx + 66, cy + 138, shortId, {
+          fontSize: '10.5px',
+          color: isSelected ? '#ffe694' : labelColor,
+          align: 'center',
+        }).setOrigin(0.5)
+      );
+    }
+
+    // Right Pane Top: Selected Asset Detail with Footprint Box & Pivot Crosshair
+    const panelX = 590;
+    const panelW = 354;
+    this.stageLayer.add(
+      this.add.rectangle(panelX, 18, panelW, 326, 0x101a21, 0.56).setOrigin(0, 0).setStrokeStyle(1.5, 0x628091, 0.5)
+    );
+    this.drawTileGrid(this.stageLayer, panelX + 16, 48, 320, 256, 0xffffff, 0.14);
+
+    if (st.selectedId && this.cfg.catalogMeta.assets[st.selectedId]) {
+      const media = resolvePreviewMedia(this.cfg, st.selectedId);
+      const meta = media.meta;
+      const previewAnchorX = panelX + panelW / 2;
+      const previewAnchorY = meta.pivot[1] >= 0.8 ? 276 : 186;
+
+      // Tile footprint box around foot anchor
+      const fpW = (meta.tileFootprint?.[0] || 1) * CELL;
+      const fpH = (meta.tileFootprint?.[1] || 1) * CELL;
+      this.stageLayer.add(
+        this.add.rectangle(previewAnchorX, previewAnchorY - fpH / 2, fpW, fpH)
+          .setStrokeStyle(1.5, 0xf6d365, 0.75)
+      );
+
+      const sp =
+        media.type === 'image'
+          ? this.add.image(previewAnchorX, previewAnchorY, media.textureKey).setOrigin(meta.pivot[0], meta.pivot[1])
+          : this.add.sprite(previewAnchorX, previewAnchorY, 'dungeon', media.frame).setOrigin(meta.pivot[0], meta.pivot[1]);
+      const targetW = Math.min(220, meta.displayWidth || 96);
+      const targetScale = targetW / Math.max(1, sp.width);
+      const clampedScale = Math.min(targetScale, 200 / Math.max(1, sp.height));
+      sp.setScale(clampedScale);
+      this.stageLayer.add(sp);
+
+      this.drawCrosshair(this.stageLayer, previewAnchorX, previewAnchorY, 0xff4fd8);
+      this.stageLayer.add(
+        this.add.text(panelX + 12, 26, `Selected: ${st.selectedId} (${meta.displayWidth}px · ${fpW / CELL}×${fpH / CELL} tiles)`, {
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: '#ffe694',
+        })
+      );
+    }
+
+    // Right Pane Bottom: 4-Way Hero / Slime Animation Scrubber
+    const animTop = 360;
+    this.stageLayer.add(
+      this.add.rectangle(panelX, animTop, panelW, 342, 0x101a21, 0.56).setOrigin(0, 0).setStrokeStyle(1.5, 0x628091, 0.5)
+    );
+    this.drawTileGrid(this.stageLayer, panelX + 16, animTop + 42, 320, 256, 0xffffff, 0.14);
+
+    const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
+    const animDef = this.cfg.anims.find(a => a.key === fullAnimKey) || this.cfg.anims[0];
+    const frames = animDef.frames;
+    const frameIdx = ((st.animFrame % frames.length) + frames.length) % frames.length;
+    st.animFrame = frameIdx;
+
+    const animX = panelX + panelW / 2;
+    const animY = animTop + 266;
+    this.animSprite = this.add.sprite(animX, animY, 'dungeon', frames[frameIdx]).setOriginFromFrame();
+    const zoomScale = st.animKey === 'slime-idle' ? (108 / this.animSprite.width) : 0.95;
+    this.animSprite.setScale(zoomScale);
+    this.stageLayer.add(this.animSprite);
+    this.drawCrosshair(this.stageLayer, animX, animY, 0x58e8d8);
+
+    this.animHeaderText = this.add.text(
+      panelX + 12,
+      animTop + 10,
+      `Anim: ${animDef.key} · ${animDef.frameRate} fps · Frame ${frameIdx + 1}/${frames.length}`,
+      {fontSize: '12px', fontStyle: 'bold', color: '#8ce0ff'}
+    );
+    this.stageLayer.add(this.animHeaderText);
+  }
+
+  refreshView() {
+    const st = this.ctrl.inspectorState;
+    st.filteredIds = this.getFilteredIds(st.category);
+    st.totalPages = Math.max(1, Math.ceil(st.filteredIds.length / st.pageSize));
+    st.page = Math.max(0, Math.min(st.totalPages - 1, st.page));
+    if (!st.filteredIds.includes(st.selectedId)) {
+      st.selectedId = st.filteredIds[0] || null;
+    }
+
+    this.animSprite = null;
+    this.animHeaderText = null;
+    this.stageLayer.removeAll(true);
+    this.drawBackdrop(this.stageLayer, st.backdrop);
+
+    if (st.lineup) {
+      this.renderScaleLineup(st);
+    } else {
+      this.renderGridAndDetail(st);
+    }
+
+    syncInspectorDom(this.cfg, st);
+  }
+
+  update(_time, deltaMs) {
+    if (this.ctrl.mode !== 'inspector') return;
+    const st = this.ctrl.inspectorState;
+    if (st.lineup || !st.animPlaying) return;
+
+    const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
+    const animDef = this.cfg.anims.find(a => a.key === fullAnimKey);
+    if (!animDef || animDef.frames.length <= 1) return;
+
+    this.animAcc += deltaMs / 1000;
+    const stepDur = 1 / Math.max(1, animDef.frameRate);
+    if (this.animAcc >= stepDur) {
+      this.animAcc %= stepDur;
+      st.animFrame = (st.animFrame + 1) % animDef.frames.length;
+      if (this.animSprite && this.animHeaderText) {
+        this.animSprite.setFrame(animDef.frames[st.animFrame]);
+        this.animSprite.setOriginFromFrame();
+        const zoomScale = st.animKey === 'slime-idle' ? (108 / this.animSprite.width) : 0.95;
+        this.animSprite.setScale(zoomScale);
+        this.animHeaderText.setText(
+          `Anim: ${animDef.key} · ${animDef.frameRate} fps · Frame ${st.animFrame + 1}/${animDef.frames.length}`
+        );
+        syncInspectorDom(this.cfg, st);
+      } else {
+        this.refreshView();
+      }
+    }
+  }
+}
+
+function syncStatusStripAndButtons(cfg, room, run) {
+  const objEl = document.getElementById('objective-text');
+  if (objEl) objEl.textContent = formatObjective(run.objective);
+
+  const checklistEl = document.getElementById('quest-checklist');
+  if (checklistEl) {
+    const m = run.questMilestone;
+    const items = [
+      [m !== 'gate' || room.plateDown, '推箱压板'],
+      [m === 'chest' || m === 'complete', '取得回廊钥匙'],
+      [m === 'complete', '开启大厅宝箱'],
+      [run.cleared, '击败史莱姆通关'],
+    ];
+    checklistEl.innerHTML = items
+      .map(([done, label]) => `<span class="${done ? 'done' : ''}">${done ? '✓' : '○'} ${label}</span>`)
+      .join('');
+  }
+
+  document.querySelectorAll('#room-buttons button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.room === room.id);
+  });
+}
+
+function syncInspectorDom(cfg, st) {
+  const pageEl = document.getElementById('inspector-page-label');
+  if (pageEl) pageEl.textContent = `${st.page + 1} / ${st.totalPages}`;
+
+  const lineupBtn = document.getElementById('inspector-lineup-btn');
+  if (lineupBtn) lineupBtn.classList.toggle('active', st.lineup);
+
+  const bgSelect = document.getElementById('inspector-bg');
+  if (bgSelect) bgSelect.value = st.backdrop;
+
+  const animKeySel = document.getElementById('inspector-anim-key');
+  if (animKeySel) animKeySel.value = st.animKey;
+
+  const animDirSel = document.getElementById('inspector-anim-dir');
+  if (animDirSel) animDirSel.value = st.animDir;
+
+  const catButtons = document.querySelectorAll('#inspector-categories button');
+  catButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.category === st.category));
+
+  const fullAnimKey = st.animKey === 'slime-idle' ? 'slime-idle' : `${st.animKey}-${st.animDir}`;
+  const animDef = cfg.anims.find(a => a.key === fullAnimKey) || cfg.anims[0];
+  const scrubber = document.getElementById('inspector-anim-scrubber');
+  const frameLabel = document.getElementById('inspector-anim-frame-label');
+  if (scrubber) {
+    scrubber.max = String(Math.max(0, animDef.frames.length - 1));
+    scrubber.value = String(st.animFrame);
+  }
+  if (frameLabel) {
+    frameLabel.textContent = `${st.animFrame + 1} / ${animDef.frames.length}`;
+  }
+  const playBtn = document.getElementById('inspector-anim-play');
+  if (playBtn) playBtn.textContent = st.animPlaying ? '⏸ 暂停' : '▶ 播放';
+
+  const metaEl = document.getElementById('inspector-meta');
+  if (metaEl) {
+    const meta = st.selectedId ? cfg.catalogMeta.assets[st.selectedId] : null;
+    if (!meta) {
+      metaEl.innerHTML = '<span>请选择素材</span>';
+    } else {
+      const seam = meta.tileSeamScore
+        ? `H=${meta.tileSeamScore.horizontalMae.toFixed(1)}, V=${meta.tileSeamScore.verticalMae.toFixed(1)} (${meta.seamlessCertified ? 'Seamless' : 'Uncertified'})`
+        : 'N/A';
+      const roleNote =
+        meta.role === 'static_enemy_ref'
+          ? '<span class="meta-warn">static_enemy_ref (Needs Animation)</span>'
+          : `<span class="meta-ok">${meta.role}</span>`;
+      const edgeWarn = meta.alphaEdgeWarning
+        ? '<span class="meta-warn">alphaEdgeWarning: true</span>'
+        : '<span class="meta-ok">alphaEdge: clean</span>';
+      metaEl.innerHTML = `
+        <div><strong>ID:</strong> ${meta.id}</div>
+        <div><strong>Source:</strong> ${meta.sourcePack} · ${roleNote}</div>
+        <div><strong>Display:</strong> ${meta.displayWidth}px · <strong>Footprint:</strong> ${meta.tileFootprint[0]}×${meta.tileFootprint[1]}</div>
+        <div><strong>Native:</strong> ${meta.nativeSize[0]}×${meta.nativeSize[1]} · <strong>Pivot:</strong> [${meta.pivot[0]}, ${meta.pivot[1]}]</div>
+        <div><strong>Tile Seam:</strong> ${seam}</div>
+        <div><strong>QA:</strong> ${edgeWarn}</div>
+      `;
+    }
+  }
+}
+
+function bindDomAndPublicHandle(game, dungeonScene) {
+  const ctrl = game.__packController;
+  const cfg = ctrl.cfg;
+  const stats = cfg.stats;
+
+  // Dynamic stats badge
+  const badgeEl = document.getElementById('pack-stats-badge');
+  if (badgeEl) {
+    const mb = (stats.packed_bytes / (1024 * 1024)).toFixed(2);
+    badgeEl.textContent = `${stats.total_frames} Frames · ${stats.atlas_pages.length} Atlas Pages · ${mb} MB (${stats.savings_percent}% saved)`;
+  }
+
+  // Dynamic room buttons from worldSpec
+  const roomBtnsEl = document.getElementById('room-buttons');
+  if (roomBtnsEl && roomBtnsEl.childElementCount === 0) {
+    for (const roomSpec of Object.values(cfg.worldSpec.rooms)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.room = roomSpec.id;
+      btn.textContent = formatRoomLabel(roomSpec.id, cfg.worldSpec);
+      if (roomSpec.id === ctrl.sim.room.id) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        if (ctrl.mode !== 'play') setMode('play');
+        switchRoom(roomSpec.id);
+      });
+      roomBtnsEl.appendChild(btn);
+    }
+  }
+
+  // Dynamic Pack Inspector category buttons
+  const catWrap = document.getElementById('inspector-categories');
+  if (catWrap && catWrap.querySelectorAll('button').length === 0) {
+    const addCatBtn = (catKey, label, count) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.category = catKey;
+      b.textContent = `${label} (${count})`;
+      if (catKey === ctrl.inspectorState.category) b.classList.add('active');
+      b.addEventListener('click', () => {
+        ctrl.inspectorState.category = catKey;
+        ctrl.inspectorState.page = 0;
+        ctrl.inspectorState.lineup = false;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+      catWrap.appendChild(b);
+    };
+
+    const totalAssets = Object.keys(cfg.catalogMeta.assets).length;
+    addCatBtn('all', CATEGORY_LABELS.all, totalAssets);
+    for (const catKey of Object.keys(cfg.catalogMeta.categories)) {
+      addCatBtn(catKey, CATEGORY_LABELS[catKey] || catKey, cfg.catalogMeta.categoryCounts[catKey] || 0);
+    }
+  }
+
+  function setMode(nextMode) {
+    const target = nextMode === 'inspector' ? 'inspector' : 'play';
+    if (ctrl.mode === target) return ctrl.mode;
+    ctrl.mode = target;
+
+    document.querySelectorAll('#mode-switch button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === target);
+    });
+
+    const inspPanel = document.getElementById('inspector-panel');
+    const playStrip = document.getElementById('play-status-strip');
+    const playCtrls = document.getElementById('play-controls');
+
+    if (target === 'inspector') {
+      if (inspPanel) inspPanel.classList.add('visible');
+      if (playStrip) playStrip.style.display = 'none';
+      if (playCtrls) playCtrls.style.display = 'none';
+      game.scene.sleep('DungeonScene');
+      game.scene.sleep('HudScene');
+      if (game.scene.isSleeping('InspectorScene')) {
+        game.scene.wake('InspectorScene');
+        game.scene.getScene('InspectorScene').refreshView();
+      } else if (!game.scene.isActive('InspectorScene')) {
+        game.scene.start('InspectorScene');
+      } else {
+        game.scene.getScene('InspectorScene').refreshView();
+      }
+    } else {
+      if (inspPanel) inspPanel.classList.remove('visible');
+      if (playStrip) playStrip.style.display = '';
+      if (playCtrls) playCtrls.style.display = '';
+      if (game.scene.isActive('InspectorScene')) {
+        game.scene.sleep('InspectorScene');
+      }
+      dungeonScene.pendingIntents.length = 0;
+      dungeonScene.input.keyboard?.resetKeys?.();
+      game.scene.wake('DungeonScene');
+      game.scene.wake('HudScene');
+      dungeonScene.syncVisuals();
+    }
+    return ctrl.mode;
+  }
+
+  function switchRoom(roomId, preserveRun = true) {
+    if (!cfg.worldSpec.rooms[roomId]) return false;
+    dungeonScene.submitIntents([{type: 'jump_room', roomId, preserveRun}]);
+    return true;
+  }
+
+  if (!ctrl.domBound) {
+    ctrl.domBound = true;
+
+    document.querySelectorAll('#mode-switch button').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    const muteBtn = document.getElementById('mute-btn');
+    if (muteBtn) {
+      muteBtn.addEventListener('click', () => {
+        ctrl.audio.setEnabled(!ctrl.audio.isEnabled());
+        muteBtn.textContent = ctrl.audio.isEnabled() ? '🔊 音效: 开' : '🔇 音效: 关';
+      });
+    }
+
+    const resetBtn = document.getElementById('reset-run-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (ctrl.mode !== 'play') setMode('play');
+        dungeonScene.submitIntents([{type: 'reset_run'}]);
+      });
+    }
+
+    const bgSelect = document.getElementById('inspector-bg');
+    if (bgSelect) {
+      bgSelect.addEventListener('change', e => {
+        ctrl.inspectorState.backdrop = e.target.value;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+
+    const lineupBtn = document.getElementById('inspector-lineup-btn');
+    if (lineupBtn) {
+      lineupBtn.addEventListener('click', () => {
+        ctrl.inspectorState.lineup = !ctrl.inspectorState.lineup;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+
+    const prevPage = document.getElementById('inspector-prev-page');
+    const nextPage = document.getElementById('inspector-next-page');
+    if (prevPage) {
+      prevPage.addEventListener('click', () => {
+        ctrl.inspectorState.page = Math.max(0, ctrl.inspectorState.page - 1);
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+    if (nextPage) {
+      nextPage.addEventListener('click', () => {
+        ctrl.inspectorState.page = Math.min(ctrl.inspectorState.totalPages - 1, ctrl.inspectorState.page + 1);
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+
+    const animKeySel = document.getElementById('inspector-anim-key');
+    const animDirSel = document.getElementById('inspector-anim-dir');
+    const animPlayBtn = document.getElementById('inspector-anim-play');
+    const animScrubber = document.getElementById('inspector-anim-scrubber');
+
+    if (animKeySel) {
+      animKeySel.addEventListener('change', e => {
+        ctrl.inspectorState.animKey = e.target.value;
+        ctrl.inspectorState.animFrame = 0;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+    if (animDirSel) {
+      animDirSel.addEventListener('change', e => {
+        ctrl.inspectorState.animDir = e.target.value;
+        ctrl.inspectorState.animFrame = 0;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+    if (animPlayBtn) {
+      animPlayBtn.addEventListener('click', () => {
+        ctrl.inspectorState.animPlaying = !ctrl.inspectorState.animPlaying;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+    if (animScrubber) {
+      animScrubber.addEventListener('input', e => {
+        ctrl.inspectorState.animPlaying = false;
+        ctrl.inspectorState.animFrame = Number(e.target.value) || 0;
+        const insp = game.scene.getScene('InspectorScene');
+        if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+      });
+    }
+  }
+
+  window.__PHASER_PACK__ = {
+    get mode() {
+      return ctrl.mode;
+    },
+    get roomId() {
+      return ctrl.sim.room.id;
+    },
+    sim: ctrl.sim,
+    setMode,
+    switchRoom,
+    get stats() {
+      return Object.freeze({...ctrl.cfg.stats});
+    },
+    get inspectorState() {
+      return Object.freeze({...ctrl.inspectorState, filteredIds: [...ctrl.inspectorState.filteredIds]});
+    },
+    setInspectorCategory(category) {
+      ctrl.inspectorState.category = category;
+      ctrl.inspectorState.page = 0;
+      ctrl.inspectorState.lineup = false;
+      const insp = game.scene.getScene('InspectorScene');
+      if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+    },
+    setInspectorBackdrop(backdrop) {
+      ctrl.inspectorState.backdrop = backdrop;
+      const insp = game.scene.getScene('InspectorScene');
+      if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+    },
+    setInspectorLineup(lineup) {
+      ctrl.inspectorState.lineup = Boolean(lineup);
+      const insp = game.scene.getScene('InspectorScene');
+      if (insp && game.scene.isActive('InspectorScene')) insp.refreshView();
+    },
+  };
 }
 
 function boot() {
   if (typeof window.Phaser === 'undefined') {
     const banner = document.getElementById('fallback-banner');
     banner.style.display = 'block';
-    banner.innerHTML = '<strong>Phaser 3 CDN 不可用（离线环境）</strong>：请联网打开，或运行 <code>npm install phaser</code> 并将 <code>phaser.min.js</code> 放到本目录。素材图集 <code>assets/dungeon-atlas.json</code>（106 帧 / 4.35 MB）已打包就绪。';
+    banner.innerHTML =
+      '<strong>Phaser 3 CDN 不可用（离线环境）</strong>：请联网打开，或将 <code>phaser.min.js</code> 放到本目录。素材图集 <code>assets/dungeon-atlas.json</code> 已打包就绪。';
     return;
   }
 
-  const game = new Phaser.Game({
+  new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game-wrap',
     width: STAGE_W,
     height: STAGE_H,
     pixelArt: false,
     antialias: true,
-    physics: {default: 'arcade', arcade: {debug: false}},
-    scene: [BootScene, DungeonScene, HudScene],
-  });
-
-  document.querySelectorAll('#room-buttons button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const ds = game.scene.getScene('DungeonScene');
-      if (ds && ds.scene.isActive()) ds.switchRoom(btn.dataset.room);
-    });
+    scene: [BootScene, DungeonScene, HudScene, InspectorScene],
   });
 }
 
