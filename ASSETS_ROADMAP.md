@@ -10,7 +10,7 @@ Canonical domain terms (`Room`, `Run`, `Dungeon Simulation`, `Presentation Adapt
 
 Generated from [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) into [`sprite-catalog.json`](Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json) via [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) (`npm run build:catalog`), then packed into WebGL textures via [`Tools/export_phaser_pack.py`](Tools/export_phaser_pack.py) (`npm run build:phaser`).
 
-- **Unique Native Files:** `182` (`57` `prototype_kit` assets + `116` byte-deduplicated `curated_legacy` assets from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) + `9` hero directional clip sheets; `5` byte-identical legacy duplicates excluded via SHA-256).
+- **Unique Native Files:** `182` (`57` `prototype_kit` assets + `116` byte-deduplicated `curated_legacy` assets from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) + `9` hero directional clip sheets; `31` cross-pack byte-identical legacy duplicates excluded via SHA-256, including `5` caught from curated candidates).
 - **Phaser 3 MultiAtlas Export (Python Pillow `LANCZOS`):** `225` packed frames across `2` atlas pages (`dungeon-atlas-0.png` `2048×2048` · `129` frames, `dungeon-atlas-1.png` `2048×1024` · `96` frames) + `4` `TileSprite` JPEGs (`floor.jpg`, `grass.jpg`, `wall_cap.jpg`, `wall_face.jpg`) + `21` animations (`hero-walk-*`, `hero-push-*`, `hero-idle-*`, `hero-attack-*`, `hero-hurt-*` × 4 directions + `slime-idle`).
 - **Payload Savings:** `8.91 MB` (`9,340,534` bytes) packed vs. `172.79 MB` (`181,183,381` bytes) raw (`94.8%` reduction). Optional `--tiled` flag emits `diorama-tileset.tsx`.
 

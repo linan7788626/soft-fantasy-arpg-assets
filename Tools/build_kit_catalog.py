@@ -51,6 +51,9 @@ def validate_repo_path(rel_path: str) -> Path:
         assert pattern not in rel_path, f'Superseded/excluded legacy path referenced: {rel_path}'
     abs_path = (ROOT / rel_path).resolve()
     assert abs_path.is_relative_to(ROOT), f'Path escapes repo root: {rel_path}'
+    assert any(abs_path.is_relative_to((ROOT / p).resolve()) for p in ALLOWED_PREFIXES), (
+        f'Resolved path escapes allowed sprite roots: {rel_path}'
+    )
     assert abs_path.is_file(), f'Missing asset file: {rel_path}'
     return abs_path
 

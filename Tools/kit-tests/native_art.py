@@ -298,6 +298,68 @@ def verify_catalog_clips_and_offsets(catalog: dict, kit_spec: dict, seen_shas: d
     }
 
 
+def verify_catalog_matches_kit_spec(catalog: dict, kit_spec: dict) -> None:
+    """Cross-check sprite-catalog.json asset & clip metadata against kit-assets.json so stale catalogs fail."""
+    assert catalog.get('version') == kit_spec.get('version'), (
+        f'Catalog version mismatch: {catalog.get("version")} != {kit_spec.get("version")}'
+    )
+    assert catalog.get('styleCode') == kit_spec.get('styleCode'), (
+        f'Catalog styleCode mismatch: {catalog.get("styleCode")} != {kit_spec.get("styleCode")}'
+    )
+    assert int(catalog['cellPx']) == int(kit_spec['cellPx']) > 0
+
+    raw_assets = kit_spec['assets']
+    cat_assets = catalog['assets']
+    assert [a['id'] for a in cat_assets] == [a['id'] for a in raw_assets], (
+        'sprite-catalog.json assets list out of sync with kit-assets.json'
+    )
+    for raw, entry in zip(raw_assets, cat_assets):
+        aid = raw['id']
+        for field in ('id', 'file', 'sourcePack', 'category', 'role', 'displayWidth', 'tileFootprint'):
+            assert entry.get(field) == raw.get(field), (
+                f'Stale {field} for {aid}: catalog={entry.get(field)!r} vs kit-assets={raw.get(field)!r}'
+            )
+        assert [float(v) for v in entry['pivot']] == [float(v) for v in raw['pivot']], (
+            f'Stale pivot for {aid}: catalog={entry["pivot"]!r} vs kit-assets={raw["pivot"]!r}'
+        )
+        assert int(entry['packMaxDim']) == int(raw['packMaxDim']), (
+            f'Stale packMaxDim for {aid}: catalog={entry["packMaxDim"]!r} vs kit-assets={raw["packMaxDim"]!r}'
+        )
+        assert entry.get('rectDivisor') == raw.get('rectDivisor'), (
+            f'Stale rectDivisor for {aid}: catalog={entry.get("rectDivisor")!r} vs kit-assets={raw.get("rectDivisor")!r}'
+        )
+        if raw['role'] == 'tile':
+            assert entry.get('seamlessCertified') == raw.get('seamlessCertified'), (
+                f'Stale seamlessCertified for tile {aid}: {entry.get("seamlessCertified")!r} vs {raw.get("seamlessCertified")!r}'
+            )
+            assert entry.get('tileExport') == raw.get('tileExport'), (
+                f'Stale tileExport for tile {aid}: {entry.get("tileExport")!r} vs {raw.get("tileExport")!r}'
+            )
+
+    for group_name in ('walks', 'pushes', 'idles'):
+        raw_group = kit_spec['clips'][group_name]
+        cat_group = catalog['clips'][group_name]
+        for direction in ('east', 'south', 'west', 'north'):
+            raw_clip = raw_group[direction]
+            cat_clip = cat_group[direction]
+            for field in ('file', 'sourcePack', 'category'):
+                assert cat_clip.get(field) == raw_clip.get(field), (
+                    f'Stale clip {group_name}.{direction}.{field}: {cat_clip.get(field)!r} vs {raw_clip.get(field)!r}'
+                )
+            for int_field in ('fps', 'idleFrame', 'displayHeight', 'packMaxDim'):
+                assert int(cat_clip[int_field]) == int(raw_clip[int_field]), (
+                    f'Stale clip {group_name}.{direction}.{int_field}: {cat_clip[int_field]!r} vs {raw_clip[int_field]!r}'
+                )
+            expected_len = 1 if group_name == 'idles' else int(raw_clip['count'])
+            assert len(cat_clip['frames']) == expected_len, (
+                f'Stale frame count for {group_name}.{direction}: {len(cat_clip["frames"])} != {expected_len}'
+            )
+
+    assert catalog['combat']['fps'] == kit_spec['combatPoses']['fps'], (
+        f'Stale combat.fps: {catalog["combat"]["fps"]!r} vs {kit_spec["combatPoses"]["fps"]!r}'
+    )
+
+
 def verify_sprite_catalog() -> dict:
     """Validate kit-assets.json, sprite-catalog.json, .meta pairs, clips, combat, and counts."""
     kit_assets_path = DOC / 'kit-assets.json'
@@ -309,7 +371,7 @@ def verify_sprite_catalog() -> dict:
 
     kit_spec = json.loads(kit_assets_path.read_text(encoding='utf-8'))
     catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
-    assert int(catalog['cellPx']) == int(kit_spec['cellPx']) > 0
+    verify_catalog_matches_kit_spec(catalog, kit_spec)
 
     asset_res = verify_catalog_assets(catalog)
     clip_res = verify_catalog_clips_and_offsets(catalog, kit_spec, asset_res['seen_shas'])

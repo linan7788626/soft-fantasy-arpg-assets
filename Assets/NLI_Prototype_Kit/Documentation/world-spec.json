@@ -293,8 +293,8 @@
         },
         {
           "assetId": "nature_flowers_yellow",
-          "x": 3.3,
-          "y": 3.15,
+          "x": 6.1,
+          "y": 4.05,
           "width": 48,
           "solid": false,
           "layer": "floor"
