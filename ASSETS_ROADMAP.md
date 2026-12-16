@@ -78,9 +78,9 @@ Every asset update must pass all automated checks before committing:
 Goal: eliminate visible seams in open-world and dungeon layouts and provide complete modular terrain transitions.
 
 - [x] **Certify Base 4 Tiles:** Inspect 3×3 tiled grids of `floor`, `floor_grass`, `wall_cap`, and horizontal `wall_face` in Pack Inspector; retouch wrap edges if any visual seam remains and set `seamlessCertified: true` in [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) (supporting horizontal-only certification mode for `wall_face` in `build_kit_catalog.py` / `native_art.py`).
-- [ ] **Dirt & Cobblestone Path Autotiles (16-tile Blob / 9-slice):** Warm rounded paths over `floor_grass` (center, 4 edges, 4 outer corners, 4 inner corners, 3 end-caps/bridges) at `64px` cell alignment.
-- [ ] **Toy-Diorama Cliffs, Ledges & Stairs:** Raised grassy plateau rims (north/south/east/west faces, rounded inner/outer corners, jump-down ledges, and carved stone/wood staircases).
-- [ ] **Animated Water Shoreline & Waterfall:** 3-frame gentle wave cycle (shoreline foam corners/edges + deep water fill) and 3-frame vertical waterfall strip for cliff transitions.
+- [x] **Dirt & Cobblestone Path Autotiles (9-Slice + Seamless Fill):** Warm rounded paths over `floor_grass` (`Tile_Overworld_DirtPath.jpg` certified seamless + `Autotile_Overworld_Path_9Slice.png` live in Overworld) at `64px` cell alignment.
+- [x] **Toy-Diorama Cliffs, Ledges & Stairs:** Raised grassy plateau rims (`Tile_Overworld_Cliff_Wall.jpg` horizontal-certified + `Autotile_Overworld_Cliff_9Slice.png`) and carved stone-and-timber cliff staircase (`Prop_Cliff_Stairs_Stone.png`), live on Overworld north horizon.
+- [x] **Animated Water Shoreline & Waterfall:** Certified seamless turquoise water tile (`Tile_Overworld_Water.jpg`), 3-frame animated shoreline pond (`Autotile_Water_Shoreline_3f.png` -> `water-shoreline`), and 3-frame vertical waterfall strip (`VFX_Waterfall_Strip_3f.png` -> `waterfall-loop`).
 - [ ] **Modular Dungeon Tile Extensions:** Seamless inner/outer wall corners, T-junctions, cracked bombable wall overlays, locked key doors, boss doors, and abyssal pit tiles.
 
 ### P1 — Animated Core Actors

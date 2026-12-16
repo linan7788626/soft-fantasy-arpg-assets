@@ -261,6 +261,55 @@ def verify_catalog_assets(catalog: dict) -> dict:
     }
 
 
+def verify_catalog_anim_sheets(catalog: dict, seen_shas: dict[str, str], clip_shas: set[str]) -> dict:
+    """Validate general animated sprite sheets (P0.2 water/waterfall & P1 animated actors)."""
+    anim_files: set[str] = set()
+    anim_shas: set[str] = set()
+    max_foot_error = 0.0
+    kit_edge_max = 0
+
+    for sheet in catalog.get('animSheets', []):
+        sid = sheet['id']
+        rel_file = sheet['file']
+        assert rel_file.startswith('Assets/')
+        abs_path = ROOT / rel_file
+        assert abs_path.is_file(), f'Missing animSheet file: {rel_file}'
+        actual_sha = sha256_file(abs_path)
+        assert sheet['sha256'] == actual_sha, f'SHA-256 mismatch on animSheet {sid}'
+        assert actual_sha not in seen_shas, f'animSheet duplicates asset SHA-256: {rel_file}'
+        assert actual_sha not in clip_shas, f'animSheet duplicates clip SHA-256: {rel_file}'
+        assert actual_sha not in anim_shas, f'Duplicate animSheet SHA-256: {rel_file}'
+        anim_shas.add(actual_sha)
+        anim_files.add(rel_file)
+
+        with Image.open(abs_path) as im:
+            assert list(im.size) == sheet['nativeSize'], f'nativeSize mismatch on animSheet {sid}'
+            assert im.mode == 'RGBA', f'animSheet {sid} must be RGBA'
+            a = np.array(im.getchannel('A'))
+            assert a.max() >= 250 and a.min() == 0, f'Alpha range error on animSheet {sid}'
+            edge_max = max(int(edge.max()) for edge in (a[0], a[-1], a[:, 0], a[:, -1]))
+            assert sheet['canvasEdgeMaxAlpha'] == edge_max
+            assert edge_max <= PROTOTYPE_EDGE_ALPHA_MAX, (
+                f'animSheet edge alpha ({edge_max} > {PROTOTYPE_EDGE_ALPHA_MAX}): {rel_file}'
+            )
+            kit_edge_max = max(kit_edge_max, edge_max)
+            err = verify_clip_frames(sheet['frames'], im.width, im.height, 'footY', rel_file, 1e-6)
+            max_foot_error = max(max_foot_error, err)
+
+        assert len(sheet['frames']) == int(sheet['frameCount']), f'Frame count mismatch on animSheet {sid}'
+        assert len(sheet['anims']) >= 1, f'animSheet {sid} missing anims'
+        for anim in sheet['anims']:
+            for fr_ref in anim['frames']:
+                if isinstance(fr_ref, int):
+                    assert 0 <= fr_ref < len(sheet['frames']), f'Bad frame idx {fr_ref} in {sid}.{anim["key"]}'
+
+    return {
+        'anim_files': anim_files,
+        'max_foot_error': max_foot_error,
+        'kit_edge_max': kit_edge_max,
+    }
+
+
 def verify_catalog_clips_and_offsets(catalog: dict, kit_spec: dict, seen_shas: dict[str, str]) -> dict:
     """Validate hero clips, foot-anchor zero error, and algebraic pushContactOffsets."""
     cell_px = int(catalog['cellPx'])
@@ -309,6 +358,11 @@ def verify_catalog_clips_and_offsets(catalog: dict, kit_spec: dict, seen_shas: d
 
     return {
         'clip_files': clip_files,
+        'clip_shas': {
+            clip['sha256']
+            for g in ('walks', 'pushes', 'idles')
+            for clip in catalog['clips'][g].values()
+        },
         'max_foot_error': max_foot_error,
         'kit_edge_max': kit_edge_max,
     }
@@ -378,6 +432,20 @@ def verify_catalog_matches_kit_spec(catalog: dict, kit_spec: dict) -> None:
         f'Stale combat.fps: {catalog["combat"]["fps"]!r} vs {kit_spec["combatPoses"]["fps"]!r}'
     )
 
+    raw_anim_sheets = kit_spec.get('animSheets', [])
+    cat_anim_sheets = catalog.get('animSheets', [])
+    assert [s['id'] for s in cat_anim_sheets] == [s['id'] for s in raw_anim_sheets], (
+        'sprite-catalog.json animSheets list out of sync with kit-assets.json'
+    )
+    for raw_s, cat_s in zip(raw_anim_sheets, cat_anim_sheets):
+        sid = raw_s['id']
+        for field in ('id', 'file', 'sourcePack', 'category', 'displayWidth', 'tileFootprint', 'anims'):
+            assert cat_s.get(field) == raw_s.get(field), (
+                f'Stale animSheet {sid}.{field}: {cat_s.get(field)!r} vs {raw_s.get(field)!r}'
+            )
+        assert int(cat_s['frameCount']) == int(raw_s['frameCount']) == len(cat_s['frames'])
+        assert int(cat_s['packMaxDim']) == int(raw_s['packMaxDim'])
+
 
 def verify_sprite_catalog() -> dict:
     """Validate kit-assets.json, sprite-catalog.json, .meta pairs, clips, combat, and counts."""
@@ -394,6 +462,7 @@ def verify_sprite_catalog() -> dict:
 
     asset_res = verify_catalog_assets(catalog)
     clip_res = verify_catalog_clips_and_offsets(catalog, kit_spec, asset_res['seen_shas'])
+    anim_res = verify_catalog_anim_sheets(catalog, asset_res['seen_shas'], clip_res['clip_shas'])
 
     asset_by_id = {entry['id']: entry for entry in catalog['assets']}
     combat_count = verify_combat_regions(
@@ -405,16 +474,18 @@ def verify_sprite_catalog() -> dict:
         computed_counts[entry['category']] = computed_counts.get(entry['category'], 0) + 1
     assert catalog['categoryCounts'] == computed_counts
     assert catalog['sourceCounts']['total_assets'] == len(catalog['assets'])
-    assert catalog['sourceCounts']['total_unique_files'] == len(asset_res['seen_files']) + len(clip_res['clip_files'])
+    expected_unique = len(asset_res['seen_files']) + len(clip_res['clip_files']) + len(anim_res['anim_files'])
+    assert catalog['sourceCounts']['total_unique_files'] == expected_unique
 
     return {
         'kit_assets': sum(1 for a in catalog['assets'] if a['sourcePack'] == 'prototype_kit'),
         'legacy_assets': sum(1 for a in catalog['assets'] if a['sourcePack'] == 'curated_legacy'),
         'clip_files': len(clip_res['clip_files']),
-        'unique_files': len(asset_res['seen_files']) + len(clip_res['clip_files']),
+        'anim_files': len(anim_res['anim_files']),
+        'unique_files': expected_unique,
         'combat_regions': combat_count,
-        'max_foot_error_px': clip_res['max_foot_error'],
-        'kit_edge_max': max(asset_res['kit_edge_max'], clip_res['kit_edge_max']),
+        'max_foot_error_px': max(clip_res['max_foot_error'], anim_res['max_foot_error']),
+        'kit_edge_max': max(asset_res['kit_edge_max'], clip_res['kit_edge_max'], anim_res['kit_edge_max']),
         'legacy_edge_max': asset_res['legacy_edge_max'],
         'edge_warnings': asset_res['edge_warnings'],
         'tile_reports': asset_res['tile_reports'],
@@ -434,7 +505,8 @@ def main() -> None:
     )
     print(
         f'Unified sprite-catalog.json: {cat_summary["kit_assets"]} kit + {cat_summary["legacy_assets"]} curated legacy assets '
-        f'+ {cat_summary["clip_files"]} clip sheets = {cat_summary["unique_files"]} unique files; '
+        f'+ {cat_summary["clip_files"]} clip sheets + {cat_summary["anim_files"]} anim sheets = '
+        f'{cat_summary["unique_files"]} unique files; '
         f'{cat_summary["combat_regions"]} combat regions; foot_anchor_error={round(cat_summary["max_foot_error_px"], 9)}; '
         f'pushContactOffsets=finite(4/4).'
     )

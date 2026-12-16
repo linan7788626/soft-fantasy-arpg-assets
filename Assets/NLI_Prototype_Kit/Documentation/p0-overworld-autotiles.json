@@ -1,0 +1,68 @@
+{
+  "records": [
+    {
+      "id": "tile_path_dirt",
+      "delivered_file": "Sprites/Tile_Overworld_DirtPath.jpg",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/tile_overworld_dirt_path_v3_1797429629933.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Seamless top-down orthographic 2D overworld dirt-and-cobblestone village path tile (NL-ARPG-SOFT-766DF2B7)",
+      "sha256": "71c43e55793d456cd1a9f58a404cc1b67983fe8000d9bf251854bb73a3d2fd5e"
+    },
+    {
+      "id": "tile_cliff_wall",
+      "delivered_file": "Sprites/Tile_Overworld_Cliff_Wall.jpg",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/tile_overworld_cliff_wall_1797429568754.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Seamless horizontal-tiling front-facing 2D overworld grassy cliff wall elevation (NL-ARPG-SOFT-766DF2B7)",
+      "sha256": "a8bfd9beda44847d255490bee01c08fe06c89637f5c1588c8979b64d52e92180"
+    },
+    {
+      "id": "tile_water",
+      "delivered_file": "Sprites/Tile_Overworld_Water.jpg",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/tile_overworld_water_v3_1797429957890.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Seamless top-down orthographic 2D sunlit tropical turquoise toy-diorama water tile (NL-ARPG-SOFT-766DF2B7)",
+      "sha256": "4607d5d5560ea79c2e06a724917472d1c441604614cd21233e23a36615f45f59"
+    },
+    {
+      "id": "autotile_path_9slice",
+      "delivered_file": "Sprites/Autotile_Overworld_Path_9Slice.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/autotile_path_9slice_1797429565769.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Modular 3x3 9-slice rounded dirt-and-cobblestone village path patch with grass/daisy rim, transparent RGBA",
+      "sha256": "7508567126208e98773c6d1ed00a06599fc0de8202c98986a4c5952d91372c3b"
+    },
+    {
+      "id": "autotile_cliff_9slice",
+      "delivered_file": "Sprites/Autotile_Overworld_Cliff_9Slice.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/autotile_cliff_9slice_1797429581957.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Modular 3x3 9-slice raised grassy toy-diorama cliff plateau island, transparent RGBA",
+      "sha256": "8a04dc45d3c5794a05e64f54da850b65ffd925d5fc30c43e4ad73cbe8d579746"
+    },
+    {
+      "id": "prop_cliff_stairs",
+      "delivered_file": "Sprites/Prop_Cliff_Stairs_Stone.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/prop_cliff_stairs_stone_1797429592956.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Isolated 3/4 top-down carved stone-and-timber cliff staircase with emerald grass tufts, transparent RGBA",
+      "sha256": "7bf5acb90b49b11330a1f46d002ccf81f103e6adb68c100f30d568a1b1d2d598"
+    },
+    {
+      "id": "water_shoreline",
+      "delivered_file": "Sprites/Autotile_Water_Shoreline_3f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/autotile_water_shoreline_3f_1797429581826.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "3-frame horizontal animated water shoreline pond loop matching grass and turquoise water diorama style, transparent RGBA",
+      "sha256": "38ad22c688b40ad28fd4a0314205f7c21c6e5a6ac66f44cc8c5fc8d566f3b5c4"
+    },
+    {
+      "id": "vfx_waterfall",
+      "delivered_file": "Sprites/VFX_Waterfall_Strip_3f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/vfx_waterfall_strip_3f_v3_1797429664730.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "3-frame horizontal animated vertical cliff waterfall cascade strip with foaming splash base, transparent RGBA",
+      "sha256": "3d9da08a862382ef8a4edccb5a46910f1dbf29d52c7532051b37e7590ec6174c"
+    }
+  ]
+}

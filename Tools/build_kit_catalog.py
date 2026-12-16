@@ -293,6 +293,158 @@ def extract_sheet_frames(
     }
 
 
+def extract_anim_sheet_frames(raw: dict) -> dict:
+    sheet_id = raw['id']
+    rel_file = raw['file']
+    assert isinstance(sheet_id, str) and sheet_id, f'Invalid animSheet id: {raw}'
+    assert raw.get('sourcePack') == 'prototype_kit', f'animSheet {sheet_id} must belong to prototype_kit'
+    frame_count = int(raw['frameCount'])
+    assert frame_count >= 1, f'Invalid frameCount for {sheet_id}: {frame_count}'
+    pivot = raw['pivot']
+    assert len(pivot) == 2 and all(0.0 <= float(v) <= 1.0 for v in pivot), f'Invalid pivot for {sheet_id}: {pivot}'
+    assert float(raw['displayWidth']) > 0, f'Invalid displayWidth for {sheet_id}'
+    footprint = raw['tileFootprint']
+    assert len(footprint) == 2 and all(float(v) > 0 for v in footprint), f'Invalid tileFootprint for {sheet_id}'
+    assert int(raw['packMaxDim']) > 0, f'Invalid packMaxDim for {sheet_id}'
+    anchor_mode = raw.get('anchorMode', 'pivot')
+    assert anchor_mode in ('pivot', 'bottom'), f'Invalid anchorMode for {sheet_id}: {anchor_mode}'
+    include_small = bool(raw.get('includeSmallComponents', False))
+    frame_names = raw.get('frameNames')
+    if frame_names is not None:
+        assert isinstance(frame_names, list) and len(frame_names) == frame_count, (
+            f'frameNames length mismatch on {sheet_id}'
+        )
+    else:
+        frame_names = [f'{sheet_id}_{i}' for i in range(frame_count)]
+
+    anims = raw.get('anims', [])
+    assert isinstance(anims, list) and len(anims) >= 1, f'animSheet {sheet_id} must declare >= 1 anim'
+    for anim in anims:
+        assert isinstance(anim.get('key'), str) and anim['key'], f'Invalid anim key in {sheet_id}'
+        assert isinstance(anim.get('frames'), list) and len(anim['frames']) >= 1, f'Empty anim frames in {sheet_id}'
+        for fr_ref in anim['frames']:
+            if isinstance(fr_ref, int):
+                assert 0 <= fr_ref < frame_count, f'Anim frame index {fr_ref} out of range for {sheet_id}'
+        assert float(anim.get('frameRate', 0)) > 0, f'Invalid frameRate in {sheet_id}'
+        assert isinstance(anim.get('repeat'), int), f'Invalid repeat in {sheet_id}'
+
+    abs_path = validate_repo_path(rel_file)
+    digest = sha256_file(abs_path)
+    byte_size = abs_path.stat().st_size
+
+    with Image.open(abs_path) as im:
+        assert im.mode == 'RGBA', f'Anim sheet must be RGBA: {rel_file}'
+        alpha = np.array(im.getchannel('A'))
+        assert int(alpha.max()) >= 250 and int(alpha.min()) == 0, f'Alpha range error on {rel_file}'
+        alpha_metrics = compute_alpha_metrics(alpha)
+        assert alpha_metrics['canvasEdgeMaxAlpha'] <= PROTOTYPE_EDGE_ALPHA_MAX, (
+            f'Anim sheet edge alpha > {PROTOTYPE_EDGE_ALPHA_MAX}: {rel_file}'
+        )
+        labels_arr, _ = label(alpha > 128)
+        primary: list[list[int]] = []
+        small: list[list[int]] = []
+        for sl in find_objects(labels_arr):
+            if not sl:
+                continue
+            area = int((alpha[sl] > 128).sum())
+            sy, sx = sl
+            box = [sx.start, sy.start, sx.stop, sy.stop]
+            if area > 2000:
+                primary.append(box)
+            elif include_small and area >= 15:
+                small.append(box)
+        primary.sort()
+        assert len(primary) == frame_count, (
+            f'Expected {frame_count} primary regions in {rel_file}, got {len(primary)}: {primary}'
+        )
+
+        if include_small and small:
+            # Assign detached droplets/particles to the nearest primary column without crossing midpoints
+            centers = [(b[0] + b[2]) * 0.5 for b in primary]
+            mids = [(centers[i] + centers[i + 1]) * 0.5 for i in range(len(centers) - 1)]
+            for sb in small:
+                scx = (sb[0] + sb[2]) * 0.5
+                idx = 0
+                for m in mids:
+                    if scx > m:
+                        idx += 1
+                left_bound = 0 if idx == 0 else int(math.ceil(mids[idx - 1]))
+                right_bound = im.width if idx == len(primary) - 1 else int(math.floor(mids[idx]))
+                if sb[0] >= left_bound and sb[2] <= right_bound:
+                    primary[idx][0] = min(primary[idx][0], sb[0])
+                    primary[idx][1] = min(primary[idx][1], sb[1])
+                    primary[idx][2] = max(primary[idx][2], sb[2])
+                    primary[idx][3] = max(primary[idx][3], sb[3])
+
+        px_cfg, py_cfg = float(pivot[0]), float(pivot[1])
+        frames = []
+        for idx, (x0, y0, x1, y1) in enumerate(primary):
+            rx0 = max(0, x0 - 4)
+            ry0 = max(0, y0 - 4)
+            rx1 = min(im.width, x1 + 4)
+            ry1 = min(im.height, y1 + 4)
+            rect = [rx0, ry0, rx1 - rx0, ry1 - ry0]
+            if anchor_mode == 'bottom':
+                py = (y1 - rect[1]) / rect[3]
+                foot_y = float(y1)
+            else:
+                py = py_cfg
+                foot_y = float(rect[1] + rect[3] * py)
+            frame = {
+                'index': idx,
+                'name': frame_names[idx],
+                'rect': rect,
+                'pivot': [px_cfg, py],
+                'footY': foot_y,
+                'coreBbox': [x0, y0, x1, y1],
+            }
+            assert abs(rect[1] + rect[3] * frame['pivot'][1] - frame['footY']) < 1e-6
+            frames.append(frame)
+
+        for prev, curr in zip(frames, frames[1:]):
+            assert prev['rect'][0] + prev['rect'][2] <= curr['rect'][0], (
+                f'Overlapping animSheet frames in {rel_file}: {prev["rect"]} vs {curr["rect"]}'
+            )
+        native_size = [im.width, im.height]
+
+    return {
+        'id': sheet_id,
+        'file': rel_file,
+        'sourcePack': raw['sourcePack'],
+        'category': raw['category'],
+        'frameCount': frame_count,
+        'anchorMode': anchor_mode,
+        'includeSmallComponents': include_small,
+        'pivot': [px_cfg, py_cfg],
+        'displayWidth': raw['displayWidth'],
+        'tileFootprint': footprint,
+        'packMaxDim': int(raw['packMaxDim']),
+        'nativeSize': native_size,
+        'alpha': True,
+        'sha256': digest,
+        'bytes': byte_size,
+        'canvasEdgeMaxAlpha': alpha_metrics['canvasEdgeMaxAlpha'],
+        'frames': frames,
+        'anims': anims,
+    }
+
+
+def build_anim_sheets(raw_sheets: list[dict], existing_shas: set[str]) -> tuple[list[dict], set[str]]:
+    built: list[dict] = []
+    seen_ids: set[str] = set()
+    sheet_shas: set[str] = set()
+    for raw in raw_sheets:
+        sid = raw['id']
+        assert sid not in seen_ids, f'Duplicate animSheet id: {sid}'
+        seen_ids.add(sid)
+        sheet = extract_anim_sheet_frames(raw)
+        assert sheet['sha256'] not in existing_shas, f'animSheet duplicates asset/clip SHA-256: {sheet["file"]}'
+        assert sheet['sha256'] not in sheet_shas, f'Duplicate animSheet SHA-256: {sheet["file"]}'
+        sheet_shas.add(sheet['sha256'])
+        built.append(sheet)
+    return built, sheet_shas
+
+
 def build_clips(clips_cfg: dict, asset_shas: set[str]) -> tuple[dict, set[str]]:
     built = {'walks': {}, 'pushes': {}, 'idles': {}}
     clip_shas: set[str] = set()
@@ -503,6 +655,7 @@ def build_catalog() -> dict:
 
     asset_by_id = {entry['id']: entry for entry in assets}
     clips, clip_shas = build_clips(spec['clips'], set(seen_shas))
+    anim_sheets, anim_sheet_shas = build_anim_sheets(spec.get('animSheets', []), set(seen_shas) | clip_shas)
     push_offsets = compute_push_contact_offsets(clips['pushes'], cell_px, spec['pushBoxContacts'])
     combat = build_combat_actions(spec['combatPoses'], asset_by_id)
 
@@ -514,9 +667,10 @@ def build_catalog() -> dict:
     source_counts = {
         'prototype_kit_assets': sum(1 for a in assets if a['sourcePack'] == 'prototype_kit'),
         'prototype_kit_clip_sheets': len(clip_shas),
+        'prototype_kit_anim_sheets': len(anim_sheet_shas),
         'curated_legacy_assets': sum(1 for a in assets if a['sourcePack'] == 'curated_legacy'),
         'total_assets': len(assets),
-        'total_unique_files': len(seen_shas) + len(clip_shas),
+        'total_unique_files': len(seen_shas) + len(clip_shas) + len(anim_sheet_shas),
     }
 
     catalog = {
@@ -529,6 +683,7 @@ def build_catalog() -> dict:
         'categories': categories,
         'assets': assets,
         'clips': clips,
+        'animSheets': anim_sheets,
         'pushContactOffsets': push_offsets,
         'combat': combat,
         'qa': qa,
@@ -541,7 +696,8 @@ def build_catalog() -> dict:
         f'Built {CATALOG_PATH.relative_to(ROOT)}: '
         f'{source_counts["total_assets"]} assets '
         f'({source_counts["prototype_kit_assets"]} kit + {source_counts["curated_legacy_assets"]} curated legacy) + '
-        f'{source_counts["prototype_kit_clip_sheets"]} clip sheets = '
+        f'{source_counts["prototype_kit_clip_sheets"]} clip sheets + '
+        f'{source_counts["prototype_kit_anim_sheets"]} anim sheets = '
         f'{source_counts["total_unique_files"]} unique native files; '
         f'{len(qa["alphaEdgeWarnings"])} edge alpha warnings; '
         f'{len(created_metas)} .meta file(s) created.'

@@ -4,17 +4,18 @@
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 57,
+    "prototype_kit_assets": 63,
     "prototype_kit_clip_sheets": 9,
+    "prototype_kit_anim_sheets": 2,
     "curated_legacy_assets": 116,
-    "total_assets": 173,
-    "total_unique_files": 182
+    "total_assets": 179,
+    "total_unique_files": 190
   },
   "categoryCounts": {
-    "tiles": 4,
+    "tiles": 9,
+    "props": 21,
     "buildings": 19,
     "nature": 23,
-    "props": 20,
     "characters": 9,
     "enemies": 5,
     "items": 38,
@@ -27,7 +28,35 @@
       "floor",
       "floor_grass",
       "wall_cap",
-      "wall_face"
+      "wall_face",
+      "tile_path_dirt",
+      "tile_cliff_wall",
+      "tile_water",
+      "autotile_path_9slice",
+      "autotile_cliff_9slice"
+    ],
+    "props": [
+      "prop_cliff_stairs",
+      "wall",
+      "sidewall",
+      "pillar",
+      "door_closed",
+      "crate",
+      "plate",
+      "plate_pressed",
+      "chest_closed",
+      "chest_open",
+      "arena_portal",
+      "wall_torch",
+      "wall_banner",
+      "floor_rug",
+      "floor_grate",
+      "prop_barrel",
+      "prop_lantern",
+      "prop_banner_red",
+      "stairs_down",
+      "crystal_switch",
+      "floor_spikes"
     ],
     "buildings": [
       "prop_cottage",
@@ -74,28 +103,6 @@
       "nature_lantern_small",
       "nature_torch",
       "nature_wood_bridge"
-    ],
-    "props": [
-      "wall",
-      "sidewall",
-      "pillar",
-      "door_closed",
-      "crate",
-      "plate",
-      "plate_pressed",
-      "chest_closed",
-      "chest_open",
-      "arena_portal",
-      "wall_torch",
-      "wall_banner",
-      "floor_rug",
-      "floor_grate",
-      "prop_barrel",
-      "prop_lantern",
-      "prop_banner_red",
-      "stairs_down",
-      "crystal_switch",
-      "floor_spikes"
     ],
     "characters": [
       "npc_elder",
@@ -393,6 +400,237 @@
         "horizontalRmse": 9.094,
         "verticalRmse": 68.05
       }
+    },
+    {
+      "id": "tile_path_dirt",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_DirtPath.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "71c43e55793d456cd1a9f58a404cc1b67983fe8000d9bf251854bb73a3d2fd5e",
+      "bytes": 262702,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "path_dirt.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 4.906,
+        "verticalMae": 6.592,
+        "horizontalRmse": 6.623,
+        "verticalRmse": 9.563
+      }
+    },
+    {
+      "id": "tile_cliff_wall",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Cliff_Wall.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1344,
+        756
+      ],
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": false,
+      "sha256": "a8bfd9beda44847d255490bee01c08fe06c89637f5c1588c8979b64d52e92180",
+      "bytes": 256886,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "cliff_wall.jpg",
+        "width": 512,
+        "height": 288,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 6.74,
+        "verticalMae": 35.546,
+        "horizontalRmse": 9.281,
+        "verticalRmse": 47.767
+      }
+    },
+    {
+      "id": "tile_water",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Water.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "4607d5d5560ea79c2e06a724917472d1c441604614cd21233e23a36615f45f59",
+      "bytes": 177490,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "water.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 4.652,
+        "verticalMae": 7.526,
+        "horizontalRmse": 6.227,
+        "verticalRmse": 9.125
+      }
+    },
+    {
+      "id": "autotile_path_9slice",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Overworld_Path_9Slice.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 192,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 384,
+      "rect": [
+        81,
+        80,
+        863,
+        868
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "7508567126208e98773c6d1ed00a06599fc0de8202c98986a4c5952d91372c3b",
+      "bytes": 1259792,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9964110652237994,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "autotile_cliff_9slice",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Overworld_Cliff_9Slice.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 192,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 384,
+      "rect": [
+        95,
+        87,
+        834,
+        841
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "8a04dc45d3c5794a05e64f54da850b65ffd925d5fc30c43e4ad73cbe8d579746",
+      "bytes": 1105080,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9985470531256986,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_cliff_stairs",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Stairs_Stone.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        158,
+        179,
+        703,
+        668
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "7bf5acb90b49b11330a1f46d002ccf81f103e6adb68c100f30d568a1b1d2d598",
+      "bytes": 637893,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9964285342954283,
+      "coreMedianAlpha": 255.0
     },
     {
       "id": "prop_cottage",
@@ -7196,6 +7434,217 @@
       }
     }
   },
+  "animSheets": [
+    {
+      "id": "water_shoreline",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Water_Shoreline_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "frameCount": 3,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 192,
+      "tileFootprint": [
+        3,
+        3
+      ],
+      "packMaxDim": 256,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "38ad22c688b40ad28fd4a0314205f7c21c6e5a6ac66f44cc8c5fc8d566f3b5c4",
+      "bytes": 806312,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "water_shoreline_0",
+          "rect": [
+            48,
+            185,
+            386,
+            387
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 378.5,
+          "coreBbox": [
+            52,
+            189,
+            430,
+            568
+          ]
+        },
+        {
+          "index": 1,
+          "name": "water_shoreline_1",
+          "rect": [
+            479,
+            185,
+            386,
+            387
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 378.5,
+          "coreBbox": [
+            483,
+            189,
+            861,
+            568
+          ]
+        },
+        {
+          "index": 2,
+          "name": "water_shoreline_2",
+          "rect": [
+            910,
+            185,
+            386,
+            387
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 378.5,
+          "coreBbox": [
+            914,
+            189,
+            1292,
+            568
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "water-shoreline",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 3,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "vfx_waterfall",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Waterfall_Strip_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        2
+      ],
+      "packMaxDim": 256,
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": true,
+      "sha256": "3d9da08a862382ef8a4edccb5a46910f1dbf29d52c7532051b37e7590ec6174c",
+      "bytes": 659085,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "vfx_waterfall_0",
+          "rect": [
+            68,
+            81,
+            350,
+            615
+          ],
+          "pivot": [
+            0.5,
+            0.9934959349593496
+          ],
+          "footY": 692.0,
+          "coreBbox": [
+            72,
+            85,
+            414,
+            692
+          ]
+        },
+        {
+          "index": 1,
+          "name": "vfx_waterfall_1",
+          "rect": [
+            491,
+            81,
+            355,
+            615
+          ],
+          "pivot": [
+            0.5,
+            0.9934959349593496
+          ],
+          "footY": 692.0,
+          "coreBbox": [
+            495,
+            85,
+            842,
+            692
+          ]
+        },
+        {
+          "index": 2,
+          "name": "vfx_waterfall_2",
+          "rect": [
+            901,
+            81,
+            397,
+            617
+          ],
+          "pivot": [
+            0.5,
+            0.993517017828201
+          ],
+          "footY": 694.0,
+          "coreBbox": [
+            905,
+            85,
+            1294,
+            694
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "waterfall-loop",
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        }
+      ]
+    }
+  ],
   "pushContactOffsets": {
     "north": {
       "dx": 0.5,
@@ -7675,6 +8124,42 @@
           "verticalMae": 66.734,
           "horizontalRmse": 9.094,
           "verticalRmse": 68.05
+        }
+      },
+      {
+        "id": "tile_path_dirt",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_DirtPath.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 4.906,
+          "verticalMae": 6.592,
+          "horizontalRmse": 6.623,
+          "verticalRmse": 9.563
+        }
+      },
+      {
+        "id": "tile_cliff_wall",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Cliff_Wall.jpg",
+        "seamlessAxis": "horizontal",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 6.74,
+          "verticalMae": 35.546,
+          "horizontalRmse": 9.281,
+          "verticalRmse": 47.767
+        }
+      },
+      {
+        "id": "tile_water",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Water.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 4.652,
+          "verticalMae": 7.526,
+          "horizontalRmse": 6.227,
+          "verticalRmse": 9.125
         }
       }
     ]

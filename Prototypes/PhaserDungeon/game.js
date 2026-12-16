@@ -440,6 +440,25 @@ class BootScene extends Phaser.Scene {
 
   create() {
     const cfg = this.cache.json.get('dungeon-config');
+    const missingTiles = [];
+    for (const [tileId, filename] of Object.entries(cfg.textures?.tiles || {})) {
+      const texKey = `tile-${tileId.replace(/_/g, '-')}`;
+      if (!this.textures.exists(texKey)) {
+        missingTiles.push([texKey, `assets/${filename}`]);
+      }
+    }
+    if (missingTiles.length > 0) {
+      for (const [texKey, url] of missingTiles) {
+        this.load.image(texKey, url);
+      }
+      this.load.once('complete', () => this.finishBoot(cfg));
+      this.load.start();
+      return;
+    }
+    this.finishBoot(cfg);
+  }
+
+  finishBoot(cfg) {
     for (const anim of cfg.anims) {
       if (this.anims.exists(anim.key)) continue;
       this.anims.create({
@@ -630,19 +649,79 @@ class DungeonScene extends Phaser.Scene {
         .setDepth(0);
       this.roomLayer.add(grass);
 
+      // Raised grassy cliff rim along the northern overworld horizon + carved stairs + animated waterfall
+      const rim = room.decor?.cliffRim;
+      if (rim) {
+        const rimTexKey = `tile-${(rim.tile || 'tile_cliff_wall').replace(/_/g, '-')}`;
+        const rimH = rim.heightPx || 98;
+        if (this.textures.exists(rimTexKey)) {
+          const srcImg = this.textures.get(rimTexKey).getSourceImage();
+          const scale = rimH / Math.max(1, srcImg.height);
+          const cliffRim = this.add.tileSprite(0, 0, STAGE_W, rimH, rimTexKey)
+            .setOrigin(0, 0)
+            .setTileScale(scale, scale)
+            .setDepth(1.2);
+          this.roomLayer.add(cliffRim);
+        }
+        for (const st of rim.stairs || []) {
+          const pos = this.cellToWorld(st.x, st.y);
+          const sp = this.add.sprite(pos.x, pos.y, 'dungeon', st.assetId).setOriginFromFrame().setDepth(2.2);
+          sp.setScale((st.width || 76) / Math.max(1, sp.width));
+          this.roomLayer.add(sp);
+        }
+        for (const wf of rim.waterfalls || []) {
+          const pos = this.cellToWorld(wf.x, wf.y);
+          const sp = this.add.sprite(pos.x, pos.y, 'dungeon', wf.frame || 'vfx_waterfall_0')
+            .setOriginFromFrame()
+            .setDepth(2.5);
+          sp.setScale((wf.width || 66) / Math.max(1, sp.width));
+          if (wf.animKey && this.anims.exists(wf.animKey)) sp.play(wf.animKey);
+          this.roomLayer.add(sp);
+        }
+      }
+
+      for (const pond of room.decor?.waterPonds || []) {
+        const pos = this.cellToWorld(pond.x, pond.y);
+        const sp = this.add.sprite(pos.x, pos.y, 'dungeon', pond.frame || 'water_shoreline_0').setDepth(1.8);
+        sp.setScale((pond.width || 132) / Math.max(1, sp.width));
+        if (pond.animKey && this.anims.exists(pond.animKey)) sp.play(pond.animKey);
+        this.roomLayer.add(sp);
+      }
+
       for (const fp of room.decor?.floorPaths || []) {
-        const pathTile = this.add.tileSprite(
-          OX + fp.x * CELL,
-          OY + fp.y * CELL,
-          fp.width * CELL,
-          fp.height * CELL,
-          fp.tile === 'floor_grass' ? 'tile-grass' : 'tile-floor'
-        )
-          .setOrigin(0, 0)
-          .setTileScale(0.24, 0.24)
-          .setAlpha(fp.alpha ?? 0.86)
-          .setDepth(1);
-        this.roomLayer.add(pathTile);
+        const px = OX + fp.x * CELL;
+        const py = OY + fp.y * CELL;
+        const pw = fp.width * CELL;
+        const ph = fp.height * CELL;
+        if (fp.nineslice && this.textures.get('dungeon').has(fp.nineslice)) {
+          const fr = this.textures.getFrame('dungeon', fp.nineslice);
+          // Scale the high-res 384px 9-slice down to crisp diorama cobblestone scale so rounded grassy rims never clip
+          const nsScale = 0.34;
+          const sliceX = Math.max(16, Math.round(fr.width * 0.22));
+          const sliceY = Math.max(16, Math.round(fr.height * 0.22));
+          const unscaledW = Math.max(sliceX * 2 + 8, Math.round(pw / nsScale));
+          const unscaledH = Math.max(sliceY * 2 + 8, Math.round(ph / nsScale));
+          const ns = this.add.nineslice(px, py, 'dungeon', fp.nineslice, unscaledW, unscaledH, sliceX, sliceX, sliceY, sliceY)
+            .setOrigin(0, 0)
+            .setScale(nsScale)
+            .setAlpha(fp.alpha ?? 0.96)
+            .setDepth(1.4);
+          this.roomLayer.add(ns);
+        } else {
+          const tileKey = `tile-${(fp.tile || 'floor').replace(/_/g, '-')}`;
+          const pathTile = this.add.tileSprite(
+            px,
+            py,
+            pw,
+            ph,
+            this.textures.exists(tileKey) ? tileKey : 'tile-floor'
+          )
+            .setOrigin(0, 0)
+            .setTileScale(0.24, 0.24)
+            .setAlpha(fp.alpha ?? 0.86)
+            .setDepth(1.4);
+          this.roomLayer.add(pathTile);
+        }
       }
     } else {
       this.cameras.main.setBackgroundColor('#25343d');
@@ -1566,7 +1645,9 @@ class InspectorScene extends Phaser.Scene {
 
   renderTileWrapInspector(st) {
     this.tileWrapHits = [];
-    const tileIds = this.getFilteredIds('tiles');
+    const tileIds = this.getFilteredIds('tiles').filter(
+      tid => this.cfg.catalogMeta.assets[tid]?.role === 'tile'
+    );
     if (tileIds.length === 0) return;
     if (!tileIds.includes(st.selectedId)) {
       st.selectedId = tileIds[0];
@@ -1578,14 +1659,18 @@ class InspectorScene extends Phaser.Scene {
     const cols = axis === 'vertical' ? 1 : 3;
     const rows = axis === 'horizontal' ? 1 : 3;
 
-    // Tile selector pills along the top
+    // Tile selector pills along the top (auto-wrap to 2nd row if needed)
     let pillX = 24;
-    const pillY = 18;
+    let pillY = 14;
+    const pillH = 28;
     for (const tid of tileIds) {
       const tMeta = this.cfg.catalogMeta.assets[tid];
       const active = tid === st.selectedId;
-      const pillW = Math.max(116, tid.length * 9 + 36);
-      const pillH = 30;
+      const pillW = Math.max(108, tid.length * 8 + 30);
+      if (pillX + pillW > STAGE_W - 24) {
+        pillX = 24;
+        pillY += pillH + 6;
+      }
       const rect = this.add.rectangle(pillX, pillY, pillW, pillH, active ? 0xe6b84c : 0x16242d, active ? 0.96 : 0.85)
         .setOrigin(0, 0)
         .setStrokeStyle(1.5, active ? 0xffe394 : 0x5c7c8d, 0.9);
@@ -1593,27 +1678,28 @@ class InspectorScene extends Phaser.Scene {
       const certMark = tMeta?.seamlessCertified ? '✓' : '○';
       this.stageLayer.add(
         this.add.text(pillX + pillW / 2, pillY + pillH / 2, `${certMark} ${tid}`, {
-          fontSize: '12px',
+          fontSize: '11.5px',
           fontStyle: 'bold',
           color: active ? '#1c1914' : '#eef4f7',
         }).setOrigin(0.5)
       );
       this.tileWrapHits.push({id: tid, x: pillX, y: pillY, w: pillW, h: pillH});
-      pillX += pillW + 10;
+      pillX += pillW + 8;
     }
 
     // Compute centered 3x3 / 3x1 tile block
+    const topClear = pillY + pillH + 14;
+    const availH = STAGE_H - topClear - 62;
     const nativeW = meta?.nativeSize?.[0] || 512;
     const nativeH = meta?.nativeSize?.[1] || 512;
     const aspect = nativeH / Math.max(1, nativeW);
     const maxStageW = 840;
-    const maxStageH = 528;
-    const tileW = Math.min(Math.floor(maxStageW / cols), Math.floor(maxStageH / (rows * aspect)));
+    const tileW = Math.min(Math.floor(maxStageW / cols), Math.floor(availH / (rows * aspect)));
     const tileH = Math.max(1, Math.round(tileW * aspect));
     const totalW = tileW * cols;
     const totalH = tileH * rows;
     const startX = Math.round((STAGE_W - totalW) / 2);
-    const startY = Math.round(74 + (564 - totalH) / 2);
+    const startY = Math.round(topClear + (availH - totalH) / 2);
 
     this.stageLayer.add(
       this.add.rectangle(startX - 8, startY - 8, totalW + 16, totalH + 16, 0x0f181f, 0.72)
@@ -2124,7 +2210,9 @@ function bindDomAndPublicHandle(game, dungeonScene) {
         ctrl.inspectorState.tileWrap = !ctrl.inspectorState.tileWrap;
         if (ctrl.inspectorState.tileWrap) {
           ctrl.inspectorState.lineup = false;
-          const tiles = cfg.catalogMeta.categories.tiles || [];
+          const tiles = (cfg.catalogMeta.categories.tiles || []).filter(
+            tid => cfg.catalogMeta.assets[tid]?.role === 'tile'
+          );
           if (tiles.length && !tiles.includes(ctrl.inspectorState.selectedId)) {
             ctrl.inspectorState.selectedId = tiles[0];
           }

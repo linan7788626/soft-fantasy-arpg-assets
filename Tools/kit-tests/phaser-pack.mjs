@@ -69,6 +69,12 @@ function deriveExpectedPackFromCatalog(catalog) {
     }
   }
 
+  for (const sheet of catalog.animSheets || []) {
+    for (const frame of sheet.frames || []) {
+      addFrame(frame.name);
+    }
+  }
+
   return {expectedFrames, expectedTiles};
 }
 
