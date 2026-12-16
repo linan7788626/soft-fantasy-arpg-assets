@@ -90,6 +90,16 @@ def collect_frames_to_pack(catalog: dict) -> list[dict]:
                     'maxDim': int(pose['packMaxDim']),
                 })
 
+    for sheet in catalog.get('animSheets', []):
+        for frame in sheet['frames']:
+            push_frame({
+                'filename': frame['name'],
+                'file': sheet['file'],
+                'rect': frame['rect'],
+                'pivot': frame['pivot'],
+                'maxDim': int(sheet['packMaxDim']),
+            })
+
     return frames
 
 
@@ -251,11 +261,20 @@ def build_anims(catalog: dict, packed_names: set[str]) -> list[dict]:
             'frameRate': int(push['fps']),
             'repeat': -1,
         })
+        idle_frames = [f'hero_idle_{direction}_{f["index"]}' for f in idle['frames']]
+        breathe_frame = f'hero_breathe_{direction}_0'
+        if breathe_frame in packed_names:
+            idle_frames.append(breathe_frame)
+            idle_fps = 2
+            idle_repeat = -1
+        else:
+            idle_fps = int(idle['fps'])
+            idle_repeat = 0
         anims.append({
             'key': f'hero-idle-{direction}',
-            'frames': [f'hero_idle_{direction}_{f["index"]}' for f in idle['frames']],
-            'frameRate': int(idle['fps']),
-            'repeat': 0,
+            'frames': idle_frames,
+            'frameRate': idle_fps,
+            'repeat': idle_repeat,
         })
         anims.append({
             'key': f'hero-attack-{direction}',
@@ -276,6 +295,24 @@ def build_anims(catalog: dict, packed_names: set[str]) -> list[dict]:
         'frameRate': 6,
         'repeat': -1,
     })
+
+    seen_anim_keys = {a['key'] for a in anims}
+    for sheet in catalog.get('animSheets', []):
+        frame_by_idx = {f['index']: f['name'] for f in sheet['frames']}
+        for anim in sheet.get('anims', []):
+            key = anim['key']
+            assert key not in seen_anim_keys, f'Duplicate animation key: {key}'
+            seen_anim_keys.add(key)
+            resolved_frames = [
+                frame_by_idx[ref] if isinstance(ref, int) else str(ref)
+                for ref in anim['frames']
+            ]
+            anims.append({
+                'key': key,
+                'frames': resolved_frames,
+                'frameRate': float(anim['frameRate']),
+                'repeat': int(anim['repeat']),
+            })
 
     for anim in anims:
         for frame_name in anim['frames']:
@@ -338,12 +375,27 @@ def build_catalog_meta(catalog: dict) -> dict:
             for action_name, poses in actions.items()
         }
 
+    anim_sheets_meta: dict[str, dict] = {}
+    for sheet in catalog.get('animSheets', []):
+        anim_sheets_meta[sheet['id']] = {
+            'id': sheet['id'],
+            'category': sheet['category'],
+            'sourcePack': sheet['sourcePack'],
+            'displayWidth': sheet['displayWidth'],
+            'tileFootprint': sheet['tileFootprint'],
+            'pivot': sheet['pivot'],
+            'frameCount': sheet['frameCount'],
+            'frameNames': [f['name'] for f in sheet['frames']],
+            'anims': sheet['anims'],
+        }
+
     return {
         'categories': catalog['categories'],
         'categoryCounts': catalog['categoryCounts'],
         'sourceCounts': catalog['sourceCounts'],
         'assets': assets_meta,
         'clips': clips_meta,
+        'animSheets': anim_sheets_meta,
         'combat': {
             'fps': catalog['combat']['fps'],
             'heroActions': combat_actions_meta,
@@ -352,13 +404,15 @@ def build_catalog_meta(catalog: dict) -> dict:
 
 
 def compute_raw_kit_bytes(catalog: dict) -> int:
-    """Count total unique native bytes across all catalog assets and clip sheets."""
+    """Count total unique native bytes across all catalog assets, clip sheets, and animSheets."""
     unique_files: dict[str, int] = {}
     for asset in catalog['assets']:
         unique_files[asset['file']] = int(asset['bytes'])
     for group in catalog['clips'].values():
         for clip in group.values():
             unique_files[clip['file']] = int(clip['bytes'])
+    for sheet in catalog.get('animSheets', []):
+        unique_files[sheet['file']] = int(sheet['bytes'])
     return sum(unique_files.values())
 
 

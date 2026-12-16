@@ -8,11 +8,14 @@
       "floor": "floor.jpg",
       "floor_grass": "grass.jpg",
       "wall_cap": "wall_cap.jpg",
-      "wall_face": "wall_face.jpg"
+      "wall_face": "wall_face.jpg",
+      "tile_path_dirt": "path_dirt.jpg",
+      "tile_cliff_wall": "cliff_wall.jpg",
+      "tile_water": "water.jpg"
     }
   },
   "stats": {
-    "total_frames": 225,
+    "total_frames": 234,
     "atlas_pages": [
       {
         "image": "dungeon-atlas-0.png",
@@ -20,20 +23,20 @@
           2048,
           2048
         ],
-        "frames": 129
+        "frames": 107
       },
       {
         "image": "dungeon-atlas-1.png",
         "size": [
           2048,
-          1024
+          2048
         ],
-        "frames": 96
+        "frames": 127
       }
     ],
-    "raw_kit_bytes": 181183381,
-    "packed_bytes": 9340534,
-    "savings_percent": 94.8
+    "raw_kit_bytes": 186348621,
+    "packed_bytes": 10791839,
+    "savings_percent": 94.2
   },
   "anims": [
     {
@@ -250,6 +253,27 @@
       ],
       "frameRate": 6,
       "repeat": -1
+    },
+    {
+      "key": "water-shoreline",
+      "frames": [
+        "water_shoreline_0",
+        "water_shoreline_1",
+        "water_shoreline_2",
+        "water_shoreline_1"
+      ],
+      "frameRate": 3.0,
+      "repeat": -1
+    },
+    {
+      "key": "waterfall-loop",
+      "frames": [
+        "vfx_waterfall_0",
+        "vfx_waterfall_1",
+        "vfx_waterfall_2"
+      ],
+      "frameRate": 6.0,
+      "repeat": -1
     }
   ],
   "catalogMeta": {
@@ -258,7 +282,35 @@
         "floor",
         "floor_grass",
         "wall_cap",
-        "wall_face"
+        "wall_face",
+        "tile_path_dirt",
+        "tile_cliff_wall",
+        "tile_water",
+        "autotile_path_9slice",
+        "autotile_cliff_9slice"
+      ],
+      "props": [
+        "prop_cliff_stairs",
+        "wall",
+        "sidewall",
+        "pillar",
+        "door_closed",
+        "crate",
+        "plate",
+        "plate_pressed",
+        "chest_closed",
+        "chest_open",
+        "arena_portal",
+        "wall_torch",
+        "wall_banner",
+        "floor_rug",
+        "floor_grate",
+        "prop_barrel",
+        "prop_lantern",
+        "prop_banner_red",
+        "stairs_down",
+        "crystal_switch",
+        "floor_spikes"
       ],
       "buildings": [
         "prop_cottage",
@@ -305,28 +357,6 @@
         "nature_lantern_small",
         "nature_torch",
         "nature_wood_bridge"
-      ],
-      "props": [
-        "wall",
-        "sidewall",
-        "pillar",
-        "door_closed",
-        "crate",
-        "plate",
-        "plate_pressed",
-        "chest_closed",
-        "chest_open",
-        "arena_portal",
-        "wall_torch",
-        "wall_banner",
-        "floor_rug",
-        "floor_grate",
-        "prop_barrel",
-        "prop_lantern",
-        "prop_banner_red",
-        "stairs_down",
-        "crystal_switch",
-        "floor_spikes"
       ],
       "characters": [
         "npc_elder",
@@ -449,10 +479,10 @@
       ]
     },
     "categoryCounts": {
-      "tiles": 4,
+      "tiles": 9,
+      "props": 21,
       "buildings": 19,
       "nature": 23,
-      "props": 20,
       "characters": 9,
       "enemies": 5,
       "items": 38,
@@ -461,11 +491,12 @@
       "enemies_static_ref": 5
     },
     "sourceCounts": {
-      "prototype_kit_assets": 57,
+      "prototype_kit_assets": 63,
       "prototype_kit_clip_sheets": 9,
+      "prototype_kit_anim_sheets": 2,
       "curated_legacy_assets": 116,
-      "total_assets": 173,
-      "total_unique_files": 182
+      "total_assets": 179,
+      "total_unique_files": 190
     },
     "assets": {
       "floor": {
@@ -603,6 +634,186 @@
           "horizontalRmse": 9.094,
           "verticalRmse": 68.05
         }
+      },
+      "tile_path_dirt": {
+        "id": "tile_path_dirt",
+        "category": "tiles",
+        "role": "tile",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 64,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "packMaxDim": 512,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 4.906,
+          "verticalMae": 6.592,
+          "horizontalRmse": 6.623,
+          "verticalRmse": 9.563
+        }
+      },
+      "tile_cliff_wall": {
+        "id": "tile_cliff_wall",
+        "category": "tiles",
+        "role": "tile",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 64,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "nativeSize": [
+          1344,
+          756
+        ],
+        "rect": [
+          0,
+          0,
+          1344,
+          756
+        ],
+        "packMaxDim": 512,
+        "seamlessAxis": "horizontal",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 6.74,
+          "verticalMae": 35.546,
+          "horizontalRmse": 9.281,
+          "verticalRmse": 47.767
+        }
+      },
+      "tile_water": {
+        "id": "tile_water",
+        "category": "tiles",
+        "role": "tile",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 64,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "packMaxDim": 512,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 4.652,
+          "verticalMae": 7.526,
+          "horizontalRmse": 6.227,
+          "verticalRmse": 9.125
+        }
+      },
+      "autotile_path_9slice": {
+        "id": "autotile_path_9slice",
+        "category": "tiles",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 192,
+        "tileFootprint": [
+          3,
+          3
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          81,
+          80,
+          863,
+          868
+        ],
+        "packMaxDim": 384
+      },
+      "autotile_cliff_9slice": {
+        "id": "autotile_cliff_9slice",
+        "category": "tiles",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 192,
+        "tileFootprint": [
+          3,
+          3
+        ],
+        "pivot": [
+          0.5,
+          0.92
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          95,
+          87,
+          834,
+          841
+        ],
+        "packMaxDim": 384
+      },
+      "prop_cliff_stairs": {
+        "id": "prop_cliff_stairs",
+        "category": "props",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 74,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.92
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          158,
+          179,
+          703,
+          668
+        ],
+        "packMaxDim": 224
       },
       "prop_cottage": {
         "id": "prop_cottage",
@@ -5091,6 +5302,73 @@
         }
       }
     },
+    "animSheets": {
+      "water_shoreline": {
+        "id": "water_shoreline",
+        "category": "tiles",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 192,
+        "tileFootprint": [
+          3,
+          3
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 3,
+        "frameNames": [
+          "water_shoreline_0",
+          "water_shoreline_1",
+          "water_shoreline_2"
+        ],
+        "anims": [
+          {
+            "key": "water-shoreline",
+            "frames": [
+              0,
+              1,
+              2,
+              1
+            ],
+            "frameRate": 3,
+            "repeat": -1
+          }
+        ]
+      },
+      "vfx_waterfall": {
+        "id": "vfx_waterfall",
+        "category": "vfx",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 72,
+        "tileFootprint": [
+          1,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.95
+        ],
+        "frameCount": 3,
+        "frameNames": [
+          "vfx_waterfall_0",
+          "vfx_waterfall_1",
+          "vfx_waterfall_2"
+        ],
+        "anims": [
+          {
+            "key": "waterfall-loop",
+            "frames": [
+              0,
+              1,
+              2
+            ],
+            "frameRate": 6,
+            "repeat": -1
+          }
+        ]
+      }
+    },
     "combat": {
       "fps": {
         "attack": 12,
@@ -5840,22 +6118,54 @@
         "decor": {
           "wall": [],
           "floor": [],
+          "cliffRim": {
+            "tile": "tile_cliff_wall",
+            "heightPx": 98,
+            "stairs": [
+              {
+                "assetId": "prop_cliff_stairs",
+                "x": 6.0,
+                "y": -0.62,
+                "width": 78
+              }
+            ],
+            "waterfalls": [
+              {
+                "animKey": "waterfall-loop",
+                "frame": "vfx_waterfall_0",
+                "x": 11.1,
+                "y": -0.22,
+                "width": 62
+              }
+            ]
+          },
+          "waterPonds": [
+            {
+              "animKey": "water-shoreline",
+              "frame": "water_shoreline_0",
+              "x": 11.1,
+              "y": 0.42,
+              "width": 124
+            }
+          ],
           "floorPaths": [
             {
-              "tile": "floor",
-              "x": 1.85,
-              "y": 2.45,
-              "width": 4.75,
-              "height": 1.3,
-              "alpha": 0.86
+              "tile": "tile_path_dirt",
+              "nineslice": "autotile_path_9slice",
+              "x": 1.6,
+              "y": 2.25,
+              "width": 5.2,
+              "height": 1.75,
+              "alpha": 0.96
             },
             {
-              "tile": "floor",
-              "x": 3.65,
-              "y": 3.6,
-              "width": 1.75,
-              "height": 1.55,
-              "alpha": 0.84
+              "tile": "tile_path_dirt",
+              "nineslice": "autotile_path_9slice",
+              "x": 3.55,
+              "y": 3.65,
+              "width": 1.85,
+              "height": 1.8,
+              "alpha": 0.96
             }
           ]
         }
