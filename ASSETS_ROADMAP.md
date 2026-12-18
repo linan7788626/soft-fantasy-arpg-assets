@@ -84,7 +84,7 @@ Goal: eliminate visible seams in open-world and dungeon layouts and provide comp
 - [x] **Dirt & Cobblestone Path Autotiles (9-Slice + Seamless Fill):** Warm rounded paths over `floor_grass` (`Tile_Overworld_DirtPath.jpg` certified seamless + `Autotile_Overworld_Path_9Slice.png` live in Overworld) at `64px` cell alignment.
 - [x] **Toy-Diorama Cliffs, Ledges & Stairs:** Raised grassy plateau rims (`Tile_Overworld_Cliff_Wall.jpg` horizontal-certified + `Autotile_Overworld_Cliff_9Slice.png`) and carved stone-and-timber cliff staircase (`Prop_Cliff_Stairs_Stone.png`), live on Overworld north horizon.
 - [x] **Animated Water Shoreline & Waterfall:** Certified seamless turquoise water tile (`Tile_Overworld_Water.jpg`), 3-frame animated shoreline pond (`Autotile_Water_Shoreline_3f.png` -> `water-shoreline`), and 3-frame vertical waterfall strip (`VFX_Waterfall_Strip_3f.png` -> `waterfall-loop`).
-- [ ] **Modular Dungeon Tile Extensions:** Seamless inner/outer wall corners, T-junctions, cracked bombable wall overlays, locked key doors, boss doors, and abyssal pit tiles.
+- [x] **Modular Dungeon Tile Extensions:** Seamless certified abyssal pit tile (`Tile_Dungeon_Abyss_Pit.jpg`), cracked bombable secret wall (`Prop_Dungeon_Cracked_Wall.png`), locked key door (`Prop_Dungeon_Door_Locked.png`), ornate boss door (`Prop_Dungeon_Door_Boss.png`), and modular L-corner / T-junction wall connectors (`Prop_Dungeon_Wall_Corner_L.png`, `Prop_Dungeon_Wall_TJunction.png`) wired live across dungeon rooms.
 
 ### P1 — Animated Core Actors
 

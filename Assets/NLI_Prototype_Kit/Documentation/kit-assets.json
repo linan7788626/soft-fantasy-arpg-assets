@@ -3109,6 +3109,116 @@
         2
       ],
       "packMaxDim": 224
+    },
+    {
+      "id": "tile_dungeon_pit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Dungeon_Abyss_Pit.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "dungeon_pit.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "prop_wall_cracked",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Cracked_Wall.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_door_locked",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Locked.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 80,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "prop_door_boss",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Boss.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_wall_corner",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_Corner_L.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_wall_tjunction",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_TJunction.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192
     }
   ],
   "clips": {

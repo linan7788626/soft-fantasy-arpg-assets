@@ -12,11 +12,12 @@
       "wall_face": "wall_face.jpg",
       "tile_path_dirt": "path_dirt.jpg",
       "tile_cliff_wall": "cliff_wall.jpg",
-      "tile_water": "water.jpg"
+      "tile_water": "water.jpg",
+      "tile_dungeon_pit": "dungeon_pit.jpg"
     }
   },
   "stats": {
-    "total_frames": 268,
+    "total_frames": 273,
     "atlas_pages": [
       {
         "image": "dungeon-atlas-0.png",
@@ -32,11 +33,19 @@
           2048,
           2048
         ],
-        "frames": 180
+        "frames": 174
+      },
+      {
+        "image": "dungeon-atlas-2.png",
+        "size": [
+          2048,
+          256
+        ],
+        "frames": 11
       }
     ],
-    "raw_kit_bytes": 191734445,
-    "packed_bytes": 12892438,
+    "raw_kit_bytes": 196099292,
+    "packed_bytes": 13122152,
     "savings_percent": 93.3
   },
   "anims": [
@@ -474,7 +483,8 @@
         "tile_cliff_wall",
         "tile_water",
         "autotile_path_9slice",
-        "autotile_cliff_9slice"
+        "autotile_cliff_9slice",
+        "tile_dungeon_pit"
       ],
       "props": [
         "prop_cliff_stairs",
@@ -497,7 +507,12 @@
         "prop_banner_red",
         "stairs_down",
         "crystal_switch",
-        "floor_spikes"
+        "floor_spikes",
+        "prop_wall_cracked",
+        "prop_door_locked",
+        "prop_door_boss",
+        "prop_wall_corner",
+        "prop_wall_tjunction"
       ],
       "buildings": [
         "prop_cottage",
@@ -666,8 +681,8 @@
       ]
     },
     "categoryCounts": {
-      "tiles": 9,
-      "props": 21,
+      "tiles": 10,
+      "props": 26,
       "buildings": 19,
       "nature": 23,
       "characters": 9,
@@ -678,12 +693,12 @@
       "enemies_static_ref": 5
     },
     "sourceCounts": {
-      "prototype_kit_assets": 63,
+      "prototype_kit_assets": 69,
       "prototype_kit_clip_sheets": 9,
       "prototype_kit_anim_sheets": 11,
       "curated_legacy_assets": 116,
-      "total_assets": 179,
-      "total_unique_files": 199
+      "total_assets": 185,
+      "total_unique_files": 205
     },
     "assets": {
       "floor": {
@@ -5395,6 +5410,170 @@
           712
         ],
         "packMaxDim": 224
+      },
+      "tile_dungeon_pit": {
+        "id": "tile_dungeon_pit",
+        "category": "tiles",
+        "role": "tile",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 64,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "packMaxDim": 512,
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 1.249,
+          "verticalMae": 1.309,
+          "horizontalRmse": 1.656,
+          "verticalRmse": 1.748
+        }
+      },
+      "prop_wall_cracked": {
+        "id": "prop_wall_cracked",
+        "category": "props",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 68,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.92
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          78,
+          151,
+          868,
+          754
+        ],
+        "packMaxDim": 160
+      },
+      "prop_door_locked": {
+        "id": "prop_door_locked",
+        "category": "props",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 80,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.96
+        ],
+        "nativeSize": [
+          864,
+          1152
+        ],
+        "rect": [
+          112,
+          123,
+          637,
+          900
+        ],
+        "packMaxDim": 176
+      },
+      "prop_door_boss": {
+        "id": "prop_door_boss",
+        "category": "props",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 84,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.96
+        ],
+        "nativeSize": [
+          864,
+          1152
+        ],
+        "rect": [
+          150,
+          128,
+          561,
+          896
+        ],
+        "packMaxDim": 192
+      },
+      "prop_wall_corner": {
+        "id": "prop_wall_corner",
+        "category": "props",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 64,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.88
+        ],
+        "nativeSize": [
+          1024,
+          1024
+        ],
+        "rect": [
+          98,
+          99,
+          827,
+          857
+        ],
+        "packMaxDim": 160
+      },
+      "prop_wall_tjunction": {
+        "id": "prop_wall_tjunction",
+        "category": "props",
+        "role": "sprite",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 88,
+        "tileFootprint": [
+          2,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.88
+        ],
+        "nativeSize": [
+          1152,
+          864
+        ],
+        "rect": [
+          90,
+          136,
+          971,
+          645
+        ],
+        "packMaxDim": 192
       }
     },
     "clips": {
@@ -6791,6 +6970,7 @@
           "passageCell": 6,
           "startCol": 5,
           "endCol": 8,
+          "doorAssetId": "prop_door_locked",
           "initiallyOpen": false,
           "opensOnPlate": true,
           "opensOnClear": false,
@@ -6993,6 +7173,7 @@
           "passageCell": 6,
           "startCol": 5,
           "endCol": 8,
+          "doorAssetId": "prop_door_locked",
           "initiallyOpen": false,
           "opensOnPlate": true,
           "opensOnClear": false,
@@ -7201,6 +7382,7 @@
           "passageCell": 6,
           "startCol": 5,
           "endCol": 8,
+          "doorAssetId": "prop_door_locked",
           "initiallyOpen": false,
           "opensOnPlate": true,
           "opensOnClear": false,
@@ -7208,6 +7390,21 @@
           "targetSpawn": null,
           "triggersVictory": false
         },
+        "pits": [
+          {
+            "id": "puzzle_pit_0",
+            "tile": "tile_dungeon_pit",
+            "x": 9.85,
+            "y": 6.3,
+            "width": 1.15,
+            "height": 0.95,
+            "damage": 0.5,
+            "respawn": [
+              9.15,
+              6.75
+            ]
+          }
+        ],
         "cratePlate": {
           "crateAssetId": "crate",
           "plateAssetId": "plate",
@@ -7307,6 +7504,38 @@
             "solid": false,
             "breakable": true,
             "loot": "loot_gem_green"
+          },
+          {
+            "assetId": "prop_wall_tjunction",
+            "x": 8.0,
+            "y": 0.45,
+            "width": 84,
+            "solid": false,
+            "layer": "floor"
+          },
+          {
+            "assetId": "prop_wall_corner",
+            "x": 8.0,
+            "y": 2.98,
+            "width": 56,
+            "solid": false
+          },
+          {
+            "assetId": "prop_wall_corner",
+            "x": 8.0,
+            "y": 6.08,
+            "width": 56,
+            "solid": false
+          },
+          {
+            "assetId": "prop_wall_cracked",
+            "x": 2.6,
+            "y": 0.3,
+            "width": 68,
+            "solid": false,
+            "bombable": true,
+            "revealsSecret": true,
+            "loot": "loot_coin"
           }
         ],
         "enemies": [
@@ -7396,6 +7625,7 @@
           "passageCell": 6,
           "startCol": 5,
           "endCol": 8,
+          "doorAssetId": "prop_door_boss",
           "initiallyOpen": false,
           "opensOnPlate": false,
           "opensOnClear": true,
@@ -15651,6 +15881,24 @@
         "square",
         0.08,
         0
+      ]
+    ],
+    "pit": [
+      [
+        320,
+        90,
+        0.24,
+        "sine",
+        0.11,
+        0
+      ],
+      [
+        180,
+        55,
+        0.28,
+        "triangle",
+        0.09,
+        0.05
       ]
     ]
   },

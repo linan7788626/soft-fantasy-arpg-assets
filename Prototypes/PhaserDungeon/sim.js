@@ -142,8 +142,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         glow: Boolean(p.glow),
         flip: Boolean(p.flip),
         layer: p.layer || null,
+        revealsSecret: Boolean(p.revealsSecret),
         collisionBox: p.collisionBox ? deepClone(p.collisionBox) : null,
         broken: false,
+      })),
+      pits: (spec.pits || []).map((pit, idx) => ({
+        id: pit.id || `${roomId}:pit:${idx}`,
+        tile: pit.tile || 'tile_dungeon_pit',
+        x: pit.x,
+        y: pit.y,
+        width: pit.width,
+        height: pit.height,
+        damage: pit.damage ?? 0.5,
+        respawn: pit.respawn ? [...pit.respawn] : null,
       })),
       enemies: (spec.enemies || []).map((e, idx) => ({
         id: e.id || `${roomId}:enemy:${idx}`,
@@ -399,6 +410,11 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (prop.collisionBox) {
         const box = prop.collisionBox;
         if (Math.abs(x - box.cx) < box.rx + pad && Math.abs(y - box.cy) < box.ry + pad) return true;
+      }
+    }
+    for (const pit of roomState.pits || []) {
+      if (x > pit.x - pad && x < pit.x + pit.width + pad && y > pit.y - pad && y < pit.y + pit.height + pad) {
+        return true;
       }
     }
     return false;
@@ -1707,6 +1723,27 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
   }
 
+  function stepPits(roomState, events) {
+    if (state.hero.hp <= 0 || state.hero.dash || roomState.pushing) return;
+    const spec = worldSpec.rooms[roomState.id];
+    for (const pit of roomState.pits || []) {
+      if (
+        state.hero.x > pit.x + 0.12 &&
+        state.hero.x < pit.x + pit.width - 0.12 &&
+        state.hero.y > pit.y + 0.12 &&
+        state.hero.y < pit.y + pit.height - 0.12
+      ) {
+        emitSfx(events, 'pit');
+        emitVfx(events, 'vfx_dust', state.hero.x, state.hero.y, 58, 0.34, 0);
+        const respawn = pit.respawn || spec.spawn;
+        state.hero.x = respawn[0];
+        state.hero.y = respawn[1];
+        damageHero(pit.damage ?? 0.5, 0, 0, 0, events, {setHurtState: false});
+        return;
+      }
+    }
+  }
+
   function stepLoots(roomState, dt, events) {
     const pickupDelay = combatRules.lootPickupDelay ?? 0.18;
     const pickupRadius = combatRules.lootPickupRadius ?? 0.65;
@@ -1765,6 +1802,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     stepArrows(roomState, dt, events);
     stepEnemies(roomState, dt, events);
     stepSpikeTraps(roomState, dt, events);
+    stepPits(roomState, events);
     checkPotionPickup(roomState, events);
     stepLoots(roomState, dt, events);
 
@@ -1958,6 +1996,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       elder: roomState.elder ? deepClone(roomState.elder) : null,
       questKey: roomState.questKey ? deepClone(roomState.questKey) : null,
       questChest: roomState.questChest ? deepClone(roomState.questChest) : null,
+      pits: (roomState.pits || []).map(pit => deepClone(pit)),
       props: roomState.props.map(p => deepClone(p)),
       enemies: roomState.enemies.map(e => ({
         id: e.id,
