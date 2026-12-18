@@ -835,7 +835,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
   const expectedSfx = [
     'slash', 'hit', 'smash', 'gem', 'key', 'chest', 'heal', 'door', 'hurt',
     'portal', 'push', 'dash', 'talk', 'charge_ready', 'spin', 'fuse', 'boom',
-    'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam',
+    'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam', 'pit',
   ];
   assert.deepEqual(Object.keys(sfxCues).sort(), [...expectedSfx].sort());
   for (const cue of expectedSfx) {
@@ -912,4 +912,53 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     const txt = formatObjective({key: k, params: p});
     assert(txt && !txt.includes('undefined'));
   }
+});
+
+test('P0.3 Puzzle: abyssal pit fall respawns with 0.5 damage, dash clears pit safely, bomb breaks cracked wall', () => {
+  const sim = makeSim('puzzle');
+  assert.equal(sim.room.pits.length, 1);
+  const pit = sim.room.pits[0];
+
+  // Position hero just west of puzzle pit [9.85..11.3, 6.3..7.25] and walk into pit -> 0.5 dmg + pit SFX + respawn
+  const snap = sim.snapshot();
+  snap.hero.x = 9.65;
+  snap.hero.y = 6.75;
+  snap.hero.facing = 'east';
+  sim.restore(snap);
+
+  const hpBefore = sim.run.hp;
+  const fallEvents = stepFor(sim, 0.35, {move: {x: 1, y: 0}});
+  assert(fallEvents.some(e => e.type === 'sfx' && e.cue === 'pit'), 'falling into pit should emit pit SFX');
+  assert.equal(sim.run.hp, hpBefore - 0.5, 'pit fall should deal 0.5 heart damage');
+  assert(
+    Math.hypot(sim.room.hero.x - pit.respawn[0], sim.room.hero.y - pit.respawn[1]) < 0.7,
+    'hero should respawn near pit.respawn ledge'
+  );
+
+  // Dash cleanly across the pit without falling or taking damage
+  const dashSnap = sim.snapshot();
+  dashSnap.hero.x = 9.75;
+  dashSnap.hero.y = 6.75;
+  dashSnap.hero.facing = 'east';
+  dashSnap.hero.invulnTimer = 0;
+  dashSnap.hero.dashCooldown = 0;
+  sim.restore(dashSnap);
+  const hpDashBefore = sim.run.hp;
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'east'}, {type: 'dash'}]});
+  const dashEvents = stepFor(sim, 0.22);
+  assert(!dashEvents.some(e => e.type === 'sfx' && e.cue === 'pit'), 'dashing over pit must not trigger pit fall');
+  assert.equal(sim.run.hp, hpDashBefore, 'dashing over pit must deal 0 damage');
+
+  // Bomb the north cracked secret wall [2.6, 0.3] -> broken + loot_coin drop
+  const wallSnap = sim.snapshot();
+  wallSnap.hero.x = 2.6;
+  wallSnap.hero.y = 1.05;
+  wallSnap.hero.facing = 'north';
+  sim.restore(wallSnap);
+  sim.step(1 / 60, {intents: [{type: 'bomb'}]});
+  const bombEvents = stepFor(sim, 1.15);
+  assert(bombEvents.some(e => e.type === 'sfx' && e.cue === 'boom'));
+  const cracked = sim.room.props.find(p => p.assetId === 'prop_wall_cracked');
+  assert(cracked && cracked.broken === true, 'bomb must breach prop_wall_cracked');
+  assert(sim.room.loots.some(l => l.assetId === 'loot_coin'), 'breached cracked wall must drop loot_coin');
 });

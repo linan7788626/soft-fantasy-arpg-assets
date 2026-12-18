@@ -4,16 +4,16 @@
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 63,
+    "prototype_kit_assets": 69,
     "prototype_kit_clip_sheets": 9,
     "prototype_kit_anim_sheets": 11,
     "curated_legacy_assets": 116,
-    "total_assets": 179,
-    "total_unique_files": 199
+    "total_assets": 185,
+    "total_unique_files": 205
   },
   "categoryCounts": {
-    "tiles": 9,
-    "props": 21,
+    "tiles": 10,
+    "props": 26,
     "buildings": 19,
     "nature": 23,
     "characters": 9,
@@ -33,7 +33,8 @@
       "tile_cliff_wall",
       "tile_water",
       "autotile_path_9slice",
-      "autotile_cliff_9slice"
+      "autotile_cliff_9slice",
+      "tile_dungeon_pit"
     ],
     "props": [
       "prop_cliff_stairs",
@@ -56,7 +57,12 @@
       "prop_banner_red",
       "stairs_down",
       "crystal_switch",
-      "floor_spikes"
+      "floor_spikes",
+      "prop_wall_cracked",
+      "prop_door_locked",
+      "prop_door_boss",
+      "prop_wall_corner",
+      "prop_wall_tjunction"
     ],
     "buildings": [
       "prop_cottage",
@@ -6216,6 +6222,215 @@
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9375645426888833,
       "coreMedianAlpha": 253.0
+    },
+    {
+      "id": "tile_dungeon_pit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Dungeon_Abyss_Pit.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "213313e3082195300b465780486a9ebd51db06dc52cc5586215c08e05c65095b",
+      "bytes": 151480,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "dungeon_pit.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 1.249,
+        "verticalMae": 1.309,
+        "horizontalRmse": 1.656,
+        "verticalRmse": 1.748
+      }
+    },
+    {
+      "id": "prop_wall_cracked",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Cracked_Wall.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        78,
+        151,
+        868,
+        754
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "7ff945657917c5b89477bbc3fb4c44420c5cf4c2d487d08107a8361d1f384bfb",
+      "bytes": 930241,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9994783250847722,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_door_locked",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Locked.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 80,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        112,
+        123,
+        637,
+        900
+      ],
+      "nativeSize": [
+        864,
+        1152
+      ],
+      "alpha": true,
+      "sha256": "36572e344c306ea08bda45afb4c610691c9a34e1c8e07c251df54f071e85294d",
+      "bytes": 898383,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9998976186456204,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_door_boss",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Boss.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        150,
+        128,
+        561,
+        896
+      ],
+      "nativeSize": [
+        864,
+        1152
+      ],
+      "alpha": true,
+      "sha256": "41b8a47a08d85ee013ce9e0c3a72f53f41a0810ef1427d07788fa48305b674e1",
+      "bytes": 790287,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9990340343932977,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_wall_corner",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_Corner_L.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        98,
+        99,
+        827,
+        857
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "606f38817f5e223eb4edcead84974ab45f0badaf2fca9e116bb9475281dc640c",
+      "bytes": 808135,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9996312993012624,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_wall_tjunction",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_TJunction.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        90,
+        136,
+        971,
+        645
+      ],
+      "nativeSize": [
+        1152,
+        864
+      ],
+      "alpha": true,
+      "sha256": "20ef94fd71ae4599f121a406b029e39f88ad1e95f7514f84c637d98a2120f159",
+      "bytes": 786321,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9992779941800747,
+      "coreMedianAlpha": 255.0
     }
   ],
   "clips": {
@@ -9356,6 +9571,18 @@
           "verticalMae": 7.526,
           "horizontalRmse": 6.227,
           "verticalRmse": 9.125
+        }
+      },
+      {
+        "id": "tile_dungeon_pit",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Dungeon_Abyss_Pit.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 1.249,
+          "verticalMae": 1.309,
+          "horizontalRmse": 1.656,
+          "verticalRmse": 1.748
         }
       }
     ]

@@ -1,0 +1,52 @@
+{
+  "records": [
+    {
+      "id": "tile_dungeon_pit",
+      "delivered_file": "Sprites/Tile_Dungeon_Abyss_Pit.jpg",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/tile_dungeon_abyss_pit_1797575335135.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Seamless top-down orthographic 2D deep abyssal dungeon chasm tile (NL-ARPG-SOFT-766DF2B7)",
+      "sha256": "213313e3082195300b465780486a9ebd51db06dc52cc5586215c08e05c65095b"
+    },
+    {
+      "id": "prop_wall_cracked",
+      "delivered_file": "Sprites/Prop_Dungeon_Cracked_Wall.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/prop_dungeon_cracked_wall_1797574341054.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Isolated 3/4 toy-diorama cracked bombable sandstone dungeon wall section matching Wall_Face_Diorama_v6.jpg, transparent RGBA",
+      "sha256": "7ff945657917c5b89477bbc3fb4c44420c5cf4c2d487d08107a8361d1f384bfb"
+    },
+    {
+      "id": "prop_door_locked",
+      "delivered_file": "Sprites/Prop_Dungeon_Door_Locked.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/prop_dungeon_door_locked_1797574461520.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Isolated front-facing rounded-arch locked key dungeon door leaf with chains and gold keyhole matching Door_Leaf_Embedded_v5.png, transparent RGBA",
+      "sha256": "36572e344c306ea08bda45afb4c610691c9a34e1c8e07c251df54f071e85294d"
+    },
+    {
+      "id": "prop_door_boss",
+      "delivered_file": "Sprites/Prop_Dungeon_Door_Boss.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/prop_dungeon_door_boss_1797575277767.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Isolated front-facing rounded-arch crimson-iron and gold Boss Door leaf with horned crest matching Door_Leaf_Embedded_v5.png, transparent RGBA",
+      "sha256": "41b8a47a08d85ee013ce9e0c3a72f53f41a0810ef1427d07788fa48305b674e1"
+    },
+    {
+      "id": "prop_wall_corner",
+      "delivered_file": "Sprites/Prop_Dungeon_Wall_Corner_L.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/prop_dungeon_wall_corner_l_1797574371039.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Isolated 3/4 oblique modular L-shaped dungeon wall corner cap and travertine stone block, transparent RGBA",
+      "sha256": "606f38817f5e223eb4edcead84974ab45f0badaf2fca9e116bb9475281dc640c"
+    },
+    {
+      "id": "prop_wall_tjunction",
+      "delivered_file": "Sprites/Prop_Dungeon_Wall_TJunction.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/prop_dungeon_wall_tjunction_jpg_1797574347838.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "Isolated 3/4 oblique modular T-junction dungeon wall divider block matching Wall_Cap and Wall_Face, transparent RGBA",
+      "sha256": "20ef94fd71ae4599f121a406b029e39f88ad1e95f7514f84c637d98a2120f159"
+    }
+  ]
+}

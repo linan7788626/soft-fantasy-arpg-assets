@@ -562,12 +562,13 @@ def export_phaser_pack(export_tiled: bool = False) -> None:
         asset_by_id['wall_cap']['nativeSize'],
         asset_by_id['wall_face']['nativeSize'],
     )
-    enclosed_rooms = {
-        rid for rid, room in world_spec['rooms'].items()
+    enclosed_layouts = {
+        room.get('wallLayout', rid)
+        for rid, room in world_spec['rooms'].items()
         if room.get('enclosure') == 'dungeon_walls'
     }
-    assert enclosed_rooms <= set(walls['layouts'].keys()), (
-        f'Missing wall layouts for enclosed rooms: {enclosed_rooms - set(walls["layouts"].keys())}'
+    assert enclosed_layouts <= set(walls['layouts'].keys()), (
+        f'Missing wall layouts for enclosed rooms: {enclosed_layouts - set(walls["layouts"].keys())}'
     )
 
     config = {

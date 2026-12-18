@@ -395,6 +395,7 @@
         "passageCell": 6,
         "startCol": 5,
         "endCol": 8,
+        "doorAssetId": "prop_door_locked",
         "initiallyOpen": false,
         "opensOnPlate": true,
         "opensOnClear": false,
@@ -540,6 +541,7 @@
         "passageCell": 6,
         "startCol": 5,
         "endCol": 8,
+        "doorAssetId": "prop_door_locked",
         "initiallyOpen": false,
         "opensOnPlate": true,
         "opensOnClear": false,
@@ -697,6 +699,7 @@
         "passageCell": 6,
         "startCol": 5,
         "endCol": 8,
+        "doorAssetId": "prop_door_locked",
         "initiallyOpen": false,
         "opensOnPlate": true,
         "opensOnClear": false,
@@ -704,6 +707,18 @@
         "targetSpawn": null,
         "triggersVictory": false
       },
+      "pits": [
+        {
+          "id": "puzzle_pit_0",
+          "tile": "tile_dungeon_pit",
+          "x": 9.85,
+          "y": 6.3,
+          "width": 1.15,
+          "height": 0.95,
+          "damage": 0.5,
+          "respawn": [9.15, 6.75]
+        }
+      ],
       "cratePlate": {
         "crateAssetId": "crate",
         "plateAssetId": "plate",
@@ -789,6 +804,38 @@
           "solid": false,
           "breakable": true,
           "loot": "loot_gem_green"
+        },
+        {
+          "assetId": "prop_wall_tjunction",
+          "x": 8.0,
+          "y": 0.45,
+          "width": 84,
+          "solid": false,
+          "layer": "floor"
+        },
+        {
+          "assetId": "prop_wall_corner",
+          "x": 8.0,
+          "y": 2.98,
+          "width": 56,
+          "solid": false
+        },
+        {
+          "assetId": "prop_wall_corner",
+          "x": 8.0,
+          "y": 6.08,
+          "width": 56,
+          "solid": false
+        },
+        {
+          "assetId": "prop_wall_cracked",
+          "x": 2.6,
+          "y": 0.3,
+          "width": 68,
+          "solid": false,
+          "bombable": true,
+          "revealsSecret": true,
+          "loot": "loot_coin"
         }
       ],
       "enemies": [
@@ -843,6 +890,7 @@
         "passageCell": 6,
         "startCol": 5,
         "endCol": 8,
+        "doorAssetId": "prop_door_boss",
         "initiallyOpen": false,
         "opensOnPlate": false,
         "opensOnClear": true,

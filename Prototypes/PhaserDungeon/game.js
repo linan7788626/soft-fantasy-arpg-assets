@@ -160,7 +160,8 @@ function drawBakedFloorAO(ctx, cfg, roomId) {
   fillGrad(half, half, 24, 8 * CELL - half, half, 0, half + 24, 0, aoSide);
 
   // East perimeter / Elbow cutout wall AO
-  if (roomId === 'elbow') {
+  const layoutId = spec.wallLayout || roomId;
+  if (layoutId === 'elbow') {
     fillGrad(12 * CELL - half - 24, half, 24, 4 * CELL - half, 12 * CELL - half, 0, 12 * CELL - half - 24, 0, aoSide);
     fillGrad(6 * CELL - half - 24, 4 * CELL, 24, 4 * CELL, 6 * CELL - half, 0, 6 * CELL - half - 24, 0, aoSide);
     fillGrad(6 * CELL + half, 4 * CELL - 14, 6 * CELL - 2 * half, 14, 0, 4 * CELL, 0, 4 * CELL - 14, [
@@ -183,15 +184,15 @@ function drawBakedFloorAO(ctx, cfg, roomId) {
   }
 
   // Cutaway bottom edge shadow
-  fillGrad(half, 8 * CELL - 14, (roomId === 'elbow' ? 6 * CELL : 12 * CELL) - 2 * half, 14, 0, 8 * CELL, 0, 8 * CELL - 14, [
+  fillGrad(half, 8 * CELL - 14, (layoutId === 'elbow' ? 6 * CELL : 12 * CELL) - 2 * half, 14, 0, 8 * CELL, 0, 8 * CELL - 14, [
     [0, 'rgba(26,18,12,.20)'],
     [1, 'rgba(26,18,12,0)'],
   ]);
 }
 
-function drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground}) {
+function drawWallLayerToContext(ctx, cfg, layoutId, {tintedFace, tintedCap, nativeFaceSize, foreground}) {
   const wallsCfg = cfg.walls;
-  const g = wallsCfg.layouts[roomId];
+  const g = wallsCfg.layouts[layoutId];
   const [nativeW, nativeH] = nativeFaceSize;
   const sxScale = tintedFace.width / nativeW;
   const syScale = tintedFace.height / nativeH;
@@ -273,8 +274,9 @@ function drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, native
 }
 
 function ensureBakedRoomShell(scene, cfg, roomId) {
-  const g = cfg.walls.layouts[roomId];
   const spec = cfg.worldSpec.rooms[roomId];
+  const layoutId = spec?.wallLayout || roomId;
+  const g = cfg.walls.layouts[layoutId];
   if (!g || !spec || spec.enclosure !== 'dungeon_walls') return null;
 
   const [bx, by, bw, bh] = g.bounds;
@@ -320,7 +322,7 @@ function ensureBakedRoomShell(scene, cfg, roomId) {
     drawBakedFloorAO(ctx, cfg, roomId);
     ctx.restore();
 
-    drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground: false});
+    drawWallLayerToContext(ctx, cfg, layoutId, {tintedFace, tintedCap, nativeFaceSize, foreground: false});
 
     // Cutaway lips & ends
     for (const [left, y, right] of g.cutaway_lips) {
@@ -382,7 +384,7 @@ function ensureBakedRoomShell(scene, cfg, roomId) {
     const ctx = c.getContext('2d');
     ctx.save();
     ctx.translate(-bx, -by);
-    drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground: true});
+    drawWallLayerToContext(ctx, cfg, layoutId, {tintedFace, tintedCap, nativeFaceSize, foreground: true});
     ctx.restore();
     scene.textures.addCanvas(fgKey, c);
   }
@@ -395,7 +397,7 @@ function ensureBakedRoomShell(scene, cfg, roomId) {
     const ctx = c.getContext('2d');
     ctx.save();
     ctx.translate(-lx, -ly);
-    drawWallLayerToContext(ctx, cfg, roomId, {tintedFace, tintedCap, nativeFaceSize, foreground: false});
+    drawWallLayerToContext(ctx, cfg, layoutId, {tintedFace, tintedCap, nativeFaceSize, foreground: false});
     ctx.restore();
     scene.textures.addCanvas(lintelKey, c);
   }
@@ -801,11 +803,17 @@ class DungeonScene extends Phaser.Scene {
 
         if (room.gate) {
           const leaf = this.cfg.walls.gate.opening.leaf_rect;
-          this.doorSprite = this.add.sprite(OX + leaf[0], OY + leaf[1], 'dungeon', 'door_closed')
+          const doorAsset =
+            room.gate.doorAssetId && this.textures.get('dungeon').has(room.gate.doorAssetId)
+              ? room.gate.doorAssetId
+              : 'door_closed';
+          this.doorSprite = this.add.sprite(OX + leaf[0], OY + leaf[1], 'dungeon', doorAsset)
             .setOrigin(0, 0)
             .setDisplaySize(leaf[2], leaf[3])
-            .setTint(hexToInt(room.palette?.doorClosed || '#c0ecff'))
             .setDepth(4);
+          if (doorAsset === 'door_closed') {
+            this.doorSprite.setTint(hexToInt(room.palette?.doorClosed || '#c0ecff'));
+          }
           this.roomLayer.add(this.doorSprite);
         }
       }
@@ -838,6 +846,31 @@ class DungeonScene extends Phaser.Scene {
         const sp = this.add.sprite(pos.x, pos.y, 'dungeon', fp.assetId).setDepth(4);
         sp.setScale(fp.width / sp.width);
         this.roomLayer.add(sp);
+      }
+
+      // Abyssal dungeon pits
+      for (const pit of room.pits || []) {
+        const px = OX + pit.x * CELL;
+        const py = OY + pit.y * CELL;
+        const pw = pit.width * CELL;
+        const ph = pit.height * CELL;
+        const rim = this.add.rectangle(px - 3, py - 3, pw + 6, ph + 6, 0x0b1016, 0.96)
+          .setOrigin(0, 0)
+          .setStrokeStyle(2, 0x3b4d5e, 0.85)
+          .setDepth(3.1);
+        this.roomLayer.add(rim);
+        const texKey = `tile-${(pit.tile || 'tile_dungeon_pit').replace(/_/g, '-')}`;
+        if (this.textures.exists(texKey)) {
+          const ts = this.add.tileSprite(px, py, pw, ph, texKey)
+            .setOrigin(0, 0)
+            .setTileScale(0.28, 0.28)
+            .setDepth(3.2);
+          this.roomLayer.add(ts);
+        } else {
+          this.roomLayer.add(this.add.rectangle(px, py, pw, ph, 0x0d131a, 1).setOrigin(0, 0).setDepth(3.2));
+        }
+        const lip = this.add.rectangle(px, py, pw, 8, 0x000000, 0.45).setOrigin(0, 0).setDepth(3.3);
+        this.roomLayer.add(lip);
       }
     }
 
@@ -970,8 +1003,14 @@ class DungeonScene extends Phaser.Scene {
 
     // Room props (buildings, trees, fences, flowers, barrels, rocks, bushes, lanterns)
     for (const prop of room.props) {
-      if (prop.broken) continue;
       const pos = this.cellToWorld(prop.x, prop.y);
+      if (prop.revealsSecret) {
+        const breach = this.add.rectangle(pos.x, pos.y - 26, Math.max(44, (prop.width || 68) * 0.68), 46, 0x0b1016, 0.94)
+          .setStrokeStyle(2, 0x4b3f33, 0.85)
+          .setDepth(3.8);
+        this.roomLayer.add(breach);
+      }
+      if (prop.broken) continue;
       const isFloor = prop.layer === 'floor';
       let shadow = null;
       if (!isFloor) {
