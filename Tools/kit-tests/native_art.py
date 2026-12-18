@@ -297,6 +297,8 @@ def verify_catalog_anim_sheets(catalog: dict, seen_shas: dict[str, str], clip_sh
             max_foot_error = max(max_foot_error, err)
 
         assert len(sheet['frames']) == int(sheet['frameCount']), f'Frame count mismatch on animSheet {sid}'
+        ps = float(sheet.get('pixelScale', 0))
+        assert ps > 0 and math.isfinite(ps), f'Invalid pixelScale on animSheet {sid}: {sheet.get("pixelScale")!r}'
         assert len(sheet['anims']) >= 1, f'animSheet {sid} missing anims'
         for anim in sheet['anims']:
             for fr_ref in anim['frames']:
@@ -445,6 +447,17 @@ def verify_catalog_matches_kit_spec(catalog: dict, kit_spec: dict) -> None:
             )
         assert int(cat_s['frameCount']) == int(raw_s['frameCount']) == len(cat_s['frames'])
         assert int(cat_s['packMaxDim']) == int(raw_s['packMaxDim'])
+        if 'headSlice' in raw_s:
+            assert cat_s.get('headSlice') == raw_s['headSlice'], (
+                f'Stale animSheet {sid}.headSlice: {cat_s.get("headSlice")!r} vs {raw_s["headSlice"]!r}'
+            )
+            assert float(cat_s.get('headTargetPx', 0)) == float(raw_s['headTargetPx']), (
+                f'Stale animSheet {sid}.headTargetPx: {cat_s.get("headTargetPx")!r} vs {raw_s["headTargetPx"]!r}'
+            )
+        if 'pixelScale' in raw_s:
+            assert abs(float(cat_s['pixelScale']) - float(raw_s['pixelScale'])) < 1e-5, (
+                f'Stale animSheet {sid}.pixelScale: {cat_s.get("pixelScale")!r} vs {raw_s["pixelScale"]!r}'
+            )
 
 
 def verify_sprite_catalog() -> dict:

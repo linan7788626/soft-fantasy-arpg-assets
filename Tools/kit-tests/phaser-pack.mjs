@@ -109,6 +109,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   }
 
   const frameNames = new Set();
+  const frameByName = new Map();
   const rectsByPage = new Map();
 
   for (let i = 0; i < atlas.textures.length; i++) {
@@ -127,6 +128,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     for (const fr of tex.frames) {
       assert(!frameNames.has(fr.filename), `Duplicate frame name across atlas pages: ${fr.filename}`);
       frameNames.add(fr.filename);
+      frameByName.set(fr.filename, fr);
       const {x, y, w, h} = fr.frame;
       assert(x >= 0 && y >= 0 && w > 0 && h > 0, `Invalid frame rect: ${fr.filename}`);
       assert(x + w <= tex.size.w && y + h <= tex.size.h, `Frame out of atlas bounds: ${fr.filename}`);
@@ -158,6 +160,61 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
       assert(frameNames.has(f), `Animation ${anim.key} references missing frame ${f}`);
     }
   }
+
+  // Uniform 2x world-density actor packing & head-centered idle/breathe alignment assertions
+  assert.equal(config.atlasDensity, 2, `Expected config.atlasDensity === 2, got ${config.atlasDensity}`);
+  const actorScale = 1 / config.atlasDensity;
+  for (const dir of ['east', 'south', 'west', 'north']) {
+    const idleFr = frameByName.get(`hero_idle_${dir}_0`);
+    const breatheFr = frameByName.get(`hero_breathe_${dir}_0`);
+    assert(idleFr && breatheFr, `Missing idle/breathe frame for direction ${dir}`);
+    const idleH = idleFr.frame.h * actorScale;
+    const breatheH = breatheFr.frame.h * actorScale;
+    assert(idleH >= 99 && idleH <= 104, `hero_idle_${dir}_0 rendered height out of [99, 104]: ${idleH}`);
+    assert(breatheH >= 99 && breatheH <= 104, `hero_breathe_${dir}_0 rendered height out of [99, 104]: ${breatheH}`);
+    assert(
+      Math.abs(idleH - breatheH) <= 2.5,
+      `hero_idle_${dir}_0 (${idleH}) vs hero_breathe_${dir}_0 (${breatheH}) height drift > 2.5px`
+    );
+    assert(
+      Math.abs(idleFr.anchor.x - breatheFr.anchor.x) <= 0.01,
+      `hero_idle_${dir}_0 anchor.x (${idleFr.anchor.x}) vs hero_breathe_${dir}_0 (${breatheFr.anchor.x}) drift > 0.01`
+    );
+
+    const walkClip = catalog.clips.walks[dir];
+    for (const frame of walkClip.frames) {
+      const walkFr = frameByName.get(`hero_walk_${dir}_${frame.index}`);
+      assert(walkFr, `Missing hero_walk_${dir}_${frame.index}`);
+      const expectedW = frame.rect[2] * walkClip.pixelScale;
+      const expectedH = frame.rect[3] * walkClip.pixelScale;
+      assert(
+        Math.abs(walkFr.frame.w * actorScale - expectedW) <= 0.6,
+        `hero_walk_${dir}_${frame.index} rendered width ${walkFr.frame.w * actorScale} !== ${expectedW}`
+      );
+      assert(
+        Math.abs(walkFr.frame.h * actorScale - expectedH) <= 0.6,
+        `hero_walk_${dir}_${frame.index} rendered height ${walkFr.frame.h * actorScale} !== ${expectedH}`
+      );
+    }
+  }
+
+  const golemIdle0 = frameByName.get('boss_golem_idle_0');
+  const golemAtk0 = frameByName.get('boss_golem_attack_0');
+  const golemAtk1 = frameByName.get('boss_golem_attack_1');
+  const golemAtk3 = frameByName.get('boss_golem_attack_3');
+  assert(golemIdle0 && golemAtk0 && golemAtk1 && golemAtk3, 'Missing Boss Golem anim frames');
+  const golemIdleW = golemIdle0.frame.w * actorScale;
+  const golemAtk3W = golemAtk3.frame.w * actorScale;
+  assert(golemIdleW >= 114 && golemIdleW <= 118, `boss_golem_idle_0 width out of [114, 118]: ${golemIdleW}`);
+  assert(golemAtk3W >= 114 && golemAtk3W <= 118, `boss_golem_attack_3 width out of [114, 118]: ${golemAtk3W}`);
+  assert(
+    (golemAtk1.frame.h - golemAtk0.frame.h) * actorScale >= 15,
+    `boss_golem_attack_1 should reach >= 15px taller than attack_0`
+  );
+  assert(
+    golemAtk1.frame.w * actorScale >= 106,
+    `boss_golem_attack_1 torso width shrunk below 106px: ${golemAtk1.frame.w * actorScale}`
+  );
 
   return {frameNames, rectsByPage, expectedTiles};
 }
@@ -303,6 +360,100 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     await page.waitForTimeout(50);
   }
 
+  // Verify Hero scale stability (idle vs walk East), Spin Attack pose, Push release alpha, and Quest Chest open width in hall
+  const hallBugFixChecks = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    const dt = 1 / 60;
+    const stepFor = (sec, input = {}) => {
+      let rem = sec;
+      while (rem > 1e-6) {
+        const d = Math.min(dt, rem);
+        pack.sim.step(d, input);
+        rem -= d;
+      }
+    };
+
+    // 1) Idle Hero scale & height
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+    pack.syncVisuals();
+    const idleHero = pack.getSceneState().hero;
+
+    // 2) Walk East Hero scale & height
+    stepFor(0.25, {move: {x: 1, y: 0}});
+    pack.syncVisuals();
+    const walkHero = pack.getSceneState().hero;
+
+    // 3) Charged Spin Attack pose frame
+    stepFor(0.5, {chargeHold: true});
+    pack.sim.step(0, {intents: [{type: 'spin_release'}]});
+    stepFor(0.05, {});
+    pack.syncVisuals();
+    const spinHero = pack.getSceneState().hero;
+
+    // 4) Crate push release window alpha === 1 (must not vanish)
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+    const pushSnap = pack.sim.snapshot();
+    pushSnap.hero.x = 4.35;
+    pushSnap.hero.y = 4.5;
+    pushSnap.hero.facing = 'east';
+    pack.sim.restore(pushSnap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    let pushReleaseHero = null;
+    for (let i = 0; i < 60; i++) {
+      pack.sim.step(dt, {});
+      if (pack.sim.room.hero.activity === 'push' && pack.sim.room.hero.pushRelease > 0.25) {
+        pack.syncVisuals();
+        pushReleaseHero = pack.getSceneState().hero;
+        break;
+      }
+    }
+
+    // 5) Quest Chest open preserves displayWidth (no -14.3% shrink)
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+    pack.syncVisuals();
+    const closedChest = pack.getSceneState().questChest;
+    const chestSnap = pack.sim.snapshot();
+    chestSnap.run.questStage = 'chest';
+    chestSnap.hero.x = 9.5;
+    chestSnap.hero.y = 3.0;
+    pack.sim.restore(chestSnap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    const openChest = pack.getSceneState().questChest;
+
+    return {idleHero, walkHero, spinHero, pushReleaseHero, closedChest, openChest};
+  });
+
+  assert.equal(hallBugFixChecks.idleHero.scaleX, 0.5, 'Idle Hero scaleX must equal 1 / atlasDensity (0.5)');
+  assert.equal(hallBugFixChecks.idleHero.scaleY, 0.5, 'Idle Hero scaleY must equal 1 / atlasDensity (0.5)');
+  assert(
+    hallBugFixChecks.idleHero.displayHeight >= 99 && hallBugFixChecks.idleHero.displayHeight <= 103,
+    `Idle Hero displayHeight out of [99, 103]: ${hallBugFixChecks.idleHero.displayHeight}`
+  );
+  assert(
+    hallBugFixChecks.walkHero.frame?.startsWith('hero_walk_east_'),
+    `Expected hero_walk_east_* while walking East, got ${hallBugFixChecks.walkHero.frame}`
+  );
+  assert.equal(hallBugFixChecks.walkHero.scaleX, 0.5, 'Walking Hero scaleX must stay constant at 0.5');
+  assert(
+    hallBugFixChecks.walkHero.displayHeight >= 95 && hallBugFixChecks.walkHero.displayHeight <= 100,
+    `Walking East Hero displayHeight out of [95, 100]: ${hallBugFixChecks.walkHero.displayHeight}`
+  );
+  assert(
+    /^hero_attack_(south|east|north|west)_1$/.test(hallBugFixChecks.spinHero.frame || ''),
+    `Spin Attack must render hero_attack_*_1, got ${hallBugFixChecks.spinHero.frame}`
+  );
+  assert.equal(hallBugFixChecks.spinHero.scaleX, 0.5, 'Spin Attack Hero scaleX must stay 0.5');
+  assert(hallBugFixChecks.pushReleaseHero, 'Failed to capture Hero during crate push release window');
+  assert.equal(hallBugFixChecks.pushReleaseHero.alpha, 1, 'Hero must remain alpha=1 during crate push release');
+  assert.equal(hallBugFixChecks.pushReleaseHero.scaleX, 0.5, 'Pushing Hero scaleX must stay 0.5');
+  assert.equal(hallBugFixChecks.closedChest?.frame, 'chest_closed');
+  assert.equal(hallBugFixChecks.openChest?.frame, 'chest_open');
+  assert(
+    Math.abs(hallBugFixChecks.openChest.displayWidth - hallBugFixChecks.closedChest.displayWidth) <= 1.0,
+    `Quest Chest displayWidth shrunk/popped on open: closed=${hallBugFixChecks.closedChest.displayWidth}, open=${hallBugFixChecks.openChest.displayWidth}`
+  );
+
   // In overworld, defeat Boss Golem through sim combat intents and verify 2 distinct loot_coin drops
   const bossResult = await page.evaluate(() => {
     const pack = window.__PHASER_PACK__;
@@ -436,6 +587,23 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     );
     await page.waitForTimeout(40);
   }
+
+  // Verify Anim Sheets category browser exposes all 11 animSheets
+  await page.locator('#inspector-categories button[data-category="anim_sheets"]').click({timeout: 20000});
+  await page.waitForFunction(
+    () =>
+      window.__PHASER_PACK__.inspectorState.category === 'anim_sheets' &&
+      document.querySelector('#inspector-categories button[data-category="anim_sheets"]')?.classList.contains('active'),
+    {timeout: 20000}
+  );
+  const animSheetsInspState = await page.evaluate(() => window.__PHASER_PACK__.inspectorState);
+  assert.equal(
+    animSheetsInspState.filteredIds.length,
+    Object.keys(config.catalogMeta.animSheets || {}).length,
+    `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
+  );
+  assert.equal(animSheetsInspState.filteredIds.length, 11, 'Expected 11 animSheets in Pack Inspector');
+  await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
   await page.locator('#inspector-lineup-btn').click({timeout: 20000});
