@@ -138,6 +138,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         solid: Boolean(p.solid),
         breakable: Boolean(p.breakable),
         bombable: Boolean(p.bombable),
+        liftable: Boolean(p.liftable),
         loot: p.loot || null,
         glow: Boolean(p.glow),
         flip: Boolean(p.flip),
@@ -260,6 +261,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       })),
       bombs: [],
       arrows: [],
+      thrownProps: [],
       arrivedViaGate: false,
       escaped: false,
     };
@@ -295,6 +297,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         spinAttack: null,
         chargeTime: 0,
         chargeChimed: false,
+        shielding: false,
+        blockCooldown: 0,
+        carrying: null,
       },
       run: {
         gems: 0,
@@ -578,6 +583,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     state.hero.moving = false;
     state.hero.chargeTime = 0;
     state.hero.chargeChimed = false;
+    state.hero.shielding = false;
+    state.hero.carrying = null;
     state.run.questNotice = null;
     if (state.run.dialog) {
       state.run.dialog = null;
@@ -636,6 +643,36 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     return false;
   }
 
+  function tryShieldBlock(fromX, fromY, events) {
+    if (!state.hero.shielding || state.hero.hp <= 0) return false;
+    if (fromX == null || fromY == null) return false;
+    const roomState = activeRoom();
+    const dx = fromX - state.hero.x;
+    const dy = fromY - state.hero.y;
+    const dist = Math.hypot(dx, dy);
+    const [fx, fy] = FACING_VECTORS[state.hero.facing];
+    const minDot = heroRules.shieldBlockDot ?? 0.15;
+    if (dist >= 0.001 && (fx * dx + fy * dy) / dist < minDot) {
+      return false;
+    }
+    if (state.hero.blockCooldown <= 0) {
+      state.hero.blockCooldown = 0.18;
+      if (dist > 0.001) {
+        const nx = state.hero.x - (dx / dist) * 0.16;
+        const ny = state.hero.y - (dy / dist) * 0.16;
+        if (!isSolid(roomState, nx, ny)) {
+          state.hero.x = nx;
+          state.hero.y = ny;
+        }
+      }
+      emitSfx(events, 'block');
+      emitVfx(events, 'vfx_sparks', state.hero.x + fx * 0.35, state.hero.y - 0.25 + fy * 0.35, 64, 0.28, 8);
+      emitPopup(events, 'popup.blocked', state.hero.x, state.hero.y - 0.55, {}, '#9ee8ff');
+      emitShake(events, 2.4, 0.09);
+    }
+    return true;
+  }
+
   function damageHero(amount, knockDx, knockDy, knockDist, events, {setHurtState = true} = {}) {
     if (state.hero.invulnTimer > 0 || state.hero.hp === 0) return false;
     const roomState = activeRoom();
@@ -660,6 +697,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       }
     }
 
+    if (state.hero.hp <= 0) {
+      state.hero.shielding = false;
+      state.hero.carrying = null;
+    }
     if (state.hero.hp <= 0 && spec.id !== 'arena') {
       state.hero.hp = state.hero.maxHp;
       state.hero.hurtTimer = 0;
@@ -880,7 +921,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
   function startPush(events) {
     const roomState = activeRoom();
-    if (!roomState.crate || roomState.pushing) return false;
+    if (!roomState.crate || roomState.pushing || state.hero.carrying) return false;
     const dx = roomState.crate.x + 0.5 - state.hero.x;
     const dy = roomState.crate.y + 0.96 - state.hero.y;
     const dist = Math.hypot(dx, dy);
@@ -996,6 +1037,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     state.hero.moving = false;
     state.hero.chargeTime = 0;
     state.hero.chargeChimed = false;
+    state.hero.shielding = false;
+    state.hero.blockCooldown = 0;
+    state.hero.carrying = null;
     state.latches.northGateLatch = false;
     state.run.questNotice = null;
     if (state.run.dialog) {
@@ -1120,10 +1164,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       state.hero.hp <= 0 ||
       state.hero.hurtTimer > 0 ||
       state.hero.attack ||
-      state.hero.spinAttack
+      state.hero.spinAttack ||
+      state.hero.carrying
     ) {
       return false;
     }
+    state.hero.shielding = false;
     state.run.runStarted = true;
     state.hero.attack = {
       elapsed: 0,
@@ -1149,10 +1195,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       roomState.escaped ||
       state.hero.hp <= 0 ||
       state.hero.hurtTimer > 0 ||
-      state.hero.spinAttack
+      state.hero.spinAttack ||
+      state.hero.carrying
     ) {
       return false;
     }
+    state.hero.shielding = false;
     state.run.runStarted = true;
     state.hero.attack = null;
     state.hero.spinAttack = {
@@ -1174,7 +1222,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       state.hero.arrowCooldown > 0 ||
       roomState.pushing ||
       roomState.escaped ||
-      state.hero.hp <= 0
+      state.hero.hp <= 0 ||
+      state.hero.carrying
     ) {
       return false;
     }
@@ -1200,7 +1249,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       state.run.bombs <= 0 ||
       roomState.pushing ||
       roomState.escaped ||
-      state.hero.hp <= 0
+      state.hero.hp <= 0 ||
+      state.hero.carrying
     ) {
       return false;
     }
@@ -1233,10 +1283,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       state.hero.attack ||
       state.hero.spinAttack ||
       state.hero.hurtTimer > 0 ||
-      state.hero.hp <= 0
+      state.hero.hp <= 0 ||
+      state.hero.carrying
     ) {
       return false;
     }
+    state.hero.shielding = false;
     let dx = intent.dx ?? moveVec?.x ?? 0;
     let dy = intent.dy ?? moveVec?.y ?? 0;
     if (!dx && !dy) {
@@ -1305,6 +1357,77 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     return true;
   }
 
+  function handleLiftThrow(events) {
+    const roomState = activeRoom();
+    if (
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.hp <= 0 ||
+      state.hero.hurtTimer > 0 ||
+      state.hero.attack ||
+      state.hero.spinAttack ||
+      state.hero.dash
+    ) {
+      return false;
+    }
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+    }
+    state.run.runStarted = true;
+    const [fx, fy] = FACING_VECTORS[state.hero.facing];
+
+    if (state.hero.carrying) {
+      const carried = state.hero.carrying;
+      state.hero.carrying = null;
+      roomState.thrownProps.push({
+        id: `${roomState.id}:thrown:${state.nextSeq++}`,
+        assetId: carried.assetId,
+        width: carried.width,
+        loot: carried.loot,
+        x: state.hero.x,
+        y: state.hero.y,
+        z: 0.95,
+        dx: fx,
+        dy: fy,
+        speed: heroRules.throwSpeed ?? 7.2,
+        age: 0,
+        maxAge: heroRules.throwDuration ?? 0.34,
+      });
+      emitSfx(events, 'throw');
+      return true;
+    }
+
+    const liftRad = heroRules.liftRadius ?? 1.25;
+    let best = null;
+    let bestDist = Infinity;
+    for (const prop of roomState.props) {
+      if (prop.broken || !prop.liftable) continue;
+      const dx = prop.x - state.hero.x;
+      const dy = prop.y - state.hero.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > liftRad) continue;
+      const inFront = dist <= 0.72 || (fx * dx + fy * dy) / dist >= 0.1;
+      if (inFront && dist < bestDist) {
+        best = prop;
+        bestDist = dist;
+      }
+    }
+    if (!best) return false;
+
+    best.broken = true;
+    state.hero.shielding = false;
+    state.hero.carrying = {
+      propId: best.id,
+      assetId: best.assetId,
+      width: best.width || 40,
+      loot: best.loot || 'loot_gem_green',
+    };
+    emitVfx(events, 'vfx_dust', best.x, best.y - 0.08, 48, 0.25, 4);
+    emitSfx(events, 'lift');
+    return true;
+  }
+
   function handleToggleDoor(events) {
     const roomState = activeRoom();
     const spec = activeSpec();
@@ -1345,6 +1468,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           break;
         case 'dash':
           handleDash(moveVec, intent, events);
+          break;
+        case 'lift_throw':
+          handleLiftThrow(events);
           break;
         case 'shop_buy':
           handleShopBuy(intent.slot === 2 ? 2 : 1, events);
@@ -1588,6 +1714,44 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
   }
 
+  function stepThrownProps(roomState, dt, events) {
+    const spec = worldSpec.rooms[roomState.id];
+    const dmg = heroRules.throwDamage ?? 2;
+    for (let i = roomState.thrownProps.length - 1; i >= 0; i--) {
+      const tp = roomState.thrownProps[i];
+      tp.age += dt;
+      tp.x += tp.dx * tp.speed * dt;
+      tp.y += tp.dy * tp.speed * dt;
+      const u = clamp(tp.age / tp.maxAge, 0, 1);
+      tp.z = Math.max(0, 0.95 * (1 - u * u));
+
+      const hitEnemy = roomState.enemies.some(e => {
+        if (!e.alive) return false;
+        const rad = e.profile === 'golem_boss' || e.profile === 'crimson_knight_boss' ? 1.15 : 0.78;
+        return Math.hypot(e.x - tp.x, e.y - tp.y) <= rad;
+      });
+      const outBounds = !inRoomCell(spec, Math.floor(tp.x), Math.floor(tp.y));
+      const hitWall = outBounds || isSolid(roomState, tp.x, tp.y);
+
+      if (hitEnemy || hitWall || tp.age >= tp.maxAge) {
+        roomState.thrownProps.splice(i, 1);
+        const ix = clamp(tp.x - (hitWall ? tp.dx * 0.18 : 0), 0.7, spec.grid.width - 0.7);
+        const iy = clamp(tp.y - (hitWall ? tp.dy * 0.18 : 0), 0.7, spec.grid.height - 0.7);
+        emitSfx(events, 'smash');
+        emitVfx(events, 'vfx_dust', ix, iy - 0.08, 72, 0.4, 8);
+        emitVfx(events, 'vfx_sparks', ix, iy - 0.22, 68, 0.36, 14);
+        emitShake(events, 3.4, 0.12);
+        hitBatsInRadius(roomState, ix, iy, 1.05, events);
+        hitBossesInRadius(roomState, ix, iy, 1.05, dmg, 0.28, events);
+        toggleCrystalSwitchesInRadius(roomState, ix, iy, 0.85, events);
+        if (tp.loot) {
+          const dropPos = resolveLootDropPos(roomState, ix, iy, 0, 0.25);
+          spawnLoot(roomState, tp.loot, ix, iy - 0.1, dropPos.x, dropPos.y);
+        }
+      }
+    }
+  }
+
   function stepEnemies(roomState, dt, events) {
     if (roomState.escaped) return;
     let batIdx = 0;
@@ -1607,13 +1771,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           state.hero.hp > 0 &&
           Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y) < 0.48
         ) {
-          damageHero(
-            enemy.damage ?? 0.5,
-            state.hero.x - enemy.x,
-            state.hero.y - enemy.y,
-            Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y),
-            events
-          );
+          if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+            damageHero(
+              enemy.damage ?? 0.5,
+              state.hero.x - enemy.x,
+              state.hero.y - enemy.y,
+              Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y),
+              events
+            );
+          }
         }
         continue;
       }
@@ -1653,13 +1819,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
               emitShake(events, 7.2, 0.24);
               const slamDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
               if (slamDist <= enemy.slamRadius) {
-                damageHero(
-                  enemy.damage ?? 1,
-                  state.hero.x - enemy.x,
-                  state.hero.y - enemy.y,
-                  slamDist,
-                  events
-                );
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(
+                    enemy.damage ?? 1,
+                    state.hero.x - enemy.x,
+                    state.hero.y - enemy.y,
+                    slamDist,
+                    events
+                  );
+                }
               }
               enemy.slamTarget = null;
               enemy.phase = 'recover';
@@ -1689,7 +1857,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           if (enemy.timer <= 0) {
             if (enemy.phase === 'windup') {
               if (dist <= enemy.attackRange + 0.13) {
-                damageHero(enemy.damage ?? 1, dx, dy, dist, events);
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 1, dx, dy, dist, events);
+                }
               }
               enemy.phase = 'recover';
               enemy.timer = enemy.recovery;
@@ -1767,7 +1937,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
   }
 
-  function stepSub(dt, moveVec, chargeHold, events) {
+  function stepSub(dt, moveVec, chargeHold, shieldHold, events) {
     const roomState = activeRoom();
     state.simTime += dt;
 
@@ -1778,6 +1948,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     if (state.hero.hurtTimer > 0) state.hero.hurtTimer = Math.max(0, state.hero.hurtTimer - dt);
     if (state.hero.invulnTimer > 0) state.hero.invulnTimer = Math.max(0, state.hero.invulnTimer - dt);
     if (state.hero.dashCooldown > 0) state.hero.dashCooldown = Math.max(0, state.hero.dashCooldown - dt);
+    if (state.hero.blockCooldown > 0) state.hero.blockCooldown = Math.max(0, state.hero.blockCooldown - dt);
     for (const sw of roomState.crystalSwitches) {
       if (sw.cooldown > 0) sw.cooldown = Math.max(0, sw.cooldown - dt);
     }
@@ -1786,7 +1957,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (state.run.comboTimer === 0) state.run.comboCount = 0;
     }
 
-    if (chargeHold && !roomState.pushing && !roomState.escaped && state.hero.hurtTimer === 0 && state.hero.hp > 0) {
+    state.hero.shielding = Boolean(
+      shieldHold &&
+      !roomState.pushing &&
+      !roomState.escaped &&
+      state.hero.hp > 0 &&
+      state.hero.hurtTimer <= 0 &&
+      !state.hero.attack &&
+      !state.hero.spinAttack &&
+      !state.hero.dash &&
+      !state.hero.carrying
+    );
+
+    if (chargeHold && !roomState.pushing && !roomState.escaped && !state.hero.carrying && state.hero.hurtTimer === 0 && state.hero.hp > 0) {
       state.hero.chargeTime += dt;
       const minCharge = abilityRules.spinCharge ?? 0.45;
       if (!state.hero.chargeChimed && state.hero.chargeTime >= minCharge) {
@@ -1800,6 +1983,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     stepSpinAttack(roomState, dt, events);
     stepBombs(dt, events);
     stepArrows(roomState, dt, events);
+    stepThrownProps(roomState, dt, events);
     stepEnemies(roomState, dt, events);
     stepSpikeTraps(roomState, dt, events);
     stepPits(roomState, events);
@@ -1835,7 +2019,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     } else if (!pushed && !actionLocked && (mx !== 0 || my !== 0)) {
       state.run.runStarted = true;
       const norm = Math.hypot(mx, my) || 1;
-      moving = moveHero((mx / norm) * dt * speed, (my / norm) * dt * speed, events);
+      const speedMult = state.hero.carrying
+        ? (heroRules.carryMoveMult ?? 0.88)
+        : state.hero.shielding
+          ? (heroRules.shieldMoveMult ?? 0.55)
+          : 1;
+      moving = moveHero((mx / norm) * dt * speed * speedMult, (my / norm) * dt * speed * speedMult, events);
     }
 
     state.hero.moving = Boolean(moving);
@@ -1922,6 +2111,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     else if (h.spinAttack) activity = 'spin';
     else if (h.attack) activity = 'attack';
     else if (pushInfo) activity = pushInfo.phase === 'approach' ? 'walk' : 'push';
+    else if (h.carrying) activity = 'lift';
+    else if (h.shielding) activity = 'shield';
     else if (h.dash) activity = 'dash';
     else if (h.moving) activity = 'walk';
 
@@ -2023,6 +2214,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       potions: roomState.potions.map(p => ({...p})),
       bombs: roomState.bombs.map(b => ({...b})),
       arrows: roomState.arrows.map(a => ({...a})),
+      thrownProps: (roomState.thrownProps || []).map(tp => ({...tp})),
       hero: {
         x: h.x,
         y: h.y,
@@ -2036,6 +2228,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         hurtTimer: h.hurtTimer,
         hurtDirection: h.hurtDirection,
         dashing: Boolean(h.dash),
+        shielding: Boolean(h.shielding),
+        carrying: h.carrying ? {...h.carrying} : null,
         attack: h.attack ? {...h.attack} : null,
         spinning: Boolean(h.spinAttack),
         spinProgress: h.spinAttack ? clamp(h.spinAttack.elapsed / h.spinAttack.duration, 0, 1) : 0,
@@ -2109,6 +2303,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     const safeDt = Math.max(0, Number(dt) || 0);
     const moveVec = input?.move || null;
     const chargeHold = Boolean(input?.chargeHold);
+    const shieldHold = Boolean(input?.shieldHold);
 
     processIntents(input?.intents, moveVec, events);
 
@@ -2118,6 +2313,20 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
 
     if (safeDt === 0) {
+      const curRoom = activeRoom();
+      if (input && 'shieldHold' in input) {
+        state.hero.shielding = Boolean(
+          shieldHold &&
+          !curRoom.pushing &&
+          !curRoom.escaped &&
+          state.hero.hp > 0 &&
+          state.hero.hurtTimer <= 0 &&
+          !state.hero.attack &&
+          !state.hero.spinAttack &&
+          !state.hero.dash &&
+          !state.hero.carrying
+        );
+      }
       if (!moveVec || moveVec.y >= 0) {
         state.latches.northGateLatch = false;
       }
@@ -2125,7 +2334,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       let remaining = safeDt;
       while (remaining > 1e-9) {
         const subDt = Math.min(MAX_SUBSTEP, remaining);
-        stepSub(subDt, moveVec, chargeHold, events);
+        stepSub(subDt, moveVec, chargeHold, shieldHold, events);
         remaining -= subDt;
       }
     }
