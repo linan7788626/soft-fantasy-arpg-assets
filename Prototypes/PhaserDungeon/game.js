@@ -610,6 +610,7 @@ class DungeonScene extends Phaser.Scene {
       potions: new Map(),
       bombs: new Map(),
       arrows: new Map(),
+      thrownProps: new Map(),
       switches: new Map(),
       barriers: [],
       spikes: [],
@@ -640,7 +641,7 @@ class DungeonScene extends Phaser.Scene {
 
   setupInputs() {
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,E,F,B,SHIFT,ONE,TWO,R');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,E,F,B,C,G,SHIFT,ONE,TWO,R');
 
     const queueIfActive = intent => {
       if (this.ctrl.mode !== 'play' || this.scene.isSleeping()) return;
@@ -651,6 +652,7 @@ class DungeonScene extends Phaser.Scene {
     this.keys.SPACE.on('up', () => queueIfActive({type: 'spin_release'}));
     this.keys.F.on('down', () => queueIfActive({type: 'arrow'}));
     this.keys.B.on('down', () => queueIfActive({type: 'bomb'}));
+    this.keys.G.on('down', () => queueIfActive({type: 'lift_throw'}));
     this.keys.SHIFT.on('down', () => queueIfActive({type: 'dash'}));
     this.keys.E.on('down', () => queueIfActive({type: 'interact'}));
     this.keys.ONE.on('down', () => queueIfActive({type: 'shop_buy', slot: 1}));
@@ -677,6 +679,7 @@ class DungeonScene extends Phaser.Scene {
     this.entityViews.potions.clear();
     this.entityViews.bombs.clear();
     this.entityViews.arrows.clear();
+    this.entityViews.thrownProps.clear();
     this.entityViews.switches.clear();
     this.entityViews.barriers = [];
     this.entityViews.spikes = [];
@@ -1053,9 +1056,14 @@ class DungeonScene extends Phaser.Scene {
     this.heroSprite.setOriginFromFrame();
     this.heroSprite.setScale(getActorScale(this.cfg));
     this.heroSprite.setDepth(10 + hPos.y * 0.01);
+    this.heroCarriedSprite = this.add.sprite(hPos.x, hPos.y - 64, 'dungeon', 'prop_barrel')
+      .setOrigin(0.5, 0.85)
+      .setVisible(false)
+      .setDepth(10.1 + hPos.y * 0.01);
     this.roomLayer.add(this.heroShadow);
     this.roomLayer.add(this.heroChargeRing);
     this.roomLayer.add(this.heroSprite);
+    this.roomLayer.add(this.heroCarriedSprite);
   }
 
   createEnemyView(enemy) {
@@ -1479,6 +1487,32 @@ class DungeonScene extends Phaser.Scene {
       sp.setPosition(pos.x, pos.y - 20);
     }
 
+    // Thrown props sync
+    const activeThrownIds = new Set((room.thrownProps || []).map(tp => tp.id));
+    for (const [id, view] of this.entityViews.thrownProps.entries()) {
+      if (!activeThrownIds.has(id)) {
+        view.sprite.destroy();
+        view.shadow.destroy();
+        this.entityViews.thrownProps.delete(id);
+      }
+    }
+    for (const tp of room.thrownProps || []) {
+      let view = this.entityViews.thrownProps.get(tp.id);
+      if (!view) {
+        const frame = this.textures.get('dungeon').has(tp.assetId) ? tp.assetId : 'prop_barrel';
+        const sp = this.add.sprite(0, 0, 'dungeon', frame).setDepth(22);
+        sp.setScale((tp.width || 40) / Math.max(1, sp.width));
+        const shadow = this.add.ellipse(0, 0, 28, 10, 0x000000, 0.34).setDepth(9.5);
+        this.roomLayer.add(shadow);
+        this.roomLayer.add(sp);
+        view = {sprite: sp, shadow};
+        this.entityViews.thrownProps.set(tp.id, view);
+      }
+      const pos = this.cellToWorld(tp.x, tp.y);
+      view.sprite.setPosition(pos.x, pos.y - 12 - tp.z * 52).setRotation(tp.age * 9);
+      view.shadow.setPosition(pos.x, pos.y - 2);
+    }
+
     // Hero sync
     if (this.heroSprite) {
       const h = room.hero;
@@ -1515,6 +1549,18 @@ class DungeonScene extends Phaser.Scene {
         this.heroSprite.setFrame(frameName);
         this.heroSprite.setOriginFromFrame();
         this.heroSprite.setScale(actorScale);
+      } else if (h.activity === 'lift') {
+        const frameName = `hero_lift_${h.facing}_0`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(actorScale);
+      } else if (h.activity === 'shield') {
+        const frameName = `hero_shield_${h.facing}_0`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(actorScale);
       } else if (h.activity === 'walk' || h.activity === 'dash') {
         const animKey = `hero-walk-${h.facing}`;
         if (this.heroSprite.anims.currentAnim?.key !== animKey) {
@@ -1529,6 +1575,23 @@ class DungeonScene extends Phaser.Scene {
         }
         this.heroSprite.setOriginFromFrame();
         this.heroSprite.setScale(actorScale);
+      }
+
+      if (this.heroCarriedSprite) {
+        if (h.carrying) {
+          const carryFrame = this.textures.get('dungeon').has(h.carrying.assetId) ? h.carrying.assetId : 'prop_barrel';
+          if (this.heroCarriedSprite.frame?.name !== carryFrame) {
+            this.heroCarriedSprite.setFrame(carryFrame);
+          }
+          const bob = h.moving ? Math.sin(t * 14) * 2.5 : 0;
+          this.heroCarriedSprite
+            .setVisible(true)
+            .setPosition(pos.x, pos.y - 64 + bob)
+            .setScale((h.carrying.width || 40) / Math.max(1, this.heroCarriedSprite.width))
+            .setDepth(this.heroSprite.depth + 0.1);
+        } else {
+          this.heroCarriedSprite.setVisible(false);
+        }
       }
 
       if (run.chargeRatio >= 0.22 && !h.spinning) {
@@ -1562,6 +1625,7 @@ class DungeonScene extends Phaser.Scene {
     const res = this.sim.step(dt, {
       move: {x: mx, y: my},
       chargeHold: this.keys.SPACE.isDown,
+      shieldHold: this.keys.C.isDown,
       intents,
     });
     routeSimEvents(res.events, this.eventAdapter);
@@ -2585,6 +2649,7 @@ function bindDomAndPublicHandle(game, dungeonScene) {
               alpha: dungeonScene.heroSprite.alpha,
               originX: dungeonScene.heroSprite.originX,
               originY: dungeonScene.heroSprite.originY,
+              carryingVisible: Boolean(dungeonScene.heroCarriedSprite?.visible),
             }
           : null,
         questChest: dungeonScene.questChestView?.sprite

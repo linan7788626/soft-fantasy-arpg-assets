@@ -421,7 +421,24 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     pack.syncVisuals();
     const openChest = pack.getSceneState().questChest;
 
-    return {idleHero, walkHero, spinHero, pushReleaseHero, closedChest, openChest};
+    // 6) Shield guard pose renders hero_shield_*_0 at uniform 0.5 scale
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+    pack.sim.step(dt, {shieldHold: true});
+    pack.syncVisuals();
+    const shieldHero = pack.getSceneState().hero;
+
+    // 7) Lift barrel pose renders hero_lift_north_0 at uniform 0.5 scale + overhead carried sprite
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+    const liftSnap = pack.sim.snapshot();
+    liftSnap.hero.x = 1.46;
+    liftSnap.hero.y = 1.5;
+    liftSnap.hero.facing = 'north';
+    pack.sim.restore(liftSnap);
+    pack.sim.step(0, {intents: [{type: 'lift_throw'}]});
+    pack.syncVisuals();
+    const liftHero = pack.getSceneState().hero;
+
+    return {idleHero, walkHero, spinHero, pushReleaseHero, closedChest, openChest, shieldHero, liftHero};
   });
 
   assert.equal(hallBugFixChecks.idleHero.scaleX, 0.5, 'Idle Hero scaleX must equal 1 / atlasDensity (0.5)');
@@ -453,6 +470,11 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Math.abs(hallBugFixChecks.openChest.displayWidth - hallBugFixChecks.closedChest.displayWidth) <= 1.0,
     `Quest Chest displayWidth shrunk/popped on open: closed=${hallBugFixChecks.closedChest.displayWidth}, open=${hallBugFixChecks.openChest.displayWidth}`
   );
+  assert.equal(hallBugFixChecks.shieldHero?.frame, 'hero_shield_south_0', `Expected hero_shield_south_0, got ${hallBugFixChecks.shieldHero?.frame}`);
+  assert.equal(hallBugFixChecks.shieldHero?.scaleX, 0.5, 'Shield Hero scaleX must stay 0.5');
+  assert.equal(hallBugFixChecks.liftHero?.frame, 'hero_lift_north_0', `Expected hero_lift_north_0, got ${hallBugFixChecks.liftHero?.frame}`);
+  assert.equal(hallBugFixChecks.liftHero?.scaleX, 0.5, 'Lift Hero scaleX must stay 0.5');
+  assert.equal(hallBugFixChecks.liftHero?.carryingVisible, true, 'Overhead carried sprite must be visible when lifting');
 
   // In overworld, defeat Boss Golem through sim combat intents and verify 2 distinct loot_coin drops
   const bossResult = await page.evaluate(() => {

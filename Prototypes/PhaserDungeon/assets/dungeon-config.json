@@ -6473,7 +6473,14 @@
         "pushReleaseDuration": 0.1,
         "pushDetectRadius": 1.8,
         "pushApproachMinSec": 0.06,
-        "northExitY": -0.8
+        "northExitY": -0.8,
+        "shieldMoveMult": 0.55,
+        "shieldBlockDot": 0.15,
+        "liftRadius": 1.25,
+        "carryMoveMult": 0.88,
+        "throwSpeed": 7.2,
+        "throwDuration": 0.34,
+        "throwDamage": 2
       },
       "combat": {
         "attackRange": 1.45,
@@ -7041,6 +7048,7 @@
             "width": 40,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_blue"
           },
           {
@@ -7050,6 +7058,7 @@
             "width": 34,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_green"
           },
           {
@@ -7077,6 +7086,7 @@
             "width": 38,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_green"
           },
           {
@@ -7086,6 +7096,7 @@
             "width": 40,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_coin"
           }
         ],
@@ -7233,6 +7244,7 @@
             "width": 46,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_green"
           },
           {
@@ -7260,6 +7272,7 @@
             "width": 44,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_blue"
           },
           {
@@ -7277,6 +7290,7 @@
             "width": 38,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_green"
           },
           {
@@ -7467,6 +7481,7 @@
             "width": 40,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_blue"
           },
           {
@@ -7485,6 +7500,7 @@
             "width": 38,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_coin"
           },
           {
@@ -7503,6 +7519,7 @@
             "width": 36,
             "solid": false,
             "breakable": true,
+            "liftable": true,
             "loot": "loot_gem_green"
           },
           {
@@ -15899,6 +15916,52 @@
         "triangle",
         0.09,
         0.05
+      ]
+    ],
+    "block": [
+      [
+        920,
+        1480,
+        0.06,
+        "triangle",
+        0.12,
+        0
+      ],
+      [
+        620,
+        420,
+        0.11,
+        "square",
+        0.08,
+        0.02
+      ]
+    ],
+    "lift": [
+      [
+        260,
+        520,
+        0.1,
+        "triangle",
+        0.1,
+        0
+      ],
+      [
+        440,
+        680,
+        0.08,
+        "sine",
+        0.08,
+        0.04
+      ]
+    ],
+    "throw": [
+      [
+        540,
+        220,
+        0.11,
+        "triangle",
+        0.1,
+        0
       ]
     ]
   },

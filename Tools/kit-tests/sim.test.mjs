@@ -836,6 +836,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     'slash', 'hit', 'smash', 'gem', 'key', 'chest', 'heal', 'door', 'hurt',
     'portal', 'push', 'dash', 'talk', 'charge_ready', 'spin', 'fuse', 'boom',
     'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam', 'pit',
+    'block', 'lift', 'throw',
   ];
   assert.deepEqual(Object.keys(sfxCues).sort(), [...expectedSfx].sort());
   for (const cue of expectedSfx) {
@@ -878,6 +879,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     ['popup.crystal_red', {}],
     ['popup.bombs_added', {count: 2}],
     ['popup.arrows_added', {count: 5}],
+    ['popup.blocked', {}],
   ]) {
     const txt = formatPopup({key: k, params: p});
     assert(txt && !txt.includes('undefined'));
@@ -961,4 +963,85 @@ test('P0.3 Puzzle: abyssal pit fall respawns with 0.5 damage, dash clears pit sa
   const cracked = sim.room.props.find(p => p.assetId === 'prop_wall_cracked');
   assert(cracked && cracked.broken === true, 'bomb must breach prop_wall_cracked');
   assert(sim.room.loots.some(l => l.assetId === 'loot_coin'), 'breached cracked wall must drop loot_coin');
+});
+
+test('Hero Shield Block & Lift/Carry/Throw mechanics', () => {
+  // 1) Frontal Shield Block in Arena vs Slime Boss strike (0 HP lost + block SFX + popup.blocked)
+  const sim = makeSim('arena');
+  const snap = sim.snapshot();
+  const slime = snap.rooms.arena.enemies.find(e => e.id === 'arena_slime');
+  slime.x = 6.5;
+  slime.y = 3.5;
+  slime.phase = 'windup';
+  slime.timer = 0.05;
+  snap.hero.x = 5.75;
+  snap.hero.y = 3.5;
+  snap.hero.facing = 'east';
+  sim.restore(snap);
+
+  const blockEvents = stepFor(sim, 0.12, {shieldHold: true});
+  assert.equal(sim.room.hero.activity, 'shield', 'holding shieldHold should put hero in shield activity');
+  assert.equal(sim.run.hp, 3, 'frontal shield block must prevent damage');
+  assert(blockEvents.some(e => e.type === 'sfx' && e.cue === 'block'), 'frontal block must emit block SFX');
+  assert(blockEvents.some(e => e.type === 'popup' && e.key === 'popup.blocked'), 'frontal block must emit popup.blocked');
+
+  // Facing AWAY while holding shield -> rear hit is NOT blocked
+  const rearSnap = sim.snapshot();
+  const slimeRear = rearSnap.rooms.arena.enemies.find(e => e.id === 'arena_slime');
+  slimeRear.x = 6.5;
+  slimeRear.y = 3.5;
+  slimeRear.phase = 'windup';
+  slimeRear.timer = 0.05;
+  rearSnap.hero.x = 5.75;
+  rearSnap.hero.y = 3.5;
+  rearSnap.hero.facing = 'west';
+  rearSnap.hero.invulnTimer = 0;
+  rearSnap.hero.hurtTimer = 0;
+  sim.restore(rearSnap);
+  stepFor(sim, 0.12, {shieldHold: true});
+  assert.equal(sim.run.hp, 2, 'rear hit while shielding facing away must still deal damage');
+
+  // 2) Lift -> Walk while Carrying -> Throw projectile into enemy (2 damage + loot drop)
+  const liftSim = makeSim('puzzle');
+  const lSnap = liftSim.snapshot();
+  // Position near liftable prop_barrel at [0.88, 1.1] and also place bat near east throw line
+  lSnap.hero.x = 0.88;
+  lSnap.hero.y = 1.65;
+  lSnap.hero.facing = 'north';
+  liftSim.restore(lSnap);
+
+  const liftRes = liftSim.step(1 / 60, {intents: [{type: 'lift_throw'}]});
+  assert(liftRes.events.some(e => e.type === 'sfx' && e.cue === 'lift'), 'lift must emit lift SFX');
+  assert.equal(liftSim.room.hero.activity, 'lift');
+  assert.equal(liftSim.room.hero.carrying?.assetId, 'prop_barrel');
+
+  // Walk east while carrying overhead
+  const xStart = liftSim.room.hero.x;
+  stepFor(liftSim, 0.25, {move: {x: 1, y: 0}});
+  assert(liftSim.room.hero.x > xStart + 0.3, 'hero should move while carrying overhead');
+  assert.equal(liftSim.room.hero.activity, 'lift', 'activity must stay lift while carrying');
+
+  // Place a throw target enemy in arena via snapshot to test 2-damage thrown prop hit + loot drop
+  const arenaThrow = makeSim('arena');
+  const aSnap = arenaThrow.snapshot();
+  aSnap.hero.x = 5.5;
+  aSnap.hero.y = 3.5;
+  aSnap.hero.facing = 'east';
+  aSnap.hero.carrying = {propId: 'hall:prop:0', assetId: 'prop_barrel', width: 40, loot: 'loot_gem_blue'};
+  const aSlime = aSnap.rooms.arena.enemies.find(e => e.id === 'arena_slime');
+  aSlime.x = 7.0;
+  aSlime.y = 3.5;
+  aSlime.hp = 3;
+  arenaThrow.restore(aSnap);
+
+  const throwRes = arenaThrow.step(1 / 60, {intents: [{type: 'lift_throw'}]});
+  assert(throwRes.events.some(e => e.type === 'sfx' && e.cue === 'throw'), 'throwing prop must emit throw SFX');
+  assert.equal(arenaThrow.room.hero.carrying, null);
+  assert.equal(arenaThrow.room.thrownProps.length, 1);
+
+  const impactEvents = stepFor(arenaThrow, 0.35);
+  assert(impactEvents.some(e => e.type === 'sfx' && e.cue === 'smash'), 'thrown prop impact must emit smash SFX');
+  assert.equal(arenaThrow.room.thrownProps.length, 0);
+  assert.equal(arenaThrow.room.enemies.find(e => e.id === 'arena_slime').hp, 1, 'thrown prop must deal 2 damage');
+  assert(arenaThrow.room.loots.some(l => l.assetId === 'loot_gem_blue'), 'thrown prop impact must drop carried loot');
 });

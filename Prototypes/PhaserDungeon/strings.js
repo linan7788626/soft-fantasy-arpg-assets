@@ -99,6 +99,8 @@ export function formatPopup(keyOrObj, maybeParams) {
       return `+${params.count ?? 2} 炸弹`;
     case 'popup.arrows_added':
       return `+${params.count ?? 5} 箭矢`;
+    case 'popup.blocked':
+      return '格挡!';
     default:
       return String(key || '');
   }
