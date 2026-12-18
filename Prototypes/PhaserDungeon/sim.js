@@ -169,6 +169,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         hp: e.hp,
         maxHp: e.hp,
         speed: e.speed,
+        chargeSpeed: e.chargeSpeed || 4.2,
         damage: e.damage,
         loot: e.loot || null,
         lootCount: e.lootCount || 1,
@@ -181,11 +182,14 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         dropsPotionAtHp: e.dropsPotionAtHp ?? null,
         alive: true,
         aggroed: e.profile === 'slime_boss',
-        phase: e.profile === 'bat_orbit' ? 'orbit' : 'chase',
+        phase: e.profile === 'bat_orbit' ? 'orbit' : e.profile === 'goblin_patrol' ? 'patrol' : 'chase',
         timer: 0,
         hurtTimer: 0,
         vx: 0,
         vy: 0,
+        chargeDx: 0,
+        chargeDy: 0,
+        cycleCount: 0,
         facing: 'south',
         slamTarget: null,
       })),
@@ -724,6 +728,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     if (enemy.profile === 'slime_boss') {
       enemy.timer = enemy.phase === 'recover' ? Math.max(enemy.timer, 0.28) : 0.28;
       enemy.phase = 'recover';
+    } else if (enemy.profile === 'crimson_knight_boss' && enemy.phase === 'guard') {
+      enemy.phase = 'recover';
+      enemy.timer = 0.35;
     }
 
     if (enemy.hp > 0 && knock > 0 && dist > 0.001) {
@@ -766,7 +773,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       enemy.slamTarget = null;
       const spec = worldSpec.rooms[roomState.id];
 
-      if (enemy.profile === 'golem_boss') {
+      if (enemy.profile === 'golem_boss' || enemy.profile === 'crimson_knight_boss') {
         emitVfx(events, 'vfx_rock_impact_01', enemy.x, enemy.y - 0.15, 118, 0.48, 6);
         emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.08, 104, 0.48, 8);
         emitSfx(events, 'boom');
@@ -798,6 +805,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         emitToast(events, 'toast.golem_defeated');
       } else if (enemy.profile === 'slime_boss') {
         emitToast(events, 'toast.slime_defeated');
+      } else if (enemy.profile === 'crimson_knight_boss') {
+        emitToast(events, 'toast.crimson_knight_defeated');
       }
     }
     return true;
@@ -909,7 +918,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     let hits = 0;
     for (const enemy of roomState.enemies) {
       if (!enemy.alive || enemy.profile === 'bat_orbit') continue;
-      const extra = enemy.profile === 'golem_boss' ? 0.45 : 0;
+      const extra = enemy.profile === 'golem_boss' || enemy.profile === 'crimson_knight_boss' ? 0.45 : 0;
       if (Math.hypot(enemy.x - cx, enemy.y - cy) <= radius + extra) {
         if (damageBoss(roomState, enemy, dmg, cx, cy, knock, events)) {
           hits += 1;
@@ -1588,15 +1597,27 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         const dy = enemy.y - state.hero.y;
         const dist = Math.hypot(dx, dy);
         const aimed = dist < 0.00001 || (fx * dx + fy * dy) / dist >= (combatRules.attackDot ?? 0.35);
-        const maxRange = (combatRules.attackRange ?? 1.45) + (enemy.profile === 'golem_boss' ? 0.45 : 0);
+        const isLargeBoss = enemy.profile === 'golem_boss' || enemy.profile === 'crimson_knight_boss';
+        const maxRange = (combatRules.attackRange ?? 1.45) + (isLargeBoss ? 0.45 : 0);
         if (aimed && dist <= maxRange) {
+          if (enemy.profile === 'crimson_knight_boss' && enemy.phase === 'guard') {
+            const [efx, efy] = FACING_VECTORS[enemy.facing];
+            const toHeroDot = dist < 0.00001 ? 1 : (efx * -dx + efy * -dy) / dist;
+            if (toHeroDot >= 0.15) {
+              emitSfx(events, 'block');
+              emitVfx(events, 'vfx_sparks', enemy.x, enemy.y - 0.35, 68, 0.28, 8);
+              emitPopup(events, 'popup.blocked', enemy.x, enemy.y - 0.6, {}, '#ffd07a');
+              emitShake(events, 2.2, 0.08);
+              continue;
+            }
+          }
           damageBoss(
             roomState,
             enemy,
             1,
             state.hero.x,
             state.hero.y,
-            enemy.profile === 'golem_boss' ? 0.12 : 0.2,
+            isLargeBoss ? 0.12 : 0.2,
             events
           );
         }
@@ -1868,6 +1889,234 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             }
           }
         }
+        continue;
+      }
+
+      if (enemy.profile === 'boar_charge') {
+        if (!enemy.aggroed && dist <= 5.0) enemy.aggroed = true;
+        if (!enemy.aggroed) continue;
+
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup;
+            const norm = dist > 0.0001 ? dist : 1;
+            enemy.chargeDx = dx / norm;
+            enemy.chargeDy = dy / norm;
+            enemy.vx = enemy.chargeDx;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - 0.4);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.22)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.22)) enemy.y += sy;
+          }
+        } else if (enemy.phase === 'windup') {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            enemy.phase = 'charge';
+            enemy.timer = 0.42;
+            emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.05, 58, 0.3, 4);
+          }
+        } else if (enemy.phase === 'charge') {
+          enemy.timer -= dt;
+          const stepDist = dt * (enemy.chargeSpeed || 4.2);
+          const nx = enemy.x + enemy.chargeDx * stepDist;
+          const ny = enemy.y + enemy.chargeDy * stepDist;
+          enemy.vx = enemy.chargeDx;
+          if (isSolidForEnemy(roomState, nx, ny, 0.22)) {
+            enemy.phase = 'recover';
+            enemy.timer = enemy.recovery;
+            emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.05, 62, 0.3, 4);
+          } else {
+            enemy.x = nx;
+            enemy.y = ny;
+            const hitDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
+            if (!state.hero.dash && hitDist <= 0.72) {
+              if (tryShieldBlock(enemy.x, enemy.y, events)) {
+                enemy.phase = 'recover';
+                enemy.timer = 0.9;
+              } else {
+                damageHero(enemy.damage ?? 1, state.hero.x - enemy.x, state.hero.y - enemy.y, hitDist, events);
+                enemy.phase = 'recover';
+                enemy.timer = enemy.recovery;
+              }
+            } else if (enemy.timer <= 0) {
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            }
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) enemy.phase = 'chase';
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'goblin_patrol') {
+        if (!enemy.aggroed && dist <= 4.5) {
+          enemy.aggroed = true;
+          enemy.phase = 'chase';
+        }
+        if (!enemy.aggroed) {
+          const targetX = enemy.spawnX + Math.sin(state.simTime * 1.4) * 1.0;
+          const stepX = clamp(targetX - enemy.x, -dt * enemy.speed * 0.65, dt * enemy.speed * 0.65);
+          enemy.vx = stepX;
+          enemy.facing = stepX < 0 ? 'west' : 'east';
+          if (!isSolidForEnemy(roomState, enemy.x + stepX, enemy.y, 0.2)) enemy.x += stepX;
+          continue;
+        }
+        if (enemy.phase === 'chase' || enemy.phase === 'patrol') {
+          enemy.phase = 'chase';
+          if (dist <= enemy.attackRange) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange * 0.85);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.2)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.2)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              if (dist <= enemy.attackRange + 0.18) {
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 0.5, dx, dy, dist, events);
+                }
+              }
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'mushroom_hopper') {
+        if (!enemy.aggroed && dist <= 4.5) enemy.aggroed = true;
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange * 0.85);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.18)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.18)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.12, 108, 0.45, 10);
+              const puffDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
+              if (puffDist <= (enemy.slamRadius || 1.35)) {
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 0.5, state.hero.x - enemy.x, state.hero.y - enemy.y, puffDist, events);
+                }
+              }
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'skeleton_guard') {
+        if (!enemy.aggroed && dist <= 4.8) enemy.aggroed = true;
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange * 0.85);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.2)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.2)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              emitSfx(events, 'slash');
+              if (dist <= enemy.attackRange + 0.2) {
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 1, dx, dy, dist, events);
+                }
+              }
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'crimson_knight_boss') {
+        if (!enemy.aggroed && dist <= 5.5) enemy.aggroed = true;
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange + 0.05) {
+            enemy.cycleCount = (enemy.cycleCount || 0) + 1;
+            if (enemy.cycleCount % 2 === 1) {
+              enemy.phase = 'guard';
+              enemy.timer = 0.65;
+            } else {
+              enemy.phase = 'windup';
+              enemy.timer = enemy.windup;
+              enemy.slamTarget = {x: enemy.x, y: enemy.y};
+            }
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.26)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.26)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'guard') {
+              enemy.phase = 'windup';
+              enemy.timer = enemy.windup;
+              enemy.slamTarget = {x: enemy.x, y: enemy.y};
+            } else if (enemy.phase === 'windup') {
+              emitSfx(events, 'slam');
+              emitVfx(events, 'vfx_spin_ring', enemy.x, enemy.y - 0.28, 176, 0.4, 0);
+              emitShake(events, 6.8, 0.22);
+              const cleaveDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
+              if (cleaveDist <= (enemy.slamRadius || 1.75)) {
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 1, state.hero.x - enemy.x, state.hero.y - enemy.y, cleaveDist, events);
+                }
+              }
+              enemy.slamTarget = null;
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
       }
     }
   }
@@ -2054,6 +2303,23 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         return {key: 'objective.overworld_golem', params: {hp: golem.hp, maxHp: golem.maxHp}};
       }
       return {key: 'objective.overworld_cleared', params: {}};
+    }
+
+    if (rid === 'wilds') {
+      const aliveCount = roomState.enemies.filter(e => e.alive).length;
+      return {key: 'objective.wilds', params: {remaining: aliveCount, total: roomState.enemies.length}};
+    }
+
+    if (rid === 'crypt') {
+      const knight = roomState.enemies.find(e => e.profile === 'crimson_knight_boss');
+      return {
+        key: 'objective.crypt',
+        params: {
+          hp: knight?.alive ? knight.hp : 0,
+          maxHp: knight?.maxHp ?? 8,
+          cleared: roomState.enemies.every(e => !e.alive),
+        },
+      };
     }
 
     if (rid === 'arena') {

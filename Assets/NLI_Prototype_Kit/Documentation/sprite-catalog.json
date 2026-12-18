@@ -6,10 +6,10 @@
   "sourceCounts": {
     "prototype_kit_assets": 69,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 11,
+    "prototype_kit_anim_sheets": 17,
     "curated_legacy_assets": 116,
     "total_assets": 185,
-    "total_unique_files": 205
+    "total_unique_files": 211
   },
   "categoryCounts": {
     "tiles": 10,
@@ -17,11 +17,10 @@
     "buildings": 19,
     "nature": 23,
     "characters": 9,
-    "enemies": 5,
+    "enemies": 10,
     "items": 38,
     "ui": 28,
-    "vfx": 22,
-    "enemies_static_ref": 5
+    "vfx": 22
   },
   "categories": {
     "tiles": [
@@ -126,7 +125,12 @@
       "boss_golem",
       "slime_1",
       "slime_2",
-      "slime_3"
+      "slime_3",
+      "ref_enemy_boar",
+      "ref_enemy_goblin",
+      "ref_enemy_mushroom",
+      "ref_enemy_skeleton",
+      "ref_boss_crimson_knight"
     ],
     "items": [
       "quest_key",
@@ -221,13 +225,6 @@
       "vfx_dust_trail",
       "vfx_smoke_small",
       "vfx_star_sparks_01"
-    ],
-    "enemies_static_ref": [
-      "ref_enemy_boar",
-      "ref_enemy_goblin",
-      "ref_enemy_mushroom",
-      "ref_enemy_skeleton",
-      "ref_boss_crimson_knight"
     ]
   },
   "assets": [
@@ -6062,8 +6059,8 @@
       "id": "ref_enemy_boar",
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png",
       "sourcePack": "curated_legacy",
-      "category": "enemies_static_ref",
-      "role": "static_enemy_ref",
+      "category": "enemies",
+      "role": "sprite",
       "pivot": [
         0.5,
         0.92
@@ -6095,8 +6092,8 @@
       "id": "ref_enemy_goblin",
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png",
       "sourcePack": "curated_legacy",
-      "category": "enemies_static_ref",
-      "role": "static_enemy_ref",
+      "category": "enemies",
+      "role": "sprite",
       "pivot": [
         0.5,
         0.92
@@ -6128,8 +6125,8 @@
       "id": "ref_enemy_mushroom",
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png",
       "sourcePack": "curated_legacy",
-      "category": "enemies_static_ref",
-      "role": "static_enemy_ref",
+      "category": "enemies",
+      "role": "sprite",
       "pivot": [
         0.5,
         0.92
@@ -6161,8 +6158,8 @@
       "id": "ref_enemy_skeleton",
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png",
       "sourcePack": "curated_legacy",
-      "category": "enemies_static_ref",
-      "role": "static_enemy_ref",
+      "category": "enemies",
+      "role": "sprite",
       "pivot": [
         0.5,
         0.92
@@ -6194,8 +6191,8 @@
       "id": "ref_boss_crimson_knight",
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png",
       "sourcePack": "curated_legacy",
-      "category": "enemies_static_ref",
-      "role": "static_enemy_ref",
+      "category": "enemies",
+      "role": "sprite",
       "pivot": [
         0.5,
         0.92
@@ -9051,6 +9048,864 @@
             2
           ],
           "frameRate": 4,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_boar_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Boar_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 74,
+      "pixelScale": 0.24422,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1460,
+        336
+      ],
+      "alpha": true,
+      "sha256": "789ecf4280a9f8ac4701b18bbef8ad57fbf9577b172e93f0853e5c5031e290a4",
+      "bytes": 475624,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_boar_anim_0",
+          "rect": [
+            48,
+            52,
+            311,
+            236
+          ],
+          "pivot": [
+            0.5,
+            0.9830508474576272
+          ],
+          "footY": 284.0,
+          "coreBbox": [
+            52,
+            56,
+            355,
+            284
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_boar_anim_1",
+          "rect": [
+            399,
+            56,
+            311,
+            232
+          ],
+          "pivot": [
+            0.5,
+            0.9827586206896551
+          ],
+          "footY": 284.0,
+          "coreBbox": [
+            403,
+            60,
+            706,
+            284
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_boar_anim_2",
+          "rect": [
+            750,
+            62,
+            313,
+            226
+          ],
+          "pivot": [
+            0.5,
+            0.9823008849557522
+          ],
+          "footY": 284.0,
+          "coreBbox": [
+            754,
+            66,
+            1059,
+            284
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_boar_anim_3",
+          "rect": [
+            1103,
+            48,
+            309,
+            240
+          ],
+          "pivot": [
+            0.5,
+            0.9833333333333333
+          ],
+          "footY": 284.0,
+          "coreBbox": [
+            1107,
+            52,
+            1408,
+            284
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "boar-trot",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 7,
+          "repeat": -1
+        },
+        {
+          "key": "boar-charge",
+          "frames": [
+            2
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "boar-strike",
+          "frames": [
+            3,
+            0
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        },
+        {
+          "key": "boar-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_goblin_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Goblin_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 62,
+      "pixelScale": 0.19136,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "nativeSize": [
+        1536,
+        398
+      ],
+      "alpha": true,
+      "sha256": "058d180e2df0b1e949db8fc8e53153f5c856dccd358789cc82b3b8ec74f3c9bd",
+      "bytes": 534972,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_goblin_anim_0",
+          "rect": [
+            48,
+            71,
+            336,
+            279
+          ],
+          "pivot": [
+            0.5,
+            0.985663082437276
+          ],
+          "footY": 346.0,
+          "coreBbox": [
+            52,
+            75,
+            380,
+            346
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_goblin_anim_1",
+          "rect": [
+            424,
+            67,
+            328,
+            283
+          ],
+          "pivot": [
+            0.5,
+            0.9858657243816255
+          ],
+          "footY": 346.0,
+          "coreBbox": [
+            428,
+            71,
+            748,
+            346
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_goblin_anim_2",
+          "rect": [
+            792,
+            76,
+            338,
+            274
+          ],
+          "pivot": [
+            0.5,
+            0.9854014598540146
+          ],
+          "footY": 346.0,
+          "coreBbox": [
+            796,
+            80,
+            1126,
+            346
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_goblin_anim_3",
+          "rect": [
+            1170,
+            48,
+            318,
+            302
+          ],
+          "pivot": [
+            0.5,
+            0.9867549668874173
+          ],
+          "footY": 346.0,
+          "coreBbox": [
+            1174,
+            52,
+            1484,
+            346
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "goblin-walk",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 7,
+          "repeat": -1
+        },
+        {
+          "key": "goblin-attack",
+          "frames": [
+            2,
+            1
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "goblin-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_mushroom_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Mushroom_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 54,
+      "pixelScale": 0.17822,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "nativeSize": [
+        1458,
+        410
+      ],
+      "alpha": true,
+      "sha256": "c163f7c53e34a18e388ac5272043ae7b51fec4eb92bd2b5e0483cb4d322b2a96",
+      "bytes": 459688,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_mushroom_anim_0",
+          "rect": [
+            48,
+            85,
+            311,
+            277
+          ],
+          "pivot": [
+            0.5,
+            0.9855595667870036
+          ],
+          "footY": 358.0,
+          "coreBbox": [
+            52,
+            89,
+            355,
+            358
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_mushroom_anim_1",
+          "rect": [
+            399,
+            48,
+            311,
+            314
+          ],
+          "pivot": [
+            0.5,
+            0.9872611464968153
+          ],
+          "footY": 358.0,
+          "coreBbox": [
+            403,
+            52,
+            706,
+            358
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_mushroom_anim_2",
+          "rect": [
+            750,
+            51,
+            313,
+            311
+          ],
+          "pivot": [
+            0.5,
+            0.9871382636655949
+          ],
+          "footY": 358.0,
+          "coreBbox": [
+            754,
+            55,
+            1059,
+            358
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_mushroom_anim_3",
+          "rect": [
+            1103,
+            101,
+            307,
+            261
+          ],
+          "pivot": [
+            0.5,
+            0.9846743295019157
+          ],
+          "footY": 358.0,
+          "coreBbox": [
+            1107,
+            105,
+            1406,
+            358
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "mushroom-hop",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        },
+        {
+          "key": "mushroom-puff",
+          "frames": [
+            2
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "mushroom-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_skeleton_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Skeleton_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 64,
+      "pixelScale": 0.21549,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1495,
+        434
+      ],
+      "alpha": true,
+      "sha256": "ae1028616682ff17bcd21aa8cd58e039903cbf05944cda4247e471b6e088e6a1",
+      "bytes": 578241,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_skeleton_anim_0",
+          "rect": [
+            48,
+            49,
+            297,
+            337
+          ],
+          "pivot": [
+            0.5,
+            0.9881305637982196
+          ],
+          "footY": 382.0,
+          "coreBbox": [
+            52,
+            53,
+            341,
+            382
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_skeleton_anim_1",
+          "rect": [
+            385,
+            48,
+            313,
+            338
+          ],
+          "pivot": [
+            0.5,
+            0.9881656804733728
+          ],
+          "footY": 382.0,
+          "coreBbox": [
+            389,
+            52,
+            694,
+            382
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_skeleton_anim_2",
+          "rect": [
+            738,
+            72,
+            415,
+            314
+          ],
+          "pivot": [
+            0.5,
+            0.9872611464968153
+          ],
+          "footY": 382.0,
+          "coreBbox": [
+            742,
+            76,
+            1149,
+            382
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_skeleton_anim_3",
+          "rect": [
+            1193,
+            83,
+            254,
+            303
+          ],
+          "pivot": [
+            0.5,
+            0.9867986798679867
+          ],
+          "footY": 382.0,
+          "coreBbox": [
+            1197,
+            87,
+            1443,
+            382
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "skeleton-walk",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "skeleton-slash",
+          "frames": [
+            2,
+            1
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "skeleton-collapse",
+          "frames": [
+            3
+          ],
+          "frameRate": 5,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_crimson_knight_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Crimson_Knight_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "displayWidth": 128,
+      "pixelScale": 0.42809,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256,
+      "nativeSize": [
+        1447,
+        459
+      ],
+      "alpha": true,
+      "sha256": "6a6250cc9758c162b5856319fad55e5669ddbfb23c518a8ef6d6c6ea6d00513b",
+      "bytes": 698252,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_crimson_knight_idle_0",
+          "rect": [
+            48,
+            48,
+            296,
+            363
+          ],
+          "pivot": [
+            0.5,
+            0.9889807162534435
+          ],
+          "footY": 407.0,
+          "coreBbox": [
+            52,
+            52,
+            340,
+            407
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_crimson_knight_idle_1",
+          "rect": [
+            384,
+            50,
+            318,
+            361
+          ],
+          "pivot": [
+            0.5,
+            0.9889196675900277
+          ],
+          "footY": 407.0,
+          "coreBbox": [
+            388,
+            54,
+            698,
+            407
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_crimson_knight_idle_2",
+          "rect": [
+            742,
+            49,
+            306,
+            362
+          ],
+          "pivot": [
+            0.5,
+            0.988950276243094
+          ],
+          "footY": 407.0,
+          "coreBbox": [
+            746,
+            53,
+            1044,
+            407
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_crimson_knight_idle_3",
+          "rect": [
+            1088,
+            72,
+            311,
+            339
+          ],
+          "pivot": [
+            0.5,
+            0.9882005899705014
+          ],
+          "footY": 407.0,
+          "coreBbox": [
+            1092,
+            76,
+            1395,
+            407
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "crimson-knight-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 3,
+          "repeat": -1
+        },
+        {
+          "key": "crimson-knight-walk",
+          "frames": [
+            1,
+            2
+          ],
+          "frameRate": 5.5,
+          "repeat": -1
+        },
+        {
+          "key": "crimson-knight-guard",
+          "frames": [
+            3
+          ],
+          "frameRate": 4,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_crimson_knight_attack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Crimson_Knight_Attack_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "displayWidth": 128,
+      "pixelScale": 0.4692,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256,
+      "nativeSize": [
+        1514,
+        477
+      ],
+      "alpha": true,
+      "sha256": "a934a54cb7674ba670c37e095e223ea6fe57312009ce6034037b83811c3c51a5",
+      "bytes": 617032,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_crimson_knight_attack_0",
+          "rect": [
+            48,
+            48,
+            290,
+            381
+          ],
+          "pivot": [
+            0.5,
+            0.989501312335958
+          ],
+          "footY": 425.0,
+          "coreBbox": [
+            52,
+            52,
+            334,
+            425
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_crimson_knight_attack_1",
+          "rect": [
+            378,
+            119,
+            306,
+            310
+          ],
+          "pivot": [
+            0.5,
+            0.9870967741935484
+          ],
+          "footY": 425.0,
+          "coreBbox": [
+            382,
+            123,
+            680,
+            425
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_crimson_knight_attack_2",
+          "rect": [
+            724,
+            140,
+            404,
+            289
+          ],
+          "pivot": [
+            0.5,
+            0.986159169550173
+          ],
+          "footY": 425.0,
+          "coreBbox": [
+            728,
+            144,
+            1124,
+            425
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_crimson_knight_attack_3",
+          "rect": [
+            1168,
+            179,
+            298,
+            250
+          ],
+          "pivot": [
+            0.5,
+            0.984
+          ],
+          "footY": 425.0,
+          "coreBbox": [
+            1172,
+            183,
+            1462,
+            425
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "crimson-knight-windup",
+          "frames": [
+            0
+          ],
+          "frameRate": 5,
+          "repeat": 0
+        },
+        {
+          "key": "crimson-knight-cleave",
+          "frames": [
+            1,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "crimson-knight-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 5,
           "repeat": 0
         }
       ]

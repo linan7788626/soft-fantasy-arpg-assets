@@ -852,7 +852,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
   assert.equal(audio.play('slam'), false);
 
   // strings.js formatter completeness
-  for (const roomId of ['overworld', 'hall', 'elbow', 'puzzle', 'arena']) {
+  for (const roomId of ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt']) {
     const label = formatRoomLabel(roomId, worldSpec);
     assert(typeof label === 'string' && label.length > 0 && label !== roomId);
   }
@@ -889,6 +889,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     ['toast.crystal_red', {}],
     ['toast.golem_defeated', {}],
     ['toast.slime_defeated', {}],
+    ['toast.crimson_knight_defeated', {}],
     ['toast.victory', {runTime: 12.3, rank: 'S', gems: 25}],
     ['toast.revived', {}],
     ['notice.chest_locked', {}],
@@ -899,6 +900,8 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
   for (const [k, p] of [
     ['objective.overworld_golem', {hp: 6, maxHp: 6}],
     ['objective.overworld_cleared', {}],
+    ['objective.wilds', {remaining: 3, total: 3}],
+    ['objective.crypt', {hp: 8, maxHp: 8, cleared: false}],
     ['objective.arena_escaped', {}],
     ['objective.arena_defeated', {}],
     ['objective.arena_slime_defeated', {}],
@@ -1044,4 +1047,105 @@ test('Hero Shield Block & Lift/Carry/Throw mechanics', () => {
   assert.equal(arenaThrow.room.thrownProps.length, 0);
   assert.equal(arenaThrow.room.enemies.find(e => e.id === 'arena_slime').hp, 1, 'thrown prop must deal 2 damage');
   assert(arenaThrow.room.loots.some(l => l.assetId === 'loot_gem_blue'), 'thrown prop impact must drop carried loot');
+});
+
+test('P2.1 Wilds: Boar charge (shield-blockable), Goblin patrol & melee, Mushroom spore puff AI', () => {
+  const sim = makeSim('wilds');
+  assert.equal(sim.room.id, 'wilds');
+  assert.equal(sim.room.enemies.length, 3);
+
+  // Goblin patrols horizontally even before aggro
+  const gob0 = sim.room.enemies.find(e => e.id === 'wilds_goblin');
+  const gx0 = gob0.x;
+  stepFor(sim, 0.35);
+  assert.notEqual(sim.room.enemies.find(e => e.id === 'wilds_goblin').x, gx0, 'goblin must patrol before aggro');
+
+  // Boar enters windup -> charge -> blocked by Hero frontal shield (0 dmg + block SFX + boar enters recover)
+  const boarSnap = sim.snapshot();
+  boarSnap.hero.x = 7.4;
+  boarSnap.hero.y = 2.8;
+  boarSnap.hero.facing = 'west';
+  const boar = boarSnap.rooms.wilds.enemies.find(e => e.id === 'wilds_boar');
+  boar.x = 5.8;
+  boar.y = 2.8;
+  boar.aggroed = true;
+  boar.phase = 'chase';
+  sim.restore(boarSnap);
+
+  const boarEvents = stepFor(sim, 1.1, {shieldHold: true});
+  assert(boarEvents.some(e => e.type === 'sfx' && e.cue === 'block'), 'shield must block charging boar');
+  assert.equal(sim.run.hp, 3, 'shielded hero must take 0 damage from boar charge');
+
+  // Mushroom spore puff AoE damages unshielded hero within slamRadius
+  const mushSnap = sim.snapshot();
+  mushSnap.hero.x = 6.6;
+  mushSnap.hero.y = 5.9;
+  mushSnap.hero.facing = 'east';
+  mushSnap.hero.invulnTimer = 0;
+  const mush = mushSnap.rooms.wilds.enemies.find(e => e.id === 'wilds_mushroom');
+  mush.x = 7.4;
+  mush.y = 5.9;
+  mush.aggroed = true;
+  mush.phase = 'windup';
+  mush.timer = 0.05;
+  sim.restore(mushSnap);
+  const mushEvents = stepFor(sim, 0.12);
+  assert(mushEvents.some(e => e.type === 'vfx' && e.assetId === 'vfx_dust'), 'mushroom puff must emit spore dust VFX');
+  assert.equal(sim.run.hp, 2.5, 'unshielded mushroom spore puff must deal 0.5 damage');
+});
+
+test('P2.1 Crypt: Skeleton guard, Crimson Knight shield-guard deflection, spin guard-break, double coin & boss gate', () => {
+  const sim = makeSim('crypt');
+  assert.equal(sim.room.id, 'crypt');
+  assert.equal(sim.room.door, false);
+
+  // Set Crimson Knight to guard facing west; Hero basic frontal sword swing must clang off shield (0 dmg)
+  const snap = sim.snapshot();
+  const skel = snap.rooms.crypt.enemies.find(e => e.id === 'crypt_skeleton');
+  skel.alive = false;
+  skel.hp = 0;
+  const ck = snap.rooms.crypt.enemies.find(e => e.id === 'crypt_crimson_knight');
+  ck.x = 7.4;
+  ck.y = 3.4;
+  ck.hp = 4;
+  ck.aggroed = true;
+  ck.phase = 'guard';
+  ck.timer = 0.65;
+  ck.facing = 'west';
+  snap.hero.x = 6.2;
+  snap.hero.y = 3.4;
+  snap.hero.facing = 'east';
+  sim.restore(snap);
+
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'east'}, {type: 'attack'}]});
+  const blockEvents = stepFor(sim, 0.25);
+  assert(blockEvents.some(e => e.type === 'sfx' && e.cue === 'block'), 'Crimson Knight guard must deflect frontal sword');
+  assert.equal(sim.room.enemies.find(e => e.id === 'crypt_crimson_knight').hp, 4, 'guarded Crimson Knight takes 0 dmg from basic frontal swing');
+
+  // Spin Attack breaks Crimson Knight guard and deals 2 damage (4 -> 2)
+  const spinSnap = sim.snapshot();
+  const ck2 = spinSnap.rooms.crypt.enemies.find(e => e.id === 'crypt_crimson_knight');
+  ck2.phase = 'guard';
+  ck2.timer = 0.65;
+  spinSnap.hero.attack = null;
+  spinSnap.hero.chargeTime = 0.5;
+  sim.restore(spinSnap);
+
+  sim.step(1 / 60, {intents: [{type: 'spin_release'}]});
+  stepFor(sim, 0.25);
+  const ckAfterSpin = sim.room.enemies.find(e => e.id === 'crypt_crimson_knight');
+  assert.equal(ckAfterSpin.hp, 2, 'Spin Attack must break guard and deal 2 damage');
+  assert.equal(ckAfterSpin.phase, 'recover', 'breaking guard should stagger Crimson Knight into recover');
+
+  // Finish Crimson Knight with another spin attack (2 -> 0) -> double loot_coin + toast + boss gate unlocks
+  const finishSnap = sim.snapshot();
+  finishSnap.hero.spinAttack = null;
+  finishSnap.hero.chargeTime = 0.5;
+  sim.restore(finishSnap);
+  sim.step(1 / 60, {intents: [{type: 'spin_release'}]});
+  const killEvents = stepFor(sim, 0.25);
+  assert.equal(sim.room.enemies.find(e => e.id === 'crypt_crimson_knight').alive, false);
+  assert.equal(sim.room.door, true, 'defeating Crypt enemies must unlock boss gate');
+  assert(killEvents.some(e => e.type === 'toast' && e.key === 'toast.crimson_knight_defeated'));
+  assert.equal(sim.room.loots.filter(l => l.assetId === 'loot_coin').length, 2, 'Crimson Knight must drop 2 loot_coin');
 });

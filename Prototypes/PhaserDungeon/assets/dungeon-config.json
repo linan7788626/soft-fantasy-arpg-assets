@@ -17,7 +17,7 @@
     }
   },
   "stats": {
-    "total_frames": 273,
+    "total_frames": 297,
     "atlas_pages": [
       {
         "image": "dungeon-atlas-0.png",
@@ -25,7 +25,7 @@
           2048,
           2048
         ],
-        "frames": 88
+        "frames": 64
       },
       {
         "image": "dungeon-atlas-1.png",
@@ -33,20 +33,20 @@
           2048,
           2048
         ],
-        "frames": 174
+        "frames": 145
       },
       {
         "image": "dungeon-atlas-2.png",
         "size": [
           2048,
-          256
+          1024
         ],
-        "frames": 11
+        "frames": 88
       }
     ],
-    "raw_kit_bytes": 196099292,
-    "packed_bytes": 13122152,
-    "savings_percent": 93.3
+    "raw_kit_bytes": 199463101,
+    "packed_bytes": 14628500,
+    "savings_percent": 92.7
   },
   "anims": [
     {
@@ -470,6 +470,168 @@
       ],
       "frameRate": 4.0,
       "repeat": 0
+    },
+    {
+      "key": "boar-trot",
+      "frames": [
+        "enemy_boar_anim_0",
+        "enemy_boar_anim_1"
+      ],
+      "frameRate": 7.0,
+      "repeat": -1
+    },
+    {
+      "key": "boar-charge",
+      "frames": [
+        "enemy_boar_anim_2"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "boar-strike",
+      "frames": [
+        "enemy_boar_anim_3",
+        "enemy_boar_anim_0"
+      ],
+      "frameRate": 8.0,
+      "repeat": -1
+    },
+    {
+      "key": "boar-hurt",
+      "frames": [
+        "enemy_boar_anim_3"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "goblin-walk",
+      "frames": [
+        "enemy_goblin_anim_0",
+        "enemy_goblin_anim_1"
+      ],
+      "frameRate": 7.0,
+      "repeat": -1
+    },
+    {
+      "key": "goblin-attack",
+      "frames": [
+        "enemy_goblin_anim_2",
+        "enemy_goblin_anim_1"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "goblin-hurt",
+      "frames": [
+        "enemy_goblin_anim_3"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "mushroom-hop",
+      "frames": [
+        "enemy_mushroom_anim_0",
+        "enemy_mushroom_anim_1"
+      ],
+      "frameRate": 6.0,
+      "repeat": -1
+    },
+    {
+      "key": "mushroom-puff",
+      "frames": [
+        "enemy_mushroom_anim_2"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "mushroom-hurt",
+      "frames": [
+        "enemy_mushroom_anim_3"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "skeleton-walk",
+      "frames": [
+        "enemy_skeleton_anim_0",
+        "enemy_skeleton_anim_1"
+      ],
+      "frameRate": 6.5,
+      "repeat": -1
+    },
+    {
+      "key": "skeleton-slash",
+      "frames": [
+        "enemy_skeleton_anim_2",
+        "enemy_skeleton_anim_1"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "skeleton-collapse",
+      "frames": [
+        "enemy_skeleton_anim_3"
+      ],
+      "frameRate": 5.0,
+      "repeat": 0
+    },
+    {
+      "key": "crimson-knight-idle",
+      "frames": [
+        "boss_crimson_knight_idle_0",
+        "boss_crimson_knight_idle_1"
+      ],
+      "frameRate": 3.0,
+      "repeat": -1
+    },
+    {
+      "key": "crimson-knight-walk",
+      "frames": [
+        "boss_crimson_knight_idle_1",
+        "boss_crimson_knight_idle_2"
+      ],
+      "frameRate": 5.5,
+      "repeat": -1
+    },
+    {
+      "key": "crimson-knight-guard",
+      "frames": [
+        "boss_crimson_knight_idle_3"
+      ],
+      "frameRate": 4.0,
+      "repeat": 0
+    },
+    {
+      "key": "crimson-knight-windup",
+      "frames": [
+        "boss_crimson_knight_attack_0"
+      ],
+      "frameRate": 5.0,
+      "repeat": 0
+    },
+    {
+      "key": "crimson-knight-cleave",
+      "frames": [
+        "boss_crimson_knight_attack_1",
+        "boss_crimson_knight_attack_2"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "crimson-knight-hurt",
+      "frames": [
+        "boss_crimson_knight_attack_3"
+      ],
+      "frameRate": 5.0,
+      "repeat": 0
     }
   ],
   "catalogMeta": {
@@ -576,7 +738,12 @@
         "boss_golem",
         "slime_1",
         "slime_2",
-        "slime_3"
+        "slime_3",
+        "ref_enemy_boar",
+        "ref_enemy_goblin",
+        "ref_enemy_mushroom",
+        "ref_enemy_skeleton",
+        "ref_boss_crimson_knight"
       ],
       "items": [
         "quest_key",
@@ -671,13 +838,6 @@
         "vfx_dust_trail",
         "vfx_smoke_small",
         "vfx_star_sparks_01"
-      ],
-      "enemies_static_ref": [
-        "ref_enemy_boar",
-        "ref_enemy_goblin",
-        "ref_enemy_mushroom",
-        "ref_enemy_skeleton",
-        "ref_boss_crimson_knight"
       ]
     },
     "categoryCounts": {
@@ -686,19 +846,18 @@
       "buildings": 19,
       "nature": 23,
       "characters": 9,
-      "enemies": 5,
+      "enemies": 10,
       "items": 38,
       "ui": 28,
-      "vfx": 22,
-      "enemies_static_ref": 5
+      "vfx": 22
     },
     "sourceCounts": {
       "prototype_kit_assets": 69,
       "prototype_kit_clip_sheets": 9,
-      "prototype_kit_anim_sheets": 11,
+      "prototype_kit_anim_sheets": 17,
       "curated_legacy_assets": 116,
       "total_assets": 185,
-      "total_unique_files": 205
+      "total_unique_files": 211
     },
     "assets": {
       "floor": {
@@ -5283,8 +5442,8 @@
       },
       "ref_enemy_boar": {
         "id": "ref_enemy_boar",
-        "category": "enemies_static_ref",
-        "role": "static_enemy_ref",
+        "category": "enemies",
+        "role": "sprite",
         "sourcePack": "curated_legacy",
         "displayWidth": 74,
         "tileFootprint": [
@@ -5309,8 +5468,8 @@
       },
       "ref_enemy_goblin": {
         "id": "ref_enemy_goblin",
-        "category": "enemies_static_ref",
-        "role": "static_enemy_ref",
+        "category": "enemies",
+        "role": "sprite",
         "sourcePack": "curated_legacy",
         "displayWidth": 62,
         "tileFootprint": [
@@ -5335,8 +5494,8 @@
       },
       "ref_enemy_mushroom": {
         "id": "ref_enemy_mushroom",
-        "category": "enemies_static_ref",
-        "role": "static_enemy_ref",
+        "category": "enemies",
+        "role": "sprite",
         "sourcePack": "curated_legacy",
         "displayWidth": 54,
         "tileFootprint": [
@@ -5361,8 +5520,8 @@
       },
       "ref_enemy_skeleton": {
         "id": "ref_enemy_skeleton",
-        "category": "enemies_static_ref",
-        "role": "static_enemy_ref",
+        "category": "enemies",
+        "role": "sprite",
         "sourcePack": "curated_legacy",
         "displayWidth": 64,
         "tileFootprint": [
@@ -5387,8 +5546,8 @@
       },
       "ref_boss_crimson_knight": {
         "id": "ref_boss_crimson_knight",
-        "category": "enemies_static_ref",
-        "role": "static_enemy_ref",
+        "category": "enemies",
+        "role": "sprite",
         "sourcePack": "curated_legacy",
         "displayWidth": 128,
         "tileFootprint": [
@@ -6142,6 +6301,318 @@
             "repeat": 0
           }
         ]
+      },
+      "enemy_boar_anim": {
+        "id": "enemy_boar_anim",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 74,
+        "pixelScale": 0.24422,
+        "packScale": 0.48844,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_boar_anim_0",
+          "enemy_boar_anim_1",
+          "enemy_boar_anim_2",
+          "enemy_boar_anim_3"
+        ],
+        "anims": [
+          {
+            "key": "boar-trot",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 7,
+            "repeat": -1
+          },
+          {
+            "key": "boar-charge",
+            "frames": [
+              2
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          },
+          {
+            "key": "boar-strike",
+            "frames": [
+              3,
+              0
+            ],
+            "frameRate": 8,
+            "repeat": -1
+          },
+          {
+            "key": "boar-hurt",
+            "frames": [
+              3
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_goblin_anim": {
+        "id": "enemy_goblin_anim",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 62,
+        "pixelScale": 0.19136,
+        "packScale": 0.38272,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_goblin_anim_0",
+          "enemy_goblin_anim_1",
+          "enemy_goblin_anim_2",
+          "enemy_goblin_anim_3"
+        ],
+        "anims": [
+          {
+            "key": "goblin-walk",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 7,
+            "repeat": -1
+          },
+          {
+            "key": "goblin-attack",
+            "frames": [
+              2,
+              1
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          },
+          {
+            "key": "goblin-hurt",
+            "frames": [
+              3
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_mushroom_anim": {
+        "id": "enemy_mushroom_anim",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 54,
+        "pixelScale": 0.17822,
+        "packScale": 0.35644,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_mushroom_anim_0",
+          "enemy_mushroom_anim_1",
+          "enemy_mushroom_anim_2",
+          "enemy_mushroom_anim_3"
+        ],
+        "anims": [
+          {
+            "key": "mushroom-hop",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 6,
+            "repeat": -1
+          },
+          {
+            "key": "mushroom-puff",
+            "frames": [
+              2
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          },
+          {
+            "key": "mushroom-hurt",
+            "frames": [
+              3
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_skeleton_anim": {
+        "id": "enemy_skeleton_anim",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 64,
+        "pixelScale": 0.21549,
+        "packScale": 0.43098,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_skeleton_anim_0",
+          "enemy_skeleton_anim_1",
+          "enemy_skeleton_anim_2",
+          "enemy_skeleton_anim_3"
+        ],
+        "anims": [
+          {
+            "key": "skeleton-walk",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 6.5,
+            "repeat": -1
+          },
+          {
+            "key": "skeleton-slash",
+            "frames": [
+              2,
+              1
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          },
+          {
+            "key": "skeleton-collapse",
+            "frames": [
+              3
+            ],
+            "frameRate": 5,
+            "repeat": 0
+          }
+        ]
+      },
+      "boss_crimson_knight_idle": {
+        "id": "boss_crimson_knight_idle",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 128,
+        "pixelScale": 0.42809,
+        "packScale": 0.85618,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.95
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "boss_crimson_knight_idle_0",
+          "boss_crimson_knight_idle_1",
+          "boss_crimson_knight_idle_2",
+          "boss_crimson_knight_idle_3"
+        ],
+        "anims": [
+          {
+            "key": "crimson-knight-idle",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 3,
+            "repeat": -1
+          },
+          {
+            "key": "crimson-knight-walk",
+            "frames": [
+              1,
+              2
+            ],
+            "frameRate": 5.5,
+            "repeat": -1
+          },
+          {
+            "key": "crimson-knight-guard",
+            "frames": [
+              3
+            ],
+            "frameRate": 4,
+            "repeat": 0
+          }
+        ]
+      },
+      "boss_crimson_knight_attack": {
+        "id": "boss_crimson_knight_attack",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 128,
+        "pixelScale": 0.4692,
+        "packScale": 0.9384,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.95
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "boss_crimson_knight_attack_0",
+          "boss_crimson_knight_attack_1",
+          "boss_crimson_knight_attack_2",
+          "boss_crimson_knight_attack_3"
+        ],
+        "anims": [
+          {
+            "key": "crimson-knight-windup",
+            "frames": [
+              0
+            ],
+            "frameRate": 5,
+            "repeat": 0
+          },
+          {
+            "key": "crimson-knight-cleave",
+            "frames": [
+              1,
+              2
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          },
+          {
+            "key": "crimson-knight-hurt",
+            "frames": [
+              3
+            ],
+            "frameRate": 5,
+            "repeat": 0
+          }
+        ]
       }
     },
     "combat": {
@@ -6555,7 +7026,19 @@
           "gridY": 2,
           "color": "#8bd478",
           "links": [
-            "hall"
+            "hall",
+            "wilds"
+          ]
+        },
+        "wilds": {
+          "id": "wilds",
+          "label": "森林猎场",
+          "shortLabel": "猎场",
+          "gridX": -1,
+          "gridY": 2,
+          "color": "#6ec47a",
+          "links": [
+            "overworld"
           ]
         },
         "hall": {
@@ -6568,7 +7051,8 @@
           "links": [
             "overworld",
             "elbow",
-            "arena"
+            "arena",
+            "crypt"
           ]
         },
         "elbow": {
@@ -6599,6 +7083,17 @@
           "gridX": 1,
           "gridY": 1,
           "color": "#d08088",
+          "links": [
+            "hall"
+          ]
+        },
+        "crypt": {
+          "id": "crypt",
+          "label": "深渊圣殿",
+          "shortLabel": "圣殿",
+          "gridX": 1,
+          "gridY": 2,
+          "color": "#b85c74",
           "links": [
             "hall"
           ]
@@ -6641,6 +7136,20 @@
               1.5
             ],
             "label": "地牢入口 → 大厅"
+          },
+          {
+            "id": "overworld_to_wilds",
+            "assetId": "stairs_down",
+            "x": 1.35,
+            "y": 7.15,
+            "width": 58,
+            "radius": 0.9,
+            "targetRoomId": "wilds",
+            "targetSpawn": [
+              10.4,
+              4.2
+            ],
+            "label": "林间小径 → 森林猎场"
           }
         ],
         "elder": null,
@@ -6947,6 +7456,211 @@
               "y": 3.65,
               "width": 1.85,
               "height": 1.8,
+              "alpha": 0.96
+            }
+          ]
+        }
+      },
+      "wilds": {
+        "id": "wilds",
+        "label": "森林猎场 Wilds",
+        "enclosure": "open_overworld",
+        "floorTile": "floor_grass",
+        "palette": null,
+        "grid": {
+          "width": 12,
+          "height": 8,
+          "cutouts": [],
+          "partitions": []
+        },
+        "spawn": [
+          10.4,
+          4.2
+        ],
+        "gate": null,
+        "cratePlate": null,
+        "crystalSwitches": [],
+        "spikeTraps": [],
+        "portals": [],
+        "stairs": [
+          {
+            "id": "wilds_to_overworld",
+            "assetId": "stairs_down",
+            "x": 11.1,
+            "y": 4.2,
+            "width": 58,
+            "radius": 0.9,
+            "targetRoomId": "overworld",
+            "targetSpawn": [
+              2.2,
+              6.6
+            ],
+            "label": "返回阳光村口"
+          }
+        ],
+        "elder": null,
+        "questKey": null,
+        "questChest": null,
+        "props": [
+          {
+            "assetId": "prop_tree",
+            "x": 1.0,
+            "y": 1.9,
+            "width": 106,
+            "solid": true,
+            "collisionBox": {
+              "cx": 1.0,
+              "cy": 1.72,
+              "rx": 0.5,
+              "ry": 0.36
+            }
+          },
+          {
+            "assetId": "nature_tree_autumn",
+            "x": 10.9,
+            "y": 2.0,
+            "width": 108,
+            "solid": true,
+            "collisionBox": {
+              "cx": 10.9,
+              "cy": 1.82,
+              "rx": 0.5,
+              "ry": 0.36
+            }
+          },
+          {
+            "assetId": "nature_tree_large",
+            "x": 1.05,
+            "y": 6.95,
+            "width": 114,
+            "solid": true,
+            "collisionBox": {
+              "cx": 1.05,
+              "cy": 6.75,
+              "rx": 0.54,
+              "ry": 0.38
+            }
+          },
+          {
+            "assetId": "prop_tree",
+            "x": 10.9,
+            "y": 7.05,
+            "width": 104,
+            "solid": true,
+            "collisionBox": {
+              "cx": 10.9,
+              "cy": 6.86,
+              "rx": 0.5,
+              "ry": 0.36
+            }
+          },
+          {
+            "assetId": "prop_bush",
+            "x": 8.8,
+            "y": 3.4,
+            "width": 44,
+            "solid": false,
+            "breakable": true,
+            "liftable": true,
+            "loot": "loot_gem_green"
+          },
+          {
+            "assetId": "prop_barrel",
+            "x": 8.6,
+            "y": 5.3,
+            "width": 42,
+            "solid": false,
+            "breakable": true,
+            "liftable": true,
+            "loot": "loot_gem_blue"
+          },
+          {
+            "assetId": "prop_bush",
+            "x": 2.4,
+            "y": 4.2,
+            "width": 42,
+            "solid": false,
+            "breakable": true,
+            "liftable": true,
+            "loot": "loot_gem_green"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "wilds_boar",
+            "assetId": "ref_enemy_boar",
+            "profile": "boar_charge",
+            "x": 5.8,
+            "y": 2.8,
+            "width": 74,
+            "hp": 2,
+            "speed": 1.25,
+            "chargeSpeed": 4.2,
+            "attackRange": 2.6,
+            "windup": 0.48,
+            "recovery": 0.65,
+            "damage": 1,
+            "loot": "loot_gem_blue",
+            "lootCount": 1
+          },
+          {
+            "id": "wilds_goblin",
+            "assetId": "ref_enemy_goblin",
+            "profile": "goblin_patrol",
+            "x": 4.2,
+            "y": 5.6,
+            "width": 62,
+            "hp": 2,
+            "speed": 1.55,
+            "attackRange": 0.98,
+            "windup": 0.34,
+            "recovery": 0.6,
+            "damage": 0.5,
+            "loot": "loot_gem_green",
+            "lootCount": 1
+          },
+          {
+            "id": "wilds_mushroom",
+            "assetId": "ref_enemy_mushroom",
+            "profile": "mushroom_hopper",
+            "x": 7.4,
+            "y": 5.9,
+            "width": 54,
+            "hp": 2,
+            "speed": 1.05,
+            "attackRange": 1.25,
+            "windup": 0.52,
+            "recovery": 0.8,
+            "slamRadius": 1.35,
+            "damage": 0.5,
+            "loot": "loot_gem_green",
+            "lootCount": 1
+          }
+        ],
+        "decor": {
+          "wall": [],
+          "floor": [],
+          "cliffRim": {
+            "tile": "tile_cliff_wall",
+            "heightPx": 98,
+            "stairs": [
+              {
+                "assetId": "prop_cliff_stairs",
+                "x": 5.8,
+                "y": 0.08,
+                "width": 76
+              }
+            ],
+            "waterfalls": []
+          },
+          "waterPonds": [],
+          "floorPaths": [
+            {
+              "nineslice": "autotile_path_9slice",
+              "x": 2.2,
+              "y": 3.55,
+              "width": 9.1,
+              "height": 1.3,
               "alpha": 0.96
             }
           ]
@@ -7773,6 +8487,249 @@
               "x": 6.5,
               "y": 4.0,
               "width": 138
+            }
+          ]
+        }
+      },
+      "crypt": {
+        "id": "crypt",
+        "label": "深渊圣殿 Crypt",
+        "enclosure": "dungeon_walls",
+        "wallLayout": "arena",
+        "floorTile": "floor",
+        "palette": {
+          "floor": "#c9b8c8",
+          "wallFace": "#e0c8d0",
+          "wallCap": "#7e8ea8",
+          "doorClosed": "#f0b8c0"
+        },
+        "grid": {
+          "width": 12,
+          "height": 8,
+          "cutouts": [],
+          "partitions": []
+        },
+        "spawn": [
+          3.2,
+          6.2
+        ],
+        "gate": {
+          "passageCell": 6,
+          "startCol": 5,
+          "endCol": 8,
+          "doorAssetId": "prop_door_boss",
+          "initiallyOpen": false,
+          "opensOnPlate": false,
+          "opensOnClear": true,
+          "targetRoomId": "hall",
+          "targetSpawn": [
+            6.5,
+            1.5
+          ],
+          "triggersVictory": false
+        },
+        "pits": [
+          {
+            "id": "crypt_pit_w",
+            "tile": "tile_dungeon_pit",
+            "x": 0.75,
+            "y": 2.6,
+            "width": 1.1,
+            "height": 1.8,
+            "damage": 0.5,
+            "respawn": [
+              2.4,
+              3.5
+            ]
+          },
+          {
+            "id": "crypt_pit_e",
+            "tile": "tile_dungeon_pit",
+            "x": 10.15,
+            "y": 2.6,
+            "width": 1.1,
+            "height": 1.8,
+            "damage": 0.5,
+            "respawn": [
+              9.5,
+              3.5
+            ]
+          }
+        ],
+        "cratePlate": null,
+        "crystalSwitches": [],
+        "spikeTraps": [],
+        "portals": [
+          {
+            "id": "crypt_to_hall",
+            "assetId": "arena_portal",
+            "x": 2.2,
+            "y": 6.5,
+            "width": 64,
+            "radius": 1.05,
+            "targetRoomId": "hall",
+            "targetSpawn": [
+              9.5,
+              4.6
+            ],
+            "requiresQuestStage": null
+          }
+        ],
+        "stairs": [],
+        "elder": null,
+        "questKey": null,
+        "questChest": null,
+        "props": [
+          {
+            "assetId": "prop_banner_red",
+            "x": 0.98,
+            "y": 1.22,
+            "width": 54,
+            "solid": false
+          },
+          {
+            "assetId": "prop_banner_red",
+            "x": 11.02,
+            "y": 1.22,
+            "width": 54,
+            "solid": false,
+            "flip": true
+          },
+          {
+            "assetId": "prop_lantern",
+            "x": 0.88,
+            "y": 7.48,
+            "width": 44,
+            "solid": false,
+            "glow": true
+          },
+          {
+            "assetId": "prop_lantern",
+            "x": 11.12,
+            "y": 7.48,
+            "width": 44,
+            "solid": false,
+            "glow": true,
+            "flip": true
+          },
+          {
+            "assetId": "prop_wall_corner",
+            "x": 2.05,
+            "y": 1.05,
+            "width": 56,
+            "solid": false
+          },
+          {
+            "assetId": "prop_wall_tjunction",
+            "x": 9.85,
+            "y": 1.05,
+            "width": 82,
+            "solid": false
+          },
+          {
+            "assetId": "prop_barrel",
+            "x": 3.5,
+            "y": 5.2,
+            "width": 40,
+            "solid": false,
+            "breakable": true,
+            "liftable": true,
+            "loot": "loot_gem_blue"
+          },
+          {
+            "assetId": "prop_wall_cracked",
+            "x": 2.6,
+            "y": 0.3,
+            "width": 68,
+            "solid": false,
+            "bombable": true,
+            "revealsSecret": true,
+            "loot": "loot_coin"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "crypt_skeleton",
+            "assetId": "ref_enemy_skeleton",
+            "profile": "skeleton_guard",
+            "x": 4.4,
+            "y": 3.1,
+            "width": 64,
+            "hp": 3,
+            "speed": 1.35,
+            "attackRange": 1.05,
+            "windup": 0.38,
+            "recovery": 0.65,
+            "damage": 1,
+            "loot": "loot_gem_blue",
+            "lootCount": 1
+          },
+          {
+            "id": "crypt_crimson_knight",
+            "assetId": "ref_boss_crimson_knight",
+            "profile": "crimson_knight_boss",
+            "x": 7.4,
+            "y": 3.4,
+            "width": 128,
+            "hp": 8,
+            "speed": 1.05,
+            "attackRange": 1.45,
+            "windup": 0.62,
+            "recovery": 0.75,
+            "slamRadius": 1.75,
+            "damage": 1,
+            "dropsPotionAtHp": 3,
+            "loot": "loot_coin",
+            "lootCount": 2
+          }
+        ],
+        "decor": {
+          "wall": [
+            {
+              "assetId": "wall_banner",
+              "cellX": 2,
+              "wallY": -62,
+              "width": 58
+            },
+            {
+              "assetId": "wall_torch",
+              "cellX": 4.4,
+              "wallY": -62,
+              "width": 32,
+              "glow": true
+            },
+            {
+              "assetId": "wall_torch",
+              "cellX": 8.9,
+              "wallY": -62,
+              "width": 32,
+              "glow": true
+            },
+            {
+              "assetId": "wall_banner",
+              "cellX": 10.6,
+              "wallY": -62,
+              "width": 58
+            }
+          ],
+          "floor": [
+            {
+              "assetId": "floor_grate",
+              "x": 3.2,
+              "y": 2.2,
+              "width": 62
+            },
+            {
+              "assetId": "floor_grate",
+              "x": 8.8,
+              "y": 2.2,
+              "width": 62
+            },
+            {
+              "assetId": "floor_rug",
+              "x": 6.5,
+              "y": 3.8,
+              "width": 146
             }
           ]
         }
