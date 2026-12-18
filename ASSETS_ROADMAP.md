@@ -10,27 +10,27 @@ Canonical domain terms (`Room`, `Run`, `Dungeon Simulation`, `Presentation Adapt
 
 Generated from [`kit-assets.json`](Assets/NLI_Prototype_Kit/Documentation/kit-assets.json) into [`sprite-catalog.json`](Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json) via [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) (`npm run build:catalog`), then packed into WebGL textures via [`Tools/export_phaser_pack.py`](Tools/export_phaser_pack.py) (`npm run build:phaser`).
 
-- **Unique Native Files:** `199` (`63` `prototype_kit` assets + `116` byte-deduplicated `curated_legacy` assets from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) + `9` hero directional clip sheets + `11` animated terrain/actor sheets; `31` cross-pack byte-identical legacy duplicates excluded via SHA-256, including `5` caught from curated candidates).
-- **Phaser 3 MultiAtlas Export (Python Pillow `LANCZOS`):** `268` packed frames across `2` atlas pages (`dungeon-atlas-0.png` `2048×2048` · `88` frames, `dungeon-atlas-1.png` `2048×2048` · `180` frames) + `7` `TileSprite` JPEGs (`floor.jpg`, `grass.jpg`, `wall_cap.jpg`, `wall_face.jpg`, `path_dirt.jpg`, `cliff_wall.jpg`, `water.jpg`) + `43` animations (4-way Hero walk/push/breathing-idle/attack/hurt/shield/lift + `hero-defeat`, `slime-idle`, Boss Golem idle/walk/windup/slam/attack/hurt/crumble, `bat-flap`, Elder idle/talk, `water-shoreline`, `waterfall-loop`).
-- **Payload Savings:** `12.30 MB` packed vs. `182.85 MB` raw (`93.3%` reduction). Optional `--tiled` flag emits `diorama-tileset.tsx`.
+- **Unique Native Files:** `211` (`69` `prototype_kit` assets + `116` byte-deduplicated `curated_legacy` assets from [`Assets/NLI_SoftFantasy_ARPG/Sprites/`](Assets/NLI_SoftFantasy_ARPG/Sprites/) + `9` hero directional clip sheets + `17` animated terrain/actor sheets; `31` cross-pack byte-identical legacy duplicates excluded via SHA-256, including `5` caught from curated candidates).
+- **Phaser 3 MultiAtlas Export (Python Pillow `LANCZOS`, lossless `optimize=True`):** `297` packed frames across `3` atlas pages (`dungeon-atlas-0.png` `2048×2048` · `64` frames, `dungeon-atlas-1.png` `2048×2048` · `145` frames, `dungeon-atlas-2.png` `2048×1024` · `88` frames) + `8` `TileSprite` JPEGs (`floor.jpg`, `grass.jpg`, `wall_cap.jpg`, `wall_face.jpg`, `path_dirt.jpg`, `cliff_wall.jpg`, `water.jpg`, `dungeon_pit.jpg`) + `62` animations (4-way Hero walk/push/breathing-idle/attack/hurt/shield/lift + `hero-defeat`, `slime-idle`, Boss Golem 7 clips, `bat-flap`, Elder idle/talk, `water-shoreline`, `waterfall-loop`, Boar 4 clips, Goblin 3 clips, Mushroom 3 clips, Skeleton 3 clips, and Boss Crimson Knight 6 clips).
+- **Payload Savings:** `13.95 MB` packed vs. `190.22 MB` raw (`92.7%` reduction). Optional `--tiled` flag emits `diorama-tileset.tsx`.
 
 | Category | Catalog Entries | Contents & Current Readiness |
 |---|---:|---|
-| `tiles` | 9 (+1 anim) | `7` certified seamless `TileSprite` JPEGs (`floor`, `floor_grass`, `wall_cap`, `wall_face`, `tile_path_dirt`, `tile_cliff_wall`, `tile_water`) + `autotile_path_9slice`, `autotile_cliff_9slice` + 3-frame `water_shoreline` anim sheet |
+| `tiles` | 10 (+1 anim) | `8` certified seamless `TileSprite` JPEGs (`floor`, `floor_grass`, `wall_cap`, `wall_face`, `tile_path_dirt`, `tile_cliff_wall`, `tile_water`, `tile_dungeon_pit`) + `autotile_path_9slice`, `autotile_cliff_9slice` + 3-frame `water_shoreline` anim sheet |
 | `buildings` | 19 | Cottages, blue/orange houses, market stall, well, bench, fence, small/medium/large castles, towers, stone pillars, supply crates |
 | `nature` | 23 | Diorama trees (standard, large, autumn, snow), bush, rocks, stump, wildflowers, plants, wooden signs, ruins, wooden bridge |
-| `props` | 21 | Modular walls/pillars/doors, pushable crate, pressure plates, chests, portal, wall torch/banner, royal rug, grate, barrel, lantern, dungeon & cliff stairs, crystal switch, floor spikes |
-| `characters` | 9 (+9 clips, +5 anims) | Elder NPC (`elder-idle` / `elder-talk`) + 8 hero combat sheets (`20` directional attack/hurt regions) + `9` walk/push/idle clip sheets + Hero 2f breathing idle, 4-way shield, 4-way lift/carry, and 3f defeat |
-| `enemies` | 5 (+4 anims) | Slime 3f loop (`slime_1..3`), Cave Bat 4f `bat-flap`, Boss Golem 4-state sheets (`idle`/`walk`/`windup`/`slam`/`hurt`/`crumble`) |
-| `enemies_static_ref` | 5 | Curated static reference poses awaiting animation (`Boar`, `Goblin`, `Mushroom`, `Skeleton`, `Crimson Knight`) |
+| `props` | 26 | Modular walls/pillars/doors (including locked key door, ornate boss door, cracked bombable wall, L-corner & T-junction connectors), pushable crate, pressure plates, chests, portal, wall torch/banner, royal rug, grate, barrel, lantern, dungeon & cliff stairs, crystal switch, floor spikes |
+| `characters` | 9 (+9 clips, +5 anims) | Elder NPC (`elder-idle` / `elder-talk`) + 8 hero combat sheets (`20` directional attack/hurt regions) + `9` walk/push/idle clip sheets + Hero 2f breathing idle, live 4-way shield block, live 4-way lift/carry/throw, and 3f defeat |
+| `enemies` | 10 (+10 anims) | Slime 3f loop (`slime_1..3`), Cave Bat 4f `bat-flap`, Boss Golem 4-state sheets, plus all 5 graduated P2.1 archetypes: Boar 4f, Goblin 4f, Mushroom 4f, Skeleton 4f, and Boss Crimson Knight 2×4f (`idle`/`walk`/`guard`/`windup`/`cleave`/`hurt`) |
+| `enemies_static_ref` | 0 | All 5 reference archetypes graduated to animated playable enemies in `enemies` (`Wilds` & `Crypt` showcase rooms) |
 | `items` | 38 | Keys, gems, coins, potions, weapons, shields, bows, bombs, scrolls, quest pickups |
 | `ui` | 28 | Full/half/empty hearts, HUD frames, slots, badges, meters |
 | `vfx` | 22 (+1 anim) | Sword slash arcs, hit stars, dust puffs, magic sparkles, explosions + 3-frame `waterfall-loop` |
-| **Total** | **179 assets + 9 clip + 11 anim sheets** | **199 unique native files -> 268 packed MultiAtlas frames + 7 TileSprites (43 animations)** |
+| **Total** | **185 assets + 9 clip + 17 anim sheets** | **211 unique native files -> 297 packed MultiAtlas frames + 8 TileSprites (62 animations)** |
 
 ### Seamless Tile Continuity Baseline
 
-Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated by [`Tools/kit-tests/native_art.py`](Tools/kit-tests/native_art.py) (`SEAMLESS_CERTIFIED_MAX_MAE = 18.0` across RGB `0..255` wrap edges, respecting `seamlessAxis`: `both` | `horizontal` | `vertical`). All 7 base & overworld tiles passed 3×3 / 3×1 visual wrap inspection and are certified:
+Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated by [`Tools/kit-tests/native_art.py`](Tools/kit-tests/native_art.py) (`SEAMLESS_CERTIFIED_MAX_MAE = 18.0` across RGB `0..255` wrap edges, respecting `seamlessAxis`: `both` | `horizontal` | `vertical`). All 8 base, overworld & dungeon tiles passed 3×3 / 3×1 visual wrap inspection and are certified:
 
 | Tile ID | Source File | `seamlessAxis` | `seamlessCertified` | H_MAE | V_MAE | H_RMSE | V_RMSE | Notes |
 |---|---|---|---|---:|---:|---:|---:|---|
@@ -41,6 +41,7 @@ Measured by [`Tools/build_kit_catalog.py`](Tools/build_kit_catalog.py) and gated
 | `tile_path_dirt` | [`Tile_Overworld_DirtPath.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_DirtPath.jpg) | `both` | `true` | 4.906 | 6.592 | 6.623 | 9.563 | 3×3 dirt & rounded cobble path visually seamless |
 | `tile_cliff_wall` | [`Tile_Overworld_Cliff_Wall.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Cliff_Wall.jpg) | `horizontal` | `true` | 6.740 | 35.546 | 9.281 | 47.767 | 3×1 horizontal wrap seamless (grass rim + cliff strata) |
 | `tile_water` | [`Tile_Overworld_Water.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Overworld_Water.jpg) | `both` | `true` | 4.652 | 7.526 | 6.227 | 9.125 | 3×3 sunlit turquoise water caustics visually seamless |
+| `tile_dungeon_pit` | [`Tile_Dungeon_Abyss_Pit.jpg`](Assets/NLI_Prototype_Kit/Sprites/Tile_Dungeon_Abyss_Pit.jpg) | `both` | `true` | 1.249 | 1.309 | 1.656 | 1.748 | 3×3 abyssal dungeon chasm visually seamless |
 
 ---
 
@@ -103,12 +104,12 @@ Goal: replace single-frame stand-ins in [`Prototypes/PhaserDungeon/`](Prototypes
 
 Goal: graduate all `enemies_static_ref` prototypes into playable animated enemies and expand environment variety beyond the starter village/dungeon.
 
-- [ ] **Animate 5 Static Enemy References (`enemies_static_ref` → `enemies`):**
-  - [ ] `Boar` ([`Boar_Pose01.png`](Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png), `74px`): 4-way trot, snort charge telegraph, tusk strike, hurt.
-  - [ ] `Goblin` ([`Goblin_Pose01.png`](Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png), `62px`): 4-way patrol walk, club/spear swing, stagger.
-  - [ ] `Mushroom` ([`Mushroom_Pose01.png`](Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png), `54px`): bouncy hop loop, spore-cloud puff attack, hurt.
-  - [ ] `Skeleton` ([`Skeleton_Pose01.png`](Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png), `64px`): rattle walk, blade slash, collapse/reassemble.
-  - [ ] `Crimson Knight` ([`Crimson_Knight_Large_Pose.png`](Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png), `128px`, `2×2` Boss): armored stride, heavy sweeping cleave, shield guard, phase telegraph.
+- [x] **Animate 5 Static Enemy References (`enemies_static_ref` → `enemies`):**
+  - [x] `Boar` ([`Enemy_Boar_Anim_4f.png`](Assets/NLI_Prototype_Kit/Sprites/Enemy_Boar_Anim_4f.png), `74px`): trot loop (`boar-trot`), snort charge telegraph (`boar-charge`), tusk strike (`boar-strike`), hurt (`boar-hurt`) — live `boar_charge` AI in `Wilds`.
+  - [x] `Goblin` ([`Enemy_Goblin_Anim_4f.png`](Assets/NLI_Prototype_Kit/Sprites/Enemy_Goblin_Anim_4f.png), `62px`): patrol walk (`goblin-walk`), hand-axe slash (`goblin-attack`), stagger (`goblin-hurt`) — live `goblin_patrol` AI in `Wilds`.
+  - [x] `Mushroom` ([`Enemy_Mushroom_Anim_4f.png`](Assets/NLI_Prototype_Kit/Sprites/Enemy_Mushroom_Anim_4f.png), `54px`): bouncy hop loop (`mushroom-hop`), spore-cloud puff attack (`mushroom-puff`), hurt (`mushroom-hurt`) — live `mushroom_hopper` AI in `Wilds`.
+  - [x] `Skeleton` ([`Enemy_Skeleton_Anim_4f.png`](Assets/NLI_Prototype_Kit/Sprites/Enemy_Skeleton_Anim_4f.png), `64px`): rattle march (`skeleton-walk`), blade slash (`skeleton-slash`), kneeling collapse (`skeleton-collapse`) — live `skeleton_guard` AI in `Crypt`.
+  - [x] `Crimson Knight` ([`Boss_Crimson_Knight_Idle_4f.png`](Assets/NLI_Prototype_Kit/Sprites/Boss_Crimson_Knight_Idle_4f.png) + [`Boss_Crimson_Knight_Attack_4f.png`](Assets/NLI_Prototype_Kit/Sprites/Boss_Crimson_Knight_Attack_4f.png), `128px`, `2×2` Boss): armored idle/stride, frontal shield guard (`crimson-knight-guard`), phase telegraph (`crimson-knight-windup`), heavy sweeping cleave (`crimson-knight-cleave`), hurt/kneel (`crimson-knight-hurt`) — live `crimson_knight_boss` AI in `Crypt`.
 - [ ] **Coastal / Beach Biome:** Sand tiles, wet shoreline transitions, palm trees, driftwood, tidepool rocks, and beach crabs/props.
 - [ ] **Deep Forest Biome:** Dense canopy borders, mossy ground tiles, hollow log tunnels, glowing forest flora, and paired stone shrines.
 - [ ] **Mountain / Crag Biome:** Slate cliff autotiles, mine-cart tracks/cave entrance, boulders, and snow-dusted terrain paired with `nature_tree_snow`.

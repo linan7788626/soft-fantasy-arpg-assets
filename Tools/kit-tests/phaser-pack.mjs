@@ -91,10 +91,10 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     `stats.atlas_pages length (${config.stats?.atlas_pages?.length}) must match atlas.textures length (${atlas.textures.length})`
   );
   assert(
-    config.stats.packed_bytes < 15 * 1024 * 1024,
-    `Packed Phaser assets exceed 15 MB ceiling: ${config.stats.packed_bytes}`
+    config.stats.packed_bytes < 20 * 1024 * 1024,
+    `Packed Phaser assets exceed 20 MB ceiling: ${config.stats.packed_bytes}`
   );
-  assert(config.stats.savings_percent >= 85, `Expected >= 85% size reduction, got ${config.stats.savings_percent}%`);
+  assert(config.stats.savings_percent >= 88, `Expected >= 88% size reduction, got ${config.stats.savings_percent}%`);
 
   const configTiles = config.textures?.tiles || {};
   assert.deepEqual(
@@ -340,15 +340,15 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
 
   const roomIds = Object.keys(config.worldSpec.rooms);
-  assert.deepEqual(roomIds, ['overworld', 'hall', 'elbow', 'puzzle', 'arena']);
+  assert.deepEqual(roomIds, ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt']);
 
   const renderedRoomBtns = await page.evaluate(() =>
     Array.from(document.querySelectorAll('#room-buttons button')).map(b => b.dataset.room)
   );
   assert.deepEqual(renderedRoomBtns, roomIds, 'Header room buttons must match worldSpec.rooms');
 
-  // Switch across all 5 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
-  for (const targetRoom of ['overworld', 'hall', 'elbow', 'puzzle', 'arena', 'hall', 'overworld']) {
+  // Switch across all 7 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
+  for (const targetRoom of ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt', 'hall', 'overworld']) {
     await page.locator(`#room-buttons button[data-room="${targetRoom}"]`).click({timeout: 20000});
     await page.waitForFunction(
       id =>
@@ -591,7 +591,12 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   const runTimeWhileInspecting = await page.evaluate(() => window.__PHASER_PACK__.sim.run.runTime);
   assert.equal(runTimeWhileInspecting, runTimeAtEnter, 'Simulation ticks must pause while in Pack Inspector mode');
 
-  for (const category of ['buildings', 'items', 'enemies_static_ref']) {
+  assert.equal(
+    config.catalogMeta.categories.enemies_static_ref,
+    undefined,
+    'All 5 enemies_static_ref entries should be graduated to enemies'
+  );
+  for (const category of ['buildings', 'items', 'enemies']) {
     await page.locator(`#inspector-categories button[data-category="${category}"]`).click({timeout: 20000});
     await page.waitForFunction(
       cat =>
@@ -610,7 +615,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     await page.waitForTimeout(40);
   }
 
-  // Verify Anim Sheets category browser exposes all 11 animSheets
+  // Verify Anim Sheets category browser exposes all 17 animSheets
   await page.locator('#inspector-categories button[data-category="anim_sheets"]').click({timeout: 20000});
   await page.waitForFunction(
     () =>
@@ -624,7 +629,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 11, 'Expected 11 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 17, 'Expected 17 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -660,7 +665,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,
@@ -799,5 +804,5 @@ try {
 console.log(
   `Phaser 3 MultiAtlas & runtime verified: ${frameNames.size} non-overlapping frames across ${atlas.textures.length} pages, ` +
     `${config.anims.length} animations, ${(config.stats.packed_bytes / (1024 * 1024)).toFixed(2)} MB ` +
-    `(${config.stats.savings_percent}% smaller than raw kit), 5 rooms + Boss Golem + Pack Inspector passed with 0 errors.`
+    `(${config.stats.savings_percent}% smaller than raw kit), ${Object.keys(config.worldSpec.rooms).length} rooms + Boss Golem + Pack Inspector passed with 0 errors.`
 );

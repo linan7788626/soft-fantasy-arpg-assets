@@ -1,0 +1,52 @@
+{
+  "records": [
+    {
+      "id": "enemy_boar_anim",
+      "delivered_file": "Sprites/Enemy_Boar_Anim_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_boar_anim_4f_1797578519362.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal trot, snort charge windup, and upward tusk strike sheet for armored Wild Boar matching Boar_Pose01.png, transparent RGBA",
+      "sha256": "789ecf4280a9f8ac4701b18bbef8ad57fbf9577b172e93f0853e5c5031e290a4"
+    },
+    {
+      "id": "enemy_goblin_anim",
+      "delivered_file": "Sprites/Enemy_Goblin_Anim_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_goblin_anim_4f_1797581812003.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal sneaky walk, chipped-iron hand-axe slash, and hit stagger sheet for Goblin Scout matching Goblin_Pose01.png, transparent RGBA",
+      "sha256": "058d180e2df0b1e949db8fc8e53153f5c856dccd358789cc82b3b8ec74f3c9bd"
+    },
+    {
+      "id": "enemy_mushroom_anim",
+      "delivered_file": "Sprites/Enemy_Mushroom_Anim_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_mushroom_anim_4f_1797578432313.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal plump squash, bouncy hop, spore-puff attack, and hurt flinch sheet for Red Toadstool Mushroom matching Mushroom_Pose01.png, transparent RGBA",
+      "sha256": "c163f7c53e34a18e388ac5272043ae7b51fec4eb92bd2b5e0483cb4d322b2a96"
+    },
+    {
+      "id": "enemy_skeleton_anim",
+      "delivered_file": "Sprites/Enemy_Skeleton_Anim_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/enemy_skeleton_anim_4f_1797578486281.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal rattle march, forward sword slash, and kneeling collapse sheet for Skeleton Warrior matching Skeleton_Pose01.png, transparent RGBA",
+      "sha256": "ae1028616682ff17bcd21aa8cd58e039903cbf05944cda4247e471b6e088e6a1"
+    },
+    {
+      "id": "boss_crimson_knight_idle",
+      "delivered_file": "Sprites/Boss_Crimson_Knight_Idle_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/boss_crimson_knight_idle_4f_1797578514057.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal armored idle, stride walk, and kite-shield guard sheet for Boss Crimson Knight matching Crimson_Knight_Large_Pose.png, transparent RGBA",
+      "sha256": "6a6250cc9758c162b5856319fad55e5669ddbfb23c518a8ef6d6c6ea6d00513b"
+    },
+    {
+      "id": "boss_crimson_knight_attack",
+      "delivered_file": "Sprites/Boss_Crimson_Knight_Attack_4f.png",
+      "source": "/Users/uranus/.gemini/antigravity-cli/brain/1d8e18de-d381-45b7-9c5a-b4cebc0462c2/boss_crimson_knight_attack_4f_1797578436458.jpg",
+      "tool": "built-in image-generator",
+      "prompt": "4-frame horizontal overhead windup, wide sweeping cleave, follow-through, and kneeling defeat sheet for Boss Crimson Knight matching Crimson_Knight_Large_Pose.png, transparent RGBA",
+      "sha256": "a934a54cb7674ba670c37e095e223ea6fe57312009ce6034037b83811c3c51a5"
+    }
+  ]
+}

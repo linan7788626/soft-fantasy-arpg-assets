@@ -1068,7 +1068,14 @@ class DungeonScene extends Phaser.Scene {
 
   createEnemyView(enemy) {
     const pos = this.cellToWorld(enemy.x, enemy.y);
-    const shadowW = enemy.profile === 'golem_boss' ? 76 : enemy.profile === 'slime_boss' ? 54 : 32;
+    const shadowW =
+      enemy.profile === 'crimson_knight_boss'
+        ? 82
+        : enemy.profile === 'golem_boss'
+          ? 76
+          : enemy.profile === 'slime_boss' || enemy.profile === 'boar_charge'
+            ? 54
+            : 36;
     const shadow = this.add.ellipse(pos.x, pos.y - 3, shadowW, Math.round(shadowW * 0.34), 0x000000, 0.36).setDepth(8);
     this.roomLayer.add(shadow);
 
@@ -1079,28 +1086,47 @@ class DungeonScene extends Phaser.Scene {
         .setDepth(7)
         .setVisible(false);
       this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'crimson_knight_boss') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, (enemy.slamRadius || 1.75) * CELL, 0xdc3858, 0.18)
+        .setStrokeStyle(3, 0xff6b88, 0.9)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'mushroom_hopper') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, (enemy.slamRadius || 1.35) * CELL, 0xb874e8, 0.16)
+        .setStrokeStyle(2, 0xe0a8ff, 0.82)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
     } else if (enemy.profile === 'slime_boss') {
       telegraph = this.add.ellipse(pos.x, pos.y - 7, 74, 42, 0xf39242, 0.25).setDepth(7).setVisible(false);
       this.roomLayer.add(telegraph);
     }
 
     const atlas = this.textures.get('dungeon');
-    const hasGolemAnim = enemy.profile === 'golem_boss' && this.anims.exists('boss-golem-idle') && atlas.has('boss_golem_idle_0');
-    const hasBatAnim = enemy.profile === 'bat_orbit' && this.anims.exists('bat-flap') && atlas.has('enemy_bat_flap_0');
-    const initialFrame = hasGolemAnim
-      ? 'boss_golem_idle_0'
-      : hasBatAnim
-        ? 'enemy_bat_flap_0'
-        : enemy.assetId;
+    const animSheetMap = {
+      golem_boss: {sheet: 'boss_golem_idle', frame: 'boss_golem_idle_0', anim: 'boss-golem-idle', defW: 116},
+      bat_orbit: {sheet: 'enemy_bat_flap', frame: 'enemy_bat_flap_0', anim: 'bat-flap', defW: 48},
+      boar_charge: {sheet: 'enemy_boar_anim', frame: 'enemy_boar_anim_0', anim: 'boar-trot', defW: 74},
+      goblin_patrol: {sheet: 'enemy_goblin_anim', frame: 'enemy_goblin_anim_0', anim: 'goblin-walk', defW: 62},
+      mushroom_hopper: {sheet: 'enemy_mushroom_anim', frame: 'enemy_mushroom_anim_0', anim: 'mushroom-hop', defW: 54},
+      skeleton_guard: {sheet: 'enemy_skeleton_anim', frame: 'enemy_skeleton_anim_0', anim: 'skeleton-walk', defW: 64},
+      crimson_knight_boss: {
+        sheet: 'boss_crimson_knight_idle',
+        frame: 'boss_crimson_knight_idle_0',
+        anim: 'crimson-knight-idle',
+        defW: 128,
+      },
+    };
+    const specAnim = animSheetMap[enemy.profile] || null;
+    const hasSheetAnim = Boolean(specAnim && this.anims.exists(specAnim.anim) && atlas.has(specAnim.frame));
+    const initialFrame = hasSheetAnim ? specAnim.frame : enemy.assetId;
     const sp = this.add.sprite(pos.x, pos.y, 'dungeon', initialFrame);
-    if (enemy.profile !== 'bat_orbit' || hasBatAnim) sp.setOriginFromFrame();
+    if (enemy.profile !== 'bat_orbit' || hasSheetAnim) sp.setOriginFromFrame();
     const actorScale = getActorScale(this.cfg);
     let baseScale;
-    if (hasGolemAnim) {
-      const defW = this.cfg.catalogMeta.animSheets?.boss_golem_idle?.displayWidth || 116;
-      baseScale = actorScale * ((enemy.width || defW) / defW);
-    } else if (hasBatAnim) {
-      const defW = this.cfg.catalogMeta.animSheets?.enemy_bat_flap?.displayWidth || 48;
+    if (hasSheetAnim) {
+      const defW = this.cfg.catalogMeta.animSheets?.[specAnim.sheet]?.displayWidth || specAnim.defW;
       baseScale = actorScale * ((enemy.width || defW) / defW);
     } else if (enemy.profile === 'slime_boss') {
       const defW = this.cfg.catalogMeta.assets?.slime_1?.displayWidth || 68;
@@ -1111,8 +1137,7 @@ class DungeonScene extends Phaser.Scene {
     sp.setScale(baseScale);
     sp.setDepth(enemy.profile === 'bat_orbit' ? 22 : 10 + pos.y * 0.01);
     if (enemy.profile === 'slime_boss') sp.play('slime-idle');
-    else if (hasGolemAnim) sp.play('boss-golem-idle');
-    else if (hasBatAnim) sp.play('bat-flap');
+    else if (hasSheetAnim) sp.play(specAnim.anim);
     this.roomLayer.add(sp);
 
     let hpBg = null;
@@ -1131,7 +1156,7 @@ class DungeonScene extends Phaser.Scene {
       hpBg,
       hpFill,
       baseScale,
-      animated: hasGolemAnim || hasBatAnim,
+      animated: hasSheetAnim,
       profile: enemy.profile,
       maxHp: enemy.maxHp,
     });
@@ -1305,6 +1330,32 @@ class DungeonScene extends Phaser.Scene {
             duration: 600,
             onComplete: () => crumble.destroy(),
           });
+        } else if (view.profile === 'crimson_knight_boss' && this.textures.get('dungeon').has('boss_crimson_knight_attack_3')) {
+          const kneel = this.add.sprite(view.sprite.x, view.sprite.y, 'dungeon', 'boss_crimson_knight_attack_3')
+            .setOriginFromFrame()
+            .setScale(view.baseScale)
+            .setDepth(view.sprite.depth);
+          this.vfxLayer.add(kneel);
+          this.tweens.add({
+            targets: kneel,
+            alpha: 0,
+            delay: 550,
+            duration: 600,
+            onComplete: () => kneel.destroy(),
+          });
+        } else if (view.profile === 'skeleton_guard' && this.textures.get('dungeon').has('enemy_skeleton_anim_3')) {
+          const collapse = this.add.sprite(view.sprite.x, view.sprite.y, 'dungeon', 'enemy_skeleton_anim_3')
+            .setOriginFromFrame()
+            .setScale(view.baseScale)
+            .setDepth(view.sprite.depth);
+          this.vfxLayer.add(collapse);
+          this.tweens.add({
+            targets: collapse,
+            alpha: 0,
+            delay: 350,
+            duration: 450,
+            onComplete: () => collapse.destroy(),
+          });
         }
         view.sprite.destroy();
         view.shadow?.destroy();
@@ -1366,6 +1417,71 @@ class DungeonScene extends Phaser.Scene {
           if (view.telegraph) {
             view.telegraph.setVisible(e.phase === 'windup').setPosition(pos.x, pos.y - 7);
           }
+        } else if (view.animated) {
+          let targetAnim = null;
+          if (e.profile === 'boar_charge') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'boar-hurt'
+                : e.phase === 'windup'
+                  ? 'boar-charge'
+                  : e.phase === 'charge'
+                    ? 'boar-strike'
+                    : 'boar-trot';
+            view.sprite.setFlipX(e.vx < -0.001 || e.facing === 'west');
+          } else if (e.profile === 'goblin_patrol') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'goblin-hurt'
+                : e.phase === 'windup' || e.phase === 'recover'
+                  ? 'goblin-attack'
+                  : 'goblin-walk';
+            view.sprite.setFlipX(e.vx < -0.001 || e.facing === 'west');
+          } else if (e.profile === 'mushroom_hopper') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'mushroom-hurt'
+                : e.phase === 'windup'
+                  ? 'mushroom-puff'
+                  : 'mushroom-hop';
+            if (view.telegraph) {
+              view.telegraph.setVisible(e.phase === 'windup').setPosition(pos.x, pos.y - 4);
+            }
+          } else if (e.profile === 'skeleton_guard') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'skeleton-collapse'
+                : e.phase === 'windup' || e.phase === 'recover'
+                  ? 'skeleton-slash'
+                  : 'skeleton-walk';
+            view.sprite.setFlipX(e.facing === 'west');
+          } else if (e.profile === 'crimson_knight_boss') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'crimson-knight-hurt'
+                : e.phase === 'guard'
+                  ? 'crimson-knight-guard'
+                  : e.phase === 'windup'
+                    ? 'crimson-knight-windup'
+                    : e.phase === 'recover'
+                      ? 'crimson-knight-cleave'
+                      : e.aggroed
+                        ? 'crimson-knight-walk'
+                        : 'crimson-knight-idle';
+            if (view.telegraph) {
+              const winding = e.phase === 'windup';
+              view.telegraph.setVisible(winding).setPosition(pos.x, pos.y - 4);
+              if (winding) {
+                const p = 1 - Math.max(0, e.timer / (e.windup || 0.62));
+                view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.35 + 0.45 * p);
+              }
+            }
+          }
+          if (targetAnim && view.sprite.anims.currentAnim?.key !== targetAnim && this.anims.exists(targetAnim)) {
+            view.sprite.play(targetAnim, true);
+          }
+          view.sprite.setOriginFromFrame();
+          view.sprite.setScale(view.baseScale);
         }
 
         if (view.hpBg && view.hpFill) {

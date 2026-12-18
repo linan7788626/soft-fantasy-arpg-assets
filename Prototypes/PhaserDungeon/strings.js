@@ -5,10 +5,12 @@
 
 const ROOM_LABELS = {
   overworld: '阳光村口 Overworld',
+  wilds: '森林猎场 Wilds',
   hall: '大厅 Hall',
   elbow: '侧翼 Elbow',
   puzzle: '机关房 Puzzle',
   arena: '竞技场 Arena',
+  crypt: '深渊圣殿 Crypt',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -117,6 +119,8 @@ export function formatToast(keyOrObj, maybeParams) {
       return '远古石像守卫击败！掉落双倍金币！';
     case 'toast.slime_defeated':
       return '史莱姆击败！北门已开启！';
+    case 'toast.crimson_knight_defeated':
+      return '绯红骑士击败！Boss 大门已开启！';
     case 'toast.victory':
       return `地牢通关！用时 ${formatTimer(params.runTime ?? 0)} · 评级 ${params.rank ?? 'B'} · 宝石 ${params.gems ?? 0} 枚`;
     case 'toast.revived':
@@ -137,6 +141,14 @@ export function formatObjective(keyOrObj, maybeParams) {
       return `阳光村口 · 击败远古石像守卫 (${params.hp ?? 0}/${params.maxHp ?? 6}) · 或从广场楼梯按 E 进入大厅`;
     case 'objective.overworld_cleared':
       return '远古石像已击败 · 从广场楼梯按 E 进入大厅';
+    case 'objective.wilds':
+      return params.remaining > 0
+        ? `森林猎场 · 剩余敌人 ${params.remaining}/${params.total ?? 3} · 可用 C 举盾格挡或 G 投掷木桶`
+        : '森林猎场已清空 · 按 E 沿右侧小径返回阳光村口';
+    case 'objective.crypt':
+      return params.cleared
+        ? '深渊圣殿已通关 · Boss 大门已开启，可沿北门或传送门返回大厅'
+        : `深渊圣殿 · 击败骷髅与绯红骑士 (${params.hp ?? 0}/${params.maxHp ?? 8}) · 蓄力回旋斩或投掷可破盾`;
     case 'objective.arena_escaped':
       return '地牢通关 · 已穿过战斗房出口';
     case 'objective.arena_defeated':
