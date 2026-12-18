@@ -309,6 +309,24 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
     anchor_mode = raw.get('anchorMode', 'pivot')
     assert anchor_mode in ('pivot', 'bottom'), f'Invalid anchorMode for {sheet_id}: {anchor_mode}'
     include_small = bool(raw.get('includeSmallComponents', False))
+    head_slice = raw.get('headSlice')
+    head_target_px = raw.get('headTargetPx')
+    explicit_pixel_scale = raw.get('pixelScale')
+    if head_slice is not None or head_target_px is not None:
+        assert head_slice is not None and head_target_px is not None, (
+            f'animSheet {sheet_id} must set both headSlice and headTargetPx together'
+        )
+        assert explicit_pixel_scale is None, (
+            f'animSheet {sheet_id} cannot specify both headSlice/headTargetPx and explicit pixelScale'
+        )
+        assert len(head_slice) == 2 and int(head_slice[1]) > int(head_slice[0]) >= 0, (
+            f'Invalid headSlice for {sheet_id}: {head_slice}'
+        )
+        assert float(head_target_px) > 0, f'Invalid headTargetPx for {sheet_id}: {head_target_px}'
+    elif explicit_pixel_scale is not None:
+        assert float(explicit_pixel_scale) > 0 and math.isfinite(float(explicit_pixel_scale)), (
+            f'Invalid pixelScale for {sheet_id}: {explicit_pixel_scale}'
+        )
     frame_names = raw.get('frameNames')
     if frame_names is not None:
         assert isinstance(frame_names, list) and len(frame_names) == frame_count, (
@@ -378,12 +396,23 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
 
         px_cfg, py_cfg = float(pivot[0]), float(pivot[1])
         frames = []
+        head_widths: list[int] = []
         for idx, (x0, y0, x1, y1) in enumerate(primary):
             rx0 = max(0, x0 - 4)
             ry0 = max(0, y0 - 4)
             rx1 = min(im.width, x1 + 4)
             ry1 = min(im.height, y1 + 4)
             rect = [rx0, ry0, rx1 - rx0, ry1 - ry0]
+            if head_slice is not None:
+                hs0, hs1 = int(head_slice[0]), int(head_slice[1])
+                head = alpha[y0 + hs0 : y0 + hs1, x0:x1] > 128
+                _, xs = np.where(head)
+                assert len(xs) > 0, f'No head pixels found in {rel_file} frame {idx} for headSlice={head_slice}'
+                anchor = (int(xs.min()) + int(xs.max())) / 2 + x0
+                head_widths.append(int(xs.max()) - int(xs.min()) + 1)
+                px = (anchor - rect[0]) / rect[2]
+            else:
+                px = px_cfg
             if anchor_mode == 'bottom':
                 py = (y1 - rect[1]) / rect[3]
                 foot_y = float(y1)
@@ -394,7 +423,7 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
                 'index': idx,
                 'name': frame_names[idx],
                 'rect': rect,
-                'pivot': [px_cfg, py],
+                'pivot': [px, py],
                 'footY': foot_y,
                 'coreBbox': [x0, y0, x1, y1],
             }
@@ -407,7 +436,15 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
             )
         native_size = [im.width, im.height]
 
-    return {
+    if head_slice is not None:
+        pixel_scale = float(head_target_px) / float(np.median(head_widths))
+    elif explicit_pixel_scale is not None:
+        pixel_scale = float(explicit_pixel_scale)
+    else:
+        pixel_scale = float(raw['displayWidth']) / float(frames[0]['rect'][2])
+    assert pixel_scale > 0 and math.isfinite(pixel_scale), f'Invalid computed pixelScale for {sheet_id}: {pixel_scale}'
+
+    out_sheet = {
         'id': sheet_id,
         'file': rel_file,
         'sourcePack': raw['sourcePack'],
@@ -417,6 +454,7 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
         'includeSmallComponents': include_small,
         'pivot': [px_cfg, py_cfg],
         'displayWidth': raw['displayWidth'],
+        'pixelScale': round(float(pixel_scale), 6),
         'tileFootprint': footprint,
         'packMaxDim': int(raw['packMaxDim']),
         'nativeSize': native_size,
@@ -427,6 +465,10 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
         'frames': frames,
         'anims': anims,
     }
+    if head_slice is not None:
+        out_sheet['headSlice'] = [int(head_slice[0]), int(head_slice[1])]
+        out_sheet['headTargetPx'] = float(head_target_px)
+    return out_sheet
 
 
 def build_anim_sheets(raw_sheets: list[dict], existing_shas: set[str]) -> tuple[list[dict], set[str]]:

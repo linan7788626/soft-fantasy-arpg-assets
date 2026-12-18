@@ -2,6 +2,7 @@
   "version": "0.17.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
+  "atlasDensity": 2.0,
   "textures": {
     "atlas": "dungeon-atlas.json",
     "tiles": {
@@ -23,7 +24,7 @@
           2048,
           2048
         ],
-        "frames": 83
+        "frames": 88
       },
       {
         "image": "dungeon-atlas-1.png",
@@ -31,12 +32,12 @@
           2048,
           2048
         ],
-        "frames": 185
+        "frames": 180
       }
     ],
     "raw_kit_bytes": 191734445,
-    "packed_bytes": 12687363,
-    "savings_percent": 93.4
+    "packed_bytes": 12892438,
+    "savings_percent": 93.3
   },
   "anims": [
     {
@@ -5494,6 +5495,8 @@
         "category": "tiles",
         "sourcePack": "prototype_kit",
         "displayWidth": 192,
+        "pixelScale": 0.497409,
+        "packScale": 0.661499,
         "tileFootprint": [
           3,
           3
@@ -5527,6 +5530,8 @@
         "category": "vfx",
         "sourcePack": "prototype_kit",
         "displayWidth": 72,
+        "pixelScale": 0.205714,
+        "packScale": 0.411428,
         "tileFootprint": [
           1,
           2
@@ -5559,6 +5564,8 @@
         "category": "enemies",
         "sourcePack": "prototype_kit",
         "displayWidth": 116,
+        "pixelScale": 0.36478,
+        "packScale": 0.72956,
         "tileFootprint": [
           2,
           2
@@ -5602,6 +5609,8 @@
         "category": "enemies",
         "sourcePack": "prototype_kit",
         "displayWidth": 116,
+        "pixelScale": 0.34421,
+        "packScale": 0.68842,
         "tileFootprint": [
           2,
           2
@@ -5654,6 +5663,8 @@
         "category": "enemies",
         "sourcePack": "prototype_kit",
         "displayWidth": 116,
+        "pixelScale": 0.3037,
+        "packScale": 0.6074,
         "tileFootprint": [
           2,
           2
@@ -5695,6 +5706,8 @@
         "category": "enemies",
         "sourcePack": "prototype_kit",
         "displayWidth": 48,
+        "pixelScale": 0.16327,
+        "packScale": 0.32654,
         "tileFootprint": [
           1,
           1
@@ -5729,6 +5742,8 @@
         "category": "characters",
         "sourcePack": "prototype_kit",
         "displayWidth": 58,
+        "pixelScale": 0.16524,
+        "packScale": 0.33048,
         "tileFootprint": [
           1,
           1
@@ -5770,6 +5785,8 @@
         "category": "characters",
         "sourcePack": "prototype_kit",
         "displayWidth": 72,
+        "pixelScale": 0.227907,
+        "packScale": 0.455814,
         "tileFootprint": [
           1,
           1
@@ -5804,6 +5821,8 @@
         "category": "characters",
         "sourcePack": "prototype_kit",
         "displayWidth": 72,
+        "pixelScale": 0.257895,
+        "packScale": 0.51579,
         "tileFootprint": [
           1,
           1
@@ -5859,6 +5878,8 @@
         "category": "characters",
         "sourcePack": "prototype_kit",
         "displayWidth": 72,
+        "pixelScale": 0.2439,
+        "packScale": 0.4878,
         "tileFootprint": [
           1,
           1
@@ -5914,6 +5935,8 @@
         "category": "characters",
         "sourcePack": "prototype_kit",
         "displayWidth": 76,
+        "pixelScale": 0.21164,
+        "packScale": 0.42328,
         "tileFootprint": [
           1,
           1

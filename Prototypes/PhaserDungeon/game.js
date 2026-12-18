@@ -35,6 +35,7 @@ const CATEGORY_LABELS = {
   ui: 'UI 界面',
   vfx: 'VFX 特效',
   enemies_static_ref: 'Static Enemy Refs',
+  anim_sheets: 'Anim Sheets 动画表',
 };
 
 const COMBAT_SHEET_PREVIEW_FRAME = {
@@ -419,28 +420,49 @@ function ensureCheckerTexture(scene) {
   return key;
 }
 
-function heroPoseScale(cfg, kind, direction, frameIndex, frameObj) {
-  if (kind === 'attack' || kind === 'hurt') {
-    const pose = cfg.catalogMeta?.combat?.heroActions?.[direction]?.[kind]?.[frameIndex];
-    if (pose && frameObj && frameObj.height > 0) {
-      return (pose.rect[3] * pose.scale) / frameObj.height;
+const SPIN_DIRS = ['south', 'east', 'north', 'west'];
+
+function getActorScale(cfg) {
+  return 1 / (cfg.atlasDensity || 2);
+}
+
+function getInspectorAnimScale(tex, animDef, isHero) {
+  let maxW = 1;
+  let maxH = 1;
+  for (const frameName of animDef.frames) {
+    const fr = tex.get(frameName);
+    if (fr) {
+      if (fr.width > maxW) maxW = fr.width;
+      if (fr.height > maxH) maxH = fr.height;
     }
   }
-  return 0.55;
+  const fitScale = Math.min(188 / maxW, 196 / maxH);
+  return isHero ? Math.min(0.95, fitScale) : fitScale;
 }
 
 function resolvePreviewMedia(cfg, assetId) {
   const meta = cfg.catalogMeta.assets[assetId];
-  if (!meta) return {type: 'atlas', frame: assetId, meta: null};
-  if (meta.role === 'tile') {
-    const texKey = `tile-${assetId.replace(/_/g, '-')}`;
-    return {type: 'image', textureKey: texKey, meta};
+  if (meta) {
+    if (meta.role === 'tile') {
+      const texKey = `tile-${assetId.replace(/_/g, '-')}`;
+      return {type: 'image', textureKey: texKey, meta};
+    }
+    if (meta.role === 'combat_sheet') {
+      const mapped = COMBAT_SHEET_PREVIEW_FRAME[assetId] || 'hero_attack_south_1';
+      return {type: 'atlas', frame: mapped, meta, mappedFrame: mapped};
+    }
+    return {type: 'atlas', frame: assetId, meta};
   }
-  if (meta.role === 'combat_sheet') {
-    const mapped = COMBAT_SHEET_PREVIEW_FRAME[assetId] || 'hero_attack_south_1';
-    return {type: 'atlas', frame: mapped, meta, mappedFrame: mapped};
+  const sheet = cfg.catalogMeta.animSheets?.[assetId];
+  if (sheet) {
+    return {
+      type: 'atlas',
+      frame: sheet.frameNames?.[0] || `${assetId}_0`,
+      meta: sheet,
+      isAnimSheet: true,
+    };
   }
-  return {type: 'atlas', frame: assetId, meta};
+  return {type: 'atlas', frame: assetId, meta: null};
 }
 
 class BootScene extends Phaser.Scene {
@@ -905,7 +927,10 @@ class DungeonScene extends Phaser.Scene {
       const hasElderAnim = this.anims.exists('elder-idle') && this.textures.get('dungeon').has('npc_elder_anim_0');
       const sp = this.add.sprite(ep.x, ep.y, 'dungeon', hasElderAnim ? 'npc_elder_anim_0' : room.elder.assetId)
         .setOriginFromFrame();
-      const baseScale = (room.elder.width || 58) / Math.max(1, sp.width);
+      const elderDefaultW = this.cfg.catalogMeta.animSheets?.npc_elder_anim?.displayWidth || 58;
+      const baseScale = hasElderAnim
+        ? getActorScale(this.cfg) * ((room.elder.width || elderDefaultW) / elderDefaultW)
+        : (room.elder.width || 58) / Math.max(1, sp.width);
       sp.setScale(baseScale).setDepth(10 + ep.y * 0.01);
       if (hasElderAnim) sp.play('elder-idle');
       const cue = this.add.text(ep.x, ep.y - sp.displayHeight - 10, 'E 对话', {
@@ -987,7 +1012,7 @@ class DungeonScene extends Phaser.Scene {
       .setVisible(false);
     this.heroSprite = this.add.sprite(hPos.x, hPos.y, 'dungeon', `hero_idle_${room.hero.facing}_0`);
     this.heroSprite.setOriginFromFrame();
-    this.heroSprite.setScale(0.55);
+    this.heroSprite.setScale(getActorScale(this.cfg));
     this.heroSprite.setDepth(10 + hPos.y * 0.01);
     this.roomLayer.add(this.heroShadow);
     this.roomLayer.add(this.heroChargeRing);
@@ -1021,8 +1046,21 @@ class DungeonScene extends Phaser.Scene {
         ? 'enemy_bat_flap_0'
         : enemy.assetId;
     const sp = this.add.sprite(pos.x, pos.y, 'dungeon', initialFrame);
-    if (enemy.profile !== 'bat_orbit') sp.setOriginFromFrame();
-    const baseScale = (enemy.width || 64) / Math.max(1, sp.width);
+    if (enemy.profile !== 'bat_orbit' || hasBatAnim) sp.setOriginFromFrame();
+    const actorScale = getActorScale(this.cfg);
+    let baseScale;
+    if (hasGolemAnim) {
+      const defW = this.cfg.catalogMeta.animSheets?.boss_golem_idle?.displayWidth || 116;
+      baseScale = actorScale * ((enemy.width || defW) / defW);
+    } else if (hasBatAnim) {
+      const defW = this.cfg.catalogMeta.animSheets?.enemy_bat_flap?.displayWidth || 48;
+      baseScale = actorScale * ((enemy.width || defW) / defW);
+    } else if (enemy.profile === 'slime_boss') {
+      const defW = this.cfg.catalogMeta.assets?.slime_1?.displayWidth || 68;
+      baseScale = actorScale * ((enemy.width || defW) / defW);
+    } else {
+      baseScale = (enemy.width || 64) / Math.max(1, sp.width);
+    }
     sp.setScale(baseScale);
     sp.setDepth(enemy.profile === 'bat_orbit' ? 22 : 10 + pos.y * 0.01);
     if (enemy.profile === 'slime_boss') sp.play('slime-idle');
@@ -1180,7 +1218,14 @@ class DungeonScene extends Phaser.Scene {
     }
     if (this.questChestView && room.questChest) {
       const opened = room.questChest.opened;
-      this.questChestView.sprite.setFrame(opened ? room.questChest.openAssetId : room.questChest.closedAssetId);
+      const targetFrame = opened ? room.questChest.openAssetId : room.questChest.closedAssetId;
+      if (this.questChestView.sprite.frame?.name !== targetFrame) {
+        this.questChestView.sprite.setFrame(targetFrame);
+        this.questChestView.sprite.setOriginFromFrame();
+        this.questChestView.sprite.setScale(
+          (this.questChestView.cfg.width || 58) / Math.max(1, this.questChestView.sprite.width)
+        );
+      }
       this.questChestView.glow.setVisible(opened);
     }
 
@@ -1226,7 +1271,9 @@ class DungeonScene extends Phaser.Scene {
       if (e.profile === 'bat_orbit') {
         const hover = Math.sin(t * 9);
         view.sprite.setPosition(pos.x, pos.y - 34 - hover * 4);
-        if (!view.animated) {
+        if (view.animated) {
+          view.sprite.setOriginFromFrame();
+        } else {
           view.sprite.setScale(view.baseScale, view.baseScale * (1 + Math.sin(t * 14) * 0.12));
         }
         view.sprite.setFlipX(e.vx < 0);
@@ -1266,8 +1313,12 @@ class DungeonScene extends Phaser.Scene {
               view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.35 + 0.4 * p);
             }
           }
-        } else if (e.profile === 'slime_boss' && view.telegraph) {
-          view.telegraph.setVisible(e.phase === 'windup').setPosition(pos.x, pos.y - 7);
+        } else if (e.profile === 'slime_boss') {
+          view.sprite.setOriginFromFrame();
+          view.sprite.setScale(view.baseScale);
+          if (view.telegraph) {
+            view.telegraph.setVisible(e.phase === 'windup').setPosition(pos.x, pos.y - 7);
+          }
         }
 
         if (view.hpBg && view.hpFill) {
@@ -1393,10 +1444,11 @@ class DungeonScene extends Phaser.Scene {
     if (this.heroSprite) {
       const h = room.hero;
       const pos = this.cellToWorld(h.x, h.y);
+      const actorScale = getActorScale(this.cfg);
       this.heroSprite.setPosition(pos.x, pos.y).setDepth(10 + pos.y * 0.01);
       this.heroShadow.setPosition(pos.x, pos.y - 2);
       const blink = h.invulnTimer > 0 && Math.floor(t * 18) % 2 === 0;
-      const alpha = h.activity === 'push' && h.pushRelease > 0 ? 1 - h.pushRelease : blink ? 0.52 : 1;
+      const alpha = blink ? 0.52 : 1;
       this.heroSprite.setAlpha(alpha);
 
       if (run.hp <= 0 && this.anims.exists('hero-defeat')) {
@@ -1404,33 +1456,40 @@ class DungeonScene extends Phaser.Scene {
           this.heroSprite.play('hero-defeat', true);
         }
         this.heroSprite.setOriginFromFrame();
-        this.heroSprite.setScale(0.55);
+        this.heroSprite.setScale(actorScale);
+      } else if (h.activity === 'spin') {
+        const baseIdx = Math.max(0, SPIN_DIRS.indexOf(h.facing));
+        const spinDir = SPIN_DIRS[(baseIdx + Math.floor((h.spinProgress || 0) * 8)) % 4];
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(`hero_attack_${spinDir}_1`);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(actorScale);
       } else if (h.activity === 'attack' || h.activity === 'hurt') {
         const frameName = `hero_${h.pose.kind}_${h.pose.direction}_${h.pose.frameIndex}`;
         this.heroSprite.anims.stop();
         this.heroSprite.setFrame(frameName);
         this.heroSprite.setOriginFromFrame();
-        this.heroSprite.setScale(heroPoseScale(this.cfg, h.pose.kind, h.pose.direction, h.pose.frameIndex, this.heroSprite.frame));
+        this.heroSprite.setScale(actorScale);
       } else if (h.activity === 'push') {
         const frameName = `hero_push_${h.pose.direction}_${h.pose.frameIndex}`;
         this.heroSprite.anims.stop();
         this.heroSprite.setFrame(frameName);
         this.heroSprite.setOriginFromFrame();
-        this.heroSprite.setScale(0.55);
+        this.heroSprite.setScale(actorScale);
       } else if (h.activity === 'walk' || h.activity === 'dash') {
         const animKey = `hero-walk-${h.facing}`;
         if (this.heroSprite.anims.currentAnim?.key !== animKey) {
           this.heroSprite.play(animKey, true);
         }
         this.heroSprite.setOriginFromFrame();
-        this.heroSprite.setScale(0.55);
+        this.heroSprite.setScale(actorScale);
       } else {
         const animKey = `hero-idle-${h.facing}`;
         if (this.heroSprite.anims.currentAnim?.key !== animKey) {
           this.heroSprite.play(animKey, true);
         }
         this.heroSprite.setOriginFromFrame();
-        this.heroSprite.setScale(0.55);
+        this.heroSprite.setScale(actorScale);
       }
 
       if (run.chargeRatio >= 0.22 && !h.spinning) {
@@ -1630,6 +1689,14 @@ class InspectorScene extends Phaser.Scene {
         const idx = st.page * st.pageSize + gy * 4 + gx;
         if (idx < st.filteredIds.length) {
           st.selectedId = st.filteredIds[idx];
+          const sheet = this.cfg.catalogMeta.animSheets?.[st.selectedId];
+          if (sheet && sheet.anims?.length) {
+            const rawKey = sheet.anims[0].key;
+            const dirMatch = rawKey.match(/^(hero-(?:walk|push|idle|attack|hurt|shield|lift))-(south|north|east|west)$/);
+            st.animKey = dirMatch ? dirMatch[1] : rawKey;
+            if (dirMatch) st.animDir = dirMatch[2];
+            st.animFrame = 0;
+          }
           this.refreshView();
         }
       }
@@ -1640,8 +1707,12 @@ class InspectorScene extends Phaser.Scene {
 
   getFilteredIds(category) {
     const cats = this.cfg.catalogMeta.categories;
+    const animSheetIds = Object.keys(this.cfg.catalogMeta.animSheets || {});
     if (category === 'all') {
-      return Object.keys(this.cfg.catalogMeta.assets);
+      return [...Object.keys(this.cfg.catalogMeta.assets), ...animSheetIds];
+    }
+    if (category === 'anim_sheets') {
+      return animSheetIds;
     }
     return cats[category] ? [...cats[category]] : [];
   }
@@ -1702,14 +1773,15 @@ class InspectorScene extends Phaser.Scene {
       {label: 'House Blue', kind: 'atlas', id: 'building_house_blue', width: 196, x: 846},
     ];
 
+    const actorScale = getActorScale(this.cfg);
     const textColor = st.backdrop === 'light' ? '#1c242b' : '#f4f7f9';
     for (const item of lineupSpecs) {
       if (item.kind === 'hero') {
-        const sp = this.add.sprite(item.x, baselineY, 'dungeon', item.frame).setOriginFromFrame().setScale(0.55);
+        const sp = this.add.sprite(item.x, baselineY, 'dungeon', item.frame).setOriginFromFrame().setScale(actorScale);
         this.stageLayer.add(sp);
         this.drawCrosshair(this.stageLayer, item.x, baselineY, 0x58e8d8);
         this.stageLayer.add(
-          this.add.text(item.x, baselineY + 14, `${item.label}\n~97px · 1×1`, {
+          this.add.text(item.x, baselineY + 14, `${item.label}\n~${Math.round(sp.displayHeight)}px · 1×1`, {
             fontSize: '11px',
             color: textColor,
             align: 'center',
@@ -1718,7 +1790,11 @@ class InspectorScene extends Phaser.Scene {
       } else {
         const meta = this.cfg.catalogMeta.assets[item.id];
         const sp = this.add.sprite(item.x, baselineY, 'dungeon', item.id).setOriginFromFrame();
-        sp.setScale((meta?.displayWidth || item.width) / sp.width);
+        if (item.id === 'slime_1') {
+          sp.setScale(actorScale);
+        } else {
+          sp.setScale((meta?.displayWidth || item.width) / sp.width);
+        }
         this.stageLayer.add(sp);
         this.drawCrosshair(this.stageLayer, item.x, baselineY, 0xff4fd8);
         const fp = meta?.tileFootprint || [1, 1];
@@ -1875,7 +1951,17 @@ class InspectorScene extends Phaser.Scene {
       this.stageLayer.add(sp);
 
       const meta = media.meta;
-      if (meta?.role === 'static_enemy_ref') {
+      if (media.isAnimSheet) {
+        this.stageLayer.add(
+          this.add.text(cx + 6, cy + 5, `ANIM ${meta?.frameCount || ''}F`, {
+            fontSize: '9px',
+            fontStyle: 'bold',
+            color: '#0e1d26',
+            backgroundColor: '#58e8d8',
+            padding: {x: 4, y: 1},
+          })
+        );
+      } else if (meta?.role === 'static_enemy_ref') {
         this.stageLayer.add(
           this.add.text(cx + 6, cy + 5, 'STATIC REF', {
             fontSize: '9px',
@@ -1915,8 +2001,9 @@ class InspectorScene extends Phaser.Scene {
     );
     this.drawTileGrid(this.stageLayer, panelX + 16, 48, 320, 256, 0xffffff, 0.14);
 
-    if (st.selectedId && this.cfg.catalogMeta.assets[st.selectedId]) {
-      const media = resolvePreviewMedia(this.cfg, st.selectedId);
+    const selectedMedia = st.selectedId ? resolvePreviewMedia(this.cfg, st.selectedId) : null;
+    if (selectedMedia && selectedMedia.meta) {
+      const media = selectedMedia;
       const meta = media.meta;
       const previewAnchorX = panelX + panelW / 2;
       const previewAnchorY = meta.pivot[1] >= 0.8 ? 276 : 186;
@@ -1963,7 +2050,9 @@ class InspectorScene extends Phaser.Scene {
         const sp =
           media.type === 'image'
             ? this.add.image(previewAnchorX, previewAnchorY, media.textureKey).setOrigin(meta.pivot[0], meta.pivot[1])
-            : this.add.sprite(previewAnchorX, previewAnchorY, 'dungeon', media.frame).setOrigin(meta.pivot[0], meta.pivot[1]);
+            : media.isAnimSheet
+              ? this.add.sprite(previewAnchorX, previewAnchorY, 'dungeon', media.frame).setOriginFromFrame()
+              : this.add.sprite(previewAnchorX, previewAnchorY, 'dungeon', media.frame).setOrigin(meta.pivot[0], meta.pivot[1]);
         const targetW = Math.min(220, meta.displayWidth || 96);
         const targetScale = targetW / Math.max(1, sp.width);
         const clampedScale = Math.min(targetScale, 200 / Math.max(1, sp.height));
@@ -1971,11 +2060,12 @@ class InspectorScene extends Phaser.Scene {
         this.stageLayer.add(sp);
 
         this.drawCrosshair(this.stageLayer, previewAnchorX, previewAnchorY, 0xff4fd8);
+        const titlePrefix = media.isAnimSheet ? `Anim Sheet: ${st.selectedId} (${meta.frameCount}f · ` : `Selected: ${st.selectedId} (`;
         this.stageLayer.add(
-          this.add.text(panelX + 12, 26, `Selected: ${st.selectedId} (${meta.displayWidth}px · ${fpW / CELL}×${fpH / CELL} tiles)`, {
+          this.add.text(panelX + 12, 26, `${titlePrefix}${meta.displayWidth}px · ${fpW / CELL}×${fpH / CELL} tiles)`, {
             fontSize: '12px',
             fontStyle: 'bold',
-            color: '#ffe694',
+            color: media.isAnimSheet ? '#8ce0ff' : '#ffe694',
           })
         );
       }
@@ -1998,8 +2088,7 @@ class InspectorScene extends Phaser.Scene {
     const isCentered = this.animSprite.originY < 0.7;
     const animY = isCentered ? animTop + 172 : animTop + 266;
     this.animSprite.setPosition(animX, animY);
-    const fitScale = Math.min(188 / Math.max(1, this.animSprite.width), 196 / Math.max(1, this.animSprite.height));
-    const zoomScale = st.animKey.startsWith('hero-') ? Math.min(0.95, fitScale) : fitScale;
+    const zoomScale = getInspectorAnimScale(this.textures.get('dungeon'), animDef, st.animKey.startsWith('hero-'));
     this.animSprite.setScale(zoomScale);
     this.stageLayer.add(this.animSprite);
     this.drawCrosshair(this.stageLayer, animX, animY, 0x58e8d8);
@@ -2055,8 +2144,7 @@ class InspectorScene extends Phaser.Scene {
       if (this.animSprite && this.animHeaderText) {
         this.animSprite.setFrame(animDef.frames[st.animFrame]);
         this.animSprite.setOriginFromFrame();
-        const fitScale = Math.min(188 / Math.max(1, this.animSprite.width), 196 / Math.max(1, this.animSprite.height));
-        const zoomScale = st.animKey.startsWith('hero-') ? Math.min(0.95, fitScale) : fitScale;
+        const zoomScale = getInspectorAnimScale(this.textures.get('dungeon'), animDef, st.animKey.startsWith('hero-'));
         this.animSprite.setScale(zoomScale);
         this.animHeaderText.setText(
           `Anim: ${animDef.key} · ${animDef.frameRate} fps · Frame ${st.animFrame + 1}/${animDef.frames.length}`
@@ -2136,8 +2224,18 @@ function syncInspectorDom(cfg, st) {
   const metaEl = document.getElementById('inspector-meta');
   if (metaEl) {
     const meta = st.selectedId ? cfg.catalogMeta.assets[st.selectedId] : null;
-    if (!meta) {
+    const sheet = !meta && st.selectedId ? cfg.catalogMeta.animSheets?.[st.selectedId] : null;
+    if (!meta && !sheet) {
       metaEl.innerHTML = '<span>请选择素材</span>';
+    } else if (sheet) {
+      const animKeys = (sheet.anims || []).map(a => a.key).join(', ') || 'None';
+      metaEl.innerHTML = `
+        <div><strong>ID:</strong> ${sheet.id} <span class="meta-ok">animSheet</span></div>
+        <div><strong>Source:</strong> ${sheet.sourcePack} · <strong>Category:</strong> ${sheet.category}</div>
+        <div><strong>Frames:</strong> ${sheet.frameCount} · <strong>Display:</strong> ${sheet.displayWidth}px · <strong>Footprint:</strong> ${sheet.tileFootprint[0]}×${sheet.tileFootprint[1]}</div>
+        <div><strong>Scale:</strong> pixelScale=${sheet.pixelScale} · packScale=${sheet.packScale} · <strong>Pivot:</strong> [${sheet.pivot[0]}, ${sheet.pivot[1]}]</div>
+        <div><strong>Anims:</strong> ${animKeys}</div>
+      `;
     } else {
       const seam = meta.tileSeamScore
         ? `H=${meta.tileSeamScore.horizontalMae.toFixed(1)}, V=${meta.tileSeamScore.verticalMae.toFixed(1)} [${meta.seamlessAxis || 'both'} · ${meta.seamlessCertified ? '<span class="meta-ok">CERTIFIED</span>' : '<span class="meta-warn">Uncertified</span>'}]`
@@ -2211,9 +2309,13 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     };
 
     const totalAssets = Object.keys(cfg.catalogMeta.assets).length;
-    addCatBtn('all', CATEGORY_LABELS.all, totalAssets);
+    const animSheetCount = Object.keys(cfg.catalogMeta.animSheets || {}).length;
+    addCatBtn('all', CATEGORY_LABELS.all, totalAssets + animSheetCount);
     for (const catKey of Object.keys(cfg.catalogMeta.categories)) {
       addCatBtn(catKey, CATEGORY_LABELS[catKey] || catKey, cfg.catalogMeta.categoryCounts[catKey] || 0);
+    }
+    if (animSheetCount > 0) {
+      addCatBtn('anim_sheets', CATEGORY_LABELS.anim_sheets, animSheetCount);
     }
   }
 
@@ -2408,6 +2510,12 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     get stats() {
       return Object.freeze({...ctrl.cfg.stats});
     },
+    syncVisuals() {
+      if (dungeonScene.sim.room.id !== dungeonScene.renderedRoomId) {
+        dungeonScene.rebuildRoom(dungeonScene.sim.room);
+      }
+      dungeonScene.syncVisuals();
+    },
     getSceneState() {
       return {
         renderedRoomId: dungeonScene.renderedRoomId,
@@ -2416,6 +2524,10 @@ function bindDomAndPublicHandle(game, dungeonScene) {
           visible: Boolean(v.sprite?.visible),
           active: Boolean(v.sprite?.active),
           frame: v.sprite?.frame?.name || null,
+          scaleX: v.sprite?.scaleX ?? null,
+          scaleY: v.sprite?.scaleY ?? null,
+          displayWidth: v.sprite?.displayWidth ?? null,
+          displayHeight: v.sprite?.displayHeight ?? null,
         })),
         props: Array.from(dungeonScene.entityViews.props.entries()).map(([id, v]) => ({
           id,
@@ -2424,6 +2536,25 @@ function bindDomAndPublicHandle(game, dungeonScene) {
           frame: v.sprite?.frame?.name || null,
         })),
         heroVisible: Boolean(dungeonScene.heroSprite?.visible && dungeonScene.heroSprite?.active),
+        hero: dungeonScene.heroSprite
+          ? {
+              frame: dungeonScene.heroSprite.frame?.name || null,
+              scaleX: dungeonScene.heroSprite.scaleX,
+              scaleY: dungeonScene.heroSprite.scaleY,
+              displayWidth: dungeonScene.heroSprite.displayWidth,
+              displayHeight: dungeonScene.heroSprite.displayHeight,
+              alpha: dungeonScene.heroSprite.alpha,
+              originX: dungeonScene.heroSprite.originX,
+              originY: dungeonScene.heroSprite.originY,
+            }
+          : null,
+        questChest: dungeonScene.questChestView?.sprite
+          ? {
+              frame: dungeonScene.questChestView.sprite.frame?.name || null,
+              displayWidth: dungeonScene.questChestView.sprite.displayWidth,
+              displayHeight: dungeonScene.questChestView.sprite.displayHeight,
+            }
+          : null,
       };
     },
     get inspectorState() {

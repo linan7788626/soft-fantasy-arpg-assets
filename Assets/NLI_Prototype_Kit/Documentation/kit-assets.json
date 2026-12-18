@@ -3562,6 +3562,7 @@
         0.96
       ],
       "displayWidth": 116,
+      "pixelScale": 0.36478,
       "tileFootprint": [
         2,
         2
@@ -3602,6 +3603,7 @@
         0.96
       ],
       "displayWidth": 116,
+      "pixelScale": 0.34421,
       "tileFootprint": [
         2,
         2
@@ -3651,6 +3653,7 @@
         0.96
       ],
       "displayWidth": 116,
+      "pixelScale": 0.3037,
       "tileFootprint": [
         2,
         2
@@ -3690,6 +3693,7 @@
         0.5
       ],
       "displayWidth": 48,
+      "pixelScale": 0.16327,
       "tileFootprint": [
         1,
         1
@@ -3721,6 +3725,7 @@
         0.96
       ],
       "displayWidth": 58,
+      "pixelScale": 0.16524,
       "tileFootprint": [
         1,
         1
@@ -3765,6 +3770,11 @@
         0.99
       ],
       "displayWidth": 72,
+      "headSlice": [
+        80,
+        130
+      ],
+      "headTargetPx": 39.2,
       "tileFootprint": [
         1,
         1
@@ -3802,6 +3812,11 @@
         0.99
       ],
       "displayWidth": 72,
+      "headSlice": [
+        75,
+        130
+      ],
+      "headTargetPx": 39.2,
       "tileFootprint": [
         1,
         1
@@ -3860,6 +3875,7 @@
         0.99
       ],
       "displayWidth": 72,
+      "pixelScale": 0.2439,
       "tileFootprint": [
         1,
         1
@@ -3912,6 +3928,7 @@
         0.98
       ],
       "displayWidth": 76,
+      "pixelScale": 0.21164,
       "tileFootprint": [
         1,
         1

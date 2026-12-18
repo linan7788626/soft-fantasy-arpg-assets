@@ -30,6 +30,7 @@ OUT_DIR = ROOT / 'Prototypes/PhaserDungeon/assets'
 MAX_PAGE = 2048
 MIN_PAGE = 256
 PAD = 4
+ATLAS_DENSITY = 2.0
 DIRECTIONS = ('south', 'north', 'east', 'west')
 
 
@@ -46,8 +47,17 @@ def next_pow2(n: int) -> int:
     return min(MAX_PAGE, p)
 
 
+def compute_anim_sheet_pack_scale(sheet: dict) -> float:
+    """Compute one uniform native->atlas scale for all frames of an animSheet."""
+    target_scale = min(1.0, float(sheet['pixelScale']) * ATLAS_DENSITY)
+    if sheet['category'] in ('tiles', 'vfx'):
+        sheet_max_dim = max(max(int(f['rect'][2]), int(f['rect'][3])) for f in sheet['frames'])
+        target_scale = min(target_scale, float(sheet['packMaxDim']) / float(sheet_max_dim))
+    return target_scale
+
+
 def collect_frames_to_pack(catalog: dict) -> list[dict]:
-    """Collect all sprite, static_enemy_ref, hero clip, and combat frames without ID heuristics."""
+    """Collect all sprite, static_enemy_ref, hero clip, combat, and animSheet frames with uniform actor scale."""
     frames: list[dict] = []
     seen_names: set[str] = set()
 
@@ -57,19 +67,30 @@ def collect_frames_to_pack(catalog: dict) -> list[dict]:
         seen_names.add(name)
         frames.append(entry)
 
+    slime_1 = next((a for a in catalog['assets'] if a['id'] == 'slime_1'), None)
+    slime_pack_scale = (
+        min(1.0, (float(slime_1['displayWidth']) / float(slime_1['rect'][2])) * ATLAS_DENSITY)
+        if slime_1 is not None
+        else None
+    )
+
     for asset in catalog['assets']:
         if asset['role'] not in ('sprite', 'static_enemy_ref'):
             continue
-        push_frame({
+        frame_item = {
             'filename': asset['id'],
             'file': asset['file'],
             'rect': asset['rect'],
             'pivot': asset['pivot'],
             'maxDim': int(asset['packMaxDim']),
-        })
+        }
+        if slime_pack_scale is not None and asset['id'] in ('slime_1', 'slime_2', 'slime_3'):
+            frame_item['packScale'] = slime_pack_scale
+        push_frame(frame_item)
 
     for group_key, kind_name in (('walks', 'walk'), ('pushes', 'push'), ('idles', 'idle')):
         for direction, clip in catalog['clips'][group_key].items():
+            clip_pack_scale = min(1.0, float(clip['pixelScale']) * ATLAS_DENSITY)
             for frame in clip['frames']:
                 push_frame({
                     'filename': f'hero_{kind_name}_{direction}_{frame["index"]}',
@@ -77,6 +98,7 @@ def collect_frames_to_pack(catalog: dict) -> list[dict]:
                     'rect': frame['rect'],
                     'pivot': frame['pivot'],
                     'maxDim': int(clip['packMaxDim']),
+                    'packScale': clip_pack_scale,
                 })
 
     for direction, actions in catalog['combat']['heroActions'].items():
@@ -88,9 +110,11 @@ def collect_frames_to_pack(catalog: dict) -> list[dict]:
                     'rect': pose['rect'],
                     'pivot': pose['pivot'],
                     'maxDim': int(pose['packMaxDim']),
+                    'packScale': min(1.0, float(pose['scale']) * ATLAS_DENSITY),
                 })
 
     for sheet in catalog.get('animSheets', []):
+        sheet_pack_scale = compute_anim_sheet_pack_scale(sheet)
         for frame in sheet['frames']:
             push_frame({
                 'filename': frame['name'],
@@ -98,6 +122,7 @@ def collect_frames_to_pack(catalog: dict) -> list[dict]:
                 'rect': frame['rect'],
                 'pivot': frame['pivot'],
                 'maxDim': int(sheet['packMaxDim']),
+                'packScale': sheet_pack_scale,
             })
 
     return frames
@@ -108,7 +133,7 @@ def shelf_pack_frames(frames: list[dict]) -> list[dict]:
     prepared: list[dict] = []
     for item in frames:
         _, _, sw, sh = item['rect']
-        ratio = min(1.0, item['maxDim'] / max(sw, sh))
+        ratio = float(item['packScale']) if 'packScale' in item else min(1.0, item['maxDim'] / max(sw, sh))
         dw = max(1, round_half_up(sw * ratio))
         dh = max(1, round_half_up(sh * ratio))
         assert dw + 2 * PAD <= MAX_PAGE and dh + 2 * PAD <= MAX_PAGE, (
@@ -215,7 +240,7 @@ def render_atlas_pages(
                 frame_lookup[item['filename']] = (image_name, frame_entry['frame'])
 
             out_path = out_dir / image_name
-            canvas.save(out_path, format='PNG', compress_level=6)
+            canvas.save(out_path, format='PNG', optimize=True, compress_level=9)
             atlas_bytes += out_path.stat().st_size
 
             textures.append({
@@ -382,6 +407,8 @@ def build_catalog_meta(catalog: dict) -> dict:
             'category': sheet['category'],
             'sourcePack': sheet['sourcePack'],
             'displayWidth': sheet['displayWidth'],
+            'pixelScale': sheet['pixelScale'],
+            'packScale': round(compute_anim_sheet_pack_scale(sheet), 6),
             'tileFootprint': sheet['tileFootprint'],
             'pivot': sheet['pivot'],
             'frameCount': sheet['frameCount'],
@@ -547,6 +574,7 @@ def export_phaser_pack(export_tiled: bool = False) -> None:
         'version': catalog['version'],
         'styleCode': catalog['styleCode'],
         'cellPx': int(catalog['cellPx']),
+        'atlasDensity': ATLAS_DENSITY,
         'textures': {
             'atlas': 'dungeon-atlas.json',
             'tiles': tile_map,
