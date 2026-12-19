@@ -6,10 +6,10 @@
   "sourceCounts": {
     "prototype_kit_assets": 69,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 17,
+    "prototype_kit_anim_sheets": 26,
     "curated_legacy_assets": 116,
     "total_assets": 185,
-    "total_unique_files": 211
+    "total_unique_files": 220
   },
   "categoryCounts": {
     "tiles": 10,
@@ -9909,6 +9909,1252 @@
           "repeat": 0
         }
       ]
+    },
+    {
+      "id": "enemy_boar_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Boar_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 56,
+      "pixelScale": 0.12864,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1323,
+        543
+      ],
+      "alpha": true,
+      "sha256": "1f5d39f8c4f78af187112166843070e292ed699f3e551208114da821a61dc22a",
+      "bytes": 667970,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_boar_ns_0",
+          "rect": [
+            48,
+            48,
+            240,
+            447
+          ],
+          "pivot": [
+            0.5,
+            0.9910514541387024
+          ],
+          "footY": 491.0,
+          "coreBbox": [
+            52,
+            52,
+            284,
+            491
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_boar_ns_1",
+          "rect": [
+            328,
+            100,
+            287,
+            395
+          ],
+          "pivot": [
+            0.5,
+            0.9898734177215189
+          ],
+          "footY": 491.0,
+          "coreBbox": [
+            332,
+            104,
+            611,
+            491
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_boar_ns_2",
+          "rect": [
+            655,
+            131,
+            342,
+            364
+          ],
+          "pivot": [
+            0.5,
+            0.989010989010989
+          ],
+          "footY": 491.0,
+          "coreBbox": [
+            659,
+            135,
+            993,
+            491
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_boar_ns_3",
+          "rect": [
+            1037,
+            78,
+            238,
+            417
+          ],
+          "pivot": [
+            0.5,
+            0.9904076738609112
+          ],
+          "footY": 491.0,
+          "coreBbox": [
+            1041,
+            82,
+            1271,
+            491
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "boar-trot-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 7,
+          "repeat": -1
+        },
+        {
+          "key": "boar-charge-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "boar-trot-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 7,
+          "repeat": -1
+        },
+        {
+          "key": "boar-charge-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_goblin_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Goblin_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 58,
+      "pixelScale": 0.15549,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "nativeSize": [
+        1368,
+        467
+      ],
+      "alpha": true,
+      "sha256": "6e2ad4ad30547366b64d164a01a712016511020e6bac0633f9bc409d2969b3d4",
+      "bytes": 586707,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_goblin_ns_0",
+          "rect": [
+            48,
+            73,
+            292,
+            346
+          ],
+          "pivot": [
+            0.5,
+            0.9884393063583815
+          ],
+          "footY": 415.0,
+          "coreBbox": [
+            52,
+            77,
+            336,
+            415
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_goblin_ns_1",
+          "rect": [
+            380,
+            90,
+            286,
+            329
+          ],
+          "pivot": [
+            0.5,
+            0.9878419452887538
+          ],
+          "footY": 415.0,
+          "coreBbox": [
+            384,
+            94,
+            662,
+            415
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_goblin_ns_2",
+          "rect": [
+            706,
+            71,
+            294,
+            348
+          ],
+          "pivot": [
+            0.5,
+            0.9885057471264368
+          ],
+          "footY": 415.0,
+          "coreBbox": [
+            710,
+            75,
+            996,
+            415
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_goblin_ns_3",
+          "rect": [
+            1040,
+            48,
+            280,
+            371
+          ],
+          "pivot": [
+            0.5,
+            0.9892183288409704
+          ],
+          "footY": 415.0,
+          "coreBbox": [
+            1044,
+            52,
+            1316,
+            415
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "goblin-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "goblin-attack-south",
+          "frames": [
+            1,
+            0
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "goblin-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "goblin-attack-north",
+          "frames": [
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_skeleton_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Skeleton_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 60,
+      "pixelScale": 0.21382,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1332,
+        436
+      ],
+      "alpha": true,
+      "sha256": "4208e697b010500952c9f958ea1473d0941c94cd658428dd45464074533910af",
+      "bytes": 519093,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "enemy_skeleton_ns_0",
+          "rect": [
+            48,
+            48,
+            278,
+            340
+          ],
+          "pivot": [
+            0.5,
+            0.9882352941176471
+          ],
+          "footY": 384.0,
+          "coreBbox": [
+            52,
+            52,
+            322,
+            384
+          ]
+        },
+        {
+          "index": 1,
+          "name": "enemy_skeleton_ns_1",
+          "rect": [
+            366,
+            65,
+            280,
+            323
+          ],
+          "pivot": [
+            0.5,
+            0.9876160990712074
+          ],
+          "footY": 384.0,
+          "coreBbox": [
+            370,
+            69,
+            642,
+            384
+          ]
+        },
+        {
+          "index": 2,
+          "name": "enemy_skeleton_ns_2",
+          "rect": [
+            686,
+            50,
+            271,
+            338
+          ],
+          "pivot": [
+            0.5,
+            0.9881656804733728
+          ],
+          "footY": 384.0,
+          "coreBbox": [
+            690,
+            54,
+            953,
+            384
+          ]
+        },
+        {
+          "index": 3,
+          "name": "enemy_skeleton_ns_3",
+          "rect": [
+            997,
+            76,
+            287,
+            312
+          ],
+          "pivot": [
+            0.5,
+            0.9871794871794872
+          ],
+          "footY": 384.0,
+          "coreBbox": [
+            1001,
+            80,
+            1280,
+            384
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "skeleton-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "skeleton-slash-south",
+          "frames": [
+            1,
+            0
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "skeleton-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "skeleton-slash-north",
+          "frames": [
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_crimson_knight_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Crimson_Knight_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "displayWidth": 118,
+      "pixelScale": 0.45994,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 320,
+      "nativeSize": [
+        1498,
+        433
+      ],
+      "alpha": true,
+      "sha256": "6b116b43e41c56e73a18389b51b3ed74787c5ee41633d612e16bccd9b693c79c",
+      "bytes": 618311,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_crimson_knight_ns_0",
+          "rect": [
+            48,
+            48,
+            303,
+            337
+          ],
+          "pivot": [
+            0.5,
+            0.9881305637982196
+          ],
+          "footY": 381.0,
+          "coreBbox": [
+            52,
+            52,
+            347,
+            381
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_crimson_knight_ns_1",
+          "rect": [
+            391,
+            69,
+            329,
+            316
+          ],
+          "pivot": [
+            0.5,
+            0.9873417721518988
+          ],
+          "footY": 381.0,
+          "coreBbox": [
+            395,
+            73,
+            716,
+            381
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_crimson_knight_ns_2",
+          "rect": [
+            760,
+            49,
+            313,
+            336
+          ],
+          "pivot": [
+            0.5,
+            0.9880952380952381
+          ],
+          "footY": 381.0,
+          "coreBbox": [
+            764,
+            53,
+            1069,
+            381
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_crimson_knight_ns_3",
+          "rect": [
+            1113,
+            89,
+            337,
+            296
+          ],
+          "pivot": [
+            0.5,
+            0.9864864864864865
+          ],
+          "footY": 381.0,
+          "coreBbox": [
+            1117,
+            93,
+            1446,
+            381
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "crimson-knight-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 5.5,
+          "repeat": -1
+        },
+        {
+          "key": "crimson-knight-cleave-south",
+          "frames": [
+            1,
+            0
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "crimson-knight-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5.5,
+          "repeat": -1
+        },
+        {
+          "key": "crimson-knight-cleave-north",
+          "frames": [
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "vfx_slash_arc",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Slash_Arc_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 4,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 104,
+      "pixelScale": 0.3662,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 256,
+      "nativeSize": [
+        1552,
+        460
+      ],
+      "alpha": true,
+      "sha256": "8c59fcf7048d61e43fb3fe7f192aedaac58a34561d5fddd22bcbd92db430145d",
+      "bytes": 264665,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "vfx_slash_arc_0",
+          "rect": [
+            108,
+            110,
+            171,
+            240
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 230.0,
+          "coreBbox": [
+            112,
+            114,
+            275,
+            346
+          ]
+        },
+        {
+          "index": 1,
+          "name": "vfx_slash_arc_1",
+          "rect": [
+            436,
+            48,
+            292,
+            364
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 230.0,
+          "coreBbox": [
+            440,
+            52,
+            724,
+            408
+          ]
+        },
+        {
+          "index": 2,
+          "name": "vfx_slash_arc_2",
+          "rect": [
+            863,
+            63,
+            214,
+            334
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 230.0,
+          "coreBbox": [
+            867,
+            67,
+            1073,
+            393
+          ]
+        },
+        {
+          "index": 3,
+          "name": "vfx_slash_arc_3",
+          "rect": [
+            1307,
+            97,
+            102,
+            268
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 231.0,
+          "coreBbox": [
+            1311,
+            101,
+            1405,
+            361
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "vfx-slash-arc",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 22,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "vfx_bomb_explosion",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Bomb_Explosion_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 4,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 156,
+      "pixelScale": 0.52881,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 320,
+      "nativeSize": [
+        1596,
+        400
+      ],
+      "alpha": true,
+      "sha256": "404b051ea0d9a8d1ef19eaca807e6165cdafd187baa4169dc3dae14197e54e2c",
+      "bytes": 403853,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "vfx_bomb_explosion_0",
+          "rect": [
+            76,
+            76,
+            246,
+            247
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 199.5,
+          "coreBbox": [
+            80,
+            80,
+            318,
+            319
+          ]
+        },
+        {
+          "index": 1,
+          "name": "vfx_bomb_explosion_1",
+          "rect": [
+            447,
+            48,
+            303,
+            304
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 200.0,
+          "coreBbox": [
+            451,
+            52,
+            746,
+            348
+          ]
+        },
+        {
+          "index": 2,
+          "name": "vfx_bomb_explosion_2",
+          "rect": [
+            848,
+            51,
+            298,
+            297
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 199.5,
+          "coreBbox": [
+            852,
+            55,
+            1142,
+            344
+          ]
+        },
+        {
+          "index": 3,
+          "name": "vfx_bomb_explosion_3",
+          "rect": [
+            1262,
+            61,
+            269,
+            277
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 199.5,
+          "coreBbox": [
+            1266,
+            65,
+            1527,
+            334
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "vfx-bomb-explosion",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 14,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "vfx_bush_leaves",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Bush_Leaves_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 4,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 88,
+      "pixelScale": 0.33083,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1480,
+        367
+      ],
+      "alpha": true,
+      "sha256": "71c947b48f930d6ada5cd1dcd19762b70081fd9c635147e2e86dc24275b8cf80",
+      "bytes": 224002,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "vfx_bush_leaves_0",
+          "rect": [
+            79,
+            87,
+            212,
+            193
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 183.5,
+          "coreBbox": [
+            83,
+            91,
+            287,
+            276
+          ]
+        },
+        {
+          "index": 1,
+          "name": "vfx_bush_leaves_1",
+          "rect": [
+            439,
+            74,
+            231,
+            219
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 183.5,
+          "coreBbox": [
+            443,
+            78,
+            666,
+            289
+          ]
+        },
+        {
+          "index": 2,
+          "name": "vfx_bush_leaves_2",
+          "rect": [
+            788,
+            48,
+            274,
+            271
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 183.5,
+          "coreBbox": [
+            792,
+            52,
+            1058,
+            315
+          ]
+        },
+        {
+          "index": 3,
+          "name": "vfx_bush_leaves_3",
+          "rect": [
+            1192,
+            76,
+            206,
+            215
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 183.5,
+          "coreBbox": [
+            1196,
+            80,
+            1394,
+            287
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "vfx-bush-leaves",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 15,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "vfx_water_splash",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Water_Splash_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 4,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 84,
+      "pixelScale": 0.30325,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1524,
+        307
+      ],
+      "alpha": true,
+      "sha256": "7b177211c539beefc9cb07a9e7d8bc83b8720f5941a12f169c00ddaa3adc281b",
+      "bytes": 231137,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "vfx_water_splash_0",
+          "rect": [
+            113,
+            49,
+            154,
+            209
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 153.5,
+          "coreBbox": [
+            117,
+            53,
+            263,
+            254
+          ]
+        },
+        {
+          "index": 1,
+          "name": "vfx_water_splash_1",
+          "rect": [
+            432,
+            48,
+            278,
+            211
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 153.5,
+          "coreBbox": [
+            436,
+            52,
+            706,
+            255
+          ]
+        },
+        {
+          "index": 2,
+          "name": "vfx_water_splash_2",
+          "rect": [
+            810,
+            62,
+            285,
+            183
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 153.5,
+          "coreBbox": [
+            814,
+            66,
+            1091,
+            241
+          ]
+        },
+        {
+          "index": 3,
+          "name": "vfx_water_splash_3",
+          "rect": [
+            1194,
+            71,
+            279,
+            165
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 153.5,
+          "coreBbox": [
+            1198,
+            75,
+            1469,
+            232
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "vfx-water-splash",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 15,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "vfx_pickup_sparkle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Pickup_Sparkle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 4,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 76,
+      "pixelScale": 0.2695,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "nativeSize": [
+        1544,
+        387
+      ],
+      "alpha": true,
+      "sha256": "807c2ad851d68323e28e7c74cc05735f84d58b55471d23ec060d5552e0aadb73",
+      "bytes": 224560,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "vfx_pickup_sparkle_0",
+          "rect": [
+            113,
+            114,
+            159,
+            159
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 193.5,
+          "coreBbox": [
+            117,
+            118,
+            268,
+            269
+          ]
+        },
+        {
+          "index": 1,
+          "name": "vfx_pickup_sparkle_1",
+          "rect": [
+            452,
+            67,
+            254,
+            253
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 193.5,
+          "coreBbox": [
+            456,
+            71,
+            702,
+            316
+          ]
+        },
+        {
+          "index": 2,
+          "name": "vfx_pickup_sparkle_2",
+          "rect": [
+            820,
+            48,
+            290,
+            291
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 193.5,
+          "coreBbox": [
+            824,
+            52,
+            1106,
+            335
+          ]
+        },
+        {
+          "index": 3,
+          "name": "vfx_pickup_sparkle_3",
+          "rect": [
+            1257,
+            100,
+            188,
+            187
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 193.5,
+          "coreBbox": [
+            1261,
+            104,
+            1441,
+            283
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "vfx-pickup-sparkle",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 16,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
     }
   ],
   "pushContactOffsets": {

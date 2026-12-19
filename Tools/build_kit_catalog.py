@@ -309,6 +309,7 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
     anchor_mode = raw.get('anchorMode', 'pivot')
     assert anchor_mode in ('pivot', 'bottom'), f'Invalid anchorMode for {sheet_id}: {anchor_mode}'
     include_small = bool(raw.get('includeSmallComponents', False))
+    equal_columns = bool(raw.get('equalColumns', False))
     head_slice = raw.get('headSlice')
     head_target_px = raw.get('headTargetPx')
     explicit_pixel_scale = raw.get('pixelScale')
@@ -358,41 +359,54 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
         assert alpha_metrics['canvasEdgeMaxAlpha'] <= PROTOTYPE_EDGE_ALPHA_MAX, (
             f'Anim sheet edge alpha > {PROTOTYPE_EDGE_ALPHA_MAX}: {rel_file}'
         )
-        labels_arr, _ = label(alpha > 128)
-        primary: list[list[int]] = []
-        small: list[list[int]] = []
-        for sl in find_objects(labels_arr):
-            if not sl:
-                continue
-            area = int((alpha[sl] > 128).sum())
-            sy, sx = sl
-            box = [sx.start, sy.start, sx.stop, sy.stop]
-            if area > 2000:
-                primary.append(box)
-            elif include_small and area >= 15:
-                small.append(box)
-        primary.sort()
-        assert len(primary) == frame_count, (
-            f'Expected {frame_count} primary regions in {rel_file}, got {len(primary)}: {primary}'
-        )
+        if equal_columns:
+            assert im.width % frame_count == 0, (
+                f'equalColumns animSheet {rel_file} width {im.width} not divisible by frameCount {frame_count}'
+            )
+            col_w = im.width // frame_count
+            primary = []
+            for idx in range(frame_count):
+                x_off = idx * col_w
+                sub = alpha[:, x_off : x_off + col_w] > 128
+                assert int(sub.sum()) > 100, f'Empty equalColumns cell {idx} in {rel_file}'
+                ys, xs = np.where(sub)
+                primary.append([x_off + int(xs.min()), int(ys.min()), x_off + int(xs.max()) + 1, int(ys.max()) + 1])
+        else:
+            labels_arr, _ = label(alpha > 128)
+            primary = []
+            small = []
+            for sl in find_objects(labels_arr):
+                if not sl:
+                    continue
+                area = int((alpha[sl] > 128).sum())
+                sy, sx = sl
+                box = [sx.start, sy.start, sx.stop, sy.stop]
+                if area > 2000:
+                    primary.append(box)
+                elif include_small and area >= 15:
+                    small.append(box)
+            primary.sort()
+            assert len(primary) == frame_count, (
+                f'Expected {frame_count} primary regions in {rel_file}, got {len(primary)}: {primary}'
+            )
 
-        if include_small and small:
-            # Assign detached droplets/particles to the nearest primary column without crossing midpoints
-            centers = [(b[0] + b[2]) * 0.5 for b in primary]
-            mids = [(centers[i] + centers[i + 1]) * 0.5 for i in range(len(centers) - 1)]
-            for sb in small:
-                scx = (sb[0] + sb[2]) * 0.5
-                idx = 0
-                for m in mids:
-                    if scx > m:
-                        idx += 1
-                left_bound = 0 if idx == 0 else int(math.ceil(mids[idx - 1]))
-                right_bound = im.width if idx == len(primary) - 1 else int(math.floor(mids[idx]))
-                if sb[0] >= left_bound and sb[2] <= right_bound:
-                    primary[idx][0] = min(primary[idx][0], sb[0])
-                    primary[idx][1] = min(primary[idx][1], sb[1])
-                    primary[idx][2] = max(primary[idx][2], sb[2])
-                    primary[idx][3] = max(primary[idx][3], sb[3])
+            if include_small and small:
+                # Assign detached droplets/particles to the nearest primary column without crossing midpoints
+                centers = [(b[0] + b[2]) * 0.5 for b in primary]
+                mids = [(centers[i] + centers[i + 1]) * 0.5 for i in range(len(centers) - 1)]
+                for sb in small:
+                    scx = (sb[0] + sb[2]) * 0.5
+                    idx = 0
+                    for m in mids:
+                        if scx > m:
+                            idx += 1
+                    left_bound = 0 if idx == 0 else int(math.ceil(mids[idx - 1]))
+                    right_bound = im.width if idx == len(primary) - 1 else int(math.floor(mids[idx]))
+                    if sb[0] >= left_bound and sb[2] <= right_bound:
+                        primary[idx][0] = min(primary[idx][0], sb[0])
+                        primary[idx][1] = min(primary[idx][1], sb[1])
+                        primary[idx][2] = max(primary[idx][2], sb[2])
+                        primary[idx][3] = max(primary[idx][3], sb[3])
 
         px_cfg, py_cfg = float(pivot[0]), float(pivot[1])
         frames = []
@@ -465,6 +479,8 @@ def extract_anim_sheet_frames(raw: dict) -> dict:
         'frames': frames,
         'anims': anims,
     }
+    if equal_columns:
+        out_sheet['equalColumns'] = True
     if head_slice is not None:
         out_sheet['headSlice'] = [int(head_slice[0]), int(head_slice[1])]
         out_sheet['headTargetPx'] = float(head_target_px)

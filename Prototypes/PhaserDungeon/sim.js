@@ -826,7 +826,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (aimed && dist <= maxRange) {
         prop.broken = true;
         count += 1;
-        emitVfx(events, 'vfx_dust', prop.x, prop.y - 0.12, 68, 0.42, 8);
+        const isFoliage = prop.assetId === 'prop_bush' || prop.assetId.startsWith('nature_');
+        emitVfx(events, isFoliage ? 'vfx_leaves' : 'vfx_dust', prop.x, prop.y - 0.12, isFoliage ? 84 : 68, 0.42, 8);
         emitVfx(events, 'vfx_sparks', prop.x, prop.y - 0.22, 64, 0.36, 14);
         emitSfx(events, 'smash');
         emitShake(events, 3.2, 0.12);
@@ -852,7 +853,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (Math.hypot(prop.x - cx, prop.y - cy) <= radius) {
         prop.broken = true;
         count += 1;
-        emitVfx(events, 'vfx_dust', prop.x, prop.y - 0.12, 72, 0.44, 8);
+        const isFoliage = prop.assetId === 'prop_bush' || prop.assetId.startsWith('nature_');
+        emitVfx(events, isFoliage ? 'vfx_leaves' : 'vfx_dust', prop.x, prop.y - 0.12, isFoliage ? 88 : 72, 0.44, 8);
         emitVfx(events, 'vfx_sparks', prop.x, prop.y - 0.22, 68, 0.38, 14);
         const dropPos = resolveLootDropPos(
           roomState,
@@ -1904,11 +1906,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             enemy.chargeDx = dx / norm;
             enemy.chargeDy = dy / norm;
             enemy.vx = enemy.chargeDx;
+            enemy.vy = enemy.chargeDy;
+            enemy.facing = dirFromVector(enemy.chargeDx, enemy.chargeDy, enemy.facing);
           } else if (dist > 0.0001) {
             const stepDist = Math.min(dt * enemy.speed, dist - 0.4);
             const sx = (dx / dist) * stepDist;
             const sy = (dy / dist) * stepDist;
             enemy.vx = sx;
+            enemy.vy = sy;
+            enemy.facing = dirFromVector(sx, sy, enemy.facing);
             if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.22)) enemy.x += sx;
             if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.22)) enemy.y += sy;
           }
@@ -1925,6 +1931,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           const nx = enemy.x + enemy.chargeDx * stepDist;
           const ny = enemy.y + enemy.chargeDy * stepDist;
           enemy.vx = enemy.chargeDx;
+          enemy.vy = enemy.chargeDy;
+          enemy.facing = dirFromVector(enemy.chargeDx, enemy.chargeDy, enemy.facing);
           if (isSolidForEnemy(roomState, nx, ny, 0.22)) {
             enemy.phase = 'recover';
             enemy.timer = enemy.recovery;
@@ -1972,11 +1980,14 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           if (dist <= enemy.attackRange) {
             enemy.phase = 'windup';
             enemy.timer = enemy.windup;
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
           } else if (dist > 0.0001) {
             const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange * 0.85);
             const sx = (dx / dist) * stepDist;
             const sy = (dy / dist) * stepDist;
             enemy.vx = sx;
+            enemy.vy = sy;
+            enemy.facing = dirFromVector(sx, sy, enemy.facing);
             if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.2)) enemy.x += sx;
             if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.2)) enemy.y += sy;
           }
@@ -2042,11 +2053,14 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           if (dist <= enemy.attackRange) {
             enemy.phase = 'windup';
             enemy.timer = enemy.windup;
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
           } else if (dist > 0.0001) {
             const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange * 0.85);
             const sx = (dx / dist) * stepDist;
             const sy = (dy / dist) * stepDist;
             enemy.vx = sx;
+            enemy.vy = sy;
+            enemy.facing = dirFromVector(sx, sy, enemy.facing);
             if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.2)) enemy.x += sx;
             if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.2)) enemy.y += sy;
           }
@@ -2075,6 +2089,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         if (!enemy.aggroed) continue;
         if (enemy.phase === 'chase') {
           if (dist <= enemy.attackRange + 0.05) {
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
             enemy.cycleCount = (enemy.cycleCount || 0) + 1;
             if (enemy.cycleCount % 2 === 1) {
               enemy.phase = 'guard';
@@ -2089,6 +2104,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             const sx = (dx / dist) * stepDist;
             const sy = (dy / dist) * stepDist;
             enemy.vx = sx;
+            enemy.vy = sy;
+            enemy.facing = dirFromVector(sx, sy, enemy.facing);
             if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.26)) enemy.x += sx;
             if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.26)) enemy.y += sy;
           }

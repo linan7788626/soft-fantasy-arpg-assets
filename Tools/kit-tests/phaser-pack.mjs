@@ -270,6 +270,29 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     `boss_golem_attack_1 torso width shrunk below 106px: ${golemAtk1.frame.w * actorScale}`
   );
 
+  // Phase 3: verify NS vs Side enemy rendered height parity (<= 3.5px) and all 5 VFX flipbook anims
+  for (const [sideFrame, nsFrame, label] of [
+    ['enemy_boar_anim_0', 'enemy_boar_ns_0', 'Boar'],
+    ['enemy_goblin_anim_0', 'enemy_goblin_ns_0', 'Goblin'],
+    ['enemy_skeleton_anim_0', 'enemy_skeleton_ns_0', 'Skeleton'],
+    ['boss_crimson_knight_idle_0', 'boss_crimson_knight_ns_0', 'Crimson Knight'],
+  ]) {
+    const sFr = frameByName.get(sideFrame);
+    const nFr = frameByName.get(nsFrame);
+    assert(sFr && nFr, `Missing ${label} side/NS frames (${sideFrame}, ${nsFrame})`);
+    const drift = Math.abs((nFr.frame.h - sFr.frame.h) * actorScale);
+    assert(drift <= 3.5, `${label} NS vs Side height drift ${drift.toFixed(2)}px exceeds 3.5px`);
+  }
+  const animKeys = new Set(config.anims.map(a => a.key));
+  for (const vfxAnim of ['vfx-slash-arc', 'vfx-bomb-explosion', 'vfx-bush-leaves', 'vfx-water-splash', 'vfx-pickup-sparkle']) {
+    assert(animKeys.has(vfxAnim), `Missing Phase 3 VFX flipbook anim: ${vfxAnim}`);
+  }
+  assert.equal(config.vfxAnimMap?.vfx_slash, 'vfx-slash-arc');
+  assert.equal(config.vfxAnimMap?.vfx_explosion, 'vfx-bomb-explosion');
+  assert.equal(config.vfxAnimMap?.vfx_leaves, 'vfx-bush-leaves');
+  assert.equal(config.vfxAnimMap?.vfx_water_splash, 'vfx-water-splash');
+  assert.equal(config.vfxAnimMap?.vfx_sparks, 'vfx-pickup-sparkle');
+
   return {frameNames, rectsByPage, expectedTiles};
 }
 
@@ -735,7 +758,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 17, 'Expected 17 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 26, 'Expected 26 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -771,7 +794,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,

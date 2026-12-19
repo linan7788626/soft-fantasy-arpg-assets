@@ -18,7 +18,7 @@
     }
   },
   "stats": {
-    "total_frames": 297,
+    "total_frames": 333,
     "atlas_pages": [
       {
         "image": "dungeon-atlas-0.png",
@@ -26,7 +26,7 @@
           2048,
           2048
         ],
-        "frames": 64
+        "frames": 55
       },
       {
         "image": "dungeon-atlas-1.png",
@@ -34,22 +34,22 @@
           2048,
           2048
         ],
-        "frames": 145
+        "frames": 146
       },
       {
         "image": "dungeon-atlas-2.png",
         "size": [
           2048,
-          1024
+          2048
         ],
-        "frames": 88
+        "frames": 132
       }
     ],
-    "raw_kit_bytes": 199463101,
-    "packed_bytes": 14628506,
-    "savings_percent": 92.7,
-    "packed_webp_bytes": 4160274,
-    "webp_savings_percent": 97.9
+    "raw_kit_bytes": 203203399,
+    "packed_bytes": 16219024,
+    "savings_percent": 92.0,
+    "packed_webp_bytes": 4579984,
+    "webp_savings_percent": 97.7
   },
   "anims": [
     {
@@ -635,9 +635,212 @@
       ],
       "frameRate": 5.0,
       "repeat": 0
+    },
+    {
+      "key": "boar-trot-south",
+      "frames": [
+        "enemy_boar_ns_0",
+        "enemy_boar_ns_1"
+      ],
+      "frameRate": 7.0,
+      "repeat": -1
+    },
+    {
+      "key": "boar-charge-south",
+      "frames": [
+        "enemy_boar_ns_1"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "boar-trot-north",
+      "frames": [
+        "enemy_boar_ns_2",
+        "enemy_boar_ns_3"
+      ],
+      "frameRate": 7.0,
+      "repeat": -1
+    },
+    {
+      "key": "boar-charge-north",
+      "frames": [
+        "enemy_boar_ns_3"
+      ],
+      "frameRate": 6.0,
+      "repeat": 0
+    },
+    {
+      "key": "goblin-walk-south",
+      "frames": [
+        "enemy_goblin_ns_0",
+        "enemy_goblin_ns_1"
+      ],
+      "frameRate": 6.5,
+      "repeat": -1
+    },
+    {
+      "key": "goblin-attack-south",
+      "frames": [
+        "enemy_goblin_ns_1",
+        "enemy_goblin_ns_0"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "goblin-walk-north",
+      "frames": [
+        "enemy_goblin_ns_2",
+        "enemy_goblin_ns_3"
+      ],
+      "frameRate": 6.5,
+      "repeat": -1
+    },
+    {
+      "key": "goblin-attack-north",
+      "frames": [
+        "enemy_goblin_ns_3",
+        "enemy_goblin_ns_2"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "skeleton-walk-south",
+      "frames": [
+        "enemy_skeleton_ns_0",
+        "enemy_skeleton_ns_1"
+      ],
+      "frameRate": 6.5,
+      "repeat": -1
+    },
+    {
+      "key": "skeleton-slash-south",
+      "frames": [
+        "enemy_skeleton_ns_1",
+        "enemy_skeleton_ns_0"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "skeleton-walk-north",
+      "frames": [
+        "enemy_skeleton_ns_2",
+        "enemy_skeleton_ns_3"
+      ],
+      "frameRate": 6.5,
+      "repeat": -1
+    },
+    {
+      "key": "skeleton-slash-north",
+      "frames": [
+        "enemy_skeleton_ns_3",
+        "enemy_skeleton_ns_2"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "crimson-knight-walk-south",
+      "frames": [
+        "boss_crimson_knight_ns_0",
+        "boss_crimson_knight_ns_1"
+      ],
+      "frameRate": 5.5,
+      "repeat": -1
+    },
+    {
+      "key": "crimson-knight-cleave-south",
+      "frames": [
+        "boss_crimson_knight_ns_1",
+        "boss_crimson_knight_ns_0"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "crimson-knight-walk-north",
+      "frames": [
+        "boss_crimson_knight_ns_2",
+        "boss_crimson_knight_ns_3"
+      ],
+      "frameRate": 5.5,
+      "repeat": -1
+    },
+    {
+      "key": "crimson-knight-cleave-north",
+      "frames": [
+        "boss_crimson_knight_ns_3",
+        "boss_crimson_knight_ns_2"
+      ],
+      "frameRate": 8.0,
+      "repeat": 0
+    },
+    {
+      "key": "vfx-slash-arc",
+      "frames": [
+        "vfx_slash_arc_0",
+        "vfx_slash_arc_1",
+        "vfx_slash_arc_2",
+        "vfx_slash_arc_3"
+      ],
+      "frameRate": 22.0,
+      "repeat": 0
+    },
+    {
+      "key": "vfx-bomb-explosion",
+      "frames": [
+        "vfx_bomb_explosion_0",
+        "vfx_bomb_explosion_1",
+        "vfx_bomb_explosion_2",
+        "vfx_bomb_explosion_3"
+      ],
+      "frameRate": 14.0,
+      "repeat": 0
+    },
+    {
+      "key": "vfx-bush-leaves",
+      "frames": [
+        "vfx_bush_leaves_0",
+        "vfx_bush_leaves_1",
+        "vfx_bush_leaves_2",
+        "vfx_bush_leaves_3"
+      ],
+      "frameRate": 15.0,
+      "repeat": 0
+    },
+    {
+      "key": "vfx-water-splash",
+      "frames": [
+        "vfx_water_splash_0",
+        "vfx_water_splash_1",
+        "vfx_water_splash_2",
+        "vfx_water_splash_3"
+      ],
+      "frameRate": 15.0,
+      "repeat": 0
+    },
+    {
+      "key": "vfx-pickup-sparkle",
+      "frames": [
+        "vfx_pickup_sparkle_0",
+        "vfx_pickup_sparkle_1",
+        "vfx_pickup_sparkle_2",
+        "vfx_pickup_sparkle_3"
+      ],
+      "frameRate": 16.0,
+      "repeat": 0
     }
   ],
-  "vfxAnimMap": {},
+  "vfxAnimMap": {
+    "vfx_slash": "vfx-slash-arc",
+    "vfx_explosion": "vfx-bomb-explosion",
+    "vfx_leaves": "vfx-bush-leaves",
+    "vfx_water_splash": "vfx-water-splash",
+    "vfx_sparks": "vfx-pickup-sparkle"
+  },
   "catalogMeta": {
     "categories": {
       "tiles": [
@@ -858,10 +1061,10 @@
     "sourceCounts": {
       "prototype_kit_assets": 69,
       "prototype_kit_clip_sheets": 9,
-      "prototype_kit_anim_sheets": 17,
+      "prototype_kit_anim_sheets": 26,
       "curated_legacy_assets": 116,
       "total_assets": 185,
-      "total_unique_files": 211
+      "total_unique_files": 220
     },
     "assets": {
       "floor": {
@@ -6614,6 +6817,428 @@
               3
             ],
             "frameRate": 5,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_boar_ns": {
+        "id": "enemy_boar_ns",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 56,
+        "pixelScale": 0.12864,
+        "packScale": 0.25728,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_boar_ns_0",
+          "enemy_boar_ns_1",
+          "enemy_boar_ns_2",
+          "enemy_boar_ns_3"
+        ],
+        "anims": [
+          {
+            "key": "boar-trot-south",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 7,
+            "repeat": -1
+          },
+          {
+            "key": "boar-charge-south",
+            "frames": [
+              1
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          },
+          {
+            "key": "boar-trot-north",
+            "frames": [
+              2,
+              3
+            ],
+            "frameRate": 7,
+            "repeat": -1
+          },
+          {
+            "key": "boar-charge-north",
+            "frames": [
+              3
+            ],
+            "frameRate": 6,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_goblin_ns": {
+        "id": "enemy_goblin_ns",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 58,
+        "pixelScale": 0.15549,
+        "packScale": 0.31098,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_goblin_ns_0",
+          "enemy_goblin_ns_1",
+          "enemy_goblin_ns_2",
+          "enemy_goblin_ns_3"
+        ],
+        "anims": [
+          {
+            "key": "goblin-walk-south",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 6.5,
+            "repeat": -1
+          },
+          {
+            "key": "goblin-attack-south",
+            "frames": [
+              1,
+              0
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          },
+          {
+            "key": "goblin-walk-north",
+            "frames": [
+              2,
+              3
+            ],
+            "frameRate": 6.5,
+            "repeat": -1
+          },
+          {
+            "key": "goblin-attack-north",
+            "frames": [
+              3,
+              2
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          }
+        ]
+      },
+      "enemy_skeleton_ns": {
+        "id": "enemy_skeleton_ns",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 60,
+        "pixelScale": 0.21382,
+        "packScale": 0.42764,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.94
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "enemy_skeleton_ns_0",
+          "enemy_skeleton_ns_1",
+          "enemy_skeleton_ns_2",
+          "enemy_skeleton_ns_3"
+        ],
+        "anims": [
+          {
+            "key": "skeleton-walk-south",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 6.5,
+            "repeat": -1
+          },
+          {
+            "key": "skeleton-slash-south",
+            "frames": [
+              1,
+              0
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          },
+          {
+            "key": "skeleton-walk-north",
+            "frames": [
+              2,
+              3
+            ],
+            "frameRate": 6.5,
+            "repeat": -1
+          },
+          {
+            "key": "skeleton-slash-north",
+            "frames": [
+              3,
+              2
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          }
+        ]
+      },
+      "boss_crimson_knight_ns": {
+        "id": "boss_crimson_knight_ns",
+        "category": "enemies",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 118,
+        "pixelScale": 0.45994,
+        "packScale": 0.91988,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.95
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "boss_crimson_knight_ns_0",
+          "boss_crimson_knight_ns_1",
+          "boss_crimson_knight_ns_2",
+          "boss_crimson_knight_ns_3"
+        ],
+        "anims": [
+          {
+            "key": "crimson-knight-walk-south",
+            "frames": [
+              0,
+              1
+            ],
+            "frameRate": 5.5,
+            "repeat": -1
+          },
+          {
+            "key": "crimson-knight-cleave-south",
+            "frames": [
+              1,
+              0
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          },
+          {
+            "key": "crimson-knight-walk-north",
+            "frames": [
+              2,
+              3
+            ],
+            "frameRate": 5.5,
+            "repeat": -1
+          },
+          {
+            "key": "crimson-knight-cleave-north",
+            "frames": [
+              3,
+              2
+            ],
+            "frameRate": 8,
+            "repeat": 0
+          }
+        ]
+      },
+      "vfx_slash_arc": {
+        "id": "vfx_slash_arc",
+        "category": "vfx",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 104,
+        "pixelScale": 0.3662,
+        "packScale": 0.703297,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "vfx_slash_arc_0",
+          "vfx_slash_arc_1",
+          "vfx_slash_arc_2",
+          "vfx_slash_arc_3"
+        ],
+        "anims": [
+          {
+            "key": "vfx-slash-arc",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 22,
+            "repeat": 0
+          }
+        ]
+      },
+      "vfx_bomb_explosion": {
+        "id": "vfx_bomb_explosion",
+        "category": "vfx",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 156,
+        "pixelScale": 0.52881,
+        "packScale": 1.0,
+        "tileFootprint": [
+          2,
+          2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "vfx_bomb_explosion_0",
+          "vfx_bomb_explosion_1",
+          "vfx_bomb_explosion_2",
+          "vfx_bomb_explosion_3"
+        ],
+        "anims": [
+          {
+            "key": "vfx-bomb-explosion",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 14,
+            "repeat": 0
+          }
+        ]
+      },
+      "vfx_bush_leaves": {
+        "id": "vfx_bush_leaves",
+        "category": "vfx",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 88,
+        "pixelScale": 0.33083,
+        "packScale": 0.66166,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "vfx_bush_leaves_0",
+          "vfx_bush_leaves_1",
+          "vfx_bush_leaves_2",
+          "vfx_bush_leaves_3"
+        ],
+        "anims": [
+          {
+            "key": "vfx-bush-leaves",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 15,
+            "repeat": 0
+          }
+        ]
+      },
+      "vfx_water_splash": {
+        "id": "vfx_water_splash",
+        "category": "vfx",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 84,
+        "pixelScale": 0.30325,
+        "packScale": 0.6065,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "vfx_water_splash_0",
+          "vfx_water_splash_1",
+          "vfx_water_splash_2",
+          "vfx_water_splash_3"
+        ],
+        "anims": [
+          {
+            "key": "vfx-water-splash",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 15,
+            "repeat": 0
+          }
+        ]
+      },
+      "vfx_pickup_sparkle": {
+        "id": "vfx_pickup_sparkle",
+        "category": "vfx",
+        "sourcePack": "prototype_kit",
+        "displayWidth": 76,
+        "pixelScale": 0.2695,
+        "packScale": 0.539,
+        "tileFootprint": [
+          1,
+          1
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "frameCount": 4,
+        "frameNames": [
+          "vfx_pickup_sparkle_0",
+          "vfx_pickup_sparkle_1",
+          "vfx_pickup_sparkle_2",
+          "vfx_pickup_sparkle_3"
+        ],
+        "anims": [
+          {
+            "key": "vfx-pickup-sparkle",
+            "frames": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "frameRate": 16,
             "repeat": 0
           }
         ]

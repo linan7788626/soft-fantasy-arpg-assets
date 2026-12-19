@@ -1,0 +1,60 @@
+{
+  "phase": "Phase 3 — 4-Directional Enemy Sheets & Animated VFX Flipbooks",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "records": [
+    {
+      "id": "enemy_boar_ns",
+      "delivered_file": "Sprites/Enemy_Boar_NS_4f.png",
+      "sha256": "1f5d39f8c4f78af187112166843070e292ed699f3e551208114da821a61dc22a",
+      "notes": "4f North/South wild boar trot & tusk charge sheet matching Enemy_Boar_Anim_4f.png"
+    },
+    {
+      "id": "enemy_goblin_ns",
+      "delivered_file": "Sprites/Enemy_Goblin_NS_4f.png",
+      "sha256": "6e2ad4ad30547366b64d164a01a712016511020e6bac0633f9bc409d2969b3d4",
+      "notes": "4f North/South goblin walk & hand-axe chop sheet matching Enemy_Goblin_Anim_4f.png"
+    },
+    {
+      "id": "enemy_skeleton_ns",
+      "delivered_file": "Sprites/Enemy_Skeleton_NS_4f.png",
+      "sha256": "4208e697b010500952c9f958ea1473d0941c94cd658428dd45464074533910af",
+      "notes": "4f North/South skeleton march & sword slash sheet matching Enemy_Skeleton_Anim_4f.png"
+    },
+    {
+      "id": "boss_crimson_knight_ns",
+      "delivered_file": "Sprites/Boss_Crimson_Knight_NS_4f.png",
+      "sha256": "6b116b43e41c56e73a18389b51b3ed74787c5ee41633d612e16bccd9b693c79c",
+      "notes": "4f North/South Boss Crimson Knight stride & greatsword cleave sheet matching Boss_Crimson_Knight_Idle_4f.png"
+    },
+    {
+      "id": "vfx_slash_arc",
+      "delivered_file": "Sprites/VFX_Slash_Arc_4f.png",
+      "sha256": "8c59fcf7048d61e43fb3fe7f192aedaac58a34561d5fddd22bcbd92db430145d",
+      "notes": "4f golden-ivory & sky-blue crescent sword slash VFX flipbook"
+    },
+    {
+      "id": "vfx_bomb_explosion",
+      "delivered_file": "Sprites/VFX_Bomb_Explosion_4f.png",
+      "sha256": "404b051ea0d9a8d1ef19eaca807e6165cdafd187baa4169dc3dae14197e54e2c",
+      "notes": "4f toy-diorama bomb starburst & sculpted smoke cloud VFX flipbook"
+    },
+    {
+      "id": "vfx_bush_leaves",
+      "delivered_file": "Sprites/VFX_Bush_Leaves_4f.png",
+      "sha256": "71c947b48f930d6ada5cd1dcd19762b70081fd9c635147e2e86dc24275b8cf80",
+      "notes": "4f glossy emerald cut-bush leaves burst VFX flipbook"
+    },
+    {
+      "id": "vfx_water_splash",
+      "delivered_file": "Sprites/VFX_Water_Splash_4f.png",
+      "sha256": "7b177211c539beefc9cb07a9e7d8bc83b8720f5941a12f169c00ddaa3adc281b",
+      "notes": "4f turquoise water crown splash & foam ripple VFX flipbook"
+    },
+    {
+      "id": "vfx_pickup_sparkle",
+      "delivered_file": "Sprites/VFX_Pickup_Sparkle_4f.png",
+      "sha256": "807c2ad851d68323e28e7c74cc05735f84d58b55471d23ec060d5552e0aadb73",
+      "notes": "4f golden & cyan 4-point star item pickup sparkle VFX flipbook"
+    }
+  ]
+}

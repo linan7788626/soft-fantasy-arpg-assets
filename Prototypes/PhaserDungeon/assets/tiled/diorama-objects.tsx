@@ -45,7 +45,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 991, &quot;y&quot;: 1414, &quot;w&quot;: 224, &quot;h&quot;: 213}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1776, &quot;y&quot;: 1752, &quot;w&quot;: 224, &quot;h&quot;: 213}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Stairs_Stone.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -62,7 +62,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1000, &quot;y&quot;: 947, &quot;w&quot;: 256, &quot;h&quot;: 232}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1516, &quot;w&quot;: 256, &quot;h&quot;: 232}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Village_Cottage.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -79,7 +79,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 915, &quot;y&quot;: 1186, &quot;w&quot;: 217, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1797, &quot;y&quot;: 1516, &quot;w&quot;: 217, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Tree_Canopy.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -96,7 +96,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 669, &quot;y&quot;: 505, &quot;w&quot;: 160, &quot;h&quot;: 105}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1500, &quot;y&quot;: 781, &quot;w&quot;: 160, &quot;h&quot;: 105}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Moss_Bush.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -112,8 +112,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 351, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 135}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 328, &quot;y&quot;: 4, &quot;w&quot;: 160, &quot;h&quot;: 135}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Stone_Cluster.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -130,7 +130,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 702, &quot;y&quot;: 617, &quot;w&quot;: 160, &quot;h&quot;: 89}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 200, &quot;y&quot;: 1001, &quot;w&quot;: 160, &quot;h&quot;: 89}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Horizontal.png" width="2172" height="724" />
     <objectgroup draworder="index" id="2">
@@ -147,7 +147,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 346, &quot;y&quot;: 1344, &quot;w&quot;: 83, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1254, &quot;y&quot;: 1572, &quot;w&quot;: 83, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Vertical_v2.png" width="887" height="1774" />
     <objectgroup draworder="index" id="2">
@@ -164,7 +164,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 120, &quot;y&quot;: 1344, &quot;w&quot;: 110, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1028, &quot;y&quot;: 1572, &quot;w&quot;: 110, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Pillar_Connector_v2.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -181,7 +181,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1926, &quot;y&quot;: 1175, &quot;w&quot;: 113, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 795, &quot;y&quot;: 1572, &quot;w&quot;: 113, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Door_Leaf_Embedded_v5.png" width="1156" height="1360" />
     <objectgroup draworder="index" id="2">
@@ -198,7 +198,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 846, &quot;y&quot;: 1175, &quot;w&quot;: 142, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1651, &quot;y&quot;: 1398, &quot;w&quot;: 142, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Crate_Push.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -215,7 +215,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 149}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1128, &quot;y&quot;: 1736, &quot;w&quot;: 160, &quot;h&quot;: 149}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -232,7 +232,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 168, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 149}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1292, &quot;y&quot;: 1736, &quot;w&quot;: 160, &quot;h&quot;: 149}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate_Pressed.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -248,8 +248,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 711, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 133}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 688, &quot;y&quot;: 4, &quot;w&quot;: 160, &quot;h&quot;: 133}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Closed.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -266,7 +266,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1135, &quot;y&quot;: 1175, &quot;w&quot;: 137, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1572, &quot;w&quot;: 137, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Open.png" width="1199" height="1312" />
     <objectgroup draworder="index" id="2">
@@ -283,7 +283,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1354, &quot;y&quot;: 1186, &quot;w&quot;: 203, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 222, &quot;y&quot;: 1752, &quot;w&quot;: 203, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Arena_Portal.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -300,7 +300,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 590, &quot;y&quot;: 1344, &quot;w&quot;: 65, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1498, &quot;y&quot;: 1572, &quot;w&quot;: 65, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Torch_Lit.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -317,7 +317,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1549, &quot;y&quot;: 1175, &quot;w&quot;: 127, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 418, &quot;y&quot;: 1572, &quot;w&quot;: 127, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Banner_Blue.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -334,7 +334,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1414, &quot;w&quot;: 143, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 789, &quot;y&quot;: 1752, &quot;w&quot;: 143, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Floor_Rug_Royal.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -351,7 +351,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1186, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 886, &quot;y&quot;: 1516, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Floor_Grate_Stone.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -368,7 +368,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1416, &quot;y&quot;: 1175, &quot;w&quot;: 129, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 285, &quot;y&quot;: 1572, &quot;w&quot;: 129, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Barrel.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -385,7 +385,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 513, &quot;y&quot;: 1344, &quot;w&quot;: 73, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1421, &quot;y&quot;: 1572, &quot;w&quot;: 73, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Lantern_Pillar.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -402,7 +402,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 234, &quot;y&quot;: 1344, &quot;w&quot;: 108, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1142, &quot;y&quot;: 1572, &quot;w&quot;: 108, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Banner_Red.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -419,7 +419,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 460, &quot;y&quot;: 1186, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1342, &quot;y&quot;: 1516, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Stairs_Dungeon_Down.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -436,7 +436,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1680, &quot;y&quot;: 1175, &quot;w&quot;: 123, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 549, &quot;y&quot;: 1572, &quot;w&quot;: 123, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Crystal_Switch_Blue.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -453,7 +453,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 232, &quot;y&quot;: 1186, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1114, &quot;y&quot;: 1516, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Floor_Spikes_Out.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -470,7 +470,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 548, &quot;y&quot;: 990, &quot;w&quot;: 172, &quot;h&quot;: 176}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1247, &quot;y&quot;: 1211, &quot;w&quot;: 172, &quot;h&quot;: 176}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/NPC_Elder.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -487,7 +487,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1062, &quot;y&quot;: 617, &quot;w&quot;: 176, &quot;h&quot;: 82}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 650, &quot;y&quot;: 1001, &quot;w&quot;: 176, &quot;h&quot;: 82}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Enemy_Bat.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -504,7 +504,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1260, &quot;y&quot;: 947, &quot;w&quot;: 256, &quot;h&quot;: 230}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 264, &quot;y&quot;: 1516, &quot;w&quot;: 256, &quot;h&quot;: 230}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Enemy_Boss_Golem.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -521,7 +521,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1098, &quot;y&quot;: 505, &quot;w&quot;: 136, &quot;h&quot;: 102}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 895, &quot;w&quot;: 136, &quot;h&quot;: 102}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_1.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -538,7 +538,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 134, &quot;y&quot;: 505, &quot;w&quot;: 134, &quot;h&quot;: 107}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 900, &quot;y&quot;: 781, &quot;w&quot;: 134, &quot;h&quot;: 107}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_2.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -555,7 +555,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1242, &quot;y&quot;: 617, &quot;w&quot;: 138, &quot;h&quot;: 81}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 830, &quot;y&quot;: 1001, &quot;w&quot;: 138, &quot;h&quot;: 81}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_3.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -571,8 +571,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 390, &quot;y&quot;: 1801, &quot;w&quot;: 122, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 785, &quot;y&quot;: 144, &quot;w&quot;: 122, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Key_Quest.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -589,7 +589,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1063, &quot;y&quot;: 4, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1415, &quot;y&quot;: 276, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Item_Potion_Red.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -606,7 +606,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 815, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 117}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1079, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 117}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Green.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -623,7 +623,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1727, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 120}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 136, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 120}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Blue.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -640,7 +640,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 343, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 768, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Loot_Coin_Gold.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -657,7 +657,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 762, &quot;y&quot;: 4, &quot;w&quot;: 98, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1114, &quot;y&quot;: 276, &quot;w&quot;: 98, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Item_Bomb.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -673,8 +673,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1801, &quot;w&quot;: 125, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 399, &quot;y&quot;: 144, &quot;w&quot;: 125, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Item_Arrow.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -691,7 +691,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1244, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1905, &quot;y&quot;: 664, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Full.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -708,7 +708,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1376, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 781, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Half.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -725,7 +725,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1112, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1773, &quot;y&quot;: 664, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Empty.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -742,7 +742,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 610, &quot;y&quot;: 605, &quot;w&quot;: 192, &quot;h&quot;: 189}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1231, &quot;y&quot;: 825, &quot;w&quot;: 192, &quot;h&quot;: 189}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Slash_Gold.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -759,7 +759,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1210, &quot;y&quot;: 605, &quot;w&quot;: 192, &quot;h&quot;: 186}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1021, &quot;w&quot;: 192, &quot;h&quot;: 186}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Hit_Sparks.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -776,7 +776,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 866, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 87}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 364, &quot;y&quot;: 1001, &quot;w&quot;: 192, &quot;h&quot;: 87}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Dust_Puff.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -793,7 +793,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 986, &quot;y&quot;: 801, &quot;w&quot;: 192, &quot;h&quot;: 183}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1691, &quot;y&quot;: 1021, &quot;w&quot;: 192, &quot;h&quot;: 183}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Explosion.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -810,7 +810,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 197, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 93}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1581, &quot;y&quot;: 895, &quot;w&quot;: 192, &quot;h&quot;: 93}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Spin_Ring.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -827,7 +827,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 503, &quot;y&quot;: 1414, &quot;w&quot;: 256, &quot;h&quot;: 214}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1288, &quot;y&quot;: 1752, &quot;w&quot;: 256, &quot;h&quot;: 214}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Blue.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -844,7 +844,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 519, &quot;y&quot;: 687, &quot;w&quot;: 250, &quot;h&quot;: 256}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 778, &quot;y&quot;: 999, &quot;w&quot;: 250, &quot;h&quot;: 256}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Orange.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -861,7 +861,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 801, &quot;w&quot;: 224, &quot;h&quot;: 185}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 709, &quot;y&quot;: 1021, &quot;w&quot;: 224, &quot;h&quot;: 185}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Cottage.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -878,7 +878,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 763, &quot;y&quot;: 1414, &quot;w&quot;: 224, &quot;h&quot;: 214}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1548, &quot;y&quot;: 1752, &quot;w&quot;: 224, &quot;h&quot;: 214}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Market_Stall.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -895,7 +895,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1159, &quot;y&quot;: 408, &quot;w&quot;: 164, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1834, &quot;y&quot;: 627, &quot;w&quot;: 164, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Well.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -911,8 +911,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 875, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 133}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 852, &quot;y&quot;: 4, &quot;w&quot;: 160, &quot;h&quot;: 133}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Bench.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -929,7 +929,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1778, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 64}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1366, &quot;y&quot;: 1001, &quot;w&quot;: 192, &quot;h&quot;: 64}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Wooden_Fence.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -946,7 +946,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 688, &quot;y&quot;: 1186, &quot;w&quot;: 223, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1570, &quot;y&quot;: 1516, &quot;w&quot;: 223, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -963,7 +963,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 263, &quot;y&quot;: 687, &quot;w&quot;: 252, &quot;h&quot;: 256}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 522, &quot;y&quot;: 999, &quot;w&quot;: 252, &quot;h&quot;: 256}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Medium.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -980,7 +980,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 773, &quot;y&quot;: 687, &quot;w&quot;: 234, &quot;h&quot;: 256}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1032, &quot;y&quot;: 999, &quot;w&quot;: 234, &quot;h&quot;: 256}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Large.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -997,7 +997,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1011, &quot;y&quot;: 687, &quot;w&quot;: 215, &quot;h&quot;: 256}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1270, &quot;y&quot;: 999, &quot;w&quot;: 215, &quot;h&quot;: 256}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Tower.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1014,7 +1014,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 151, &quot;y&quot;: 1414, &quot;w&quot;: 108, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 936, &quot;y&quot;: 1752, &quot;w&quot;: 108, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Tower_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1031,7 +1031,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 269, &quot;y&quot;: 605, &quot;w&quot;: 72, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 890, &quot;y&quot;: 825, &quot;w&quot;: 72, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Banner_Tower.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1048,7 +1048,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.9" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 136}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1776, &quot;y&quot;: 1897, &quot;w&quot;: 160, &quot;h&quot;: 136}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Pennant.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1065,7 +1065,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 991, &quot;y&quot;: 408, &quot;w&quot;: 164, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1666, &quot;y&quot;: 627, &quot;w&quot;: 164, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Stone_Pillars.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1082,7 +1082,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 585, &quot;y&quot;: 1508, &quot;w&quot;: 192, &quot;h&quot;: 146}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1709, &quot;y&quot;: 1736, &quot;w&quot;: 192, &quot;h&quot;: 146}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Supply_Crates.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1099,7 +1099,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 329, &quot;y&quot;: 1175, &quot;w&quot;: 192, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1134, &quot;y&quot;: 1398, &quot;w&quot;: 192, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Flowers_And_Crates.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1116,7 +1116,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1807, &quot;y&quot;: 1175, &quot;w&quot;: 115, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 676, &quot;y&quot;: 1572, &quot;w&quot;: 115, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Lamp_Wall.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1133,7 +1133,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1327, &quot;y&quot;: 408, &quot;w&quot;: 157, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 825, &quot;w&quot;: 157, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1150,7 +1150,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1136, &quot;y&quot;: 1186, &quot;w&quot;: 214, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1752, &quot;w&quot;: 214, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Large.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1167,7 +1167,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1561, &quot;y&quot;: 1186, &quot;w&quot;: 202, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 429, &quot;y&quot;: 1752, &quot;w&quot;: 202, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Autumn.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1184,7 +1184,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1767, &quot;y&quot;: 1186, &quot;w&quot;: 150, &quot;h&quot;: 224}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 635, &quot;y&quot;: 1752, &quot;w&quot;: 150, &quot;h&quot;: 224}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Snow.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1201,7 +1201,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1276, &quot;y&quot;: 1175, &quot;w&quot;: 136, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 145, &quot;y&quot;: 1572, &quot;w&quot;: 136, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stump.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1218,7 +1218,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1527, &quot;y&quot;: 4, &quot;w&quot;: 76, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1879, &quot;y&quot;: 276, &quot;w&quot;: 76, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Daisy.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1234,8 +1234,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.9" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 262, &quot;y&quot;: 1801, &quot;w&quot;: 124, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 657, &quot;y&quot;: 144, &quot;w&quot;: 124, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Pink.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1252,7 +1252,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.9" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 966, &quot;y&quot;: 505, &quot;w&quot;: 128, &quot;h&quot;: 105}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1797, &quot;y&quot;: 781, &quot;w&quot;: 128, &quot;h&quot;: 105}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Yellow.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1269,7 +1269,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.9" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1361, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 115}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1625, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 115}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/White_Flowers.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1286,7 +1286,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.9" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1854, &quot;y&quot;: 1344, &quot;w&quot;: 160, &quot;h&quot;: 151}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 964, &quot;y&quot;: 1736, &quot;w&quot;: 160, &quot;h&quot;: 151}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plants_Field.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1302,8 +1302,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.9" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1528, &quot;y&quot;: 1661, &quot;w&quot;: 128, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 144, &quot;w&quot;: 128, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plant_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1320,7 +1320,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 992, &quot;y&quot;: 1175, &quot;w&quot;: 139, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1797, &quot;y&quot;: 1398, &quot;w&quot;: 139, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Wood.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1337,7 +1337,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1344, &quot;w&quot;: 112, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 912, &quot;y&quot;: 1572, &quot;w&quot;: 112, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1354,7 +1354,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 525, &quot;y&quot;: 1175, &quot;w&quot;: 159, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1330, &quot;y&quot;: 1398, &quot;w&quot;: 159, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Standing_Rock.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1371,7 +1371,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 270, &quot;y&quot;: 208, &quot;w&quot;: 224, &quot;h&quot;: 195}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 974, &quot;y&quot;: 425, &quot;w&quot;: 224, &quot;h&quot;: 195}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stone_Gate.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1388,7 +1388,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 858, &quot;y&quot;: 1344, &quot;w&quot;: 192, &quot;h&quot;: 157}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1766, &quot;y&quot;: 1572, &quot;w&quot;: 192, &quot;h&quot;: 157}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1405,7 +1405,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1658, &quot;y&quot;: 1344, &quot;w&quot;: 192, &quot;h&quot;: 151}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 768, &quot;y&quot;: 1736, &quot;w&quot;: 192, &quot;h&quot;: 151}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1422,7 +1422,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 433, &quot;y&quot;: 1344, &quot;w&quot;: 76, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1341, &quot;y&quot;: 1572, &quot;w&quot;: 76, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Lantern_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1439,7 +1439,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.94" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 659, &quot;y&quot;: 1344, &quot;w&quot;: 52, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1567, &quot;y&quot;: 1572, &quot;w&quot;: 52, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Torch.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1456,7 +1456,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.85" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1238, &quot;y&quot;: 505, &quot;w&quot;: 192, &quot;h&quot;: 99}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 593, &quot;y&quot;: 895, &quot;w&quot;: 192, &quot;h&quot;: 99}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Terrain_Compositions/Wood_Bridge.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1472,8 +1472,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1014, &quot;y&quot;: 1801, &quot;w&quot;: 119, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1409, &quot;y&quot;: 144, &quot;w&quot;: 119, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1490,7 +1490,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 554, &quot;y&quot;: 4, &quot;w&quot;: 101, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 906, &quot;y&quot;: 276, &quot;w&quot;: 101, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1507,7 +1507,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 339, &quot;y&quot;: 4, &quot;w&quot;: 104, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 691, &quot;y&quot;: 276, &quot;w&quot;: 104, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_03.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1523,8 +1523,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1736, &quot;y&quot;: 1801, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 122, &quot;y&quot;: 276, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Bow.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1541,7 +1541,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 405, &quot;y&quot;: 505, &quot;w&quot;: 128, &quot;h&quot;: 107}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1171, &quot;y&quot;: 781, &quot;w&quot;: 128, &quot;h&quot;: 107}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Crossbow.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1557,8 +1557,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 516, &quot;y&quot;: 1801, &quot;w&quot;: 121, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 911, &quot;y&quot;: 144, &quot;w&quot;: 121, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1575,7 +1575,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 659, &quot;y&quot;: 4, &quot;w&quot;: 99, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1011, &quot;y&quot;: 276, &quot;w&quot;: 99, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1591,8 +1591,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1260, &quot;y&quot;: 1801, &quot;w&quot;: 117, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1655, &quot;y&quot;: 144, &quot;w&quot;: 117, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Spear.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1608,8 +1608,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1618, &quot;y&quot;: 1801, &quot;w&quot;: 114, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 276, &quot;w&quot;: 114, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Blue.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1625,8 +1625,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1381, &quot;y&quot;: 1801, &quot;w&quot;: 115, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1776, &quot;y&quot;: 144, &quot;w&quot;: 115, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Gold.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1643,7 +1643,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 4, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 356, &quot;y&quot;: 276, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Red.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1660,7 +1660,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1463, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 121}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1888, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 121}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Throwing_Dart.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1677,7 +1677,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 121, &quot;y&quot;: 4, &quot;w&quot;: 105, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 473, &quot;y&quot;: 276, &quot;w&quot;: 105, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1694,7 +1694,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 447, &quot;y&quot;: 4, &quot;w&quot;: 103, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 799, &quot;y&quot;: 276, &quot;w&quot;: 103, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1710,8 +1710,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1853, &quot;y&quot;: 1801, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 239, &quot;y&quot;: 276, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_03.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1727,8 +1727,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 766, &quot;y&quot;: 1801, &quot;w&quot;: 120, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1161, &quot;y&quot;: 144, &quot;w&quot;: 120, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Helmet.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1745,7 +1745,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 511, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 111}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1172, &quot;y&quot;: 664, &quot;w&quot;: 128, &quot;h&quot;: 111}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Blue.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1761,8 +1761,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1792, &quot;y&quot;: 1661, &quot;w&quot;: 127, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 268, &quot;y&quot;: 144, &quot;w&quot;: 127, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Dark.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1779,7 +1779,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 683, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 117}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 947, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 117}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_White.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1796,7 +1796,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 966, &quot;y&quot;: 4, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1318, &quot;y&quot;: 276, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1813,7 +1813,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1442, &quot;y&quot;: 4, &quot;w&quot;: 81, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1794, &quot;y&quot;: 276, &quot;w&quot;: 81, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1830,7 +1830,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1160, &quot;y&quot;: 4, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1512, &quot;y&quot;: 276, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Blue.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1847,7 +1847,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1257, &quot;y&quot;: 4, &quot;w&quot;: 90, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1609, &quot;y&quot;: 276, &quot;w&quot;: 90, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Green.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1864,7 +1864,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1845, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 113}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 356, &quot;y&quot;: 664, &quot;w&quot;: 128, &quot;h&quot;: 113}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Scroll.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1881,7 +1881,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 781, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 146}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1897, &quot;w&quot;: 160, &quot;h&quot;: 146}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Chest_Red.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1897,8 +1897,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1500, &quot;y&quot;: 1801, &quot;w&quot;: 114, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1895, &quot;y&quot;: 144, &quot;w&quot;: 114, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Gold_Token.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1914,8 +1914,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 641, &quot;y&quot;: 1801, &quot;w&quot;: 121, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1036, &quot;y&quot;: 144, &quot;w&quot;: 121, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1932,7 +1932,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 230, &quot;y&quot;: 4, &quot;w&quot;: 105, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 582, &quot;y&quot;: 276, &quot;w&quot;: 105, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1949,7 +1949,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 200, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 118}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 464, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 118}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Gold.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1966,7 +1966,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 947, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 116}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1211, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 116}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Red.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -1983,7 +1983,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 537, &quot;y&quot;: 505, &quot;w&quot;: 128, &quot;h&quot;: 106}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1368, &quot;y&quot;: 781, &quot;w&quot;: 128, &quot;h&quot;: 106}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Heart.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2000,7 +2000,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 423, &quot;y&quot;: 715, &quot;w&quot;: 192, &quot;h&quot;: 35}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1096, &quot;w&quot;: 192, &quot;h&quot;: 35}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Health.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2017,7 +2017,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 619, &quot;y&quot;: 715, &quot;w&quot;: 192, &quot;h&quot;: 32}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 200, &quot;y&quot;: 1096, &quot;w&quot;: 192, &quot;h&quot;: 32}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Mana.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2034,7 +2034,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 475, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 900, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Bag.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2051,7 +2051,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1595, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 121}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 539, &quot;w&quot;: 128, &quot;h&quot;: 121}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Empty.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2068,7 +2068,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1003, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 123}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1428, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 123}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Settings.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2085,7 +2085,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 739, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 124}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1164, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 124}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2102,7 +2102,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 607, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1032, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2119,7 +2119,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1331, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 122}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1756, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 122}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword03.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2136,7 +2136,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 871, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 124}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1296, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 124}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Wall.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2153,7 +2153,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1607, &quot;y&quot;: 4, &quot;w&quot;: 192, &quot;h&quot;: 127}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 408, &quot;w&quot;: 192, &quot;h&quot;: 127}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2170,7 +2170,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1493, &quot;y&quot;: 266, &quot;w&quot;: 192, &quot;h&quot;: 113}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 664, &quot;w&quot;: 192, &quot;h&quot;: 113}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2187,7 +2187,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 332, &quot;y&quot;: 266, &quot;w&quot;: 192, &quot;h&quot;: 117}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 596, &quot;y&quot;: 539, &quot;w&quot;: 192, &quot;h&quot;: 117}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2204,7 +2204,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1620, &quot;y&quot;: 990, &quot;w&quot;: 192, &quot;h&quot;: 166}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 419, &quot;y&quot;: 1398, &quot;w&quot;: 192, &quot;h&quot;: 166}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2221,7 +2221,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1648, &quot;y&quot;: 408, &quot;w&quot;: 152, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 325, &quot;y&quot;: 825, &quot;w&quot;: 152, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment03.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2238,7 +2238,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1488, &quot;y&quot;: 408, &quot;w&quot;: 156, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 165, &quot;y&quot;: 825, &quot;w&quot;: 156, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Stone.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2255,7 +2255,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 389, &quot;w&quot;: 192, &quot;h&quot;: 112}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 488, &quot;y&quot;: 664, &quot;w&quot;: 192, &quot;h&quot;: 112}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_StonePurple.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2271,8 +2271,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 890, &quot;y&quot;: 1801, &quot;w&quot;: 120, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1285, &quot;y&quot;: 144, &quot;w&quot;: 120, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Bow.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2289,7 +2289,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 864, &quot;y&quot;: 4, &quot;w&quot;: 98, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1216, &quot;y&quot;: 276, &quot;w&quot;: 98, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Swords.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2305,8 +2305,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 133, &quot;y&quot;: 1801, &quot;w&quot;: 125, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 528, &quot;y&quot;: 144, &quot;w&quot;: 125, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2322,8 +2322,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1137, &quot;y&quot;: 1801, &quot;w&quot;: 119, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1532, &quot;y&quot;: 144, &quot;w&quot;: 119, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2340,7 +2340,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1803, &quot;y&quot;: 4, &quot;w&quot;: 128, &quot;h&quot;: 126}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 297, &quot;y&quot;: 408, &quot;w&quot;: 128, &quot;h&quot;: 126}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2356,8 +2356,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1660, &quot;y&quot;: 1661, &quot;w&quot;: 128, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 136, &quot;y&quot;: 144, &quot;w&quot;: 128, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2374,7 +2374,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1351, &quot;y&quot;: 4, &quot;w&quot;: 87, &quot;h&quot;: 128}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1703, &quot;y&quot;: 276, &quot;w&quot;: 87, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_03.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2391,7 +2391,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1508, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 136, &quot;y&quot;: 781, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2408,7 +2408,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1640, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 268, &quot;y&quot;: 781, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red03.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2425,7 +2425,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 443, &quot;y&quot;: 408, &quot;w&quot;: 187, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1118, &quot;y&quot;: 627, &quot;w&quot;: 187, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ground_Impact.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2442,7 +2442,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1135, &quot;y&quot;: 136, &quot;w&quot;: 192, &quot;h&quot;: 122}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1560, &quot;y&quot;: 408, &quot;w&quot;: 192, &quot;h&quot;: 122}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2458,8 +2458,8 @@
       <property name="tileFootprint" type="string" value="[2, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 515, &quot;y&quot;: 1661, &quot;w&quot;: 192, &quot;h&quot;: 134}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 492, &quot;y&quot;: 4, &quot;w&quot;: 192, &quot;h&quot;: 134}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2476,7 +2476,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1216, &quot;y&quot;: 1508, &quot;w&quot;: 192, &quot;h&quot;: 141}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 979, &quot;y&quot;: 1897, &quot;w&quot;: 192, &quot;h&quot;: 141}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2493,7 +2493,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1693, &quot;y&quot;: 1508, &quot;w&quot;: 192, &quot;h&quot;: 137}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1580, &quot;y&quot;: 1897, &quot;w&quot;: 192, &quot;h&quot;: 137}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2510,7 +2510,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 352, &quot;y&quot;: 990, &quot;w&quot;: 192, &quot;h&quot;: 178}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1051, &quot;y&quot;: 1211, &quot;w&quot;: 192, &quot;h&quot;: 178}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Burst_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2527,7 +2527,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 266, &quot;w&quot;: 192, &quot;h&quot;: 119}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 268, &quot;y&quot;: 539, &quot;w&quot;: 192, &quot;h&quot;: 119}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2544,7 +2544,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 506, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 91}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1001, &quot;w&quot;: 192, &quot;h&quot;: 91}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_02.png" width="1536" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -2561,7 +2561,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1549, &quot;y&quot;: 505, &quot;w&quot;: 192, &quot;h&quot;: 98}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 904, &quot;y&quot;: 895, &quot;w&quot;: 192, &quot;h&quot;: 98}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Splash.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2578,7 +2578,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 818, &quot;y&quot;: 408, &quot;w&quot;: 169, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1493, &quot;y&quot;: 627, &quot;w&quot;: 169, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2595,7 +2595,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1234, &quot;y&quot;: 1344, &quot;w&quot;: 192, &quot;h&quot;: 153}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 344, &quot;y&quot;: 1736, &quot;w&quot;: 192, &quot;h&quot;: 153}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2612,7 +2612,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 759, &quot;y&quot;: 389, &quot;w&quot;: 192, &quot;h&quot;: 110}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1420, &quot;y&quot;: 664, &quot;w&quot;: 192, &quot;h&quot;: 110}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Sweep.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2629,7 +2629,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 634, &quot;y&quot;: 408, &quot;w&quot;: 180, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1309, &quot;y&quot;: 627, &quot;w&quot;: 180, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Arc_02.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2646,7 +2646,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 315, &quot;y&quot;: 389, &quot;w&quot;: 192, &quot;h&quot;: 111}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 799, &quot;y&quot;: 664, &quot;w&quot;: 192, &quot;h&quot;: 111}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Sweep.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2663,7 +2663,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1582, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 74}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1170, &quot;y&quot;: 1001, &quot;w&quot;: 192, &quot;h&quot;: 74}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Dust_Trail.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2680,7 +2680,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1745, &quot;y&quot;: 505, &quot;w&quot;: 192, &quot;h&quot;: 95}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1100, &quot;y&quot;: 895, &quot;w&quot;: 192, &quot;h&quot;: 95}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Smoke_Small.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2697,7 +2697,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.5" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 113, &quot;y&quot;: 715, &quot;w&quot;: 192, &quot;h&quot;: 58}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1671, &quot;y&quot;: 1001, &quot;w&quot;: 192, &quot;h&quot;: 58}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Star_Sparks_01.png" width="1774" height="887" />
     <objectgroup draworder="index" id="2">
@@ -2713,8 +2713,8 @@
       <property name="tileFootprint" type="string" value="[1, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1039, &quot;y&quot;: 1661, &quot;w&quot;: 176, &quot;h&quot;: 132}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1143, &quot;y&quot;: 4, &quot;w&quot;: 176, &quot;h&quot;: 132}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2731,7 +2731,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1772, &quot;y&quot;: 389, &quot;w&quot;: 176, &quot;h&quot;: 108}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 400, &quot;y&quot;: 781, &quot;w&quot;: 176, &quot;h&quot;: 108}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2748,7 +2748,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1054, &quot;y&quot;: 1344, &quot;w&quot;: 176, &quot;h&quot;: 157}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1736, &quot;w&quot;: 176, &quot;h&quot;: 157}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2765,7 +2765,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1175, &quot;w&quot;: 176, &quot;h&quot;: 165}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 809, &quot;y&quot;: 1398, &quot;w&quot;: 176, &quot;h&quot;: 165}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2782,7 +2782,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1430, &quot;y&quot;: 1344, &quot;w&quot;: 224, &quot;h&quot;: 152}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 540, &quot;y&quot;: 1736, &quot;w&quot;: 224, &quot;h&quot;: 152}" />
     </properties>
     <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png" width="1254" height="1254" />
     <objectgroup draworder="index" id="2">
@@ -2799,7 +2799,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.92" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1529, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 139}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1292, &quot;y&quot;: 1897, &quot;w&quot;: 160, &quot;h&quot;: 139}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Cracked_Wall.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -2816,7 +2816,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.96" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 724, &quot;y&quot;: 990, &quot;w&quot;: 125, &quot;h&quot;: 176}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1423, &quot;y&quot;: 1211, &quot;w&quot;: 125, &quot;h&quot;: 176}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Locked.png" width="864" height="1152" />
     <objectgroup draworder="index" id="2">
@@ -2833,7 +2833,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.96" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 145, &quot;y&quot;: 605, &quot;w&quot;: 120, &quot;h&quot;: 192}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 766, &quot;y&quot;: 825, &quot;w&quot;: 120, &quot;h&quot;: 192}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Boss.png" width="864" height="1152" />
     <objectgroup draworder="index" id="2">
@@ -2850,7 +2850,7 @@
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.88" />
       <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 688, &quot;y&quot;: 1175, &quot;w&quot;: 154, &quot;h&quot;: 160}" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1493, &quot;y&quot;: 1398, &quot;w&quot;: 154, &quot;h&quot;: 160}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_Corner_L.png" width="1024" height="1024" />
     <objectgroup draworder="index" id="2">
@@ -2866,8 +2866,8 @@
       <property name="tileFootprint" type="string" value="[2, 1]" />
       <property name="pivotX" type="float" value="0.5" />
       <property name="pivotY" type="float" value="0.88" />
-      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
-      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1332, &quot;y&quot;: 1661, &quot;w&quot;: 192, &quot;h&quot;: 128}" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1436, &quot;y&quot;: 4, &quot;w&quot;: 192, &quot;h&quot;: 128}" />
     </properties>
     <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_TJunction.png" width="1152" height="864" />
     <objectgroup draworder="index" id="2">
