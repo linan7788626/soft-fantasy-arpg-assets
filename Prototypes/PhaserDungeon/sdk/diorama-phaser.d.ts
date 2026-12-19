@@ -720,3 +720,81 @@ export function spawnDioramaVfx(
     depth?: number;
   }
 ): Phaser.GameObjects.Sprite;
+
+// wall-baker.js types
+export interface CompiledDioramaWallLayout {
+  width: number;
+  height: number;
+  bounds: [number, number, number, number];
+  colliders: Array<{ x: number; y: number; width: number; height: number }>;
+  floorCells: Array<[number, number]>;
+}
+
+export function compileDioramaWallLayout(options: {
+  width: number;
+  height: number;
+  cutouts?: Array<{ xMin: number; xMax: number; yMin: number; yMax: number }>;
+  floorMask?: boolean[][] | number[] | ((x: number, y: number) => boolean) | null;
+  partitions?: Array<{ col: number; openRowStart: number; openRowEnd: number }>;
+  gates?: Array<number | { passageCell?: number; cell?: number }>;
+  nativeFaceSize?: [number, number];
+}): CompiledDioramaWallLayout;
+
+export function bakeDioramaWallTextures(
+  scene: Phaser.Scene,
+  layoutKey: string,
+  compiled: CompiledDioramaWallLayout,
+  options?: {
+    palette?: { floor?: string; wallFace?: string; wallCap?: string };
+    floorTextureKey?: string;
+    faceTextureKey?: string;
+    capTextureKey?: string;
+    nativeFaceSize?: [number, number];
+    paintFloor?: boolean;
+  }
+): {
+  bgKey: string;
+  fgKey: string;
+  lintelKey: string | null;
+  bounds: [number, number, number, number];
+  occlusionRect: [number, number, number, number] | null;
+  colliders: Array<{ x: number; y: number; width: number; height: number }>;
+};
+
+export function attachArcadeWallColliders(
+  scene: Phaser.Scene,
+  compiled: CompiledDioramaWallLayout,
+  offsetX?: number,
+  offsetY?: number
+): Phaser.Physics.Arcade.StaticGroup;
+
+// hud-kit.js types
+export interface DioramaHudHandle {
+  update(room: unknown, run: unknown): void;
+  renderDialog(dlg: { speaker?: string; text?: string; shopHint?: string } | null): void;
+  showToast(msg: string | null): void;
+  toggleSubscreen(force?: boolean): boolean;
+  isSubscreenOpen(): boolean;
+  getState(): {
+    activeHearts: number;
+    bossBarVisible: boolean;
+    bossName: string | null;
+    subscreenOpen: boolean;
+    minimapRoomCount: number;
+    paintedPanels: number;
+  };
+  destroy(): void;
+}
+
+export function createDioramaHud(
+  scene: Phaser.Scene,
+  options?: {
+    atlasKey?: string;
+    stageWidth?: number;
+    stageHeight?: number;
+    worldSpec?: Record<string, unknown> | null;
+    formatRoomLabel?: ((roomId: string, worldSpec?: unknown) => string) | null;
+    formatDialog?: ((dialog: unknown) => { speaker?: string; text?: string; shopHint?: string } | null) | null;
+    onSelectRoom?: ((roomId: string) => void) | null;
+  }
+): DioramaHudHandle;

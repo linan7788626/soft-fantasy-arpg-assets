@@ -13,6 +13,7 @@ import {
   spawnDioramaVfx,
 } from './sdk/diorama-phaser.js';
 import {bakeDioramaWallTextures, compileDioramaWallLayout} from './sdk/wall-baker.js';
+import {createDioramaHud} from './sdk/hud-kit.js';
 import {
   formatDialog,
   formatObjective,
@@ -1802,6 +1803,8 @@ class DungeonScene extends Phaser.Scene {
 
   update(_time, deltaMs) {
     if (this.ctrl.mode !== 'play') return;
+    const hudScene = this.scene.get('HudScene');
+    if (hudScene?.hud?.isSubscreenOpen?.()) return;
     const dt = Math.min(0.1, Math.max(0, deltaMs / 1000));
 
     let mx = 0;
@@ -1834,118 +1837,31 @@ class HudScene extends Phaser.Scene {
 
   create() {
     this.ctrl = this.game.__packController;
-    this.hearts = [];
-    for (let i = 0; i < 3; i++) {
-      const h = this.add.sprite(26 + i * 30, 22, 'dungeon', 'hud_heart_full').setScale(0.22);
-      this.hearts.push(h);
-    }
-
-    this.counters = this.add.text(120, 13, '', {
-      fontSize: '14px',
-      fontStyle: 'bold',
-      color: '#ffe8a3',
-      stroke: '#101820',
-      strokeThickness: 3,
+    this.hud = createDioramaHud(this, {
+      atlasKey: 'dungeon',
+      stageWidth: STAGE_W,
+      stageHeight: STAGE_H,
+      worldSpec: this.ctrl.cfg.worldSpec,
+      formatRoomLabel,
+      formatDialog,
+      onSelectRoom: roomId => window.__PHASER_PACK__?.switchRoom(roomId),
     });
 
-    this.crystalBadge = this.add.text(STAGE_W - 18, 13, '', {
-      fontSize: '13px',
-      fontStyle: 'bold',
-      color: '#bfe8ff',
-      backgroundColor: '#13202acc',
-      padding: {x: 8, y: 4},
-    }).setOrigin(1, 0);
+    this.keyI = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.I);
+    this.keyTab = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.TAB);
+    const onToggle = ev => {
+      if (this.ctrl.mode !== 'play') return;
+      ev?.preventDefault?.();
+      this.hud.toggleSubscreen();
+    };
+    this.keyI.on('down', onToggle);
+    this.keyTab.on('down', onToggle);
 
-    // Elder Dialog panel
-    this.dialogBox = this.add.container(STAGE_W / 2, STAGE_H - 72).setVisible(false).setDepth(40);
-    const dlgBg = this.add.rectangle(0, 0, 720, 96, 0x0f1c24, 0.92).setStrokeStyle(2, 0xe6bf70, 0.75);
-    const dlgPortrait = this.add.sprite(-312, 0, 'dungeon', 'npc_elder');
-    dlgPortrait.setScale(52 / dlgPortrait.width);
-    this.dlgSpeaker = this.add.text(-264, -30, '地牢长老', {fontSize: '14px', fontStyle: 'bold', color: '#ffd97d'});
-    this.dlgText = this.add.text(-264, -8, '', {fontSize: '14px', color: '#f7eed8', wordWrap: {width: 590}});
-    this.dlgHint = this.add.text(344, 30, '', {fontSize: '11.5px', color: '#ffe29c'}).setOrigin(1, 0.5);
-    this.dialogBox.add([dlgBg, dlgPortrait, this.dlgSpeaker, this.dlgText, this.dlgHint]);
+    this.game.events.on('hud-update', ({room, run}) => this.hud.update(room, run));
+    this.game.events.on('pack-toast', msg => this.hud.showToast(msg));
+    this.game.events.on('pack-dialog', dlg => this.hud.renderDialog(dlg));
 
-    // Victory banner
-    this.victoryBox = this.add.container(STAGE_W / 2, 260).setVisible(false).setDepth(45);
-    const vicBg = this.add.rectangle(0, 0, 520, 114, 0x0f1c24, 0.92).setStrokeStyle(2, 0xffe27a, 0.85);
-    const vicTitle = this.add.text(0, -28, '地牢通关 · DUNGEON CLEARED!', {
-      fontSize: '23px',
-      fontStyle: 'bold',
-      color: '#ffe27a',
-    }).setOrigin(0.5);
-    this.vicSub = this.add.text(0, 8, '', {fontSize: '15px', color: '#f6eed9'}).setOrigin(0.5);
-    const vicHint = this.add.text(0, 36, '点击上方「重开 Run」可刷新最佳速通成绩', {
-      fontSize: '12px',
-      color: '#ffe29c',
-    }).setOrigin(0.5);
-    this.victoryBox.add([vicBg, vicTitle, this.vicSub, vicHint]);
-
-    // Toast banner
-    this.toastText = this.add.text(STAGE_W / 2, STAGE_H - 22, '', {
-      fontSize: '14px',
-      color: '#ffffff',
-      backgroundColor: '#162128dd',
-      padding: {x: 12, y: 5},
-    }).setOrigin(0.5).setVisible(false).setDepth(50);
-
-    this.toastTimer = null;
-
-    this.game.events.on('hud-update', ({room, run}) => this.renderHud(room, run));
-    this.game.events.on('pack-toast', msg => {
-      if (!msg) {
-        this.toastText.setVisible(false);
-        return;
-      }
-      this.toastText.setText(msg).setVisible(true);
-      if (this.toastTimer) this.toastTimer.remove(false);
-      this.toastTimer = this.time.delayedCall(2600, () => this.toastText.setVisible(false));
-    });
-    this.game.events.on('pack-dialog', dlg => this.renderDialog(dlg));
-
-    this.renderHud(this.ctrl.sim.room, this.ctrl.sim.run);
-  }
-
-  renderDialog(dlg) {
-    if (!dlg) {
-      this.dialogBox.setVisible(false);
-      return;
-    }
-    this.dlgSpeaker.setText(dlg.speaker);
-    this.dlgText.setText(dlg.text);
-    this.dlgHint.setText(dlg.shopHint);
-    this.dialogBox.setVisible(true);
-  }
-
-  renderHud(room, run) {
-    for (let i = 0; i < this.hearts.length; i++) {
-      const diff = run.hp - i;
-      const frame = diff >= 1 ? 'hud_heart_full' : diff >= 0.5 ? 'hud_heart_half' : 'hud_heart_empty';
-      this.hearts[i].setFrame(frame);
-    }
-
-    const comboStr = run.combo >= 2 ? `  ·  ${run.combo} HIT!` : '';
-    const bestStr = run.bestTime !== null ? `  BEST ${formatTimer(run.bestTime)}` : '';
-    this.counters.setText(
-      `💎 ${run.gems}   💣 ${run.bombs}   🏹 ${run.arrows}   ⏱ ${formatTimer(run.runTime)}${bestStr}${comboStr}`
-    );
-
-    const crystalLabel = run.crystalState === 'blue' ? '🔵 蓝方格' : '🔴 红方格';
-    this.crystalBadge.setText(`${formatRoomLabel(room.id, this.ctrl.cfg.worldSpec)} · ${crystalLabel}`);
-    this.crystalBadge.setColor(run.crystalState === 'blue' ? '#8ce0ff' : '#ff9ca6');
-
-    if (run.dialog) {
-      this.renderDialog(formatDialog(run.dialog));
-    } else {
-      this.dialogBox.setVisible(false);
-    }
-
-    if (room.id === 'arena' && room.escaped) {
-      this.victoryBox.setVisible(true);
-      this.vicSub.setText(`用时 ${formatTimer(run.runTime)} · 评级 ${run.rank} · 收集宝石 ${run.gems} 枚`);
-    } else {
-      this.victoryBox.setVisible(false);
-    }
+    this.hud.update(this.ctrl.sim.room, this.ctrl.sim.run);
   }
 }
 
@@ -2809,6 +2725,14 @@ function bindDomAndPublicHandle(game, dungeonScene) {
         dungeonScene.rebuildRoom(dungeonScene.sim.room);
       }
       dungeonScene.syncVisuals();
+    },
+    getHudState() {
+      const hs = game.scene.getScene('HudScene');
+      return hs?.hud ? hs.hud.getState() : null;
+    },
+    toggleSubscreen(force) {
+      const hs = game.scene.getScene('HudScene');
+      return hs?.hud ? hs.hud.toggleSubscreen(force) : false;
     },
     getSceneState() {
       return {
