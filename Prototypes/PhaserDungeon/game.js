@@ -1487,25 +1487,29 @@ class DungeonScene extends Phaser.Scene {
             view.telegraph.setVisible(e.phase === 'windup').setPosition(pos.x, pos.y - 7);
           }
         } else if (view.animated) {
+          const isVertical = e.facing === 'south' || e.facing === 'north';
+          const dirSuffix = isVertical ? `-${e.facing}` : '';
+          const pickDirAnim = (baseKey, fallbackKey) => {
+            if (dirSuffix && this.anims.exists(`${baseKey}${dirSuffix}`)) return `${baseKey}${dirSuffix}`;
+            return fallbackKey || baseKey;
+          };
           let targetAnim = null;
           if (e.profile === 'boar_charge') {
             targetAnim =
               e.hurtTimer > 0
                 ? 'boar-hurt'
-                : e.phase === 'windup'
-                  ? 'boar-charge'
-                  : e.phase === 'charge'
-                    ? 'boar-strike'
-                    : 'boar-trot';
-            view.sprite.setFlipX(e.vx < -0.001 || e.facing === 'west');
+                : e.phase === 'windup' || e.phase === 'charge'
+                  ? pickDirAnim('boar-charge', e.phase === 'charge' ? 'boar-strike' : 'boar-charge')
+                  : pickDirAnim('boar-trot', 'boar-trot');
+            view.sprite.setFlipX(!isVertical && (e.vx < -0.001 || e.facing === 'west'));
           } else if (e.profile === 'goblin_patrol') {
             targetAnim =
               e.hurtTimer > 0
                 ? 'goblin-hurt'
                 : e.phase === 'windup' || e.phase === 'recover'
-                  ? 'goblin-attack'
-                  : 'goblin-walk';
-            view.sprite.setFlipX(e.vx < -0.001 || e.facing === 'west');
+                  ? pickDirAnim('goblin-attack', 'goblin-attack')
+                  : pickDirAnim('goblin-walk', 'goblin-walk');
+            view.sprite.setFlipX(!isVertical && (e.vx < -0.001 || e.facing === 'west'));
           } else if (e.profile === 'mushroom_hopper') {
             targetAnim =
               e.hurtTimer > 0
@@ -1521,9 +1525,9 @@ class DungeonScene extends Phaser.Scene {
               e.hurtTimer > 0
                 ? 'skeleton-collapse'
                 : e.phase === 'windup' || e.phase === 'recover'
-                  ? 'skeleton-slash'
-                  : 'skeleton-walk';
-            view.sprite.setFlipX(e.facing === 'west');
+                  ? pickDirAnim('skeleton-slash', 'skeleton-slash')
+                  : pickDirAnim('skeleton-walk', 'skeleton-walk');
+            view.sprite.setFlipX(!isVertical && e.facing === 'west');
           } else if (e.profile === 'crimson_knight_boss') {
             targetAnim =
               e.hurtTimer > 0
@@ -1533,10 +1537,11 @@ class DungeonScene extends Phaser.Scene {
                   : e.phase === 'windup'
                     ? 'crimson-knight-windup'
                     : e.phase === 'recover'
-                      ? 'crimson-knight-cleave'
+                      ? pickDirAnim('crimson-knight-cleave', 'crimson-knight-cleave')
                       : e.aggroed
-                        ? 'crimson-knight-walk'
+                        ? pickDirAnim('crimson-knight-walk', 'crimson-knight-walk')
                         : 'crimson-knight-idle';
+            view.sprite.setFlipX(!isVertical && e.facing === 'west');
             if (view.telegraph) {
               const winding = e.phase === 'windup';
               view.telegraph.setVisible(winding).setPosition(pos.x, pos.y - 4);
