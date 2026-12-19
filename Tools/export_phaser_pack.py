@@ -506,7 +506,7 @@ def write_tiled_bundle(
     for asset in tile_entries:
         aid = asset['id']
         hazard = aid in ('tile_water', 'tile_dungeon_pit')
-        walkable = aid not in ('wall_cap', 'tile_water', 'tile_dungeon_pit')
+        walkable = aid not in ('wall_cap', 'tile_interior_wall_cap', 'tile_water', 'tile_dungeon_pit')
         terrain_specs.append({
             'tileId': aid,
             'file': asset['file'],
@@ -636,6 +636,8 @@ def write_tiled_bundle(
     g_floor_v = [gid_by_tile_id.get(f'floor_var{i}', g_floor) for i in range(1, 5)]
     g_pit = gid_by_tile_id.get('tile_dungeon_pit', g_floor)
     g_wall = gid_by_tile_id.get('wall_cap', g_floor)
+    g_wood = gid_by_tile_id.get('tile_interior_wood', g_floor)
+    g_interior_wall = gid_by_tile_id.get('tile_interior_wall_cap', g_wall)
 
     ow_w, ow_h = 20, 14
     ow_ground = []
@@ -937,6 +939,215 @@ def write_tiled_bundle(
         'width': dg_w,
     }
 
+    # Build sample-interior.tmj (12x8 cozy timber-and-plaster cottage general store with SE pantry alcove)
+    in_w, in_h = 12, 8
+    in_floor = []
+    in_walls = []
+    for y in range(in_h):
+        for x in range(in_w):
+            in_cutout = x >= 10 and y >= 6
+            if in_cutout:
+                in_floor.append(0)
+                in_walls.append(g_interior_wall)
+            else:
+                in_floor.append(g_wood)
+                in_walls.append(0)
+
+    sample_interior_tmj = {
+        'compressionlevel': -1,
+        'height': in_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'dungeon_walls'},
+            {'name': 'wallFaceTile', 'type': 'string', 'value': 'tile_interior_wall_face'},
+            {'name': 'wallCapTile', 'type': 'string', 'value': 'tile_interior_wall_cap'},
+        ],
+        'layers': [
+            {
+                'data': in_floor,
+                'height': in_h,
+                'id': 1,
+                'name': 'Floor',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': in_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': in_walls,
+                'height': in_h,
+                'id': 2,
+                'name': 'Walls',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': False,
+                'width': in_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {
+                        'id': 1,
+                        'name': 'cottage_hearth',
+                        'type': 'prop_interior_hearth',
+                        'x': 328,
+                        'y': 10,
+                        'width': 112,
+                        'height': 100,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {'id': 2, 'name': 'cottage_bookshelf', 'type': 'prop_interior_bookshelf', 'x': 84, 'y': 14, 'width': 88, 'height': 96},
+                    {'id': 3, 'name': 'shop_counter', 'type': 'prop_interior_counter', 'x': 132, 'y': 148, 'width': 132, 'height': 74},
+                    {'id': 4, 'name': 'cottage_bed', 'type': 'prop_interior_bed', 'x': 616, 'y': 64, 'width': 84, 'height': 124},
+                    {'id': 5, 'name': 'cottage_table', 'type': 'prop_interior_table_set', 'x': 502, 'y': 240, 'width': 96, 'height': 74},
+                    {
+                        'id': 6,
+                        'name': 'cottage_rug',
+                        'type': 'floor_rug',
+                        'x': 318,
+                        'y': 234,
+                        'width': 132,
+                        'height': 96,
+                        'properties': [
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 7,
+                        'name': 'cottage_doormat',
+                        'type': 'prop_interior_doormat',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 46,
+                        'properties': [
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 8,
+                        'name': 'cottage_lantern',
+                        'type': 'prop_lantern',
+                        'x': 40,
+                        'y': 48,
+                        'width': 42,
+                        'height': 64,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 9,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 384,
+                        'y': 416,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {
+                        'id': 10,
+                        'name': 'shopkeeper',
+                        'type': 'npc_shopkeeper',
+                        'x': 176,
+                        'y': 88,
+                        'width': 42,
+                        'height': 68,
+                        'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'dialog.shopkeeper.welcome'}],
+                    },
+                    {
+                        'id': 11,
+                        'name': 'blacksmith',
+                        'type': 'npc_blacksmith',
+                        'x': 372,
+                        'y': 92,
+                        'width': 48,
+                        'height': 68,
+                        'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'dialog.blacksmith.welcome'}],
+                    },
+                    {
+                        'id': 12,
+                        'name': 'villager',
+                        'type': 'npc_villager',
+                        'x': 524,
+                        'y': 152,
+                        'width': 40,
+                        'height': 66,
+                        'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'dialog.villager.welcome'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 13,
+                        'name': 'cottage_exit',
+                        'type': 'door',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 48,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-overworld'}],
+                    },
+                    {
+                        'id': 14,
+                        'name': 'shop_chest',
+                        'type': 'chest_closed',
+                        'x': 64,
+                        'y': 352,
+                        'width': 58,
+                        'height': 54,
+                        'properties': [{'name': 'reward', 'type': 'string', 'value': 'loot_coin'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 6,
+        'nextobjectid': 15,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': in_w,
+    }
+
     # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups)
     obj_entries = [
         asset for asset in catalog['assets']
@@ -1016,11 +1227,14 @@ def write_tiled_bundle(
         (tdir / 'sample-dungeon.tmj').write_text(
             json.dumps(sample_dungeon_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
+        (tdir / 'sample-interior.tmj').write_text(
+            json.dumps(sample_interior_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
 
     return {
         'terrainTiles': len(terrain_specs),
         'objectEntries': len(obj_entries),
-        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj'],
+        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj'],
     }
 
 
@@ -1052,6 +1266,7 @@ def generate_typescript_defs(
   displayWidth: number;
   tileFootprint: [number, number];
   pivot: [number, number];
+  nativeSize?: [number, number];
 }
 
 export interface DioramaAnimDef {
@@ -1779,6 +1994,7 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
             'displayWidth': entry['displayWidth'],
             'tileFootprint': entry['tileFootprint'],
             'pivot': entry['pivot'],
+            'nativeSize': entry['nativeSize'],
         }
         for entry in catalog['assets']
     }

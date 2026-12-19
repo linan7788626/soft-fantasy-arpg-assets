@@ -8,6 +8,7 @@ import {createDungeonSimulation, routeSimEvents} from './sim.js';
 import {createWebAudioAdapter} from './audio.js';
 import {
   getActorScale,
+  getTileTextureKey,
   loadDioramaTilesFromPack,
   registerDioramaAnims,
   spawnDioramaVfx,
@@ -509,6 +510,7 @@ class BootScene extends Phaser.Scene {
     this.load.image('diorama-terrain', 'assets/tiled/diorama-terrain.png');
     this.load.tilemapTiledJSON('sample-overworld', 'assets/tiled/sample-overworld.tmj');
     this.load.tilemapTiledJSON('sample-dungeon', 'assets/tiled/sample-dungeon.tmj');
+    this.load.tilemapTiledJSON('sample-interior', 'assets/tiled/sample-interior.tmj');
   }
 
   create() {
@@ -612,6 +614,7 @@ class DungeonScene extends Phaser.Scene {
       spikes: [],
       portals: [],
       stairs: [],
+      npcs: new Map(),
     };
     this.torchGlows = [];
     this.renderedRoomId = null;
@@ -688,6 +691,7 @@ class DungeonScene extends Phaser.Scene {
     this.entityViews.spikes = [];
     this.entityViews.portals = [];
     this.entityViews.stairs = [];
+    this.entityViews.npcs.clear();
     this.torchGlows = [];
     this.tilemapLayers = [];
     this.activeTilemap = null;
@@ -841,17 +845,26 @@ class DungeonScene extends Phaser.Scene {
 
       let shell = null;
       if (room.runtimeWallBaker) {
+        const floorId = room.floorTile || 'floor';
+        const faceId = room.wallFaceTile || 'wall_face';
+        const capId = room.wallCapTile || 'wall_cap';
+        const nativeFaceSize =
+          this.cfg.catalogMeta.assets[faceId]?.nativeSize ||
+          this.cfg.catalogMeta.assets.wall_face.nativeSize;
         const compiled = compileDioramaWallLayout({
           width: room.grid.width,
           height: room.grid.height,
           cutouts: room.grid.cutouts || [],
           partitions: room.grid.partitions || [],
           gates: room.gate ? [room.gate.passageCell] : [],
-          nativeFaceSize: this.cfg.catalogMeta.assets.wall_face.nativeSize,
+          nativeFaceSize,
         });
         shell = bakeDioramaWallTextures(this, room.id, compiled, {
           palette: room.palette || {},
-          nativeFaceSize: this.cfg.catalogMeta.assets.wall_face.nativeSize,
+          floorTextureKey: getTileTextureKey(floorId),
+          faceTextureKey: getTileTextureKey(faceId),
+          capTextureKey: getTileTextureKey(capId),
+          nativeFaceSize,
           paintFloor: !hasTiledFloorLayer,
         });
       } else {
@@ -1015,12 +1028,12 @@ class DungeonScene extends Phaser.Scene {
       this.entityViews.spikes.push({id: st.id, sprite: sp});
     }
 
-    // Stairs
+    // Stairs & doorway mats
     for (const st of room.stairs) {
       const pos = this.cellToWorld(st.x, st.y);
       const sp = this.add.sprite(pos.x, pos.y, 'dungeon', st.assetId).setDepth(5);
       sp.setScale((st.width || 62) / sp.width);
-      const hint = this.add.text(pos.x, pos.y - 34, '[E] 楼梯', {
+      const hint = this.add.text(pos.x, pos.y - 34, st.cueLabel || '[E] 楼梯', {
         fontSize: '11px',
         fontStyle: 'bold',
         color: '#ffe69c',
@@ -1073,6 +1086,41 @@ class DungeonScene extends Phaser.Scene {
       this.roomLayer.add(sp);
       this.roomLayer.add(cue);
       this.elderView = {sprite: sp, baseY: ep.y, baseScale, animated: hasElderAnim, cue};
+    }
+
+    // Town NPCs (Shopkeeper, Blacksmith, Villager, etc.)
+    for (const npc of room.npcs || []) {
+      const np = this.cellToWorld(npc.x, npc.y);
+      const shadow = this.add.ellipse(np.x, np.y - 2, 40, 14, 0x000000, 0.34).setDepth(9);
+      const sheetMeta = npc.animSheet ? this.cfg.catalogMeta.animSheets?.[npc.animSheet] : null;
+      const firstFrame = sheetMeta?.frameNames?.[0] || npc.assetId || 'npc_elder_anim_0';
+      const hasNpcAnim = Boolean(npc.idleAnim && this.anims.exists(npc.idleAnim) && this.textures.get('dungeon').has(firstFrame));
+      const sp = this.add.sprite(np.x, np.y, 'dungeon', firstFrame).setOriginFromFrame();
+      const baseScale = hasNpcAnim
+        ? getActorScale(this.cfg)
+        : (npc.width || 48) / Math.max(1, sp.width);
+      sp.setScale(baseScale).setDepth(10 + np.y * 0.01);
+      if (hasNpcAnim) sp.play(npc.idleAnim);
+      const cue = this.add.text(np.x, np.y - sp.displayHeight - 10, npc.shopCost != null ? 'E 交易/对话' : 'E 对话', {
+        fontSize: '11px',
+        fontStyle: 'bold',
+        color: '#ffe69c',
+        backgroundColor: '#0f1c24cc',
+        padding: {x: 6, y: 3},
+      }).setOrigin(0.5).setDepth(26).setVisible(false);
+      this.roomLayer.add(shadow);
+      this.roomLayer.add(sp);
+      this.roomLayer.add(cue);
+      this.entityViews.npcs.set(npc.id, {
+        sprite: sp,
+        shadow,
+        cue,
+        baseY: np.y,
+        baseScale,
+        idleAnim: npc.idleAnim || null,
+        talkAnim: npc.talkAnim || null,
+        animated: hasNpcAnim,
+      });
     }
 
     // Quest Key & Quest Chest
@@ -1393,6 +1441,22 @@ class DungeonScene extends Phaser.Scene {
       }
       const near = Math.hypot(room.hero.x - room.elder.x, room.hero.y - room.elder.y) <= room.elder.talkRadius + 0.2;
       this.elderView.cue.setVisible(near && !run.dialog);
+    }
+    for (const npc of room.npcs || []) {
+      const nv = this.entityViews.npcs.get(npc.id);
+      if (!nv) continue;
+      const talking = Boolean(run.dialog && run.dialog.npcId === npc.id);
+      if (nv.animated) {
+        const targetAnim = talking && nv.talkAnim ? nv.talkAnim : nv.idleAnim;
+        if (targetAnim && nv.sprite.anims.currentAnim?.key !== targetAnim && this.anims.exists(targetAnim)) {
+          nv.sprite.play(targetAnim, true);
+        }
+        nv.sprite.setOriginFromFrame();
+      } else {
+        nv.sprite.setY(nv.baseY + Math.sin(t * 2.4) * 1.5);
+      }
+      const near = Math.hypot(room.hero.x - npc.x, room.hero.y - npc.y) <= (npc.talkRadius ?? 1.35) + 0.2;
+      nv.cue.setVisible(near && !run.dialog);
     }
     if (this.questKeyView) {
       const visible = Boolean(room.questKey && !room.questKey.collected);
@@ -2843,6 +2907,13 @@ function bindDomAndPublicHandle(game, dungeonScene) {
           visible: Boolean(v.sprite?.visible),
           active: Boolean(v.sprite?.active),
           frame: v.sprite?.frame?.name || null,
+        })),
+        npcs: Array.from(dungeonScene.entityViews.npcs.entries()).map(([id, v]) => ({
+          id,
+          visible: Boolean(v.sprite?.visible),
+          active: Boolean(v.sprite?.active),
+          frame: v.sprite?.frame?.name || null,
+          anim: v.sprite?.anims?.currentAnim?.key || null,
         })),
         heroVisible: Boolean(dungeonScene.heroSprite?.visible && dungeonScene.heroSprite?.active),
         hero: dungeonScene.heroSprite

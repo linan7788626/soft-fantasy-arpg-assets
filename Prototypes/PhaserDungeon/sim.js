@@ -255,6 +255,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             ...deepClone(spec.elder),
           }
         : null,
+      npcs: (spec.npcs || []).map((n, idx) => ({
+        id: n.id || `${roomId}:npc:${idx}`,
+        ...deepClone(n),
+      })),
       portals: (spec.portals || []).map((p, idx) => ({
         id: p.id || `${roomId}:portal:${idx}`,
         ...deepClone(p),
@@ -1099,6 +1103,36 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       return true;
     }
 
+    if (roomState.npcs && roomState.npcs.length > 0) {
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (const npc of roomState.npcs) {
+        const d = Math.hypot(state.hero.x - npc.x, state.hero.y - npc.y);
+        if (d <= (npc.talkRadius ?? 1.35) && d < nearestDist) {
+          nearest = npc;
+          nearestDist = d;
+        }
+      }
+      if (nearest) {
+        const dialog = {
+          npcId: nearest.id,
+          speakerKey: nearest.speakerKey || `npc.${nearest.role || 'villager'}`,
+          lineKey: nearest.lineKey || `dialog.${nearest.role || 'villager'}.welcome`,
+          params: {
+            gems: state.run.gems,
+            cost: nearest.shopCost ?? 5,
+          },
+          shopCost: nearest.shopCost ?? null,
+          shopBombs: nearest.shopBombs ?? null,
+          shopArrows: nearest.shopArrows ?? null,
+        };
+        state.run.dialog = dialog;
+        emitSfx(events, 'talk');
+        events.push({type: 'dialog', dialog: deepClone(dialog)});
+        return true;
+      }
+    }
+
     for (const portal of roomState.portals) {
       const reqOk = !portal.requiresQuestStage || state.run.questStage === portal.requiresQuestStage;
       if (reqOk && Math.hypot(state.hero.x - portal.x, state.hero.y - portal.y) <= portal.radius) {
@@ -1327,13 +1361,22 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
   function handleShopBuy(slot, events) {
     const roomState = activeRoom();
-    const elder = roomState.elder;
-    if (!state.run.dialog || !elder) return false;
-    const cost = elder.shopCost ?? 5;
+    if (!state.run.dialog) return false;
+    let vendor = null;
+    if (state.run.dialog.npcId) {
+      const npc = (roomState.npcs || []).find(n => n.id === state.run.dialog.npcId);
+      if (npc && npc.shopCost != null) vendor = npc;
+    } else if (roomState.elder) {
+      vendor = roomState.elder;
+    }
+    if (!vendor) return false;
+    const isShopkeeper = state.run.dialog.speakerKey === 'npc.shopkeeper';
+    const prefix = isShopkeeper ? 'dialog.shopkeeper' : 'dialog.elder';
+    const cost = vendor.shopCost ?? 5;
     if (state.run.gems < cost) {
       state.run.dialog = {
         ...state.run.dialog,
-        lineKey: 'dialog.elder.not_enough_gems',
+        lineKey: `${prefix}.not_enough_gems`,
         params: {cost},
       };
       emitSfx(events, 'talk');
@@ -1343,23 +1386,23 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
     state.run.gems -= cost;
     if (slot === 1) {
-      const add = elder.shopBombs ?? 2;
+      const add = vendor.shopBombs ?? 2;
       state.run.bombs += add;
-      emitVfx(events, 'vfx_sparks', elder.x, elder.y - 0.4, 72, 0.42, 16);
+      emitVfx(events, 'vfx_sparks', vendor.x, vendor.y - 0.4, 72, 0.42, 16);
       emitPopup(events, 'popup.bombs_added', state.hero.x, state.hero.y - 0.52, {count: add}, '#ffd5b0');
       state.run.dialog = {
         ...state.run.dialog,
-        lineKey: 'dialog.elder.bought_bombs',
+        lineKey: `${prefix}.bought_bombs`,
         params: {count: add},
       };
     } else {
-      const add = elder.shopArrows ?? 5;
+      const add = vendor.shopArrows ?? 5;
       state.run.arrows += add;
-      emitVfx(events, 'vfx_sparks', elder.x, elder.y - 0.4, 72, 0.42, 16);
+      emitVfx(events, 'vfx_sparks', vendor.x, vendor.y - 0.4, 72, 0.42, 16);
       emitPopup(events, 'popup.arrows_added', state.hero.x, state.hero.y - 0.52, {count: add}, '#ffe496');
       state.run.dialog = {
         ...state.run.dialog,
-        lineKey: 'dialog.elder.bought_arrows',
+        lineKey: `${prefix}.bought_arrows`,
         params: {count: add},
       };
     }
@@ -2295,13 +2338,16 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
     state.hero.moving = Boolean(moving);
 
-    // Auto-close Elder dialog when hero walks away
+    // Auto-close Elder or Town NPC dialog when hero walks away
     if (state.run.dialog) {
       const curRoom = activeRoom();
+      const activeSpeaker = state.run.dialog.npcId
+        ? (curRoom.npcs || []).find(n => n.id === state.run.dialog.npcId) || null
+        : curRoom.elder;
       if (
-        !curRoom.elder ||
-        Math.hypot(state.hero.x - curRoom.elder.x, state.hero.y - curRoom.elder.y) >
-          curRoom.elder.talkRadius + 0.55
+        !activeSpeaker ||
+        Math.hypot(state.hero.x - activeSpeaker.x, state.hero.y - activeSpeaker.y) >
+          (activeSpeaker.talkRadius ?? 1.35) + 0.55
       ) {
         state.run.dialog = null;
         events.push({type: 'dialog', dialog: null});
@@ -2352,6 +2398,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           enemyHp: slime.hp,
           enemyMaxHp: slime.maxHp,
           hasPotion: roomState.potions.length > 0 && state.hero.hp < state.hero.maxHp,
+        },
+      };
+    }
+
+    if (rid === 'interior') {
+      return {
+        key: 'objective.interior',
+        params: {
+          npcCount: (roomState.npcs || []).length,
         },
       };
     }
@@ -2453,6 +2508,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       label: spec.label,
       enclosure: spec.enclosure,
       floorTile: spec.floorTile,
+      wallFaceTile: spec.wallFaceTile || null,
+      wallCapTile: spec.wallCapTile || null,
       groundTile: spec.groundTile || null,
       backgroundColor: spec.backgroundColor || null,
       tiledMap: spec.tiledMap || null,
@@ -2496,6 +2553,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       })),
       stairs: deepClone(roomState.stairs),
       elder: roomState.elder ? deepClone(roomState.elder) : null,
+      npcs: (roomState.npcs || []).map(n => deepClone(n)),
       questKey: roomState.questKey ? deepClone(roomState.questKey) : null,
       questChest: roomState.questChest ? deepClone(roomState.questChest) : null,
       pits: (roomState.pits || []).map(pit => deepClone(pit)),

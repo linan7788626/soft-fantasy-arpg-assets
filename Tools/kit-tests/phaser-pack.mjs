@@ -165,7 +165,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
 
   // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
-    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj']) {
+    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj']) {
       const st = await stat(resolve(tiledRoot, f));
       assert(st.size > 100, `Missing or empty Tiled artifact: ${tiledRoot}/${f}`);
     }
@@ -186,6 +186,14 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     const dgLayerNames = dgMap.layers.map(l => l.name);
     for (const req of ['Floor', 'Walls', 'Props', 'Entities', 'Triggers']) {
       assert(dgLayerNames.includes(req), `sample-dungeon.tmj missing layer "${req}"`);
+    }
+    const inMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-interior.tmj'), 'utf8'));
+    assert.equal(inMap.width, 12);
+    assert.equal(inMap.height, 8);
+    assert.equal(inMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-interior.tmj must embed diorama-terrain tileset');
+    const inLayerNames = inMap.layers.map(l => l.name);
+    for (const req of ['Floor', 'Walls', 'Props', 'Entities', 'Triggers']) {
+      assert(inLayerNames.includes(req), `sample-interior.tmj missing layer "${req}"`);
     }
   }
 
@@ -331,6 +339,21 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert.equal(config.vfxAnimMap?.vfx_leaves, 'vfx-bush-leaves');
   assert.equal(config.vfxAnimMap?.vfx_water_splash, 'vfx-water-splash');
   assert.equal(config.vfxAnimMap?.vfx_sparks, 'vfx-pickup-sparkle');
+
+  // P2.3: Verify Town NPC height calibration (harmonized with npc_elder_anim 63.1px in [58, 74]px)
+  for (const [frameName, label] of [
+    ['npc_shopkeeper_anim_0', 'Shopkeeper'],
+    ['npc_blacksmith_anim_0', 'Blacksmith'],
+    ['npc_villager_anim_0', 'Villager'],
+  ]) {
+    const fr = frameByName.get(frameName);
+    assert(fr, `Missing P2.3 Town NPC frame: ${frameName}`);
+    const hPx = fr.frame.h * actorScale;
+    assert(hPx >= 58 && hPx <= 74, `${label} NPC rendered height ${hPx.toFixed(1)}px out of [58, 74]`);
+  }
+  for (const npcAnim of ['shopkeeper-idle', 'shopkeeper-talk', 'blacksmith-idle', 'blacksmith-talk', 'villager-idle', 'villager-talk']) {
+    assert(animKeys.has(npcAnim), `Missing P2.3 Town NPC anim: ${npcAnim}`);
+  }
 
   return {frameNames, rectsByPage, expectedTiles};
 }
@@ -497,6 +520,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'beach',
     'forest',
     'crag',
+    'interior',
   ]);
 
   const renderedRoomBtns = await page.evaluate(() =>
@@ -518,6 +542,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'beach',
     'forest',
     'crag',
+    'interior',
     'hall',
     'overworld',
   ]) {
@@ -630,6 +655,74 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert(tiledLoaderSmoke.triggerCount >= 3, `Expected >= 3 spawned Tiled triggers, got ${tiledLoaderSmoke.triggerCount}`);
   assert.equal(tiledLoaderSmoke.gateCell, 7);
   assert(tiledLoaderSmoke.lightCount >= 3, `Expected >= 3 auto-attached PointLights on Tiled map, got ${tiledLoaderSmoke.lightCount}`);
+
+  // P2.3: Verify walkable cottage interior room, custom wood/plaster wall baking, hearth lights, Town NPC talk animation & buildDioramaTiledRoom('sample-interior')
+  await page.locator('#room-buttons button[data-room="interior"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'interior', {timeout: 20000});
+  const interiorState = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    const sc = pack.getSceneState();
+    const fx = pack.getFxState();
+    // Move hero in front of Shopkeeper counter and interact -> triggers shopkeeper-talk animation
+    const snap = pack.sim.snapshot();
+    snap.hero.x = 3.1;
+    snap.hero.y = 3.6;
+    pack.sim.restore(snap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    const scAfterTalk = pack.getSceneState();
+    const talkDialog = pack.sim.run.dialog;
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    return {sc, fx, scAfterTalk, talkDialog};
+  });
+  assert.equal(interiorState.sc.hasBakedBgTexture, true, 'interior must dynamically bake custom wood/plaster walls');
+  assert(interiorState.sc.tilemapLayerCount >= 1, 'interior must render sample-interior TilemapLayer');
+  assert(interiorState.fx.pointLightCount >= 3, `Expected >= 3 PointLights in interior (hearth + 2 lanterns), got ${interiorState.fx.pointLightCount}`);
+  assert.equal(interiorState.sc.npcs.length, 3, 'interior must render all 3 animated Town NPCs');
+  assert.equal(interiorState.talkDialog?.npcId, 'cottage_shopkeeper');
+  assert.equal(
+    interiorState.scAfterTalk.npcs.find(n => n.id === 'cottage_shopkeeper')?.anim,
+    'shopkeeper-talk',
+    'Shopkeeper must switch to shopkeeper-talk animation while dialog is open'
+  );
+
+  const interiorBuilderSmoke = await page.evaluate(async () => {
+    const mod = await import('./sdk/tiled-loader.js');
+    const fxMod = await import('./sdk/fx-kit.js');
+    const scene = window.__PHASER_PACK__.game.scene.getScene('DungeonScene');
+    const rig = fxMod.createDioramaPointLightRig(scene, {depth: 6.5});
+    const built = mod.buildDioramaTiledRoom(scene, scene.cfg, {
+      mapKey: 'sample-interior',
+      atlasKey: 'dungeon',
+      wallLayoutKey: 'smoke-interior-check',
+      createColliders: false,
+      pointLightRig: rig,
+    });
+    const out = {
+      enclosure: built.enclosure,
+      tileLayers: built.tileLayers.length,
+      hasWalls: Boolean(built.walls?.baked?.bgKey),
+      floorCells: built.walls?.compiled?.floorCells?.length ?? 0,
+      propCount: built.props.length,
+      actorCount: built.actors.length,
+      triggerCount: built.triggers.length,
+      lightCount: built.lights.length,
+      playerSpawn: built.playerSpawn ? {x: built.playerSpawn.x, y: built.playerSpawn.y} : null,
+    };
+    built.destroy();
+    rig.destroy();
+    return out;
+  });
+  assert.equal(interiorBuilderSmoke.enclosure, 'dungeon_walls');
+  assert(interiorBuilderSmoke.tileLayers >= 1);
+  assert.equal(interiorBuilderSmoke.hasWalls, true);
+  assert.equal(interiorBuilderSmoke.floorCells, 92);
+  assert(interiorBuilderSmoke.propCount >= 8, `Expected >= 8 props in sample-interior.tmj, got ${interiorBuilderSmoke.propCount}`);
+  assert.equal(interiorBuilderSmoke.actorCount, 3, 'Expected 3 Town NPCs spawned in sample-interior.tmj');
+  assert.equal(interiorBuilderSmoke.triggerCount, 2, 'Expected 2 triggers in sample-interior.tmj');
+  assert(interiorBuilderSmoke.lightCount >= 2, `Expected hearth + lantern PointLights in sample-interior.tmj, got ${interiorBuilderSmoke.lightCount}`);
+  assert.deepEqual(interiorBuilderSmoke.playerSpawn, {x: 384, y: 416});
 
   // Phase 4: Verify painted HUD panels, Inventory Subscreen toggle ('I'), and Boss HP bar
   const initialHud = await page.evaluate(() => window.__PHASER_PACK__.getHudState());
@@ -921,7 +1014,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 27, 'Expected 27 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 30, 'Expected 30 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -957,7 +1050,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'beach-wet-shore']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'blacksmith-talk', 'villager-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'beach-wet-shore']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,

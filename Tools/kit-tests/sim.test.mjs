@@ -1149,3 +1149,76 @@ test('P2.1 Crypt: Skeleton guard, Crimson Knight shield-guard deflection, spin g
   assert(killEvents.some(e => e.type === 'toast' && e.key === 'toast.crimson_knight_defeated'));
   assert.equal(sim.room.loots.filter(l => l.assetId === 'loot_coin').length, 2, 'Crimson Knight must drop 2 loot_coin');
 });
+
+test('P2.3 Walkable Cottage Interior & Town NPCs: door entry, multi-NPC talk/shop, walk-away close & doormat exit', () => {
+  const sim = makeSim('overworld');
+  assert.equal(sim.room.id, 'overworld');
+
+  // Position hero at cottage front doormat [2.3, 3.15] and press interact -> enters walkable interior
+  const snap = sim.snapshot();
+  snap.hero.x = 2.3;
+  snap.hero.y = 3.18;
+  snap.run.gems = 12;
+  sim.restore(snap);
+
+  const enterRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'interior', 'interacting at cottage doormat must enter interior room');
+  assert.equal(sim.room.npcs.length, 3, 'interior must host 3 Town NPCs');
+  assert(enterRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'interior'));
+
+  // Talk & buy bombs from Town Shopkeeper across counter
+  const shopSnap = sim.snapshot();
+  shopSnap.hero.x = 3.1;
+  shopSnap.hero.y = 3.6;
+  sim.restore(shopSnap);
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.npcId, 'cottage_shopkeeper');
+  assert.equal(sim.run.dialog?.speakerKey, 'npc.shopkeeper');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.shopkeeper.welcome');
+  const shopFormatted = formatDialog(sim.run.dialog);
+  assert.equal(shopFormatted.speaker, '杂货店老板');
+  assert(shopFormatted.shopHint.includes('[1]'));
+
+  const bombsBefore = sim.run.bombs;
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.bombs, bombsBefore + 2, 'buying slot 1 from Shopkeeper adds 2 bombs');
+  assert.equal(sim.run.gems, 7, 'buying slot 1 deducts 5 gems');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.shopkeeper.bought_bombs');
+
+  // Close dialog and talk to Blacksmith & Villager
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog, null);
+
+  const bsSnap = sim.snapshot();
+  bsSnap.hero.x = 6.0;
+  bsSnap.hero.y = 3.4;
+  sim.restore(bsSnap);
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.npcId, 'cottage_blacksmith');
+  assert.equal(formatDialog(sim.run.dialog).speaker, '铁匠大师');
+  assert.equal(formatDialog(sim.run.dialog).shopHint, '[E] 关闭对话');
+
+  // Walk far away from Blacksmith -> dialog auto-closes
+  stepFor(sim, 1.4, {move: {x: 0, y: 1}});
+  assert.equal(sim.run.dialog, null, 'walking away from Town NPC must auto-close dialog');
+
+  // Talk to Villager
+  const vilSnap = sim.snapshot();
+  vilSnap.hero.x = 7.6;
+  vilSnap.hero.y = 3.2;
+  sim.restore(vilSnap);
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.npcId, 'cottage_villager');
+  assert.equal(formatDialog(sim.run.dialog).speaker, '村口旅人');
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog, null);
+
+  // Exit interior via south doormat back to overworld cottage exterior
+  const exitSnap = sim.snapshot();
+  exitSnap.hero.x = 6.0;
+  exitSnap.hero.y = 7.15;
+  sim.restore(exitSnap);
+  const exitRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'overworld', 'interacting on interior doormat must return to overworld');
+  assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'overworld'));
+});

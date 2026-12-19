@@ -13,11 +13,11 @@ npm run build:phaser
 管线由 [`Tools/build_kit_catalog.py`](../../Tools/build_kit_catalog.py) 与 [`Tools/export_phaser_pack.py`](../../Tools/export_phaser_pack.py)（`Pillow Image.Resampling.LANCZOS`，零 Chromium）组成，同时产出两套目标：
 
 1. **展厅与检视器包 (`Prototypes/PhaserDungeon/assets/`)**：
-   - 无损 PNG **Phaser 4 MultiAtlas**（`dungeon-atlas.json` + 3 页 `2048×2048` 图集，共 **`343` 个校准帧**，均匀 `atlasDensity: 2.0`，自带脚底 `anchor` 锚点）。
-   - **`11` 张认证无缝 `TileSprite` 贴图**（含地牢石板、草地、墙顶、墙面、泥路、悬崖、水面、深渊坑，以及海岸沙滩、密林苔藓、山脊岩板）。
-   - **`84` 组动画**（含 4 向主角动作、4 向敌人 `Boar` / `Goblin` / `Skeleton` / `Crimson Knight`、3 位 Boss、2 套动态岸线与 5 套多帧序列帧 VFX `vfx-slash-arc` / `vfx-bomb-explosion` / `vfx-bush-leaves` / `vfx-water-splash` / `vfx-pickup-sparkle`）。
-   - **Tiled 套件 (`assets/tiled/`)**：2px 边缘外扩地形图集 `diorama-terrain.png` + `diorama-terrain.tsx`（17 地形格）、带碰撞箱的 `diorama-objects.tsx`（176 物件定义）与内嵌图集可直接被 `load.tilemapTiledJSON()` 加载的 `sample-overworld.tmj`（`20×14`）及 `sample-dungeon.tmj`（`16×12`）。
-2. **轻量独立消费包 (`dist/phaser/`，`4.67 MB` WebP，较 `200.54 MB` 原始包减少 `97.7%`，可直接同步至 `pyquest`)**：
+   - 无损 PNG **Phaser 4 MultiAtlas**（`dungeon-atlas.json` + 3 页 `2048×2048` 图集，共 **`361` 个校准帧**，均匀 `atlasDensity: 2.0`，自带脚底 `anchor` 锚点）。
+   - **`14` 张认证无缝 `TileSprite` 贴图**（含地牢石板、草地、墙顶、墙面、泥路、悬崖、水面、深渊坑、海岸沙滩、密林苔藓、山脊岩板，以及小屋橡木地板、半木结构灰泥室内墙面、胡桃木室内墙顶）。
+   - **`90` 组动画**（含 4 向主角动作、4 位城镇 NPC `Elder`/`Shopkeeper`/`Blacksmith`/`Villager` 站立与对话、4 向敌人 `Boar` / `Goblin` / `Skeleton` / `Crimson Knight`、3 位 Boss、2 套动态岸线与 5 套多帧序列帧 VFX）。
+   - **Tiled 套件 (`assets/tiled/`)**：2px 边缘外扩地形图集 `diorama-terrain.png` + `diorama-terrain.tsx`（19 地形格）、带碰撞箱的 `diorama-objects.tsx`（182 物件定义）与内嵌图集可直接被 `load.tilemapTiledJSON()` 加载的 `sample-overworld.tmj`（`20×14`）、`sample-dungeon.tmj`（`16×12`）及 `sample-interior.tmj`（`12×8` 可行走小屋室内）。
+2. **轻量独立消费包 (`dist/phaser/`，`4.93 MB` WebP，较 `207.72 MB` 原始包减少 `97.6%`，可直接同步至 `pyquest`)**：
    - WebP MultiAtlas（`diorama-atlas.json` + `diorama-atlas-*.webp`）与 `tiles/*.webp`。
    - 精简运行时清单 `diorama-pack.json`、`package.json`（`@nli/diorama-phaser-sdk`）与消费端接入说明 `README.md`。
    - 5 个纯 ESM Phaser 4 SDK 模块 + 完整示例场景与自动生成的严格 TypeScript 类型声明 [`sdk/diorama-phaser.d.ts`](sdk/diorama-phaser.d.ts)：
@@ -55,13 +55,14 @@ import { createDioramaHud } from './assets/diorama/hud-kit.js';
 
 ## 架构与功能模式
 
-- **12 个可玩房间（Play Showcase）**：
-  - 经典地牢与村口：`overworld`、`wilds`、`hall`、`elbow`、`puzzle`、`arena`、`crypt`
+- **13 个可玩房间（Play Showcase）**：
+  - 经典地牢与村口：`overworld`（村口小屋门垫可直接按 `E` 进入室内）、`wilds`、`hall`、`elbow`、`puzzle`、`arena`、`crypt`
+  - 可行走小屋室内与城镇 NPC：`interior`（`sample-interior.tmj` 橡木地板 + 动态烘焙半木结构室内墙 + 暖光壁炉 + 杂货店老板交易 / 铁匠 / 旅人多 NPC 动画对话）
   - 卷轴 Tiled 地图：`tiled_overworld`（`20×14` 相机跟随 `sample-overworld.tmj`）、`tiled_dungeon`（`16×12` 运行时烘焙立体墙 `sample-dungeon.tmj`）
   - 三大区域生态：`beach`（阳光海岸）、`forest`（幽邃密林）、`crag`（霜岩山脊）
-- **Phaser 4 微缩移轴景深与动态光源 (`sdk/fx-kit.js`)**：页眉提供 `✨ 微缩景深: 开/关` 实时切换（`camera.filters.external.addTiltShift` + `addVignette`），并为火把、灯笼、传送门、水晶开关、密林发光蘑菇与石龛挂载合批 WebGL `PointLight` 动态发光。
-- **手绘 Diorama HUD (`sdk/hud-kit.js`)**：手绘心形血量、回旋斩蓄力条、4 格装备槽（剑/盾/弓/炸弹）、宝石与钥匙计数、交互式手绘小地图、Boss 专属血条、长老羊皮纸对话框与 `[I]`/`[Tab]` 背包子界面。
-- **Pack Inspector（素材检视器）**：一键切换，支持全分类 + `Anim Sheets`（27 套动画表）筛选、5 种背景、Scale Lineup、`3×3 Tile Wrap` 无缝检视与 4 向逐帧动画测试。
+- **Phaser 4 微缩移轴景深与动态光源 (`sdk/fx-kit.js`)**：页眉提供 `✨ 微缩景深: 开/关` 实时切换（`camera.filters.external.addTiltShift` + `addVignette`），并为壁炉、火把、灯笼、传送门、水晶开关、密林发光蘑菇与石龛挂载合批 WebGL `PointLight` 动态发光。
+- **手绘 Diorama HUD (`sdk/hud-kit.js`)**：手绘心形血量、回旋斩蓄力条、4 格装备槽（剑/盾/弓/炸弹）、宝石与钥匙计数、交互式手绘小地图、Boss 专属血条、长老与城镇 NPC 羊皮纸对话框与 `[I]`/`[Tab]` 背包子界面。
+- **Pack Inspector（素材检视器）**：一键切换，支持全分类 + `Anim Sheets`（30 套动画表）筛选、5 种背景、Scale Lineup、`3×3 Tile Wrap` 无缝检视与 4 向逐帧动画测试。
 
 ## 本地运行与校验
 
@@ -69,8 +70,8 @@ import { createDioramaHud } from './assets/diorama/hud-kit.js';
 python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # 访问 http://localhost:8080
 
-python3 Tools/kit-tests/native_art.py  # 图集目录、边界 Alpha、脚底锚点、11 张无缝 Tile 与 Unity .meta 校验
-npm run test:sim                       # sim.js + wall-baker.js + tiled-loader.js 确定性单元校验（20 项）
+python3 Tools/kit-tests/native_art.py  # 图集目录、边界 Alpha、脚底锚点、14 张无缝 Tile 与 Unity .meta 校验
+npm run test:sim                       # sim.js + wall-baker.js + tiled-loader.js 确定性单元校验（21 项）
 npm run test:phaser                    # 重建 MultiAtlas + WebP SDK + Tiled 并运行 Phaser 4 Playwright 校验
 ```
 

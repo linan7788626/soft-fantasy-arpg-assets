@@ -15,6 +15,7 @@ import {
   createActorSprite,
   createPropSprite,
   getActorScale,
+  getTileTextureKey,
 } from './diorama-phaser.js';
 import {
   attachArcadeWallColliders,
@@ -27,7 +28,30 @@ import {
 } from './fx-kit.js';
 
 export const ACTOR_PRESETS = Object.freeze({
-  npc_elder: Object.freeze({frame: 'npc_elder_anim_0', animKey: 'elder-idle', displayWidth: 58}),
+  npc_elder: Object.freeze({
+    frame: 'npc_elder_anim_0',
+    animKey: 'elder-idle',
+    talkAnimKey: 'elder-talk',
+    displayWidth: 58,
+  }),
+  npc_shopkeeper: Object.freeze({
+    frame: 'npc_shopkeeper_anim_0',
+    animKey: 'shopkeeper-idle',
+    talkAnimKey: 'shopkeeper-talk',
+    displayWidth: 42,
+  }),
+  npc_blacksmith: Object.freeze({
+    frame: 'npc_blacksmith_anim_0',
+    animKey: 'blacksmith-idle',
+    talkAnimKey: 'blacksmith-talk',
+    displayWidth: 48,
+  }),
+  npc_villager: Object.freeze({
+    frame: 'npc_villager_anim_0',
+    animKey: 'villager-idle',
+    talkAnimKey: 'villager-talk',
+    displayWidth: 40,
+  }),
   goblin_patrol: Object.freeze({frame: 'enemy_goblin_anim_0', animKey: 'goblin-walk', displayWidth: 62}),
   boar_charge: Object.freeze({frame: 'enemy_boar_anim_0', animKey: 'boar-trot', displayWidth: 74}),
   skeleton_guard: Object.freeze({frame: 'enemy_skeleton_anim_0', animKey: 'skeleton-walk', displayWidth: 64}),
@@ -142,7 +166,7 @@ export function extractTiledFloorMask(
   {
     floorLayerName = null,
     wallLayerName = 'Walls',
-    excludeTileIds = ['wall_cap'],
+    excludeTileIds = ['wall_cap', 'tile_interior_wall_cap'],
   } = {}
 ) {
   const excludeSet = new Set(excludeTileIds || []);
@@ -553,9 +577,9 @@ export function buildDioramaTiledRoom(
     pointLightRig = null,
     cameraFx = false,
     wallLayoutKey = null,
-    faceTextureKey = 'tile-wall-face',
-    capTextureKey = 'tile-wall-cap',
-    nativeFaceSize = [1024, 512],
+    faceTextureKey = null,
+    capTextureKey = null,
+    nativeFaceSize = null,
     onSpawnProp = null,
     onSpawnActor = null,
     onSpawnTrigger = null,
@@ -565,6 +589,7 @@ export function buildDioramaTiledRoom(
     throw new Error('buildDioramaTiledRoom requires options.mapKey');
   }
   const tilemap = scene.make.tilemap({key: mapKey});
+  const mapProps = parseTiledProperties(tilemap.properties);
   const tileset = tilemap.addTilesetImage(
     tilesetName,
     tilesetImageKey,
@@ -579,10 +604,22 @@ export function buildDioramaTiledRoom(
   const hasGroundLayer = Boolean(tilemap.getLayer('Ground'));
   const resolvedEnclosure =
     enclosure === 'auto'
-      ? hasWallsLayer || (hasFloorLayer && !hasGroundLayer)
-        ? 'dungeon_walls'
-        : 'open_overworld'
+      ? mapProps.enclosure
+        ? String(mapProps.enclosure)
+        : hasWallsLayer || (hasFloorLayer && !hasGroundLayer)
+          ? 'dungeon_walls'
+          : 'open_overworld'
       : enclosure;
+
+  const faceTileId = mapProps.wallFaceTile ? String(mapProps.wallFaceTile) : 'wall_face';
+  const capTileId = mapProps.wallCapTile ? String(mapProps.wallCapTile) : 'wall_cap';
+  const resolvedFaceTextureKey = faceTextureKey || getTileTextureKey(faceTileId);
+  const resolvedCapTextureKey = capTextureKey || getTileTextureKey(capTileId);
+  const resolvedNativeFaceSize =
+    nativeFaceSize ||
+    getAssetMeta(pack, faceTileId)?.nativeSize ||
+    getAssetMeta(pack, 'wall_face')?.nativeSize ||
+    [1344, 756];
 
   const createdTileLayers = [];
   const targetLayerNames =
@@ -633,13 +670,13 @@ export function buildDioramaTiledRoom(
       floorMask,
       partitions,
       gates: resolvedGates,
-      nativeFaceSize,
+      nativeFaceSize: resolvedNativeFaceSize,
     });
     const baked = bakeDioramaWallTextures(scene, wallLayoutKey || mapKey, compiled, {
       palette,
-      faceTextureKey,
-      capTextureKey,
-      nativeFaceSize,
+      faceTextureKey: resolvedFaceTextureKey,
+      capTextureKey: resolvedCapTextureKey,
+      nativeFaceSize: resolvedNativeFaceSize,
       paintFloor: false,
     });
 

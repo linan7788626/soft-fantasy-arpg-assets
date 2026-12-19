@@ -86,7 +86,7 @@
         "gridX": 0,
         "gridY": 2,
         "color": "#8bd478",
-        "links": ["hall", "wilds"]
+        "links": ["hall", "wilds", "interior"]
       },
       "wilds": {
         "id": "wilds",
@@ -186,6 +186,15 @@
         "gridY": 0,
         "color": "#7b93a8",
         "links": ["forest", "crypt"]
+      },
+      "interior": {
+        "id": "interior",
+        "label": "小屋室内",
+        "shortLabel": "小屋",
+        "gridX": -2,
+        "gridY": 2,
+        "color": "#e2a262",
+        "links": ["overworld"]
       }
     }
   },
@@ -230,6 +239,18 @@
           "targetRoomId": "wilds",
           "targetSpawn": [10.4, 4.2],
           "label": "林间小径 → 森林猎场"
+        },
+        {
+          "id": "overworld_cottage_door",
+          "assetId": "prop_interior_doormat",
+          "x": 2.3,
+          "y": 3.15,
+          "width": 54,
+          "radius": 0.72,
+          "targetRoomId": "interior",
+          "targetSpawn": [6.0, 6.25],
+          "label": "村口小屋 → 杂货商店",
+          "cueLabel": "[E] 进入小屋"
         }
       ],
       "elder": null,
@@ -2149,6 +2170,173 @@
             { "x": 9.4, "y": 0.32, "width": 66, "frame": "vfx_waterfall_0", "animKey": "waterfall-loop" }
           ]
         }
+      }
+    },
+    "interior": {
+      "id": "interior",
+      "label": "小屋室内 Cottage",
+      "enclosure": "dungeon_walls",
+      "runtimeWallBaker": true,
+      "tiledMap": "sample-interior",
+      "floorTile": "tile_interior_wood",
+      "wallFaceTile": "tile_interior_wall_face",
+      "wallCapTile": "tile_interior_wall_cap",
+      "palette": {
+        "floor": "#ffffff",
+        "wallFace": "#ffffff",
+        "wallCap": "#ffffff"
+      },
+      "grid": {
+        "width": 12,
+        "height": 8,
+        "cutouts": [
+          { "xMin": 10, "xMax": 12, "yMin": 6, "yMax": 8 }
+        ],
+        "partitions": []
+      },
+      "spawn": [6.0, 6.25],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [],
+      "stairs": [
+        {
+          "id": "interior_exit_door",
+          "assetId": "prop_interior_doormat",
+          "x": 6.0,
+          "y": 7.25,
+          "width": 72,
+          "radius": 0.95,
+          "targetRoomId": "overworld",
+          "targetSpawn": [2.3, 3.55],
+          "label": "返回阳光村口",
+          "cueLabel": "[E] 离开小屋"
+        }
+      ],
+      "elder": null,
+      "npcs": [
+        {
+          "id": "cottage_shopkeeper",
+          "role": "shopkeeper",
+          "speakerKey": "npc.shopkeeper",
+          "lineKey": "dialog.shopkeeper.welcome",
+          "animSheet": "npc_shopkeeper_anim",
+          "idleAnim": "shopkeeper-idle",
+          "talkAnim": "shopkeeper-talk",
+          "x": 3.1,
+          "y": 2.25,
+          "width": 42,
+          "talkRadius": 1.65,
+          "shopCost": 5,
+          "shopBombs": 2,
+          "shopArrows": 5
+        },
+        {
+          "id": "cottage_blacksmith",
+          "role": "blacksmith",
+          "speakerKey": "npc.blacksmith",
+          "lineKey": "dialog.blacksmith.welcome",
+          "animSheet": "npc_blacksmith_anim",
+          "idleAnim": "blacksmith-idle",
+          "talkAnim": "blacksmith-talk",
+          "x": 6.0,
+          "y": 2.55,
+          "width": 48,
+          "talkRadius": 1.35
+        },
+        {
+          "id": "cottage_villager",
+          "role": "villager",
+          "speakerKey": "npc.villager",
+          "lineKey": "dialog.villager.welcome",
+          "animSheet": "npc_villager_anim",
+          "idleAnim": "villager-idle",
+          "talkAnim": "villager-talk",
+          "x": 8.3,
+          "y": 3.15,
+          "width": 40,
+          "talkRadius": 1.35
+        }
+      ],
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_interior_hearth",
+          "x": 6.0,
+          "y": 1.15,
+          "width": 112,
+          "solid": true,
+          "glow": true,
+          "collisionBox": { "cx": 6.0, "cy": 0.92, "rx": 0.82, "ry": 0.36 }
+        },
+        {
+          "assetId": "prop_interior_bookshelf",
+          "x": 1.8,
+          "y": 1.2,
+          "width": 88,
+          "solid": true,
+          "collisionBox": { "cx": 1.8, "cy": 0.95, "rx": 0.66, "ry": 0.36 }
+        },
+        {
+          "assetId": "prop_interior_counter",
+          "x": 3.1,
+          "y": 3.15,
+          "width": 132,
+          "solid": true,
+          "collisionBox": { "cx": 3.1, "cy": 2.95, "rx": 0.95, "ry": 0.34 }
+        },
+        {
+          "assetId": "prop_interior_bed",
+          "x": 10.45,
+          "y": 2.35,
+          "width": 84,
+          "solid": true,
+          "collisionBox": { "cx": 10.45, "cy": 1.92, "rx": 0.56, "ry": 0.65 }
+        },
+        {
+          "assetId": "prop_interior_table_set",
+          "x": 8.5,
+          "y": 4.75,
+          "width": 96,
+          "solid": true,
+          "collisionBox": { "cx": 8.5, "cy": 4.55, "rx": 0.72, "ry": 0.42 }
+        },
+        {
+          "assetId": "prop_lantern",
+          "x": 0.92,
+          "y": 1.25,
+          "width": 42,
+          "solid": false,
+          "glow": true
+        },
+        {
+          "assetId": "prop_lantern",
+          "x": 11.08,
+          "y": 1.25,
+          "width": 42,
+          "solid": false,
+          "glow": true,
+          "flip": true
+        },
+        {
+          "assetId": "prop_barrel",
+          "x": 1.25,
+          "y": 6.45,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
+        }
+      ],
+      "enemies": [],
+      "decor": {
+        "wall": [],
+        "floor": [
+          { "assetId": "floor_rug", "x": 6.0, "y": 4.4, "width": 132 }
+        ]
       }
     }
   }

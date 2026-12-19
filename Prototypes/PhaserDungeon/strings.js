@@ -16,6 +16,7 @@ const ROOM_LABELS = {
   beach: '阳光海岸 Beach',
   forest: '幽邃密林 Forest',
   crag: '霜岩山脊 Crag',
+  interior: '小屋室内 Cottage',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -43,10 +44,19 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
   if (!dialogOrKey) return null;
   const isObj = typeof dialogOrKey === 'object';
   const lineKey = isObj ? dialogOrKey.lineKey || dialogOrKey.key : dialogOrKey;
+  const speakerKey = isObj ? dialogOrKey.speakerKey || 'npc.elder' : 'npc.elder';
   const params = isObj ? dialogOrKey.params || {} : maybeParams || {};
+  const hasShop = isObj ? dialogOrKey.shopCost != null || speakerKey === 'npc.elder' : true;
   const shopCost = (isObj && dialogOrKey.shopCost) || params.cost || 5;
   const shopBombs = (isObj && dialogOrKey.shopBombs) || 2;
   const shopArrows = (isObj && dialogOrKey.shopArrows) || 5;
+
+  const speakerNames = {
+    'npc.elder': '地牢长老',
+    'npc.shopkeeper': '杂货店老板',
+    'npc.blacksmith': '铁匠大师',
+    'npc.villager': '村口旅人',
+  };
 
   let text = '';
   switch (lineKey) {
@@ -74,14 +84,34 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     case 'dialog.elder.bought_arrows':
       text = `交易愉快！已为你补充 ${params.count ?? shopArrows} 支箭矢，按 F 瞄准远处的蝙蝠与史莱姆！`;
       break;
+    case 'dialog.shopkeeper.welcome':
+      text = `欢迎光临杂货小屋！炉火正暖，要补给冒险道具吗？（当前持有 ${params.gems ?? 0} 枚宝石）`;
+      break;
+    case 'dialog.shopkeeper.not_enough_gems':
+      text = `还差几枚宝石哦，每份补给只要 ${shopCost} 枚宝石！去外头打破罐子和草丛就能凑齐。`;
+      break;
+    case 'dialog.shopkeeper.bought_bombs':
+      text = `好眼光！拿好这 ${params.count ?? shopBombs} 枚上等炸弹，祝你探险顺利！`;
+      break;
+    case 'dialog.shopkeeper.bought_arrows':
+      text = `妥妥的！已为你装满 ${params.count ?? shopArrows} 支羽箭，随时欢迎再来！`;
+      break;
+    case 'dialog.blacksmith.welcome':
+      text = '哈哈，这把锻造锤刚打磨完！进深渊圣殿记得多用长按蓄力回旋斩破开骑士盾牌！';
+      break;
+    case 'dialog.villager.welcome':
+      text = '清晨刚在密林采了满篮香草花～听说海岸的沙滩和北边霜岩山脊藏着不少宝物呢！';
+      break;
     default:
       text = String(lineKey || '');
   }
 
   return {
-    speaker: '地牢长老',
+    speaker: speakerNames[speakerKey] || '地牢长老',
     text,
-    shopHint: `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`,
+    shopHint: hasShop
+      ? `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`
+      : '[E] 关闭对话',
   };
 }
 
@@ -170,6 +200,8 @@ export function formatObjective(keyOrObj, maybeParams) {
       return `幽邃密林 · 苔藓树洞与荧光蘑菇 · 挥剑斩开灌木触发飞叶特效 · 剩余敌人 ${params.remaining ?? 0}/${params.total ?? 2}`;
     case 'objective.crag':
       return `霜岩山脊 · 矿洞入口与晶石矿车 · 靠近矿洞按 E 可进入深渊圣殿 · 剩余敌人 ${params.remaining ?? 0}/${params.total ?? 2}`;
+    case 'objective.interior':
+      return `温暖小屋室内 · 靠近 ${params.npcCount ?? 3} 位城镇 NPC 按 E 对话或交易 · 沿南侧门垫按 E 返回阳光村口`;
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 
 import {
+  ACTOR_PRESETS,
   extractTiledFloorMask,
   parseTiledProperties,
   resolveTiledObjectAnchor,
@@ -89,6 +90,31 @@ test('extractTiledFloorMask parses sample-overworld.tmj and sample-dungeon.tmj a
   assert.equal(compiled.gates.length, 1);
   assert.equal(compiled.gates[0].passage, 7);
   assert(compiled.colliders.length > 20, 'Expected non-empty Arcade collider rects around Tiled floor mask');
+
+  // Verify sample-interior.tmj (12x8 with 2x2 SE pantry cutout -> 92 wood floor cells + Town NPC presets)
+  const inTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-interior.tmj'), 'utf8'));
+  const inProps = parseTiledProperties(inTmj.properties);
+  assert.equal(inProps.enclosure, 'dungeon_walls');
+  assert.equal(inProps.wallFaceTile, 'tile_interior_wall_face');
+  assert.equal(inProps.wallCapTile, 'tile_interior_wall_cap');
+  const inMask = extractTiledFloorMask(inTmj);
+  assert.equal(inMask.width, 12);
+  assert.equal(inMask.height, 8);
+  assert.equal(inMask.floorCount, 92, '12x8 interior minus 2x2 SE pantry cutout must have 92 floor cells');
+  assert.equal(inMask.floorMask[6][10], false, 'SE pantry cutout must be non-floor');
+  const compiledInterior = compileDioramaWallLayout({
+    width: inMask.width,
+    height: inMask.height,
+    floorMask: inMask.floorMask,
+  });
+  assert.equal(compiledInterior.floorCells.length, 92);
+  assert(compiledInterior.colliders.length > 16, 'Expected interior perimeter Arcade colliders');
+
+  for (const npcType of ['npc_elder', 'npc_shopkeeper', 'npc_blacksmith', 'npc_villager']) {
+    assert(ACTOR_PRESETS[npcType]?.frame, `Missing ACTOR_PRESETS.${npcType}.frame`);
+    assert(ACTOR_PRESETS[npcType]?.animKey, `Missing ACTOR_PRESETS.${npcType}.animKey`);
+    assert(ACTOR_PRESETS[npcType]?.talkAnimKey, `Missing ACTOR_PRESETS.${npcType}.talkAnimKey`);
+  }
 });
 
 test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL', () => {

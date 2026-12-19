@@ -1,0 +1,78 @@
+{
+  "phase": "P2.3 — Walkable Building Interiors & Town NPCs",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "records": [
+    {
+      "id": "tile_interior_wood",
+      "delivered_file": "Sprites/Tile_Interior_WoodFloor.jpg",
+      "sha256": "85dda5940bc4145cb64b460521131afac0d4466ac16d038c363bf980a04e3a65",
+      "notes": "Seamless certified honey-oak cottage floorboard tile (H_MAE=5.165, V_MAE=6.968)"
+    },
+    {
+      "id": "tile_interior_wall_face",
+      "delivered_file": "Sprites/Tile_Interior_Wall_Face.jpg",
+      "sha256": "55ae76e44b60dc80ccf0ada94badf6ec12d945e4d6d0ae7ff5622c779ad5b20f",
+      "notes": "Horizontal-seamless cream plaster & half-timber interior wall face elevation (H_MAE=7.205)"
+    },
+    {
+      "id": "tile_interior_wall_cap",
+      "delivered_file": "Sprites/Tile_Interior_Wall_Cap.jpg",
+      "sha256": "70c0bfdc32a4713f5b250bcb1301d77ce2ff17a498a41f020011211fbac0cd6c",
+      "notes": "Seamless certified walnut/cedar cutaway wall-cap tile (H_MAE=3.848, V_MAE=7.515)"
+    },
+    {
+      "id": "prop_interior_hearth",
+      "delivered_file": "Sprites/Prop_Interior_Hearth.png",
+      "sha256": "867cac844d3773ac5243478a18bb30c2e6f97f6eb6e5786ea0a76b6804f03ad4",
+      "notes": "Cozy cobblestone cottage hearth fireplace with glowing embers, oak mantle, copper kettle & candle"
+    },
+    {
+      "id": "prop_interior_bookshelf",
+      "delivered_file": "Sprites/Prop_Interior_Bookshelf.png",
+      "sha256": "3c2887cbbd80f45f596d75a76b8d53c9e1636442525bf6e49f6c5b43218858b4",
+      "notes": "Carved oak cottage bookcase packed with spellbooks, parchment scrolls & miniature brass globe"
+    },
+    {
+      "id": "prop_interior_counter",
+      "delivered_file": "Sprites/Prop_Interior_ShopCounter.png",
+      "sha256": "83ca7be9cc591ef4bdd1437867e38c940a1e16778e9fc272b7a24891e9f15220",
+      "notes": "Honey-oak general-store shop counter desk with potion bottles, ledger book & brass balance scale"
+    },
+    {
+      "id": "prop_interior_bed",
+      "delivered_file": "Sprites/Prop_Interior_Bed.png",
+      "sha256": "07c64041125791a26f4b9869a5f57e031baf45da5e223501fbebe22a7bc967b6",
+      "notes": "Cozy carved oak single cottage bed with cream pillow & quilted sky-blue/amber patchwork blanket"
+    },
+    {
+      "id": "prop_interior_table_set",
+      "delivered_file": "Sprites/Prop_Interior_TableSet.png",
+      "sha256": "42c294470b60bd44c5bff212ddccf5377ddf7546850f1400dd7f42fadbc77170",
+      "notes": "Round honey-oak cottage dining table with two wooden stools, teapot, cup & crusty bread loaf"
+    },
+    {
+      "id": "prop_interior_doormat",
+      "delivered_file": "Sprites/Prop_Interior_Doormat.png",
+      "sha256": "dbd898503d40e54d57c25b00cb1fe1be5d74648ebbb20e7ba0d9e1f6b2e221e2",
+      "notes": "Braided sisal & crimson-trimmed cottage welcome doormat for interior doorway transitions"
+    },
+    {
+      "id": "npc_shopkeeper_anim",
+      "delivered_file": "Sprites/NPC_Shopkeeper_Anim_4f.png",
+      "sha256": "4b342c488faeaa7881994b5e2a9e36d3c4e75a5fa64a08a9c31ed9ca7f9e0b5d",
+      "notes": "4f animated village shopkeeper (shopkeeper-idle 0..1, shopkeeper-talk 2..3)"
+    },
+    {
+      "id": "npc_blacksmith_anim",
+      "delivered_file": "Sprites/NPC_Blacksmith_Anim_4f.png",
+      "sha256": "27c6a8838794cf42d04aba7e419ce3c443a9c88a3f62252d646db00d206acebe",
+      "notes": "4f animated village blacksmith (blacksmith-idle 0..1, blacksmith-talk 2..3)"
+    },
+    {
+      "id": "npc_villager_anim",
+      "delivered_file": "Sprites/NPC_Villager_Anim_4f.png",
+      "sha256": "4ebcbf7417a5a1624b1c7decf526121a19c7324db22b6b00a549f645aa47a916",
+      "notes": "4f animated town villager with flower basket (villager-idle 0..1, villager-talk 2..3)"
+    }
+  ]
+}

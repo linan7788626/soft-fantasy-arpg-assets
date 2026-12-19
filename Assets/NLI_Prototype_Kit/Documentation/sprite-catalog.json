@@ -4,16 +4,16 @@
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 79,
+    "prototype_kit_assets": 88,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 27,
+    "prototype_kit_anim_sheets": 30,
     "curated_legacy_assets": 116,
-    "total_assets": 195,
-    "total_unique_files": 231
+    "total_assets": 204,
+    "total_unique_files": 243
   },
   "categoryCounts": {
-    "tiles": 13,
-    "props": 27,
+    "tiles": 16,
+    "props": 33,
     "buildings": 21,
     "nature": 27,
     "characters": 9,
@@ -36,7 +36,10 @@
       "tile_dungeon_pit",
       "tile_beach_sand",
       "tile_forest_moss",
-      "tile_mountain_slate"
+      "tile_mountain_slate",
+      "tile_interior_wood",
+      "tile_interior_wall_face",
+      "tile_interior_wall_cap"
     ],
     "props": [
       "prop_cliff_stairs",
@@ -65,7 +68,13 @@
       "prop_door_boss",
       "prop_wall_corner",
       "prop_wall_tjunction",
-      "prop_mountain_minecart"
+      "prop_mountain_minecart",
+      "prop_interior_hearth",
+      "prop_interior_bookshelf",
+      "prop_interior_counter",
+      "prop_interior_bed",
+      "prop_interior_table_set",
+      "prop_interior_doormat"
     ],
     "buildings": [
       "prop_cottage",
@@ -6801,6 +6810,336 @@
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9986960879682331,
       "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "tile_interior_wood",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_WoodFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "85dda5940bc4145cb64b460521131afac0d4466ac16d038c363bf980a04e3a65",
+      "bytes": 366138,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_wood.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 5.165,
+        "verticalMae": 6.968,
+        "horizontalRmse": 6.691,
+        "verticalRmse": 8.702
+      }
+    },
+    {
+      "id": "tile_interior_wall_face",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_Wall_Face.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1344,
+        756
+      ],
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": false,
+      "sha256": "55ae76e44b60dc80ccf0ada94badf6ec12d945e4d6d0ae7ff5622c779ad5b20f",
+      "bytes": 280727,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_wall_face.jpg",
+        "width": 512,
+        "height": 288,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 7.205,
+        "verticalMae": 45.078,
+        "horizontalRmse": 9.14,
+        "verticalRmse": 48.876
+      }
+    },
+    {
+      "id": "tile_interior_wall_cap",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_Wall_Cap.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "70c0bfdc32a4713f5b250bcb1301d77ce2ff17a498a41f020011211fbac0cd6c",
+      "bytes": 331238,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_wall_cap.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 3.848,
+        "verticalMae": 7.515,
+        "horizontalRmse": 5.03,
+        "verticalRmse": 9.444
+      }
+    },
+    {
+      "id": "prop_interior_hearth",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Hearth.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 112,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        201,
+        187,
+        622,
+        663
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "867cac844d3773ac5243478a18bb30c2e6f97f6eb6e5786ea0a76b6804f03ad4",
+      "bytes": 765766,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9992764132171098,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_interior_bookshelf",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Bookshelf.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        233,
+        110,
+        558,
+        803
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "3c2887cbbd80f45f596d75a76b8d53c9e1636442525bf6e49f6c5b43218858b4",
+      "bytes": 759232,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9992855810750714,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_interior_counter",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_ShopCounter.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        135,
+        303,
+        754,
+        421
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "83ca7be9cc591ef4bdd1437867e38c940a1e16778e9fc272b7a24891e9f15220",
+      "bytes": 565897,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9989618944384224,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_interior_bed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Bed.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        252,
+        133,
+        520,
+        776
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "07c64041125791a26f4b9869a5f57e031baf45da5e223501fbebe22a7bc967b6",
+      "bytes": 705215,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9993671428867156,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_interior_table_set",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_TableSet.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        185,
+        311,
+        654,
+        471
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "42c294470b60bd44c5bff212ddccf5377ddf7546850f1400dd7f42fadbc77170",
+      "bytes": 493085,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9979896432394751,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_interior_doormat",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Doormat.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        108,
+        259,
+        807,
+        506
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "dbd898503d40e54d57c25b00cb1fe1be5d74648ebbb20e7ba0d9e1f6b2e221e2",
+      "bytes": 938609,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9994627102279225,
+      "coreMedianAlpha": 255.0
     }
   ],
   "clips": {
@@ -11635,6 +11974,408 @@
         }
       ],
       "equalColumns": true
+    },
+    {
+      "id": "npc_shopkeeper_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Shopkeeper_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 42,
+      "pixelScale": 0.14255,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1327,
+        574
+      ],
+      "alpha": true,
+      "sha256": "4b342c488faeaa7881994b5e2a9e36d3c4e75a5fa64a08a9c31ed9ca7f9e0b5d",
+      "bytes": 770703,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_shopkeeper_anim_0",
+          "rect": [
+            48,
+            48,
+            226,
+            478
+          ],
+          "pivot": [
+            0.5,
+            0.9916317991631799
+          ],
+          "footY": 522.0,
+          "coreBbox": [
+            52,
+            52,
+            270,
+            522
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_shopkeeper_anim_1",
+          "rect": [
+            314,
+            48,
+            265,
+            478
+          ],
+          "pivot": [
+            0.5,
+            0.9916317991631799
+          ],
+          "footY": 522.0,
+          "coreBbox": [
+            318,
+            52,
+            575,
+            522
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_shopkeeper_anim_2",
+          "rect": [
+            619,
+            48,
+            302,
+            478
+          ],
+          "pivot": [
+            0.5,
+            0.9916317991631799
+          ],
+          "footY": 522.0,
+          "coreBbox": [
+            623,
+            52,
+            917,
+            522
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_shopkeeper_anim_3",
+          "rect": [
+            961,
+            48,
+            318,
+            478
+          ],
+          "pivot": [
+            0.5,
+            0.9916317991631799
+          ],
+          "footY": 522.0,
+          "coreBbox": [
+            965,
+            52,
+            1275,
+            522
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "shopkeeper-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "shopkeeper-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_blacksmith_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Blacksmith_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 48,
+      "pixelScale": 0.16545,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1351,
+        516
+      ],
+      "alpha": true,
+      "sha256": "27c6a8838794cf42d04aba7e419ce3c443a9c88a3f62252d646db00d206acebe",
+      "bytes": 679972,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_blacksmith_anim_0",
+          "rect": [
+            48,
+            49,
+            246,
+            419
+          ],
+          "pivot": [
+            0.5,
+            0.9904534606205251
+          ],
+          "footY": 464.0,
+          "coreBbox": [
+            52,
+            53,
+            290,
+            464
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_blacksmith_anim_1",
+          "rect": [
+            334,
+            48,
+            254,
+            420
+          ],
+          "pivot": [
+            0.5,
+            0.9904761904761905
+          ],
+          "footY": 464.0,
+          "coreBbox": [
+            338,
+            52,
+            584,
+            464
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_blacksmith_anim_2",
+          "rect": [
+            628,
+            49,
+            290,
+            419
+          ],
+          "pivot": [
+            0.5,
+            0.9904534606205251
+          ],
+          "footY": 464.0,
+          "coreBbox": [
+            632,
+            53,
+            914,
+            464
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_blacksmith_anim_3",
+          "rect": [
+            958,
+            48,
+            345,
+            420
+          ],
+          "pivot": [
+            0.5,
+            0.9904761904761905
+          ],
+          "footY": 464.0,
+          "coreBbox": [
+            962,
+            52,
+            1299,
+            464
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "blacksmith-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "blacksmith-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_villager_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Villager_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 40,
+      "pixelScale": 0.13131,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1352,
+        600
+      ],
+      "alpha": true,
+      "sha256": "4ebcbf7417a5a1624b1c7decf526121a19c7324db22b6b00a549f645aa47a916",
+      "bytes": 871885,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_villager_anim_0",
+          "rect": [
+            48,
+            49,
+            277,
+            503
+          ],
+          "pivot": [
+            0.5,
+            0.9920477137176938
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            52,
+            53,
+            321,
+            548
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_villager_anim_1",
+          "rect": [
+            365,
+            48,
+            285,
+            504
+          ],
+          "pivot": [
+            0.5,
+            0.9920634920634921
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            369,
+            52,
+            646,
+            548
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_villager_anim_2",
+          "rect": [
+            690,
+            48,
+            314,
+            504
+          ],
+          "pivot": [
+            0.5,
+            0.9920634920634921
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            694,
+            52,
+            1000,
+            548
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_villager_anim_3",
+          "rect": [
+            1044,
+            48,
+            260,
+            504
+          ],
+          "pivot": [
+            0.5,
+            0.9920634920634921
+          ],
+          "footY": 548.0,
+          "coreBbox": [
+            1048,
+            52,
+            1300,
+            548
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "villager-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "villager-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
     }
   ],
   "pushContactOffsets": {
@@ -12200,6 +12941,42 @@
           "verticalMae": 8.235,
           "horizontalRmse": 11.523,
           "verticalRmse": 11.346
+        }
+      },
+      {
+        "id": "tile_interior_wood",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_WoodFloor.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 5.165,
+          "verticalMae": 6.968,
+          "horizontalRmse": 6.691,
+          "verticalRmse": 8.702
+        }
+      },
+      {
+        "id": "tile_interior_wall_face",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_Wall_Face.jpg",
+        "seamlessAxis": "horizontal",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 7.205,
+          "verticalMae": 45.078,
+          "horizontalRmse": 9.14,
+          "verticalRmse": 48.876
+        }
+      },
+      {
+        "id": "tile_interior_wall_cap",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_Wall_Cap.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 3.848,
+          "verticalMae": 7.515,
+          "horizontalRmse": 5.03,
+          "verticalRmse": 9.444
         }
       }
     ]

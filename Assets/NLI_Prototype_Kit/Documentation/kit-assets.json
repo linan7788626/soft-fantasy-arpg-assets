@@ -3413,6 +3413,183 @@
         1
       ],
       "packMaxDim": 192
+    },
+    {
+      "id": "tile_interior_wood",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_WoodFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_wood.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "tile_interior_wall_face",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_Wall_Face.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_wall_face.jpg",
+        "width": 512,
+        "height": 288,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "tile_interior_wall_cap",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_Wall_Cap.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_wall_cap.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "prop_interior_hearth",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Hearth.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 112,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_interior_bookshelf",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Bookshelf.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_interior_counter",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_ShopCounter.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_interior_bed",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Bed.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_interior_table_set",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_TableSet.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_interior_doormat",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Doormat.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
     }
   ],
   "clips": {
@@ -4959,6 +5136,123 @@
             1
           ],
           "frameRate": 3,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_shopkeeper_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Shopkeeper_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 42,
+      "pixelScale": 0.14255,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "shopkeeper-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "shopkeeper-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_blacksmith_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Blacksmith_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 48,
+      "pixelScale": 0.16545,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "blacksmith-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "blacksmith-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_villager_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Villager_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 40,
+      "pixelScale": 0.13131,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "villager-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "villager-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
           "repeat": -1
         }
       ]
