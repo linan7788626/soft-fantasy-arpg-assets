@@ -446,15 +446,43 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
 
   const roomIds = Object.keys(config.worldSpec.rooms);
-  assert.deepEqual(roomIds, ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt', 'tiled_overworld', 'tiled_dungeon']);
+  assert.deepEqual(roomIds, [
+    'overworld',
+    'wilds',
+    'hall',
+    'elbow',
+    'puzzle',
+    'arena',
+    'crypt',
+    'tiled_overworld',
+    'tiled_dungeon',
+    'beach',
+    'forest',
+    'crag',
+  ]);
 
   const renderedRoomBtns = await page.evaluate(() =>
     Array.from(document.querySelectorAll('#room-buttons button')).map(b => b.dataset.room)
   );
   assert.deepEqual(renderedRoomBtns, roomIds, 'Header room buttons must match worldSpec.rooms');
 
-  // Switch across all rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
-  for (const targetRoom of ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt', 'tiled_overworld', 'tiled_dungeon', 'hall', 'overworld']) {
+  // Switch across all 12 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
+  for (const targetRoom of [
+    'overworld',
+    'wilds',
+    'hall',
+    'elbow',
+    'puzzle',
+    'arena',
+    'crypt',
+    'tiled_overworld',
+    'tiled_dungeon',
+    'beach',
+    'forest',
+    'crag',
+    'hall',
+    'overworld',
+  ]) {
     await page.locator(`#room-buttons button[data-room="${targetRoom}"]`).click({timeout: 20000});
     await page.waitForFunction(
       id =>
@@ -780,7 +808,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 26, 'Expected 26 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 27, 'Expected 27 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -816,7 +844,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'beach-wet-shore']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,

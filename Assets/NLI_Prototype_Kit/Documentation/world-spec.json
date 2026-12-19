@@ -159,6 +159,33 @@
         "gridY": 3,
         "color": "#89a8d0",
         "links": ["crypt", "hall"]
+      },
+      "beach": {
+        "id": "beach",
+        "label": "阳光海岸",
+        "shortLabel": "海岸",
+        "gridX": -1,
+        "gridY": 3,
+        "color": "#f0d080",
+        "links": ["overworld", "wilds"]
+      },
+      "forest": {
+        "id": "forest",
+        "label": "幽邃密林",
+        "shortLabel": "密林",
+        "gridX": -1,
+        "gridY": 1,
+        "color": "#3d9456",
+        "links": ["wilds", "crag"]
+      },
+      "crag": {
+        "id": "crag",
+        "label": "霜岩山脊",
+        "shortLabel": "山脊",
+        "gridX": -1,
+        "gridY": 0,
+        "color": "#7b93a8",
+        "links": ["forest", "crypt"]
       }
     }
   },
@@ -1704,6 +1731,424 @@
           { "assetId": "floor_grate", "x": 3.0, "y": 8.0, "width": 62 },
           { "assetId": "floor_rug", "x": 7.5, "y": 2.4, "width": 124 }
         ]
+      }
+    },
+    "beach": {
+      "id": "beach",
+      "label": "阳光海岸 Beach",
+      "enclosure": "open_overworld",
+      "floorTile": "tile_beach_sand",
+      "groundTile": "tile_beach_sand",
+      "backgroundColor": "#c8a96e",
+      "palette": null,
+      "grid": {
+        "width": 12,
+        "height": 8,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [2.4, 4.2],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [
+        {
+          "id": "beach_to_overworld",
+          "assetId": "portal",
+          "x": 1.2,
+          "y": 4.2,
+          "width": 60,
+          "radius": 0.95,
+          "targetRoomId": "overworld",
+          "targetSpawn": [6.0, 6.2]
+        }
+      ],
+      "stairs": [],
+      "elder": null,
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_palm_tree",
+          "x": 2.2,
+          "y": 1.8,
+          "width": 114,
+          "solid": true,
+          "collisionBox": { "dx": -0.5, "dy": -0.55, "w": 1.0, "h": 0.6 }
+        },
+        {
+          "assetId": "prop_palm_tree",
+          "x": 9.8,
+          "y": 1.9,
+          "width": 118,
+          "solid": true,
+          "flip": true,
+          "collisionBox": { "dx": -0.5, "dy": -0.55, "w": 1.0, "h": 0.6 }
+        },
+        {
+          "assetId": "prop_beach_driftwood",
+          "x": 4.8,
+          "y": 2.6,
+          "width": 74,
+          "solid": true,
+          "collisionBox": { "dx": -0.5, "dy": -0.4, "w": 1.0, "h": 0.45 }
+        },
+        {
+          "assetId": "prop_beach_driftwood",
+          "x": 8.4,
+          "y": 5.2,
+          "width": 68,
+          "solid": false,
+          "flip": true
+        },
+        {
+          "assetId": "prop_barrel",
+          "x": 3.8,
+          "y": 5.3,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_coin"
+        },
+        {
+          "assetId": "prop_barrel",
+          "x": 6.4,
+          "y": 2.2,
+          "width": 38,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_blue"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "beach_goblin",
+          "assetId": "ref_enemy_goblin",
+          "profile": "goblin_patrol",
+          "x": 6.8,
+          "y": 4.0,
+          "width": 62,
+          "hp": 2,
+          "speed": 1.5,
+          "attackRange": 0.95,
+          "windup": 0.35,
+          "recovery": 0.6,
+          "damage": 0.5,
+          "loot": "loot_gem_green",
+          "lootCount": 1
+        },
+        {
+          "id": "beach_boar",
+          "assetId": "ref_enemy_boar",
+          "profile": "boar_charge",
+          "x": 9.2,
+          "y": 3.8,
+          "width": 74,
+          "hp": 3,
+          "speed": 1.35,
+          "chargeSpeed": 4.2,
+          "attackRange": 2.8,
+          "windup": 0.5,
+          "recovery": 0.85,
+          "damage": 1,
+          "loot": "loot_coin",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [],
+        "floor": [],
+        "waterPonds": [
+          { "x": 4.0, "y": 6.9, "width": 176, "frame": "beach_wet_shore_0", "animKey": "beach-wet-shore" },
+          { "x": 8.4, "y": 6.9, "width": 176, "frame": "beach_wet_shore_0", "animKey": "beach-wet-shore" }
+        ]
+      }
+    },
+    "forest": {
+      "id": "forest",
+      "label": "幽邃密林 Forest",
+      "enclosure": "open_overworld",
+      "floorTile": "tile_forest_moss",
+      "groundTile": "tile_forest_moss",
+      "backgroundColor": "#1f4228",
+      "palette": null,
+      "grid": {
+        "width": 12,
+        "height": 8,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [2.2, 4.6],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [
+        {
+          "id": "forest_to_crag",
+          "assetId": "portal",
+          "x": 10.6,
+          "y": 4.4,
+          "width": 60,
+          "radius": 0.95,
+          "targetRoomId": "crag",
+          "targetSpawn": [2.2, 5.2]
+        }
+      ],
+      "stairs": [],
+      "elder": null,
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_forest_shrine",
+          "x": 6.0,
+          "y": 2.1,
+          "width": 92,
+          "solid": true,
+          "glow": true,
+          "collisionBox": { "dx": -0.55, "dy": -0.6, "w": 1.1, "h": 0.65 }
+        },
+        {
+          "assetId": "prop_forest_hollow_log",
+          "x": 4.2,
+          "y": 6.1,
+          "width": 118,
+          "solid": true,
+          "collisionBox": { "dx": -0.8, "dy": -0.45, "w": 1.6, "h": 0.5 }
+        },
+        {
+          "assetId": "prop_forest_glow_mushrooms",
+          "x": 3.4,
+          "y": 2.6,
+          "width": 64,
+          "solid": false,
+          "glow": true
+        },
+        {
+          "assetId": "prop_forest_glow_mushrooms",
+          "x": 8.8,
+          "y": 6.2,
+          "width": 66,
+          "solid": false,
+          "glow": true,
+          "flip": true
+        },
+        {
+          "assetId": "nature_tree_large",
+          "x": 1.4,
+          "y": 1.9,
+          "width": 118,
+          "solid": true,
+          "collisionBox": { "dx": -0.55, "dy": -0.6, "w": 1.1, "h": 0.65 }
+        },
+        {
+          "assetId": "nature_tree_large",
+          "x": 10.4,
+          "y": 1.9,
+          "width": 118,
+          "solid": true,
+          "flip": true,
+          "collisionBox": { "dx": -0.55, "dy": -0.6, "w": 1.1, "h": 0.65 }
+        },
+        {
+          "assetId": "prop_bush",
+          "x": 4.8,
+          "y": 3.6,
+          "width": 44,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
+        },
+        {
+          "assetId": "prop_bush",
+          "x": 7.6,
+          "y": 3.8,
+          "width": 44,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_blue"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "forest_mushroom",
+          "assetId": "ref_enemy_mushroom",
+          "profile": "mushroom_hopper",
+          "x": 6.4,
+          "y": 5.0,
+          "width": 54,
+          "hp": 2,
+          "speed": 1.25,
+          "attackRange": 1.35,
+          "windup": 0.45,
+          "recovery": 0.7,
+          "slamRadius": 1.35,
+          "damage": 0.5,
+          "loot": "loot_gem_blue",
+          "lootCount": 1
+        },
+        {
+          "id": "forest_goblin",
+          "assetId": "ref_enemy_goblin",
+          "profile": "goblin_patrol",
+          "x": 8.6,
+          "y": 3.4,
+          "width": 62,
+          "hp": 2,
+          "speed": 1.5,
+          "attackRange": 0.95,
+          "windup": 0.35,
+          "recovery": 0.6,
+          "damage": 0.5,
+          "loot": "loot_gem_green",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [],
+        "floor": []
+      }
+    },
+    "crag": {
+      "id": "crag",
+      "label": "霜岩山脊 Crag",
+      "enclosure": "open_overworld",
+      "floorTile": "tile_mountain_slate",
+      "groundTile": "tile_mountain_slate",
+      "backgroundColor": "#2d3a46",
+      "palette": null,
+      "grid": {
+        "width": 12,
+        "height": 8,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [2.2, 5.2],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [],
+      "stairs": [
+        {
+          "id": "crag_mine_to_crypt",
+          "assetId": "stairs_down",
+          "x": 6.2,
+          "y": 2.4,
+          "width": 60,
+          "radius": 1.05,
+          "targetRoomId": "crypt",
+          "targetSpawn": [6.5, 6.2],
+          "label": "矿洞入口 → 深渊圣殿"
+        }
+      ],
+      "elder": null,
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_mountain_cave_arch",
+          "x": 6.2,
+          "y": 1.85,
+          "width": 152,
+          "solid": false,
+          "glow": true
+        },
+        {
+          "assetId": "prop_mountain_minecart",
+          "x": 4.2,
+          "y": 4.8,
+          "width": 84,
+          "solid": true,
+          "collisionBox": { "dx": -0.55, "dy": -0.45, "w": 1.1, "h": 0.5 }
+        },
+        {
+          "assetId": "nature_tree_snow",
+          "x": 1.5,
+          "y": 2.2,
+          "width": 98,
+          "solid": true,
+          "collisionBox": { "dx": -0.48, "dy": -0.55, "w": 0.96, "h": 0.6 }
+        },
+        {
+          "assetId": "nature_tree_snow",
+          "x": 10.4,
+          "y": 2.3,
+          "width": 102,
+          "solid": true,
+          "flip": true,
+          "collisionBox": { "dx": -0.48, "dy": -0.55, "w": 0.96, "h": 0.6 }
+        },
+        {
+          "assetId": "prop_rock",
+          "x": 8.4,
+          "y": 5.8,
+          "width": 48,
+          "solid": false,
+          "bombable": true,
+          "loot": "loot_coin"
+        },
+        {
+          "assetId": "prop_lantern",
+          "x": 4.8,
+          "y": 2.0,
+          "width": 42,
+          "solid": false,
+          "glow": true
+        }
+      ],
+      "enemies": [
+        {
+          "id": "crag_skeleton",
+          "assetId": "ref_enemy_skeleton",
+          "profile": "skeleton_guard",
+          "x": 8.0,
+          "y": 3.8,
+          "width": 64,
+          "hp": 3,
+          "speed": 1.35,
+          "attackRange": 1.05,
+          "windup": 0.38,
+          "recovery": 0.65,
+          "damage": 1,
+          "loot": "loot_gem_blue",
+          "lootCount": 1
+        },
+        {
+          "id": "crag_bat",
+          "assetId": "enemy_bat",
+          "profile": "bat_orbit",
+          "x": 6.4,
+          "y": 5.5,
+          "width": 46,
+          "rx": 1.4,
+          "ry": 0.6,
+          "speed": 1.75,
+          "hp": 1,
+          "damage": 0.5,
+          "loot": "loot_gem_green",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [],
+        "floor": [],
+        "cliffRim": {
+          "tile": "tile_cliff_wall",
+          "heightPx": 98,
+          "stairs": [
+            { "x": 3.0, "y": 0.28, "assetId": "prop_cliff_stairs", "width": 74 }
+          ],
+          "waterfalls": [
+            { "x": 9.4, "y": 0.32, "width": 66, "frame": "vfx_waterfall_0", "animKey": "waterfall-loop" }
+          ]
+        }
       }
     }
   }
