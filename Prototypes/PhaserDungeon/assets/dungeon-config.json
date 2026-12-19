@@ -1,6 +1,7 @@
 {
   "version": "0.17.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
+  "phaserMajor": 4,
   "cellPx": 64,
   "atlasDensity": 2.0,
   "textures": {
@@ -45,8 +46,10 @@
       }
     ],
     "raw_kit_bytes": 199463101,
-    "packed_bytes": 14628500,
-    "savings_percent": 92.7
+    "packed_bytes": 14628506,
+    "savings_percent": 92.7,
+    "packed_webp_bytes": 4160274,
+    "webp_savings_percent": 97.9
   },
   "anims": [
     {
@@ -634,6 +637,7 @@
       "repeat": 0
     }
   ],
+  "vfxAnimMap": {},
   "catalogMeta": {
     "categories": {
       "tiles": [

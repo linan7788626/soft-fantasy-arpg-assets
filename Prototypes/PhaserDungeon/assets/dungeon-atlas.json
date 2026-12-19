@@ -7462,8 +7462,8 @@
   "meta": {
     "app": "NLI Soft Fantasy ARPG — Tools/export_phaser_pack.py",
     "version": "0.17.0-curated-diorama-pack",
-    "format": "Phaser 3 MultiAtlas",
+    "format": "Phaser 4 MultiAtlas (PNG)",
     "source_kit_pixel_postprocessing": "none",
-    "derived_export_note": "Downscaled & shelf-packed for Phaser 3 WebGL runtime; source PNGs/JPGs under Assets/ remain byte-identical."
+    "derived_export_note": "Downscaled & shelf-packed for Phaser 4 WebGL runtime; source PNGs/JPGs under Assets/ remain byte-identical."
   }
 }
