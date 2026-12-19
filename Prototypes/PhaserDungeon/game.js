@@ -1,11 +1,17 @@
 /**
- * Soft Fantasy ARPG — Phaser 3 Presentation Adapter & Pack Inspector.
+ * Soft Fantasy ARPG — Phaser 4 Presentation Adapter & Pack Inspector.
  * Pure ESM loaded directly by Prototypes/PhaserDungeon/index.html.
  * Gameplay rules live in ./sim.js; audio in ./audio.js; UI strings in ./strings.js.
  */
 
 import {createDungeonSimulation, routeSimEvents} from './sim.js';
 import {createWebAudioAdapter} from './audio.js';
+import {
+  getActorScale,
+  loadDioramaTilesFromPack,
+  registerDioramaAnims,
+  spawnDioramaVfx,
+} from './sdk/diorama-phaser.js';
 import {
   formatDialog,
   formatObjective,
@@ -424,10 +430,6 @@ function ensureCheckerTexture(scene) {
 
 const SPIN_DIRS = ['south', 'east', 'north', 'west'];
 
-function getActorScale(cfg) {
-  return 1 / (cfg.atlasDensity || 2);
-}
-
 function getInspectorAnimScale(tex, animDef, isHero) {
   let maxW = 1;
   let maxH = 1;
@@ -475,7 +477,7 @@ class BootScene extends Phaser.Scene {
   preload() {
     const barBg = this.add.rectangle(STAGE_W / 2, STAGE_H / 2, 320, 18, 0x162128).setStrokeStyle(2, 0x5c7c8d);
     const bar = this.add.rectangle(STAGE_W / 2 - 156, STAGE_H / 2, 4, 12, 0xf6d365).setOrigin(0, 0.5);
-    const label = this.add.text(STAGE_W / 2, STAGE_H / 2 - 28, 'Loading Phaser 3 MultiAtlas...', {
+    const label = this.add.text(STAGE_W / 2, STAGE_H / 2 - 28, 'Loading Phaser 4 MultiAtlas...', {
       fontSize: '15px',
       color: '#eef4f7',
     }).setOrigin(0.5);
@@ -500,34 +502,15 @@ class BootScene extends Phaser.Scene {
 
   create() {
     const cfg = this.cache.json.get('dungeon-config');
-    const missingTiles = [];
-    for (const [tileId, filename] of Object.entries(cfg.textures?.tiles || {})) {
-      const texKey = `tile-${tileId.replace(/_/g, '-')}`;
-      if (!this.textures.exists(texKey)) {
-        missingTiles.push([texKey, `assets/${filename}`]);
-      }
-    }
-    if (missingTiles.length > 0) {
-      for (const [texKey, url] of missingTiles) {
-        this.load.image(texKey, url);
-      }
-      this.load.once('complete', () => this.finishBoot(cfg));
-      this.load.start();
-      return;
-    }
-    this.finishBoot(cfg);
+    loadDioramaTilesFromPack(this, cfg, {
+      baseUrl: 'assets',
+      start: true,
+      onComplete: () => this.finishBoot(cfg),
+    });
   }
 
   finishBoot(cfg) {
-    for (const anim of cfg.anims) {
-      if (this.anims.exists(anim.key)) continue;
-      this.anims.create({
-        key: anim.key,
-        frames: anim.frames.map(frame => ({key: 'dungeon', frame})),
-        frameRate: anim.frameRate,
-        repeat: anim.repeat,
-      });
-    }
+    registerDioramaAnims(this, cfg, {atlasKey: 'dungeon'});
 
     if (!this.textures.exists('glow-warm')) {
       this.textures.addCanvas(
@@ -1164,22 +1147,17 @@ class DungeonScene extends Phaser.Scene {
 
   spawnVfxSprite(ev) {
     const pos = this.cellToWorld(ev.x, ev.y);
-    const assetId = this.textures.get('dungeon').has(ev.assetId) ? ev.assetId : 'vfx_sparks';
-    const sp = this.add.sprite(pos.x, pos.y, 'dungeon', assetId).setDepth(25);
-    const targetScale = (ev.size || 76) / Math.max(1, sp.width);
-    sp.setScale(targetScale * 0.72);
-    if (ev.direction) {
-      const angles = {east: 0, south: Math.PI / 2, west: Math.PI, north: -Math.PI / 2};
-      sp.setRotation(angles[ev.direction] || 0);
-    }
-    this.vfxLayer.add(sp);
-    this.tweens.add({
-      targets: sp,
-      y: pos.y - (ev.rise || 0),
-      scale: targetScale * 1.12,
-      alpha: 0,
-      duration: Math.max(120, (ev.duration || 0.36) * 1000),
-      onComplete: () => sp.destroy(),
+    spawnDioramaVfx(this, this.cfg, {
+      x: pos.x,
+      y: pos.y,
+      assetId: ev.assetId,
+      size: ev.size || 76,
+      duration: ev.duration || 0.36,
+      rise: ev.rise || 0,
+      direction: ev.direction || null,
+      atlasKey: 'dungeon',
+      layer: this.vfxLayer,
+      depth: 25,
     });
   }
 
@@ -2717,6 +2695,7 @@ function bindDomAndPublicHandle(game, dungeonScene) {
   }
 
   window.__PHASER_PACK__ = {
+    phaserVersion: Phaser.VERSION,
     get mode() {
       return ctrl.mode;
     },
@@ -2824,7 +2803,7 @@ function boot() {
     const banner = document.getElementById('fallback-banner');
     banner.style.display = 'block';
     banner.innerHTML =
-      '<strong>Phaser 3 CDN 不可用（离线环境）</strong>：请联网打开，或将 <code>phaser.min.js</code> 放到本目录。素材图集 <code>assets/dungeon-atlas.json</code> 已打包就绪。';
+      '<strong>Phaser 4 CDN 不可用（离线环境）</strong>：请联网打开，或将 <code>phaser.min.js</code> 放到本目录。素材图集 <code>assets/dungeon-atlas.json</code> 已打包就绪。';
     return;
   }
 

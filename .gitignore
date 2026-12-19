@@ -25,6 +25,7 @@ Assets/NLI_SoftFantasy_ARPG/Source/Generated.meta
 # Local rejected generation drafts, agent state, and test dependency cache
 .local/
 .omx/
+dist/
 graphify-out/
 node_modules/
 Prototypes/GodotImport/.godot/

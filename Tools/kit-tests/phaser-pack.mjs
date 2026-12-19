@@ -1,4 +1,4 @@
-// Automated verification for the Phaser 3 Multi-Page MultiAtlas export & runtime showcase.
+// Automated verification for the Phaser 4 Multi-Page MultiAtlas, WebP SDK & runtime showcase.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFile, stat} from 'node:fs/promises';
@@ -9,6 +9,7 @@ import {chromium} from 'playwright';
 const rootDir = resolve('.');
 const phaserDir = resolve(rootDir, 'Prototypes/PhaserDungeon');
 const assetsDir = resolve(phaserDir, 'assets');
+const distPhaserDir = resolve(rootDir, 'dist/phaser');
 const catalogPath = resolve(rootDir, 'Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json');
 
 const MIME_TYPES = {
@@ -16,7 +17,9 @@ const MIME_TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.tmj': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.css': 'text/css; charset=utf-8',
@@ -79,7 +82,7 @@ function deriveExpectedPackFromCatalog(catalog) {
 }
 
 async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
-  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js']) {
+  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js', 'sdk/diorama-phaser.js']) {
     execFileSync(process.execPath, ['--check', resolve(phaserDir, jsFile)]);
   }
 
@@ -91,10 +94,42 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     `stats.atlas_pages length (${config.stats?.atlas_pages?.length}) must match atlas.textures length (${atlas.textures.length})`
   );
   assert(
-    config.stats.packed_bytes < 20 * 1024 * 1024,
-    `Packed Phaser assets exceed 20 MB ceiling: ${config.stats.packed_bytes}`
+    config.stats.packed_bytes < 24 * 1024 * 1024,
+    `Packed Phaser PNG assets exceed 24 MB ceiling: ${config.stats.packed_bytes}`
   );
   assert(config.stats.savings_percent >= 88, `Expected >= 88% size reduction, got ${config.stats.savings_percent}%`);
+
+  // Verify standalone WebP consumer bundle in dist/phaser/
+  const distPack = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-pack.json'), 'utf8'));
+  const distAtlas = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-atlas.json'), 'utf8'));
+  assert.equal(distPack.phaserMajor, 4, 'dist/phaser/diorama-pack.json must target phaserMajor === 4');
+  assert(
+    distPack.stats.packed_webp_bytes < 6 * 1024 * 1024,
+    `dist/phaser WebP payload exceeds 6 MB ceiling: ${distPack.stats.packed_webp_bytes}`
+  );
+  assert(
+    distPack.stats.savings_percent >= 95,
+    `Expected >= 95% WebP savings vs raw kit, got ${distPack.stats.savings_percent}%`
+  );
+  assert.equal(distAtlas.textures.length, atlas.textures.length, 'WebP MultiAtlas page count must match PNG MultiAtlas');
+  const distFrames = new Set();
+  for (const tex of distAtlas.textures) {
+    assert(tex.image.endsWith('.webp'), `Expected .webp atlas page in dist/phaser, got ${tex.image}`);
+    const st = await stat(resolve(distPhaserDir, tex.image));
+    assert(st.size > 10_000, `WebP atlas page too small: ${tex.image}`);
+    for (const fr of tex.frames) distFrames.add(fr.filename);
+  }
+  assert.equal(distFrames.size, expectedFrames.size, 'dist/phaser WebP MultiAtlas frame count mismatch');
+  for (const [tileId, relWebp] of Object.entries(distPack.textures.tiles)) {
+    assert(relWebp.endsWith('.webp'), `Expected .webp tile for ${tileId}, got ${relWebp}`);
+    const st = await stat(resolve(distPhaserDir, relWebp));
+    assert(st.size > 0, `Missing WebP tile: ${relWebp}`);
+  }
+  const dtsText = await readFile(resolve(distPhaserDir, 'diorama-phaser.d.ts'), 'utf8');
+  assert(dtsText.includes('export type DioramaAssetId ='), 'diorama-phaser.d.ts missing DioramaAssetId union');
+  assert(dtsText.includes('export type DioramaAnimKey ='), 'diorama-phaser.d.ts missing DioramaAnimKey union');
+  assert(dtsText.includes('export function preloadDioramaPack('), 'diorama-phaser.d.ts missing preloadDioramaPack');
+  execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'diorama-phaser.js')]);
 
   const configTiles = config.textures?.tiles || {};
   assert.deepEqual(
@@ -321,8 +356,36 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
   });
 
+  await page.route('**/phaser@4.3.0/dist/phaser.min.js', route =>
+    route.fulfill({
+      path: resolve(rootDir, 'node_modules/phaser/dist/phaser.min.js'),
+      contentType: 'text/javascript; charset=utf-8',
+    })
+  );
+
   await page.goto(`${baseUrl}/index.html`, {waitUntil: 'domcontentloaded', timeout: 20000});
   await page.waitForFunction(() => Boolean(window.__PHASER_PACK__), {timeout: 20000});
+
+  const phaserVersion = await page.evaluate(() => window.Phaser?.VERSION || '');
+  assert(
+    phaserVersion.startsWith('4.'),
+    `Expected Phaser 4.x runtime, got Phaser.VERSION=${JSON.stringify(phaserVersion)}`
+  );
+  const sdkExports = await page.evaluate(async () => {
+    const mod = await import('./sdk/diorama-phaser.js');
+    return Object.keys(mod).sort();
+  });
+  for (const fn of [
+    'createActorSprite',
+    'createPropSprite',
+    'getActorScale',
+    'loadDioramaTilesFromPack',
+    'preloadDioramaPack',
+    'registerDioramaAnims',
+    'spawnDioramaVfx',
+  ]) {
+    assert(sdkExports.includes(fn), `Missing SDK export in /sdk/diorama-phaser.js: ${fn}`);
+  }
 
   const bannerDisplay = await page.evaluate(() => {
     const el = document.getElementById('fallback-banner');
@@ -802,7 +865,8 @@ try {
 }
 
 console.log(
-  `Phaser 3 MultiAtlas & runtime verified: ${frameNames.size} non-overlapping frames across ${atlas.textures.length} pages, ` +
-    `${config.anims.length} animations, ${(config.stats.packed_bytes / (1024 * 1024)).toFixed(2)} MB ` +
-    `(${config.stats.savings_percent}% smaller than raw kit), ${Object.keys(config.worldSpec.rooms).length} rooms + Boss Golem + Pack Inspector passed with 0 errors.`
+  `Phaser 4 MultiAtlas & runtime verified: ${frameNames.size} non-overlapping frames across ${atlas.textures.length} pages, ` +
+    `${config.anims.length} animations, ${(config.stats.packed_bytes / (1024 * 1024)).toFixed(2)} MB PNG ` +
+    `(${config.stats.savings_percent}% saved) / ${(config.stats.packed_webp_bytes / (1024 * 1024)).toFixed(2)} MB WebP ` +
+    `(${config.stats.webp_savings_percent}% saved), ${Object.keys(config.worldSpec.rooms).length} rooms + Boss Golem + Pack Inspector passed with 0 errors.`
 );

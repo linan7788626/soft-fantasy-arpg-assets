@@ -13,6 +13,7 @@
     "test:sim": "node --test Tools/kit-tests/sim.test.mjs"
   },
   "devDependencies": {
+    "phaser": "^4.3.0",
     "playwright": "1.63.0"
   }
 }
