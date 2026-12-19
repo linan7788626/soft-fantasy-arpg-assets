@@ -140,7 +140,25 @@
         "gridX": 1,
         "gridY": 2,
         "color": "#b85c74",
-        "links": ["hall"]
+        "links": ["hall", "tiled_dungeon"]
+      },
+      "tiled_overworld": {
+        "id": "tiled_overworld",
+        "label": "卷轴草原",
+        "shortLabel": "卷轴草原",
+        "gridX": 0,
+        "gridY": 3,
+        "color": "#6ac882",
+        "links": ["overworld"]
+      },
+      "tiled_dungeon": {
+        "id": "tiled_dungeon",
+        "label": "卷轴地牢",
+        "shortLabel": "卷轴地牢",
+        "gridX": 1,
+        "gridY": 3,
+        "color": "#89a8d0",
+        "links": ["crypt", "hall"]
       }
     }
   },
@@ -1386,6 +1404,305 @@
           { "assetId": "floor_grate", "x": 3.2, "y": 2.2, "width": 62 },
           { "assetId": "floor_grate", "x": 8.8, "y": 2.2, "width": 62 },
           { "assetId": "floor_rug", "x": 6.5, "y": 3.8, "width": 146 }
+        ]
+      }
+    },
+    "tiled_overworld": {
+      "id": "tiled_overworld",
+      "label": "卷轴草原 Tiled Wilds",
+      "enclosure": "open_overworld",
+      "floorTile": "floor_grass",
+      "tiledMap": "sample-overworld",
+      "palette": null,
+      "grid": {
+        "width": 20,
+        "height": 14,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [3.5, 5.8],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [
+        {
+          "id": "tiled_overworld_to_overworld",
+          "assetId": "portal",
+          "x": 1.6,
+          "y": 5.8,
+          "width": 64,
+          "radius": 0.95,
+          "targetRoomId": "overworld",
+          "targetSpawn": [6.0, 6.2]
+        }
+      ],
+      "stairs": [
+        {
+          "id": "tiled_overworld_to_dungeon",
+          "assetId": "stairs_down",
+          "x": 10.0,
+          "y": 11.4,
+          "width": 64,
+          "radius": 1.0,
+          "targetRoomId": "tiled_dungeon",
+          "targetSpawn": [2.5, 5.5],
+          "label": "进入卷轴地牢 Tiled Sanctum"
+        }
+      ],
+      "elder": null,
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_cottage",
+          "x": 4.2,
+          "y": 3.8,
+          "width": 176,
+          "solid": true,
+          "collisionBox": { "dx": -1.1, "dy": -1.0, "w": 2.2, "h": 1.0 }
+        },
+        {
+          "assetId": "building_house_blue",
+          "x": 14.8,
+          "y": 3.9,
+          "width": 188,
+          "solid": true,
+          "collisionBox": { "dx": -1.15, "dy": -1.0, "w": 2.3, "h": 1.0 }
+        },
+        {
+          "assetId": "prop_tree",
+          "x": 8.0,
+          "y": 2.6,
+          "width": 106,
+          "solid": true,
+          "collisionBox": { "dx": -0.55, "dy": -0.6, "w": 1.1, "h": 0.65 }
+        },
+        {
+          "assetId": "nature_tree_autumn",
+          "x": 12.2,
+          "y": 2.8,
+          "width": 112,
+          "solid": true,
+          "collisionBox": { "dx": -0.55, "dy": -0.6, "w": 1.1, "h": 0.65 }
+        },
+        {
+          "assetId": "prop_barrel",
+          "x": 7.5,
+          "y": 8.4,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
+        },
+        {
+          "assetId": "prop_bush",
+          "x": 11.4,
+          "y": 8.6,
+          "width": 44,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_blue"
+        },
+        {
+          "assetId": "nature_sign_wood",
+          "x": 9.2,
+          "y": 4.9,
+          "width": 52,
+          "solid": false
+        }
+      ],
+      "enemies": [
+        {
+          "id": "tiled_ow_goblin",
+          "assetId": "ref_enemy_goblin",
+          "profile": "goblin_patrol",
+          "x": 11.8,
+          "y": 5.8,
+          "width": 62,
+          "hp": 2,
+          "speed": 1.5,
+          "attackRange": 0.95,
+          "windup": 0.35,
+          "recovery": 0.6,
+          "damage": 0.5,
+          "loot": "loot_gem_green",
+          "lootCount": 1
+        },
+        {
+          "id": "tiled_ow_boar",
+          "assetId": "ref_enemy_boar",
+          "profile": "boar_charge",
+          "x": 12.5,
+          "y": 10.6,
+          "width": 74,
+          "hp": 3,
+          "speed": 1.35,
+          "chargeSpeed": 4.3,
+          "attackRange": 2.8,
+          "windup": 0.5,
+          "recovery": 0.85,
+          "damage": 1,
+          "loot": "loot_gem_blue",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [],
+        "floor": [],
+        "waterPonds": [
+          { "x": 16.5, "y": 9.5, "width": 164, "frame": "water_shoreline_0", "animKey": "water-shoreline" }
+        ]
+      }
+    },
+    "tiled_dungeon": {
+      "id": "tiled_dungeon",
+      "label": "卷轴地牢 Tiled Sanctum",
+      "enclosure": "dungeon_walls",
+      "runtimeWallBaker": true,
+      "tiledMap": "sample-dungeon",
+      "floorTile": "floor",
+      "palette": {
+        "floor": "#e8d8be",
+        "wallFace": "#f4e6cc",
+        "wallCap": "#90b8cc",
+        "doorClosed": "#c0ecff"
+      },
+      "grid": {
+        "width": 16,
+        "height": 12,
+        "cutouts": [
+          { "xMin": 11, "xMax": 16, "yMin": 8, "yMax": 12 }
+        ],
+        "partitions": [
+          { "col": 9, "openRowStart": 4, "openRowEnd": 7 }
+        ]
+      },
+      "spawn": [2.5, 5.5],
+      "gate": {
+        "passageCell": 7,
+        "startCol": 6,
+        "endCol": 9,
+        "doorAssetId": "prop_door_locked",
+        "initiallyOpen": true,
+        "opensOnPlate": false,
+        "opensOnClear": false,
+        "targetRoomId": "hall",
+        "targetSpawn": [6.5, 1.5],
+        "triggersVictory": false
+      },
+      "cratePlate": null,
+      "crystalSwitches": [
+        {
+          "id": "tiled_dg_switch",
+          "assetId": "crystal_switch",
+          "x": 3.5,
+          "y": 2.6,
+          "width": 52,
+          "radius": 0.9,
+          "barriers": [
+            { "x": 9.5, "y": 4.5, "color": "blue" },
+            { "x": 9.5, "y": 5.5, "color": "red" }
+          ]
+        }
+      ],
+      "spikeTraps": [],
+      "pits": [
+        {
+          "id": "tiled_dg_pit",
+          "tile": "tile_dungeon_pit",
+          "x": 5.0,
+          "y": 3.0,
+          "width": 1.15,
+          "height": 3.0,
+          "damage": 0.5,
+          "respawn": [3.5, 4.5]
+        }
+      ],
+      "portals": [
+        {
+          "id": "tiled_dg_to_ow",
+          "assetId": "portal",
+          "x": 2.2,
+          "y": 10.2,
+          "width": 64,
+          "radius": 0.95,
+          "targetRoomId": "tiled_overworld",
+          "targetSpawn": [10.0, 10.2]
+        }
+      ],
+      "stairs": [],
+      "elder": null,
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_lantern",
+          "x": 1.2,
+          "y": 1.3,
+          "width": 44,
+          "solid": false,
+          "glow": true
+        },
+        {
+          "assetId": "prop_lantern",
+          "x": 14.8,
+          "y": 1.3,
+          "width": 44,
+          "solid": false,
+          "glow": true,
+          "flip": true
+        },
+        {
+          "assetId": "prop_barrel",
+          "x": 13.5,
+          "y": 5.8,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_blue"
+        },
+        {
+          "assetId": "prop_rock",
+          "x": 8.0,
+          "y": 9.8,
+          "width": 46,
+          "solid": false,
+          "bombable": true,
+          "loot": "loot_coin"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "tiled_dg_skeleton",
+          "assetId": "ref_enemy_skeleton",
+          "profile": "skeleton_guard",
+          "x": 12.2,
+          "y": 4.2,
+          "width": 64,
+          "hp": 3,
+          "speed": 1.35,
+          "attackRange": 1.05,
+          "windup": 0.38,
+          "recovery": 0.65,
+          "damage": 1,
+          "loot": "loot_gem_blue",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [
+          { "assetId": "wall_banner", "cellX": 3, "wallY": -62, "width": 58 },
+          { "assetId": "wall_torch", "cellX": 5.4, "wallY": -62, "width": 32, "glow": true },
+          { "assetId": "wall_torch", "cellX": 10.6, "wallY": -62, "width": 32, "glow": true },
+          { "assetId": "wall_banner", "cellX": 13, "wallY": -62, "width": 58 }
+        ],
+        "floor": [
+          { "assetId": "floor_grate", "x": 3.0, "y": 8.0, "width": 62 },
+          { "assetId": "floor_rug", "x": 7.5, "y": 2.4, "width": 124 }
         ]
       }
     }

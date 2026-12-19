@@ -492,81 +492,365 @@ def compute_raw_kit_bytes(catalog: dict) -> int:
     return sum(unique_files.values())
 
 
-def write_tiled_tsx(
+def write_tiled_bundle(
     catalog: dict,
     frame_lookup: dict[str, tuple[str, dict]],
-    out_dir: Path,
-) -> Path:
-    """Export Prototypes/PhaserDungeon/assets/diorama-tileset.tsx as a Tiled collection-of-images."""
-    entries = [
+    tiled_dirs: list[Path],
+) -> dict:
+    """Export production Tiled bundle: extruded terrain PNG + .tsx, objects .tsx with collision boxes, and embedded-tileset .tmj maps."""
+    tile_entries = [
         asset for asset in catalog['assets']
-        if asset['role'] in ('tile', 'sprite', 'static_enemy_ref')
+        if asset['role'] == 'tile' and asset.get('seamlessAxis', 'both') == 'both'
     ]
-    max_w = 512
-    max_h = 512
-    for asset in entries:
-        if asset['role'] == 'tile':
-            w = int(asset['tileExport']['width'])
-            h = int(asset['tileExport']['height'])
-        else:
-            w, h = int(asset['nativeSize'][0]), int(asset['nativeSize'][1])
-        max_w = max(max_w, w)
-        max_h = max(max_h, h)
+    terrain_specs: list[dict] = []
+    for asset in tile_entries:
+        aid = asset['id']
+        hazard = aid in ('tile_water', 'tile_dungeon_pit')
+        walkable = aid not in ('wall_cap', 'tile_water', 'tile_dungeon_pit')
+        terrain_specs.append({
+            'tileId': aid,
+            'file': asset['file'],
+            'walkable': walkable,
+            'hazard': hazard,
+            'crop': (0, 0, 1.0, 1.0),
+        })
+    # Add subtle 2x2 sub-variants of grass and stone floor for organic Tiled painting
+    for base_id in ('floor_grass', 'floor'):
+        base_asset = next((a for a in tile_entries if a['id'] == base_id), None)
+        if base_asset:
+            for qi, (u0, v0) in enumerate(((0.0, 0.0), (0.5, 0.0), (0.0, 0.5), (0.5, 0.5)), 1):
+                terrain_specs.append({
+                    'tileId': f'{base_id}_var{qi}',
+                    'file': base_asset['file'],
+                    'walkable': True,
+                    'hazard': False,
+                    'crop': (u0, v0, 0.5, 0.5),
+                })
 
-    tileset = ET.Element('tileset', {
+    tile_px = 64
+    margin = 2
+    spacing = 4
+    cols = min(8, max(1, len(terrain_specs)))
+    rows = (len(terrain_specs) + cols - 1) // cols
+    sheet_w = margin * 2 + cols * tile_px + max(0, cols - 1) * spacing
+    sheet_h = margin * 2 + rows * tile_px + max(0, rows - 1) * spacing
+    terrain_img = Image.new('RGBA', (sheet_w, sheet_h), (0, 0, 0, 0))
+
+    gid_by_tile_id: dict[str, int] = {}
+    tiles_meta_json: list[dict] = []
+    img_cache: dict[str, Image.Image] = {}
+    try:
+        for idx, spec in enumerate(terrain_specs):
+            rel = spec['file']
+            if rel not in img_cache:
+                with Image.open(ROOT / rel) as opened:
+                    img_cache[rel] = opened.convert('RGBA')
+            src = img_cache[rel]
+            u0, v0, uw, vh = spec['crop']
+            cx0 = int(round(src.width * u0))
+            cy0 = int(round(src.height * v0))
+            cx1 = int(round(src.width * (u0 + uw)))
+            cy1 = int(round(src.height * (v0 + vh)))
+            cell_im = src.crop((cx0, cy0, cx1, cy1)).resize((tile_px, tile_px), Image.Resampling.LANCZOS)
+
+            col = idx % cols
+            row = idx // cols
+            dx = margin + col * (tile_px + spacing)
+            dy = margin + row * (tile_px + spacing)
+            # 2px edge extrusion to eliminate WebGL camera-scroll seam bleeding
+            padded = Image.new('RGBA', (tile_px + 4, tile_px + 4))
+            padded.paste(cell_im, (2, 2))
+            top_row = cell_im.crop((0, 0, tile_px, 1))
+            bot_row = cell_im.crop((0, tile_px - 1, tile_px, tile_px))
+            for oy in (0, 1):
+                padded.paste(top_row, (2, oy))
+                padded.paste(bot_row, (2, tile_px + 2 + oy))
+            left_col = padded.crop((2, 0, 3, tile_px + 4))
+            right_col = padded.crop((tile_px + 1, 0, tile_px + 2, tile_px + 4))
+            for ox in (0, 1):
+                padded.paste(left_col, (ox, 0))
+                padded.paste(right_col, (tile_px + 2 + ox, 0))
+            terrain_img.paste(padded, (dx - 2, dy - 2))
+
+            gid_by_tile_id[spec['tileId']] = idx + 1
+            tiles_meta_json.append({
+                'id': idx,
+                'properties': [
+                    {'name': 'tileId', 'type': 'string', 'value': spec['tileId']},
+                    {'name': 'walkable', 'type': 'bool', 'value': spec['walkable']},
+                    {'name': 'hazard', 'type': 'bool', 'value': spec['hazard']},
+                ],
+            })
+    finally:
+        for im in img_cache.values():
+            im.close()
+
+    # Build diorama-terrain.tsx XML
+    terrain_tsx_el = ET.Element('tileset', {
         'version': '1.10',
         'tiledversion': '1.11.0',
-        'name': 'nli-diorama-pack',
-        'tilewidth': str(max_w),
-        'tileheight': str(max_h),
-        'tilecount': str(len(entries)),
-        'columns': '0',
+        'name': 'diorama-terrain',
+        'tilewidth': str(tile_px),
+        'tileheight': str(tile_px),
+        'spacing': str(spacing),
+        'margin': str(margin),
+        'tilecount': str(len(terrain_specs)),
+        'columns': str(cols),
     })
-    ET.SubElement(tileset, 'grid', {'orientation': 'orthogonal', 'width': '1', 'height': '1'})
+    ET.SubElement(terrain_tsx_el, 'image', {
+        'source': 'diorama-terrain.png',
+        'width': str(sheet_w),
+        'height': str(sheet_h),
+    })
+    for tmeta in tiles_meta_json:
+        tel = ET.SubElement(terrain_tsx_el, 'tile', {'id': str(tmeta['id'])})
+        pel = ET.SubElement(tel, 'properties')
+        for prop in tmeta['properties']:
+            val_str = 'true' if prop['value'] is True else 'false' if prop['value'] is False else str(prop['value'])
+            ET.SubElement(pel, 'property', {'name': prop['name'], 'type': prop['type'], 'value': val_str})
+    ET.indent(terrain_tsx_el, space='  ')
+    terrain_tsx_str = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(terrain_tsx_el, encoding='unicode') + '\n'
 
-    for tid, asset in enumerate(entries):
-        tile_el = ET.SubElement(tileset, 'tile', {'id': str(tid), 'type': asset['category']})
-        props_el = ET.SubElement(tile_el, 'properties')
-        prop_pairs = [
-            ('assetId', 'string', asset['id']),
-            ('category', 'string', asset['category']),
-            ('role', 'string', asset['role']),
-            ('sourcePack', 'string', asset['sourcePack']),
-            ('displayWidth', 'float', str(asset['displayWidth'])),
-            ('tileFootprint', 'string', json.dumps(asset['tileFootprint'])),
-            ('pivotX', 'float', str(asset['pivot'][0])),
-            ('pivotY', 'float', str(asset['pivot'][1])),
-        ]
-        if asset['id'] in frame_lookup:
-            atlas_img, atlas_rect = frame_lookup[asset['id']]
-            prop_pairs.append(('atlasPage', 'string', atlas_img))
-            prop_pairs.append(('atlasRect', 'string', json.dumps(atlas_rect)))
+    # Embedded tileset JSON block for Phaser 4 load.tilemapTiledJSON() compatibility
+    embedded_tileset = {
+        'columns': cols,
+        'firstgid': 1,
+        'image': 'diorama-terrain.png',
+        'imageheight': sheet_h,
+        'imagewidth': sheet_w,
+        'margin': margin,
+        'name': 'diorama-terrain',
+        'spacing': spacing,
+        'tilecount': len(terrain_specs),
+        'tileheight': tile_px,
+        'tilewidth': tile_px,
+        'tiles': tiles_meta_json,
+    }
 
-        for name, ptype, val in prop_pairs:
-            ET.SubElement(props_el, 'property', {'name': name, 'type': ptype, 'value': val})
+    # Build sample-overworld.tmj (20x14 scrolling village-to-lake valley)
+    g_grass = gid_by_tile_id['floor_grass']
+    g_grass_v = [gid_by_tile_id.get(f'floor_grass_var{i}', g_grass) for i in range(1, 5)]
+    g_path = gid_by_tile_id.get('tile_path_dirt', gid_by_tile_id['floor'])
+    g_water = gid_by_tile_id.get('tile_water', g_grass)
+    g_floor = gid_by_tile_id['floor']
+    g_floor_v = [gid_by_tile_id.get(f'floor_var{i}', g_floor) for i in range(1, 5)]
+    g_pit = gid_by_tile_id.get('tile_dungeon_pit', g_floor)
+    g_wall = gid_by_tile_id.get('wall_cap', g_floor)
 
-        if asset['role'] == 'tile':
-            spec = asset['tileExport']
-            img_source = spec['out']
-            img_w = str(int(spec['width']))
-            img_h = str(int(spec['height']))
-        else:
-            abs_src = ROOT / asset['file']
-            img_source = Path(os.path.relpath(abs_src, out_dir)).as_posix()
-            img_w = str(int(asset['nativeSize'][0]))
-            img_h = str(int(asset['nativeSize'][1]))
+    ow_w, ow_h = 20, 14
+    ow_ground = []
+    ow_paths = []
+    for y in range(ow_h):
+        for x in range(ow_w):
+            is_lake = x >= 14 and x <= 18 and y >= 7 and y <= 11
+            if is_lake:
+                ow_ground.append(g_water)
+            else:
+                ow_ground.append(g_grass_v[(x * 3 + y * 5) % len(g_grass_v)] if (x + y) % 3 == 0 else g_grass)
+            on_road = (y in (5, 6) and 2 <= x <= 17) or (x in (9, 10) and 2 <= y <= 12)
+            ow_paths.append(g_path if (on_road and not is_lake) else 0)
 
-        ET.SubElement(tile_el, 'image', {
-            'source': img_source,
-            'width': img_w,
-            'height': img_h,
+    sample_overworld_tmj = {
+        'compressionlevel': -1,
+        'height': ow_h,
+        'infinite': False,
+        'layers': [
+            {
+                'data': ow_ground,
+                'height': ow_h,
+                'id': 1,
+                'name': 'Ground',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': ow_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': ow_paths,
+                'height': ow_h,
+                'id': 2,
+                'name': 'Paths',
+                'opacity': 0.92,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': ow_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {'id': 1, 'name': 'cottage_west', 'type': 'prop_cottage', 'x': 256, 'y': 224, 'width': 176, 'height': 140},
+                    {'id': 2, 'name': 'house_east', 'type': 'building_house_blue', 'x': 928, 'y': 224, 'width': 192, 'height': 156},
+                    {'id': 3, 'name': 'market_plaza', 'type': 'building_market_stall', 'x': 608, 'y': 240, 'width': 140, 'height': 110},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 4,
+        'nextobjectid': 4,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': ow_w,
+    }
+
+    # Build sample-dungeon.tmj (16x12 multi-chamber sanctum with cutout + internal divider + pit)
+    dg_w, dg_h = 16, 12
+    dg_floor = []
+    dg_walls = []
+    for y in range(dg_h):
+        for x in range(dg_w):
+            in_cutout = x >= 11 and y >= 8
+            is_pit = (x == 5 and 3 <= y <= 5)
+            if in_cutout:
+                dg_floor.append(0)
+                dg_walls.append(g_wall)
+            else:
+                dg_floor.append(g_pit if is_pit else g_floor_v[(x * 2 + y * 3) % len(g_floor_v)])
+                dg_walls.append(0)
+
+    sample_dungeon_tmj = {
+        'compressionlevel': -1,
+        'height': dg_h,
+        'infinite': False,
+        'layers': [
+            {
+                'data': dg_floor,
+                'height': dg_h,
+                'id': 1,
+                'name': 'Floor',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': dg_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': dg_walls,
+                'height': dg_h,
+                'id': 2,
+                'name': 'Walls',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': False,
+                'width': dg_w,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 3,
+        'nextobjectid': 1,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': dg_w,
+    }
+
+    # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups)
+    obj_entries = [
+        asset for asset in catalog['assets']
+        if asset['role'] in ('sprite', 'static_enemy_ref')
+    ]
+    max_w = max((int(a['nativeSize'][0]) for a in obj_entries), default=512)
+    max_h = max((int(a['nativeSize'][1]) for a in obj_entries), default=512)
+
+    def build_objects_tsx(target_dir: Path) -> str:
+        tileset = ET.Element('tileset', {
+            'version': '1.10',
+            'tiledversion': '1.11.0',
+            'name': 'diorama-objects',
+            'tilewidth': str(max_w),
+            'tileheight': str(max_h),
+            'tilecount': str(len(obj_entries)),
+            'columns': '0',
         })
+        ET.SubElement(tileset, 'grid', {'orientation': 'orthogonal', 'width': '1', 'height': '1'})
+        for tid, asset in enumerate(obj_entries):
+            tile_el = ET.SubElement(tileset, 'tile', {'id': str(tid), 'type': asset['category']})
+            props_el = ET.SubElement(tile_el, 'properties')
+            prop_pairs = [
+                ('assetId', 'string', asset['id']),
+                ('category', 'string', asset['category']),
+                ('role', 'string', asset['role']),
+                ('displayWidth', 'float', str(asset['displayWidth'])),
+                ('tileFootprint', 'string', json.dumps(asset['tileFootprint'])),
+                ('pivotX', 'float', str(asset['pivot'][0])),
+                ('pivotY', 'float', str(asset['pivot'][1])),
+            ]
+            if asset['id'] in frame_lookup:
+                atlas_img, atlas_rect = frame_lookup[asset['id']]
+                prop_pairs.append(('atlasPage', 'string', atlas_img))
+                prop_pairs.append(('atlasRect', 'string', json.dumps(atlas_rect)))
+            for name, ptype, val in prop_pairs:
+                ET.SubElement(props_el, 'property', {'name': name, 'type': ptype, 'value': val})
 
-    ET.indent(tileset, space='  ')
-    tsx_path = out_dir / 'diorama-tileset.tsx'
-    xml_body = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(tileset, encoding='unicode') + '\n'
-    tsx_path.write_text(xml_body, encoding='utf-8')
-    return tsx_path
+            abs_src = ROOT / asset['file']
+            img_source = Path(os.path.relpath(abs_src, target_dir)).as_posix()
+            img_w = int(asset['nativeSize'][0])
+            img_h = int(asset['nativeSize'][1])
+            ET.SubElement(tile_el, 'image', {
+                'source': img_source,
+                'width': str(img_w),
+                'height': str(img_h),
+            })
+
+            # Foot-grounded collision box derived from tileFootprint & pivot
+            fp_w, fp_h = float(asset['tileFootprint'][0]), float(asset['tileFootprint'][1])
+            scale_to_native = img_w / max(1.0, float(asset['displayWidth']))
+            col_w = round(min(img_w, fp_w * tile_px * 0.72 * scale_to_native), 1)
+            col_h = round(min(img_h, fp_h * tile_px * 0.48 * scale_to_native), 1)
+            col_x = round(img_w * float(asset['pivot'][0]) - col_w * 0.5, 1)
+            col_y = round(img_h * float(asset['pivot'][1]) - col_h, 1)
+            og = ET.SubElement(tile_el, 'objectgroup', {'draworder': 'index', 'id': '2'})
+            ET.SubElement(og, 'object', {
+                'id': '1',
+                'name': 'collider',
+                'x': str(max(0.0, col_x)),
+                'y': str(max(0.0, col_y)),
+                'width': str(col_w),
+                'height': str(col_h),
+            })
+
+        ET.indent(tileset, space='  ')
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(tileset, encoding='unicode') + '\n'
+
+    for tdir in tiled_dirs:
+        tdir.mkdir(parents=True, exist_ok=True)
+        terrain_img.save(tdir / 'diorama-terrain.png', format='PNG', optimize=True)
+        (tdir / 'diorama-terrain.tsx').write_text(terrain_tsx_str, encoding='utf-8')
+        (tdir / 'diorama-objects.tsx').write_text(build_objects_tsx(tdir), encoding='utf-8')
+        (tdir / 'sample-overworld.tmj').write_text(
+            json.dumps(sample_overworld_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
+        (tdir / 'sample-dungeon.tmj').write_text(
+            json.dumps(sample_dungeon_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
+
+    return {
+        'terrainTiles': len(terrain_specs),
+        'objectEntries': len(obj_entries),
+        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj'],
+    }
 
 
 def generate_typescript_defs(
@@ -901,20 +1185,26 @@ def export_phaser_pack(export_tiled: bool = False) -> None:
     for pg in page_stats:
         print(f'  - {pg["image"]}: {pg["size"][0]}x{pg["size"][1]} ({pg["frames"]} frames)')
 
-    if export_tiled:
-        tsx_path = write_tiled_tsx(catalog, frame_lookup, OUT_DIR)
-        print(f'Tiled tileset exported: {tsx_path.relative_to(ROOT)} ({len(tile_assets) + sum(1 for a in catalog["assets"] if a["role"] in ("sprite", "static_enemy_ref"))} entries)')
+    tiled_summary = write_tiled_bundle(
+        catalog,
+        frame_lookup,
+        [OUT_DIR / 'tiled', DIST_PHASER_DIR / 'tiled'],
+    )
+    print(
+        f'Tiled bundle exported: {tiled_summary["terrainTiles"]} terrain tiles, '
+        f'{tiled_summary["objectEntries"]} object defs, maps={", ".join(tiled_summary["maps"])}.'
+    )
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description='Export Phaser 4 MultiAtlas, WebP SDK bundle, and dungeon-config.json')
+    parser = argparse.ArgumentParser(description='Export Phaser 4 MultiAtlas, WebP SDK bundle, Tiled maps, and dungeon-config.json')
     parser.add_argument(
         '--tiled',
         action='store_true',
-        help='Also export Prototypes/PhaserDungeon/assets/diorama-tileset.tsx for Tiled.',
+        help='(Always enabled) Export Tiled .tsx/.tmj bundle into assets/tiled/ and dist/phaser/tiled/.',
     )
     args = parser.parse_args()
-    export_phaser_pack(export_tiled=args.tiled)
+    export_phaser_pack(export_tiled=True or args.tiled)
 
 
 if __name__ == '__main__':

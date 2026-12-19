@@ -12,6 +12,7 @@ import {
   registerDioramaAnims,
   spawnDioramaVfx,
 } from './sdk/diorama-phaser.js';
+import {bakeDioramaWallTextures, compileDioramaWallLayout} from './sdk/wall-baker.js';
 import {
   formatDialog,
   formatObjective,
@@ -498,6 +499,9 @@ class BootScene extends Phaser.Scene {
     this.load.image('tile-grass', 'assets/grass.jpg');
     this.load.image('tile-wall-cap', 'assets/wall_cap.jpg');
     this.load.image('tile-wall-face', 'assets/wall_face.jpg');
+    this.load.image('diorama-terrain', 'assets/tiled/diorama-terrain.png');
+    this.load.tilemapTiledJSON('sample-overworld', 'assets/tiled/sample-overworld.tmj');
+    this.load.tilemapTiledJSON('sample-dungeon', 'assets/tiled/sample-dungeon.tmj');
   }
 
   create() {
@@ -656,6 +660,12 @@ class DungeonScene extends Phaser.Scene {
   clearRoomViews() {
     this.roomLayer.removeAll(true);
     this.vfxLayer.removeAll(true);
+    if (this.activeTilemap) {
+      this.activeTilemap.destroy();
+      this.activeTilemap = null;
+    }
+    this.tilemapLayers = [];
+    this.activeBakedBgKey = null;
     this.entityViews.props.clear();
     this.entityViews.enemies.clear();
     this.entityViews.loots.clear();
@@ -669,6 +679,9 @@ class DungeonScene extends Phaser.Scene {
     this.entityViews.portals = [];
     this.entityViews.stairs = [];
     this.torchGlows = [];
+    this.tilemapLayers = [];
+    this.activeTilemap = null;
+    this.activeBakedBgKey = null;
     this.doorSprite = null;
     this.fgWallSprite = null;
     this.lintelSprite = null;
@@ -687,13 +700,42 @@ class DungeonScene extends Phaser.Scene {
     this.clearRoomViews();
     this.renderedRoomId = room.id;
 
+    const roomW = room.grid.width * CELL;
+    const roomH = room.grid.height * CELL;
+    const worldW = Math.max(STAGE_W, OX * 2 + roomW);
+    const worldH = Math.max(STAGE_H, OY + roomH + 56);
+
     if (room.enclosure === 'open_overworld') {
-      this.cameras.main.setBackgroundColor('#2e5932');
-      const grass = this.add.tileSprite(0, 0, STAGE_W, STAGE_H, 'tile-grass')
+      this.cameras.main.setBackgroundColor(room.backgroundColor || '#2e5932');
+      const groundId = room.groundTile || 'floor_grass';
+      const groundTexKey = this.textures.exists(`tile-${groundId.replace(/_/g, '-')}`)
+        ? `tile-${groundId.replace(/_/g, '-')}`
+        : 'tile-grass';
+      const grass = this.add.tileSprite(0, 0, worldW, worldH, groundTexKey)
         .setOrigin(0, 0)
         .setTileScale(0.35, 0.35)
         .setDepth(0);
       this.roomLayer.add(grass);
+
+      if (room.tiledMap && this.cache.tilemap.exists(room.tiledMap)) {
+        const map = this.make.tilemap({key: room.tiledMap});
+        const tileset = map.addTilesetImage('diorama-terrain', 'diorama-terrain', 64, 64, 2, 4);
+        if (tileset) {
+          const groundLayer = map.createLayer('Ground', tileset, OX, OY);
+          if (groundLayer) {
+            groundLayer.setDepth(0.6);
+            this.roomLayer.add(groundLayer);
+            this.tilemapLayers.push(groundLayer);
+          }
+          const pathsLayer = map.createLayer('Paths', tileset, OX, OY);
+          if (pathsLayer) {
+            pathsLayer.setDepth(1.0);
+            this.roomLayer.add(pathsLayer);
+            this.tilemapLayers.push(pathsLayer);
+          }
+        }
+        this.activeTilemap = map;
+      }
 
       // Raised grassy cliff rim along the northern overworld horizon + carved stairs + animated waterfall
       const rim = room.decor?.cliffRim;
@@ -703,7 +745,7 @@ class DungeonScene extends Phaser.Scene {
         if (this.textures.exists(rimTexKey)) {
           const srcImg = this.textures.get(rimTexKey).getSourceImage();
           const scale = rimH / Math.max(1, srcImg.height);
-          const cliffRim = this.add.tileSprite(0, 0, STAGE_W, rimH, rimTexKey)
+          const cliffRim = this.add.tileSprite(0, 0, worldW, rimH, rimTexKey)
             .setOrigin(0, 0)
             .setTileScale(scale, scale)
             .setDepth(1.2);
@@ -771,8 +813,43 @@ class DungeonScene extends Phaser.Scene {
       }
     } else {
       this.cameras.main.setBackgroundColor('#25343d');
-      const shell = ensureBakedRoomShell(this, this.cfg, room.id);
+      let hasTiledFloorLayer = false;
+      if (room.tiledMap && this.cache.tilemap.exists(room.tiledMap)) {
+        const map = this.make.tilemap({key: room.tiledMap});
+        const tileset = map.addTilesetImage('diorama-terrain', 'diorama-terrain', 64, 64, 2, 4);
+        if (tileset) {
+          const floorLayer = map.createLayer('Floor', tileset, OX, OY);
+          if (floorLayer) {
+            floorLayer.setDepth(1.5);
+            this.roomLayer.add(floorLayer);
+            this.tilemapLayers.push(floorLayer);
+            hasTiledFloorLayer = true;
+          }
+        }
+        this.activeTilemap = map;
+      }
+
+      let shell = null;
+      if (room.runtimeWallBaker) {
+        const compiled = compileDioramaWallLayout({
+          width: room.grid.width,
+          height: room.grid.height,
+          cutouts: room.grid.cutouts || [],
+          partitions: room.grid.partitions || [],
+          gates: room.gate ? [room.gate.passageCell] : [],
+          nativeFaceSize: this.cfg.catalogMeta.assets.wall_face.nativeSize,
+        });
+        shell = bakeDioramaWallTextures(this, room.id, compiled, {
+          palette: room.palette || {},
+          nativeFaceSize: this.cfg.catalogMeta.assets.wall_face.nativeSize,
+          paintFloor: !hasTiledFloorLayer,
+        });
+      } else {
+        shell = ensureBakedRoomShell(this, this.cfg, room.id);
+      }
+
       if (shell) {
+        this.activeBakedBgKey = shell.bgKey;
         const [bx, by] = shell.bounds;
         const bgImg = this.add.image(OX + bx, OY + by, shell.bgKey).setOrigin(0, 0).setDepth(2);
         this.roomLayer.add(bgImg);
@@ -780,15 +857,19 @@ class DungeonScene extends Phaser.Scene {
         this.fgWallSprite = this.add.image(OX + bx, OY + by, shell.fgKey).setOrigin(0, 0).setDepth(30);
         this.roomLayer.add(this.fgWallSprite);
 
-        const [lx, ly] = shell.occlusionRect;
-        this.lintelSprite = this.add.image(OX + lx, OY + ly, shell.lintelKey)
-          .setOrigin(0, 0)
-          .setDepth(28)
-          .setVisible(false);
-        this.roomLayer.add(this.lintelSprite);
+        if (shell.lintelKey && shell.occlusionRect) {
+          const [lx, ly] = shell.occlusionRect;
+          this.lintelSprite = this.add.image(OX + lx, OY + ly, shell.lintelKey)
+            .setOrigin(0, 0)
+            .setDepth(28)
+            .setVisible(false);
+          this.roomLayer.add(this.lintelSprite);
+        }
 
         if (room.gate) {
-          const leaf = this.cfg.walls.gate.opening.leaf_rect;
+          const leaf = shell.primaryGate
+            ? shell.primaryGate.opening.leaf_rect
+            : this.cfg.walls.gate.opening.leaf_rect;
           const doorAsset =
             room.gate.doorAssetId && this.textures.get('dungeon').has(room.gate.doorAssetId)
               ? room.gate.doorAssetId
@@ -1047,6 +1128,16 @@ class DungeonScene extends Phaser.Scene {
     this.roomLayer.add(this.heroChargeRing);
     this.roomLayer.add(this.heroSprite);
     this.roomLayer.add(this.heroCarriedSprite);
+
+    // Camera follow for scrolling Tiled / large rooms (> 12x8), static framing for classic 12x8 rooms
+    if (worldW > STAGE_W || worldH > STAGE_H) {
+      this.cameras.main.setBounds(0, 0, worldW, worldH);
+      this.cameras.main.startFollow(this.heroSprite, true, 0.16, 0.16);
+    } else {
+      this.cameras.main.stopFollow();
+      this.cameras.main.setBounds(0, 0, STAGE_W, STAGE_H);
+      this.cameras.main.setScroll(0, 0);
+    }
   }
 
   createEnemyView(enemy) {
@@ -1194,7 +1285,7 @@ class DungeonScene extends Phaser.Scene {
     if (this.doorSprite) this.doorSprite.setVisible(!room.door);
     if (this.lintelSprite) this.lintelSprite.setVisible(room.hero.y < 0);
     if (this.fgWallSprite) {
-      const nearSouth = room.hero.y > 6.9;
+      const nearSouth = room.hero.y > room.grid.height - 1.1;
       this.fgWallSprite.setAlpha(nearSouth ? 0.35 : 1);
     }
 
@@ -2717,6 +2808,14 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     getSceneState() {
       return {
         renderedRoomId: dungeonScene.renderedRoomId,
+        tilemapLayerCount: dungeonScene.tilemapLayers?.length || 0,
+        hasBakedBgTexture: Boolean(
+          dungeonScene.activeBakedBgKey && dungeonScene.textures.exists(dungeonScene.activeBakedBgKey)
+        ),
+        camera: {
+          scrollX: dungeonScene.cameras.main.scrollX,
+          scrollY: dungeonScene.cameras.main.scrollY,
+        },
         enemies: Array.from(dungeonScene.entityViews.enemies.entries()).map(([id, v]) => ({
           id,
           visible: Boolean(v.sprite?.visible),
