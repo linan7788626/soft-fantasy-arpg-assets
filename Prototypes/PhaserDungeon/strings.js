@@ -13,6 +13,9 @@ const ROOM_LABELS = {
   crypt: '深渊圣殿 Crypt',
   tiled_overworld: '卷轴草原 Tiled Wilds',
   tiled_dungeon: '卷轴地牢 Tiled Sanctum',
+  beach: '阳光海岸 Beach',
+  forest: '幽邃密林 Forest',
+  crag: '霜岩山脊 Crag',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -161,6 +164,12 @@ export function formatObjective(keyOrObj, maybeParams) {
       const healHint = params.hasPotion ? ' · 拾取红药水回复生命' : '';
       return `生命 ${params.heroHp ?? 3}/${params.maxHp ?? 3} · 史莱姆 ${params.enemyHp ?? 3}/${params.enemyMaxHp ?? 3} · 空格挥剑${healHint}`;
     }
+    case 'objective.beach':
+      return `阳光海岸 · 棕榈沙滩与海浪岸线 · 剩余敌人 ${params.remaining ?? 0}/${params.total ?? 2}`;
+    case 'objective.forest':
+      return `幽邃密林 · 苔藓树洞与荧光蘑菇 · 挥剑斩开灌木触发飞叶特效 · 剩余敌人 ${params.remaining ?? 0}/${params.total ?? 2}`;
+    case 'objective.crag':
+      return `霜岩山脊 · 矿洞入口与晶石矿车 · 靠近矿洞按 E 可进入深渊圣殿 · 剩余敌人 ${params.remaining ?? 0}/${params.total ?? 2}`;
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

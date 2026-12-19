@@ -4,18 +4,18 @@
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 69,
+    "prototype_kit_assets": 79,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 26,
+    "prototype_kit_anim_sheets": 27,
     "curated_legacy_assets": 116,
-    "total_assets": 185,
-    "total_unique_files": 220
+    "total_assets": 195,
+    "total_unique_files": 231
   },
   "categoryCounts": {
-    "tiles": 10,
-    "props": 26,
-    "buildings": 19,
-    "nature": 23,
+    "tiles": 13,
+    "props": 27,
+    "buildings": 21,
+    "nature": 27,
     "characters": 9,
     "enemies": 10,
     "items": 38,
@@ -33,7 +33,10 @@
       "tile_water",
       "autotile_path_9slice",
       "autotile_cliff_9slice",
-      "tile_dungeon_pit"
+      "tile_dungeon_pit",
+      "tile_beach_sand",
+      "tile_forest_moss",
+      "tile_mountain_slate"
     ],
     "props": [
       "prop_cliff_stairs",
@@ -61,7 +64,8 @@
       "prop_door_locked",
       "prop_door_boss",
       "prop_wall_corner",
-      "prop_wall_tjunction"
+      "prop_wall_tjunction",
+      "prop_mountain_minecart"
     ],
     "buildings": [
       "prop_cottage",
@@ -82,7 +86,9 @@
       "prop_stone_pillars",
       "prop_supply_crates",
       "prop_flowers_and_crates",
-      "prop_lamp_wall"
+      "prop_lamp_wall",
+      "prop_forest_shrine",
+      "prop_mountain_cave_arch"
     ],
     "nature": [
       "prop_tree",
@@ -107,7 +113,11 @@
       "nature_wall_ruins_02",
       "nature_lantern_small",
       "nature_torch",
-      "nature_wood_bridge"
+      "nature_wood_bridge",
+      "prop_palm_tree",
+      "prop_beach_driftwood",
+      "prop_forest_hollow_log",
+      "prop_forest_glow_mushrooms"
     ],
     "characters": [
       "npc_elder",
@@ -6428,6 +6438,369 @@
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9992779941800747,
       "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "tile_beach_sand",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Beach_Sand.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 512,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "33a815222d9aeef5dbcafa5fba3010d276b4702c6a4cbe2882ea4b7b3c53499f",
+      "bytes": 306241,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "beach_sand.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.9
+      },
+      "tileSeamScore": {
+        "horizontalMae": 3.737,
+        "verticalMae": 4.489,
+        "horizontalRmse": 4.785,
+        "verticalRmse": 5.927
+      }
+    },
+    {
+      "id": "tile_forest_moss",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Forest_MossFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 512,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "228e973a73c6313cf3e92e4e88320c3447896bd8606a6716bfef508cd8b8ce87",
+      "bytes": 523258,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "forest_moss.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.9
+      },
+      "tileSeamScore": {
+        "horizontalMae": 1.177,
+        "verticalMae": 1.326,
+        "horizontalRmse": 1.572,
+        "verticalRmse": 1.772
+      }
+    },
+    {
+      "id": "tile_mountain_slate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Mountain_SlateFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 512,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "e79241b3e392758762ec32a442116bfe1738c90adba980b42ac207d8e9bf880a",
+      "bytes": 473771,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "mountain_slate.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.9
+      },
+      "tileSeamScore": {
+        "horizontalMae": 7.844,
+        "verticalMae": 8.235,
+        "horizontalRmse": 11.523,
+        "verticalRmse": 11.346
+      }
+    },
+    {
+      "id": "prop_palm_tree",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Palm_Tree.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 114,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        162,
+        114,
+        702,
+        817
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "1940f08dc5fe7dea148d84121312c72d5f165d9a57826191e38bc527a5d7f616",
+      "bytes": 677117,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9978960591738848,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_beach_driftwood",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Beach_Driftwood_Shells.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "rect": [
+        177,
+        271,
+        670,
+        524
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "a2bf9478a5d4c007bbc3a056933a5a46e2c198b95041523f01340e547441709a",
+      "bytes": 577734,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9973345948228065,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_forest_hollow_log",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Forest_Hollow_Log.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 118,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        179,
+        237,
+        666,
+        564
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "04aa8d90c024301cf4923f39a3225a8ebbd2f85e68ad61ce8d4413a2818dbc94",
+      "bytes": 630196,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9984314325611645,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_forest_glow_mushrooms",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Forest_Glow_Mushrooms.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        222,
+        203,
+        579,
+        635
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "aca4e40ddd913f3fc18d6d202095dccad7151bf6fc78e8355d35151ac620f554",
+      "bytes": 670092,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9983279035993249,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_forest_shrine",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Forest_Stone_Shrine.png",
+      "sourcePack": "prototype_kit",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        215,
+        129,
+        594,
+        779
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "5c3219ef38b6328ece0dd8cb16ff80e01059cf0124c96820db327489dbd5d203",
+      "bytes": 842179,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.99879294418326,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_mountain_cave_arch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Mountain_Cave_Arch.png",
+      "sourcePack": "prototype_kit",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 148,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        82,
+        194,
+        860,
+        655
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "061e5b792a26ba1c936a9ede54c29b6a9137bdcb9a728b89888d61b4aa7a2b35",
+      "bytes": 779202,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9992866629313744,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_mountain_minecart",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Mountain_MineCart.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        105,
+        169,
+        833,
+        739
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "5614465080974690fba9bdebf19f14cae540a54261e1468a93ed8870c4b85964",
+      "bytes": 925633,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9986960879682331,
+      "coreMedianAlpha": 255.0
     }
   ],
   "clips": {
@@ -11155,6 +11528,113 @@
         }
       ],
       "equalColumns": true
+    },
+    {
+      "id": "beach_wet_shore",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Beach_WetShore_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "frameCount": 3,
+      "anchorMode": "pivot",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 168,
+      "pixelScale": 0.44211,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256,
+      "nativeSize": [
+        1452,
+        483
+      ],
+      "alpha": true,
+      "sha256": "f015117056fb177bf9878c56da014b3aded97332e504ab7f59eb4581db726b97",
+      "bytes": 674895,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "beach_wet_shore_0",
+          "rect": [
+            49,
+            48,
+            386,
+            387
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 241.5,
+          "coreBbox": [
+            53,
+            52,
+            431,
+            431
+          ]
+        },
+        {
+          "index": 1,
+          "name": "beach_wet_shore_1",
+          "rect": [
+            532,
+            48,
+            388,
+            387
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 241.5,
+          "coreBbox": [
+            536,
+            52,
+            916,
+            431
+          ]
+        },
+        {
+          "index": 2,
+          "name": "beach_wet_shore_2",
+          "rect": [
+            1017,
+            48,
+            386,
+            387
+          ],
+          "pivot": [
+            0.5,
+            0.5
+          ],
+          "footY": 241.5,
+          "coreBbox": [
+            1021,
+            52,
+            1399,
+            431
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "beach-wet-shore",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 3,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
     }
   ],
   "pushContactOffsets": {
@@ -11684,6 +12164,42 @@
           "verticalMae": 1.309,
           "horizontalRmse": 1.656,
           "verticalRmse": 1.748
+        }
+      },
+      {
+        "id": "tile_beach_sand",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Beach_Sand.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 3.737,
+          "verticalMae": 4.489,
+          "horizontalRmse": 4.785,
+          "verticalRmse": 5.927
+        }
+      },
+      {
+        "id": "tile_forest_moss",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Forest_MossFloor.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 1.177,
+          "verticalMae": 1.326,
+          "horizontalRmse": 1.572,
+          "verticalRmse": 1.772
+        }
+      },
+      {
+        "id": "tile_mountain_slate",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Mountain_SlateFloor.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 7.844,
+          "verticalMae": 8.235,
+          "horizontalRmse": 11.523,
+          "verticalRmse": 11.346
         }
       }
     ]

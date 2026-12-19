@@ -1,0 +1,72 @@
+{
+  "phase": "Phase 5 — Regional Biome Expansion (P2.2: Coastal Beach, Deep Forest, Mountain Crag)",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "records": [
+    {
+      "id": "tile_beach_sand",
+      "delivered_file": "Sprites/Tile_Beach_Sand.jpg",
+      "sha256": "33a815222d9aeef5dbcafa5fba3010d276b4702c6a4cbe2882ea4b7b3c53499f",
+      "notes": "Seamless certified coastal beach sand tile (H_MAE=3.737, V_MAE=4.489)"
+    },
+    {
+      "id": "beach_wet_shore",
+      "delivered_file": "Sprites/Autotile_Beach_WetShore_3f.png",
+      "sha256": "f015117056fb177bf9878c56da014b3aded97332e504ab7f59eb4581db726b97",
+      "notes": "3f animated turquoise coastal surf & wet sand shoreline cove"
+    },
+    {
+      "id": "prop_palm_tree",
+      "delivered_file": "Sprites/Prop_Palm_Tree.png",
+      "sha256": "1940f08dc5fe7dea148d84121312c72d5f165d9a57826191e38bc527a5d7f616",
+      "notes": "Toy-diorama curved tropical coconut palm tree"
+    },
+    {
+      "id": "prop_beach_driftwood",
+      "delivered_file": "Sprites/Prop_Beach_Driftwood_Shells.png",
+      "sha256": "a2bf9478a5d4c007bbc3a056933a5a46e2c198b95041523f01340e547441709a",
+      "notes": "Sun-bleached driftwood log with coral starfish, conch shell, and pebbles"
+    },
+    {
+      "id": "tile_forest_moss",
+      "delivered_file": "Sprites/Tile_Forest_MossFloor.jpg",
+      "sha256": "228e973a73c6313cf3e92e4e88320c3447896bd8606a6716bfef508cd8b8ce87",
+      "notes": "Seamless certified deep forest moss & clover floor tile (H_MAE=1.177, V_MAE=1.326)"
+    },
+    {
+      "id": "prop_forest_hollow_log",
+      "delivered_file": "Sprites/Prop_Forest_Hollow_Log.png",
+      "sha256": "04aa8d90c024301cf4923f39a3225a8ebbd2f85e68ad61ce8d4413a2818dbc94",
+      "notes": "Moss-draped fallen hollow oak log tunnel with ferns and bracket fungi"
+    },
+    {
+      "id": "prop_forest_glow_mushrooms",
+      "delivered_file": "Sprites/Prop_Forest_Glow_Mushrooms.png",
+      "sha256": "aca4e40ddd913f3fc18d6d202095dccad7151bf6fc78e8355d35151ac620f554",
+      "notes": "Bioluminescent cyan & lavender toy fairy mushrooms cluster"
+    },
+    {
+      "id": "prop_forest_shrine",
+      "delivered_file": "Sprites/Prop_Forest_Stone_Shrine.png",
+      "sha256": "5c3219ef38b6328ece0dd8cb16ff80e01059cf0124c96820db327489dbd5d203",
+      "notes": "Weathered mossy carved stone lantern shrine with glowing amber alcove"
+    },
+    {
+      "id": "tile_mountain_slate",
+      "delivered_file": "Sprites/Tile_Mountain_SlateFloor.jpg",
+      "sha256": "e79241b3e392758762ec32a442116bfe1738c90adba980b42ac207d8e9bf880a",
+      "notes": "Seamless certified alpine blue-grey slate bedrock tile (H_MAE=7.844, V_MAE=8.235)"
+    },
+    {
+      "id": "prop_mountain_cave_arch",
+      "delivered_file": "Sprites/Prop_Mountain_Cave_Arch.png",
+      "sha256": "061e5b792a26ba1c936a9ede54c29b6a9137bdcb9a728b89888d61b4aa7a2b35",
+      "notes": "Timber-shored alpine rock mountain mine cave entrance arch with lantern"
+    },
+    {
+      "id": "prop_mountain_minecart",
+      "delivered_file": "Sprites/Prop_Mountain_MineCart.png",
+      "sha256": "5614465080974690fba9bdebf19f14cae540a54261e1468a93ed8870c4b85964",
+      "notes": "Iron-banded oak mine cart loaded with glowing crystals on rail sleeper track"
+    }
+  ]
+}

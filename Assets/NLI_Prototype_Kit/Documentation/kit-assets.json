@@ -3219,6 +3219,200 @@
         1
       ],
       "packMaxDim": 192
+    },
+    {
+      "id": "tile_beach_sand",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Beach_Sand.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 512,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "beach_sand.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.9
+      }
+    },
+    {
+      "id": "tile_forest_moss",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Forest_MossFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 512,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "forest_moss.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.9
+      }
+    },
+    {
+      "id": "tile_mountain_slate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Mountain_SlateFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 512,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "mountain_slate.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.9
+      }
+    },
+    {
+      "id": "prop_palm_tree",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Palm_Tree.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 114,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_beach_driftwood",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Beach_Driftwood_Shells.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176
+    },
+    {
+      "id": "prop_forest_hollow_log",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Forest_Hollow_Log.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 118,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_forest_glow_mushrooms",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Forest_Glow_Mushrooms.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_forest_shrine",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Forest_Stone_Shrine.png",
+      "sourcePack": "prototype_kit",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_mountain_cave_arch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Mountain_Cave_Arch.png",
+      "sourcePack": "prototype_kit",
+      "category": "buildings",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 148,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_mountain_minecart",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Mountain_MineCart.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 84,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
     }
   ],
   "clips": {
@@ -4733,6 +4927,39 @@
           ],
           "frameRate": 16,
           "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "beach_wet_shore",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Beach_WetShore_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "frameCount": 3,
+      "equalColumns": true,
+      "anchorMode": "pivot",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 168,
+      "pixelScale": 0.44211,
+      "tileFootprint": [
+        3,
+        2
+      ],
+      "packMaxDim": 256,
+      "anims": [
+        {
+          "key": "beach-wet-shore",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 3,
+          "repeat": -1
         }
       ]
     }

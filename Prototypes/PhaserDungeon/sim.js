@@ -2356,6 +2356,17 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       };
     }
 
+    if (rid === 'beach' || rid === 'forest' || rid === 'crag') {
+      const remaining = roomState.enemies.filter(e => e.alive).length;
+      return {
+        key: `objective.${rid}`,
+        params: {
+          remaining,
+          total: roomState.enemies.length,
+        },
+      };
+    }
+
     if (rid === 'tiled_overworld' || rid === 'tiled_dungeon') {
       const roomSpec = activeSpec();
       const remaining = roomState.enemies.filter(e => e.alive).length;
