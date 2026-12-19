@@ -1,0 +1,724 @@
+{
+  "compressionlevel": -1,
+  "height": 12,
+  "infinite": false,
+  "layers": [
+    {
+      "data": [
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        12,
+        14,
+        12,
+        14,
+        12,
+        6,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        11,
+        13,
+        11,
+        13,
+        11,
+        6,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        14,
+        12,
+        14,
+        12,
+        14,
+        6,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        11,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        14,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "height": 12,
+      "id": 1,
+      "name": "Floor",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 16,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "height": 12,
+      "id": 2,
+      "name": "Walls",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": false,
+      "width": 16,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "nextlayerid": 3,
+  "nextobjectid": 1,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilesets": [
+    {
+      "columns": 8,
+      "firstgid": 1,
+      "image": "diorama-terrain.png",
+      "imageheight": 136,
+      "imagewidth": 544,
+      "margin": 2,
+      "name": "diorama-terrain",
+      "spacing": 4,
+      "tilecount": 14,
+      "tileheight": 64,
+      "tilewidth": 64,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_grass"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "wall_cap"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "tile_path_dirt"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "tile_water"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "tile_dungeon_pit"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_grass_var1"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_grass_var2"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_grass_var3"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_grass_var4"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_var1"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_var2"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_var3"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "properties": [
+            {
+              "name": "tileId",
+              "type": "string",
+              "value": "floor_var4"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "hazard",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilewidth": 64,
+  "type": "map",
+  "version": "1.10",
+  "width": 16
+}

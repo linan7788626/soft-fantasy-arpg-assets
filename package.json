@@ -10,7 +10,7 @@
     "build:phaser": "python3 Tools/build_kit_catalog.py && python3 Tools/export_phaser_pack.py",
     "test:godot": "npm run build:godot && node Tools/kit-tests/godot.mjs",
     "test:phaser": "npm run build:phaser && node Tools/kit-tests/phaser-pack.mjs",
-    "test:sim": "node --test Tools/kit-tests/sim.test.mjs"
+    "test:sim": "node --test Tools/kit-tests/sim.test.mjs Tools/kit-tests/wall-baker.test.mjs"
   },
   "devDependencies": {
     "phaser": "^4.3.0",

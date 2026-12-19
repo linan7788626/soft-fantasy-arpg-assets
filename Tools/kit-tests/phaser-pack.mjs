@@ -82,7 +82,7 @@ function deriveExpectedPackFromCatalog(catalog) {
 }
 
 async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
-  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js', 'sdk/diorama-phaser.js']) {
+  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js', 'sdk/diorama-phaser.js', 'sdk/wall-baker.js']) {
     execFileSync(process.execPath, ['--check', resolve(phaserDir, jsFile)]);
   }
 
@@ -130,6 +130,25 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export type DioramaAnimKey ='), 'diorama-phaser.d.ts missing DioramaAnimKey union');
   assert(dtsText.includes('export function preloadDioramaPack('), 'diorama-phaser.d.ts missing preloadDioramaPack');
   execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'diorama-phaser.js')]);
+  execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'wall-baker.js')]);
+
+  // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
+  for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
+    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj']) {
+      const st = await stat(resolve(tiledRoot, f));
+      assert(st.size > 100, `Missing or empty Tiled artifact: ${tiledRoot}/${f}`);
+    }
+    const owMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-overworld.tmj'), 'utf8'));
+    assert.equal(owMap.width, 20);
+    assert.equal(owMap.height, 14);
+    assert.equal(owMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-overworld.tmj must embed diorama-terrain tileset');
+    assert.equal(owMap.tilesets?.[0]?.margin, 2);
+    assert.equal(owMap.tilesets?.[0]?.spacing, 4);
+    const dgMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-dungeon.tmj'), 'utf8'));
+    assert.equal(dgMap.width, 16);
+    assert.equal(dgMap.height, 12);
+    assert.equal(dgMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-dungeon.tmj must embed diorama-terrain tileset');
+  }
 
   const configTiles = config.textures?.tiles || {};
   assert.deepEqual(
@@ -403,15 +422,15 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
 
   const roomIds = Object.keys(config.worldSpec.rooms);
-  assert.deepEqual(roomIds, ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt']);
+  assert.deepEqual(roomIds, ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt', 'tiled_overworld', 'tiled_dungeon']);
 
   const renderedRoomBtns = await page.evaluate(() =>
     Array.from(document.querySelectorAll('#room-buttons button')).map(b => b.dataset.room)
   );
   assert.deepEqual(renderedRoomBtns, roomIds, 'Header room buttons must match worldSpec.rooms');
 
-  // Switch across all 7 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
-  for (const targetRoom of ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt', 'hall', 'overworld']) {
+  // Switch across all rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
+  for (const targetRoom of ['overworld', 'wilds', 'hall', 'elbow', 'puzzle', 'arena', 'crypt', 'tiled_overworld', 'tiled_dungeon', 'hall', 'overworld']) {
     await page.locator(`#room-buttons button[data-room="${targetRoom}"]`).click({timeout: 20000});
     await page.waitForFunction(
       id =>
@@ -422,6 +441,30 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     );
     await page.waitForTimeout(50);
   }
+
+  // Verify Tiled scrolling overworld (20x14) camera follow + TilemapLayer rendering & runtime-baked tiled_dungeon (16x12)
+  await page.locator('#room-buttons button[data-room="tiled_overworld"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'tiled_overworld', {timeout: 20000});
+  const tiledOwScroll = await page.evaluate(async () => {
+    const pack = window.__PHASER_PACK__;
+    const snap = pack.sim.snapshot();
+    snap.hero.x = 15.0;
+    snap.hero.y = 10.5;
+    pack.sim.restore(snap);
+    pack.syncVisuals();
+    return pack.getSceneState();
+  });
+  await page.waitForTimeout(350);
+  const tiledOwAfter = await page.evaluate(() => window.__PHASER_PACK__.getSceneState());
+  assert(tiledOwScroll.tilemapLayerCount >= 2, `Expected >= 2 TilemapLayers in tiled_overworld, got ${tiledOwScroll.tilemapLayerCount}`);
+  assert(tiledOwAfter.camera.scrollX > 40, `Expected tiled_overworld camera.scrollX > 40, got ${tiledOwAfter.camera.scrollX}`);
+  assert(tiledOwAfter.camera.scrollY > 40, `Expected tiled_overworld camera.scrollY > 40, got ${tiledOwAfter.camera.scrollY}`);
+
+  await page.locator('#room-buttons button[data-room="tiled_dungeon"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'tiled_dungeon', {timeout: 20000});
+  const tiledDgState = await page.evaluate(() => window.__PHASER_PACK__.getSceneState());
+  assert(tiledDgState.tilemapLayerCount >= 1, `Expected >= 1 TilemapLayer in tiled_dungeon, got ${tiledDgState.tilemapLayerCount}`);
+  assert.equal(tiledDgState.hasBakedBgTexture, true, 'tiled_dungeon must dynamically bake diorama-bg-tiled_dungeon at runtime');
 
   // Verify Hero scale stability (idle vs walk East), Spin Attack pose, Push release alpha, and Quest Chest open width in hall
   const hallBugFixChecks = await page.evaluate(() => {

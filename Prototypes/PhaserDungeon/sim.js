@@ -2339,6 +2339,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       };
     }
 
+    if (rid === 'tiled_overworld' || rid === 'tiled_dungeon') {
+      const roomSpec = activeSpec();
+      const remaining = roomState.enemies.filter(e => e.alive).length;
+      return {
+        key: rid === 'tiled_overworld' ? 'objective.tiled_overworld' : 'objective.tiled_dungeon',
+        params: {
+          width: roomSpec.grid.width,
+          height: roomSpec.grid.height,
+          remaining,
+        },
+      };
+    }
+
     if (rid === 'puzzle') {
       return {
         key: 'objective.puzzle',
@@ -2412,6 +2425,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       label: spec.label,
       enclosure: spec.enclosure,
       floorTile: spec.floorTile,
+      groundTile: spec.groundTile || null,
+      backgroundColor: spec.backgroundColor || null,
+      tiledMap: spec.tiledMap || null,
+      runtimeWallBaker: Boolean(spec.runtimeWallBaker),
       palette: spec.palette ? deepClone(spec.palette) : null,
       grid: deepClone(spec.grid),
       spawn: [...spec.spawn],

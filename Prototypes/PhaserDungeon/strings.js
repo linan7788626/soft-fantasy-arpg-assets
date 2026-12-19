@@ -11,6 +11,8 @@ const ROOM_LABELS = {
   puzzle: '机关房 Puzzle',
   arena: '竞技场 Arena',
   crypt: '深渊圣殿 Crypt',
+  tiled_overworld: '卷轴草原 Tiled Wilds',
+  tiled_dungeon: '卷轴地牢 Tiled Sanctum',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -159,6 +161,10 @@ export function formatObjective(keyOrObj, maybeParams) {
       const healHint = params.hasPotion ? ' · 拾取红药水回复生命' : '';
       return `生命 ${params.heroHp ?? 3}/${params.maxHp ?? 3} · 史莱姆 ${params.enemyHp ?? 3}/${params.enemyMaxHp ?? 3} · 空格挥剑${healHint}`;
     }
+    case 'objective.tiled_overworld':
+      return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
+    case 'objective.tiled_dungeon':
+      return `卷轴地牢 (${params.width ?? 16}×${params.height ?? 12} 运行时墙体烘焙) · 体验任意尺寸立体圆角墙与深渊冲刺`;
     case 'objective.puzzle':
       return `机关房 · ${params.crystalState === 'blue' ? '蓝方格升起' : '红方格升起'} · ${params.plateDown ? '压力板已触发' : '推箱压住压力板 / 躲避周期尖刺'}`;
     case 'objective.quest_complete':

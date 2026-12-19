@@ -1,0 +1,2877 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tileset version="1.10" tiledversion="1.11.0" name="diorama-objects" tilewidth="2172" tileheight="1774" tilecount="169" columns="0">
+  <grid orientation="orthogonal" width="1" height="1" />
+  <tile id="0" type="tiles">
+    <properties>
+      <property name="assetId" type="string" value="autotile_path_9slice" />
+      <property name="category" type="string" value="tiles" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="192" />
+      <property name="tileFootprint" type="string" value="[3, 3]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 4, &quot;w&quot;: 382, &quot;h&quot;: 384}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Autotile_Overworld_Path_9Slice.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="143.4" y="20.5" width="737.3" height="491.5" />
+    </objectgroup>
+  </tile>
+  <tile id="1" type="tiles">
+    <properties>
+      <property name="assetId" type="string" value="autotile_cliff_9slice" />
+      <property name="category" type="string" value="tiles" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="192" />
+      <property name="tileFootprint" type="string" value="[3, 3]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 390, &quot;y&quot;: 4, &quot;w&quot;: 381, &quot;h&quot;: 384}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Autotile_Overworld_Cliff_9Slice.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="143.4" y="450.6" width="737.3" height="491.5" />
+    </objectgroup>
+  </tile>
+  <tile id="2" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_cliff_stairs" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="74" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 991, &quot;y&quot;: 1414, &quot;w&quot;: 224, &quot;h&quot;: 213}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Stairs_Stone.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="193.2" y="517.0" width="637.6" height="425.1" />
+    </objectgroup>
+  </tile>
+  <tile id="3" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_cottage" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="182" />
+      <property name="tileFootprint" type="string" value="[3, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1000, &quot;y&quot;: 947, &quot;w&quot;: 256, &quot;h&quot;: 232}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Village_Cottage.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="123.1" y="596.4" width="777.8" height="345.7" />
+    </objectgroup>
+  </tile>
+  <tile id="4" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="prop_tree" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="104" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 915, &quot;y&quot;: 1186, &quot;w&quot;: 217, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Tree_Canopy.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="58.3" y="337.2" width="907.4" height="604.9" />
+    </objectgroup>
+  </tile>
+  <tile id="5" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="prop_bush" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 669, &quot;y&quot;: 505, &quot;w&quot;: 160, &quot;h&quot;: 105}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Moss_Bush.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="278.2" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="6" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="prop_rock" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="46" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 351, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 135}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Stone_Cluster.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="316.2" width="1254" height="837.5" />
+    </objectgroup>
+  </tile>
+  <tile id="7" type="props">
+    <properties>
+      <property name="assetId" type="string" value="wall" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="64" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 702, &quot;y&quot;: 617, &quot;w&quot;: 160, &quot;h&quot;: 89}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Horizontal.png" width="2172" height="724" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="304.1" y="0.0" width="1563.8" height="724" />
+    </objectgroup>
+  </tile>
+  <tile id="8" type="props">
+    <properties>
+      <property name="assetId" type="string" value="sidewall" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 346, &quot;y&quot;: 1344, &quot;w&quot;: 83, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Vertical_v2.png" width="887" height="1774" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="35.5" width="887" height="851.5" />
+    </objectgroup>
+  </tile>
+  <tile id="9" type="props">
+    <properties>
+      <property name="assetId" type="string" value="pillar" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 120, &quot;y&quot;: 1344, &quot;w&quot;: 110, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Pillar_Connector_v2.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="10" type="props">
+    <properties>
+      <property name="assetId" type="string" value="door_closed" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="64" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1926, &quot;y&quot;: 1175, &quot;w&quot;: 113, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Door_Leaf_Embedded_v5.png" width="1156" height="1360" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="161.9" y="125.1" width="832.3" height="554.9" />
+    </objectgroup>
+  </tile>
+  <tile id="11" type="props">
+    <properties>
+      <property name="assetId" type="string" value="crate" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="56" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 846, &quot;y&quot;: 1175, &quot;w&quot;: 142, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Crate_Push.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="111.0" y="0.0" width="1031.9" height="687.9" />
+    </objectgroup>
+  </tile>
+  <tile id="12" type="props">
+    <properties>
+      <property name="assetId" type="string" value="plate" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="60" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 149}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="145.4" y="0.0" width="963.1" height="642.0" />
+    </objectgroup>
+  </tile>
+  <tile id="13" type="props">
+    <properties>
+      <property name="assetId" type="string" value="plate_pressed" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="60" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 168, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 149}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Pressure_Plate_Pressed.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="145.4" y="0.0" width="963.1" height="642.0" />
+    </objectgroup>
+  </tile>
+  <tile id="14" type="props">
+    <properties>
+      <property name="assetId" type="string" value="chest_closed" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="58" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 711, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 133}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Closed.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="128.9" y="489.5" width="996.3" height="664.2" />
+    </objectgroup>
+  </tile>
+  <tile id="15" type="props">
+    <properties>
+      <property name="assetId" type="string" value="chest_open" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="58" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1135, &quot;y&quot;: 1175, &quot;w&quot;: 137, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Chest_Quest_Open.png" width="1199" height="1312" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="123.2" y="571.9" width="952.6" height="635.1" />
+    </objectgroup>
+  </tile>
+  <tile id="16" type="props">
+    <properties>
+      <property name="assetId" type="string" value="arena_portal" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1354, &quot;y&quot;: 1186, &quot;w&quot;: 203, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Arena_Portal.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="60.5" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="17" type="props">
+    <properties>
+      <property name="assetId" type="string" value="wall_torch" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 590, &quot;y&quot;: 1344, &quot;w&quot;: 65, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Torch_Lit.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1024" height="983.0" />
+    </objectgroup>
+  </tile>
+  <tile id="18" type="props">
+    <properties>
+      <property name="assetId" type="string" value="wall_banner" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="58" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1549, &quot;y&quot;: 1175, &quot;w&quot;: 127, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Wall_Banner_Blue.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="105.2" y="0.0" width="813.6" height="542.4" />
+    </objectgroup>
+  </tile>
+  <tile id="19" type="props">
+    <properties>
+      <property name="assetId" type="string" value="floor_rug" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="108" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1414, &quot;w&quot;: 143, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Floor_Rug_Royal.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="75.1" y="0.0" width="873.8" height="582.5" />
+    </objectgroup>
+  </tile>
+  <tile id="20" type="props">
+    <properties>
+      <property name="assetId" type="string" value="floor_grate" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="62" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1186, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Floor_Grate_Stone.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="131.4" y="4.6" width="761.1" height="507.4" />
+    </objectgroup>
+  </tile>
+  <tile id="21" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_barrel" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="40" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1416, &quot;y&quot;: 1175, &quot;w&quot;: 129, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Barrel.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="190.6" width="1254" height="963.1" />
+    </objectgroup>
+  </tile>
+  <tile id="22" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_lantern" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 513, &quot;y&quot;: 1344, &quot;w&quot;: 73, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Lantern_Pillar.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="278.2" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="23" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_banner_red" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 234, &quot;y&quot;: 1344, &quot;w&quot;: 108, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Banner_Red.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="440.3" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="24" type="props">
+    <properties>
+      <property name="assetId" type="string" value="stairs_down" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="62" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 460, &quot;y&quot;: 1186, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Stairs_Dungeon_Down.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="131.4" y="4.6" width="761.1" height="507.4" />
+    </objectgroup>
+  </tile>
+  <tile id="25" type="props">
+    <properties>
+      <property name="assetId" type="string" value="crystal_switch" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="50" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1680, &quot;y&quot;: 1175, &quot;w&quot;: 123, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Crystal_Switch_Blue.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="40.1" y="313.0" width="943.7" height="629.1" />
+    </objectgroup>
+  </tile>
+  <tile id="26" type="props">
+    <properties>
+      <property name="assetId" type="string" value="floor_spikes" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="58" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 232, &quot;y&quot;: 1186, &quot;w&quot;: 224, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Floor_Spikes_Out.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="105.2" y="0.0" width="813.6" height="542.4" />
+    </objectgroup>
+  </tile>
+  <tile id="27" type="characters">
+    <properties>
+      <property name="assetId" type="string" value="npc_elder" />
+      <property name="category" type="string" value="characters" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="58" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 548, &quot;y&quot;: 990, &quot;w&quot;: 172, &quot;h&quot;: 176}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/NPC_Elder.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="128.9" y="489.5" width="996.3" height="664.2" />
+    </objectgroup>
+  </tile>
+  <tile id="28" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="enemy_bat" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1062, &quot;y&quot;: 617, &quot;w&quot;: 176, &quot;h&quot;: 82}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Enemy_Bat.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="29" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="boss_golem" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="116" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1260, &quot;y&quot;: 947, &quot;w&quot;: 256, &quot;h&quot;: 230}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Enemy_Boss_Golem.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="105.2" y="399.7" width="813.6" height="542.4" />
+    </objectgroup>
+  </tile>
+  <tile id="30" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="slime_1" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1098, &quot;y&quot;: 505, &quot;w&quot;: 136, &quot;h&quot;: 102}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_1.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="587.2" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="31" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="slime_2" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 134, &quot;y&quot;: 505, &quot;w&quot;: 134, &quot;h&quot;: 107}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_2.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="587.2" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="32" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="slime_3" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1242, &quot;y&quot;: 617, &quot;w&quot;: 138, &quot;h&quot;: 81}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Combat_Slime_3.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="587.2" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="33" type="items">
+    <properties>
+      <property name="assetId" type="string" value="quest_key" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 390, &quot;y&quot;: 1801, &quot;w&quot;: 122, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Key_Quest.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="34" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_potion" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1063, &quot;y&quot;: 4, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Item_Potion_Red.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="35" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_gem_green" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 815, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 117}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Green.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="36" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_gem_blue" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="34" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1727, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 120}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Loot_Gem_Blue.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1133.0" />
+    </objectgroup>
+  </tile>
+  <tile id="37" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_coin" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="34" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 343, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Loot_Coin_Gold.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1133.0" />
+    </objectgroup>
+  </tile>
+  <tile id="38" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_bomb" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="40" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 762, &quot;y&quot;: 4, &quot;w&quot;: 98, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Item_Bomb.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="963.1" />
+    </objectgroup>
+  </tile>
+  <tile id="39" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_arrow" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1801, &quot;w&quot;: 125, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Item_Arrow.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="40" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="hud_heart_full" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1244, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Full.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="41" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="hud_heart_half" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1376, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Half.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1024" height="983.0" />
+    </objectgroup>
+  </tile>
+  <tile id="42" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="hud_heart_empty" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1112, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/HUD_Heart_Empty.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="43" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_slash" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="76" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 610, &quot;y&quot;: 605, &quot;w&quot;: 192, &quot;h&quot;: 189}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Slash_Gold.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="246.9" y="120.1" width="760.3" height="506.9" />
+    </objectgroup>
+  </tile>
+  <tile id="44" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_sparks" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="72" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1210, &quot;y&quot;: 605, &quot;w&quot;: 192, &quot;h&quot;: 186}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Hit_Sparks.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="225.7" y="92.0" width="802.6" height="535.0" />
+    </objectgroup>
+  </tile>
+  <tile id="45" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_dust" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 866, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 87}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Dust_Puff.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="60.5" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="46" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_explosion" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="112" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 986, &quot;y&quot;: 801, &quot;w&quot;: 192, &quot;h&quot;: 183}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Explosion.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="111.0" y="0.0" width="1031.9" height="687.9" />
+    </objectgroup>
+  </tile>
+  <tile id="47" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_spin_ring" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="136" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 197, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 93}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/VFX_Spin_Ring.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="60.5" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="48" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_house_blue" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="196" />
+      <property name="tileFootprint" type="string" value="[3, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 503, &quot;y&quot;: 1414, &quot;w&quot;: 256, &quot;h&quot;: 214}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Blue.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="184.8" y="785.7" width="884.5" height="393.1" />
+    </objectgroup>
+  </tile>
+  <tile id="49" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_house_orange" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="184" />
+      <property name="tileFootprint" type="string" value="[3, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 519, &quot;y&quot;: 687, &quot;w&quot;: 250, &quot;h&quot;: 256}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/House_Orange.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="155.9" y="760.1" width="942.1" height="418.7" />
+    </objectgroup>
+  </tile>
+  <tile id="50" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_cottage_blue" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="154" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 801, &quot;w&quot;: 224, &quot;h&quot;: 185}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Cottage.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="251.8" y="678.5" width="750.4" height="500.3" />
+    </objectgroup>
+  </tile>
+  <tile id="51" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_market_stall" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="120" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 763, &quot;y&quot;: 1414, &quot;w&quot;: 224, &quot;h&quot;: 214}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Market_Stall.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="145.4" y="536.8" width="963.1" height="642.0" />
+    </objectgroup>
+  </tile>
+  <tile id="52" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_village_well" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="82" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1159, &quot;y&quot;: 408, &quot;w&quot;: 164, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Well.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="274.6" y="709.0" width="704.7" height="469.8" />
+    </objectgroup>
+  </tile>
+  <tile id="53" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_wooden_bench" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="72" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 875, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 133}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Bench.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="225.7" y="618.7" width="802.6" height="535.0" />
+    </objectgroup>
+  </tile>
+  <tile id="54" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_wooden_fence" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="96" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1778, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 64}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Wooden_Fence.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="752.4" width="1203.8" height="401.3" />
+    </objectgroup>
+  </tile>
+  <tile id="55" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_castle_small" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="156" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 688, &quot;y&quot;: 1186, &quot;w&quot;: 223, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="256.6" y="684.9" width="740.8" height="493.9" />
+    </objectgroup>
+  </tile>
+  <tile id="56" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_castle_medium" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="192" />
+      <property name="tileFootprint" type="string" value="[3, 3]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 263, &quot;y&quot;: 687, &quot;w&quot;: 252, &quot;h&quot;: 256}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Medium.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="576.9" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="57" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_castle_large" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="224" />
+      <property name="tileFootprint" type="string" value="[3, 3]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 773, &quot;y&quot;: 687, &quot;w&quot;: 234, &quot;h&quot;: 256}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Large.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="240.1" y="662.9" width="773.9" height="515.9" />
+    </objectgroup>
+  </tile>
+  <tile id="58" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_castle_tower" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="132" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1011, &quot;y&quot;: 687, &quot;w&quot;: 215, &quot;h&quot;: 256}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Castle_Tower.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="189.2" y="595.1" width="875.5" height="583.7" />
+    </objectgroup>
+  </tile>
+  <tile id="59" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="building_tower_small" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="84" />
+      <property name="tileFootprint" type="string" value="[1, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 151, &quot;y&quot;: 1414, &quot;w&quot;: 108, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Tower_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="283.1" y="261.6" width="687.9" height="917.2" />
+    </objectgroup>
+  </tile>
+  <tile id="60" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_banner_tower" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 269, &quot;y&quot;: 605, &quot;w&quot;: 72, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Banner_Tower.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="303.3" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="61" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_pennant" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="56" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.9" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1661, &quot;w&quot;: 160, &quot;h&quot;: 136}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Pennant.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="111.0" y="440.7" width="1031.9" height="687.9" />
+    </objectgroup>
+  </tile>
+  <tile id="62" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_stone_pillars" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="76" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 991, &quot;y&quot;: 408, &quot;w&quot;: 164, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Stone_Pillars.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="246.9" y="671.9" width="760.3" height="506.9" />
+    </objectgroup>
+  </tile>
+  <tile id="63" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_supply_crates" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="78" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 585, &quot;y&quot;: 1508, &quot;w&quot;: 192, &quot;h&quot;: 146}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Supply_Crates.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="256.6" y="659.8" width="740.8" height="493.9" />
+    </objectgroup>
+  </tile>
+  <tile id="64" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_flowers_and_crates" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="82" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 329, &quot;y&quot;: 1175, &quot;w&quot;: 192, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Flowers_And_Crates.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="274.6" y="683.9" width="704.7" height="469.8" />
+    </objectgroup>
+  </tile>
+  <tile id="65" type="buildings">
+    <properties>
+      <property name="assetId" type="string" value="prop_lamp_wall" />
+      <property name="category" type="string" value="buildings" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="40" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1807, &quot;y&quot;: 1175, &quot;w&quot;: 115, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Buildings_And_Props/Lamp_Wall.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="963.1" />
+    </objectgroup>
+  </tile>
+  <tile id="66" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_tree_small" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="88" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1327, &quot;y&quot;: 408, &quot;w&quot;: 157, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="298.7" y="741.0" width="656.6" height="437.8" />
+    </objectgroup>
+  </tile>
+  <tile id="67" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_tree_large" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="116" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1136, &quot;y&quot;: 1186, &quot;w&quot;: 214, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Large.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="128.9" y="514.6" width="996.3" height="664.2" />
+    </objectgroup>
+  </tile>
+  <tile id="68" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_tree_autumn" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="112" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1561, &quot;y&quot;: 1186, &quot;w&quot;: 202, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Autumn.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="111.0" y="490.9" width="1031.9" height="687.9" />
+    </objectgroup>
+  </tile>
+  <tile id="69" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_tree_snow" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="96" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-0.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1767, &quot;y&quot;: 1186, &quot;w&quot;: 150, &quot;h&quot;: 224}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Tree_Snow.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="376.2" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="70" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_stump" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="52" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1276, &quot;y&quot;: 1175, &quot;w&quot;: 136, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stump.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="71.4" y="412.9" width="1111.2" height="740.8" />
+    </objectgroup>
+  </tile>
+  <tile id="71" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_daisy" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1527, &quot;y&quot;: 4, &quot;w&quot;: 76, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Daisy.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="72" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_flowers_pink" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.9" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 262, &quot;y&quot;: 1801, &quot;w&quot;: 124, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Pink.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="253.1" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="73" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_flowers_yellow" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.9" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 966, &quot;y&quot;: 505, &quot;w&quot;: 128, &quot;h&quot;: 105}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Flowers_Yellow.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="326.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="74" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_flowers_white" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="46" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.9" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1361, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 115}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/White_Flowers.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="291.1" width="1254" height="837.5" />
+    </objectgroup>
+  </tile>
+  <tile id="75" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_plants_field" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.9" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1854, &quot;y&quot;: 1344, &quot;w&quot;: 160, &quot;h&quot;: 151}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plants_Field.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="415.2" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="76" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_plant_small" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.9" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1528, &quot;y&quot;: 1661, &quot;w&quot;: 128, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Plant_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="114.8" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="77" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_sign_wood" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 992, &quot;y&quot;: 1175, &quot;w&quot;: 139, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Wood.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="465.4" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="78" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_sign_small" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="42" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1344, &quot;w&quot;: 112, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Sign_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="261.6" width="1254" height="917.2" />
+    </objectgroup>
+  </tile>
+  <tile id="79" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_standing_rock" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="64" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 525, &quot;y&quot;: 1175, &quot;w&quot;: 159, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Standing_Rock.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="551.8" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="80" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_stone_gate" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="132" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 270, &quot;y&quot;: 208, &quot;w&quot;: 224, &quot;h&quot;: 195}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Stone_Gate.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="189.2" y="887.0" width="875.5" height="291.8" />
+    </objectgroup>
+  </tile>
+  <tile id="81" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_wall_ruins_01" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="88" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 858, &quot;y&quot;: 1344, &quot;w&quot;: 192, &quot;h&quot;: 157}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="298.7" y="715.9" width="656.6" height="437.8" />
+    </objectgroup>
+  </tile>
+  <tile id="82" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_wall_ruins_02" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="86" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1658, &quot;y&quot;: 1344, &quot;w&quot;: 192, &quot;h&quot;: 151}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Wall_Ruins02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="291.1" y="705.8" width="671.9" height="447.9" />
+    </objectgroup>
+  </tile>
+  <tile id="83" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_lantern_small" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 433, &quot;y&quot;: 1344, &quot;w&quot;: 76, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Lantern_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="84" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_torch" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="28" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.94" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 659, &quot;y&quot;: 1344, &quot;w&quot;: 52, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Nature_And_Props/Torch.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1254" />
+    </objectgroup>
+  </tile>
+  <tile id="85" type="nature">
+    <properties>
+      <property name="assetId" type="string" value="nature_wood_bridge" />
+      <property name="category" type="string" value="nature" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.85" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1238, &quot;y&quot;: 505, &quot;w&quot;: 192, &quot;h&quot;: 99}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Environment/Terrain_Compositions/Wood_Bridge.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="764.9" width="902.9" height="301.0" />
+    </objectgroup>
+  </tile>
+  <tile id="86" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_sword_01" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1014, &quot;y&quot;: 1801, &quot;w&quot;: 119, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="87" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_sword_02" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="46" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 554, &quot;y&quot;: 4, &quot;w&quot;: 101, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="837.5" />
+    </objectgroup>
+  </tile>
+  <tile id="88" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_sword_03" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 339, &quot;y&quot;: 4, &quot;w&quot;: 104, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Sword_03.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="89" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_bow" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="46" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1736, &quot;y&quot;: 1801, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Bow.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="837.5" />
+    </objectgroup>
+  </tile>
+  <tile id="90" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_crossbow" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 405, &quot;y&quot;: 505, &quot;w&quot;: 128, &quot;h&quot;: 107}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Crossbow.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="91" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_axe_01" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 516, &quot;y&quot;: 1801, &quot;w&quot;: 121, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="92" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_axe_02" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 659, &quot;y&quot;: 4, &quot;w&quot;: 99, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Axe_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="93" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_spear" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1260, &quot;y&quot;: 1801, &quot;w&quot;: 117, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Spear.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="94" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_staff_blue" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1618, &quot;y&quot;: 1801, &quot;w&quot;: 114, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Blue.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="95" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_staff_gold" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1381, &quot;y&quot;: 1801, &quot;w&quot;: 115, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Gold.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="96" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_staff_red" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 4, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Staff_Red.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="97" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_throwing_dart" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1463, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 121}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Weapons/Throwing_Dart.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="98" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_shield_01" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="42" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 121, &quot;y&quot;: 4, &quot;w&quot;: 105, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="917.2" />
+    </objectgroup>
+  </tile>
+  <tile id="99" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_shield_02" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="42" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 447, &quot;y&quot;: 4, &quot;w&quot;: 103, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="917.2" />
+    </objectgroup>
+  </tile>
+  <tile id="100" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_shield_03" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="42" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1853, &quot;y&quot;: 1801, &quot;w&quot;: 113, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Shield_03.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="917.2" />
+    </objectgroup>
+  </tile>
+  <tile id="101" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_helmet" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="40" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 766, &quot;y&quot;: 1801, &quot;w&quot;: 120, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Helmet.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="963.1" />
+    </objectgroup>
+  </tile>
+  <tile id="102" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_armor_blue" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 511, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 111}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Blue.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="103" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_armor_dark" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1792, &quot;y&quot;: 1661, &quot;w&quot;: 127, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_Dark.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="104" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_armor_white" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="44" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 683, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 117}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Armor_White.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="875.5" />
+    </objectgroup>
+  </tile>
+  <tile id="105" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_amulet_01" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="36" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 966, &quot;y&quot;: 4, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1070.1" />
+    </objectgroup>
+  </tile>
+  <tile id="106" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_amulet_02" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="36" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1442, &quot;y&quot;: 4, &quot;w&quot;: 81, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Armor/Amulet_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1070.1" />
+    </objectgroup>
+  </tile>
+  <tile id="107" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_potion_blue" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1160, &quot;y&quot;: 4, &quot;w&quot;: 93, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Blue.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="108" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_potion_green" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1257, &quot;y&quot;: 4, &quot;w&quot;: 90, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Potion_Green.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="109" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_scroll" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="40" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1845, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 113}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Scroll.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="963.1" />
+    </objectgroup>
+  </tile>
+  <tile id="110" type="items">
+    <properties>
+      <property name="assetId" type="string" value="chest_red" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 781, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 146}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Chest_Red.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="440.3" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="111" type="items">
+    <properties>
+      <property name="assetId" type="string" value="item_gold_token" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="36" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1500, &quot;y&quot;: 1801, &quot;w&quot;: 114, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Consumables/Gold_Token.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1070.1" />
+    </objectgroup>
+  </tile>
+  <tile id="112" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_coins_stack_01" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 641, &quot;y&quot;: 1801, &quot;w&quot;: 121, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="113" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_coins_stack_02" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="38" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 230, &quot;y&quot;: 4, &quot;w&quot;: 105, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Coins_Stack02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1013.8" />
+    </objectgroup>
+  </tile>
+  <tile id="114" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_gem_gold" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="34" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 200, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 118}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Gold.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1133.0" />
+    </objectgroup>
+  </tile>
+  <tile id="115" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_gem_red" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="34" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 947, &quot;y&quot;: 266, &quot;w&quot;: 128, &quot;h&quot;: 116}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Gem_Red.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1133.0" />
+    </objectgroup>
+  </tile>
+  <tile id="116" type="items">
+    <properties>
+      <property name="assetId" type="string" value="loot_heart" />
+      <property name="category" type="string" value="items" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="34" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 537, &quot;y&quot;: 505, &quot;w&quot;: 128, &quot;h&quot;: 106}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Items/Loot/Heart.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1133.0" />
+    </objectgroup>
+  </tile>
+  <tile id="117" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_bar_health" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="140" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 423, &quot;y&quot;: 715, &quot;w&quot;: 192, &quot;h&quot;: 35}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Health.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="214.2" y="351.8" width="825.5" height="275.2" />
+    </objectgroup>
+  </tile>
+  <tile id="118" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_bar_mana" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="140" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 619, &quot;y&quot;: 715, &quot;w&quot;: 192, &quot;h&quot;: 32}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Bar_Mana.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="214.2" y="351.8" width="825.5" height="275.2" />
+    </objectgroup>
+  </tile>
+  <tile id="119" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_bag" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 475, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Bag.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="120" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_empty" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1595, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 121}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Empty.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="121" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_settings" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1003, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 123}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Settings.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="122" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_sword_01" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 739, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 124}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="123" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_sword_02" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 607, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 125}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="124" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_sword_03" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1331, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 122}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Sword03.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="125" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_button_wall" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="48" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 871, &quot;y&quot;: 136, &quot;w&quot;: 128, &quot;h&quot;: 124}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Button_Wall.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="0.0" width="1203.8" height="802.6" />
+    </objectgroup>
+  </tile>
+  <tile id="126" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_map_01" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1607, &quot;y&quot;: 4, &quot;w&quot;: 192, &quot;h&quot;: 127}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="127" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_map_02" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1493, &quot;y&quot;: 266, &quot;w&quot;: 192, &quot;h&quot;: 113}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Map02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="128" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_parchment_01" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 332, &quot;y&quot;: 266, &quot;w&quot;: 192, &quot;h&quot;: 117}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="129" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_parchment_02" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1620, &quot;y&quot;: 990, &quot;w&quot;: 192, &quot;h&quot;: 166}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="130" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_parchment_03" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1648, &quot;y&quot;: 408, &quot;w&quot;: 152, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Parchment03.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="131" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_stone" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1488, &quot;y&quot;: 408, &quot;w&quot;: 156, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_Stone.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="132" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_panel_stone_purple" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 389, &quot;w&quot;: 192, &quot;h&quot;: 112}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Panel_StonePurple.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="25.1" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="133" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_slot_bow" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 890, &quot;y&quot;: 1801, &quot;w&quot;: 120, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Bow.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="0.0" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="134" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_slot_swords" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 864, &quot;y&quot;: 4, &quot;w&quot;: 98, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Panels_And_Buttons/Slot_Swords.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="0.0" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="135" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_coin_01" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 133, &quot;y&quot;: 1801, &quot;w&quot;: 125, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="136" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_coin_02" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1137, &quot;y&quot;: 1801, &quot;w&quot;: 119, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Coin_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="137" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_gem_01" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1803, &quot;y&quot;: 4, &quot;w&quot;: 128, &quot;h&quot;: 126}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="138" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_gem_02" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1660, &quot;y&quot;: 1661, &quot;w&quot;: 128, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="139" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_gem_03" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1351, &quot;y&quot;: 4, &quot;w&quot;: 87, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Gem_03.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="140" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_heart_red_02" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1508, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="141" type="ui">
+    <properties>
+      <property name="assetId" type="string" value="ui_heart_red_03" />
+      <property name="category" type="string" value="ui" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="32" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1640, &quot;y&quot;: 389, &quot;w&quot;: 128, &quot;h&quot;: 110}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/UI/Icons/Heart_Red03.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1254" height="1203.8" />
+    </objectgroup>
+  </tile>
+  <tile id="142" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_ground_impact" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="96" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 443, &quot;y&quot;: 408, &quot;w&quot;: 187, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ground_Impact.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="225.7" width="1203.8" height="401.3" />
+    </objectgroup>
+  </tile>
+  <tile id="143" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_rock_impact_01" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="96" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1135, &quot;y&quot;: 136, &quot;w&quot;: 192, &quot;h&quot;: 122}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="225.7" width="1203.8" height="401.3" />
+    </objectgroup>
+  </tile>
+  <tile id="144" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_rock_impact_02" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="96" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 515, &quot;y&quot;: 1661, &quot;w&quot;: 192, &quot;h&quot;: 134}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Rock_Impact_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="25.1" y="225.7" width="1203.8" height="401.3" />
+    </objectgroup>
+  </tile>
+  <tile id="145" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_fire_burst_01" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="88" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1216, &quot;y&quot;: 1508, &quot;w&quot;: 192, &quot;h&quot;: 141}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="298.7" y="189.2" width="656.6" height="437.8" />
+    </objectgroup>
+  </tile>
+  <tile id="146" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_fire_burst_02" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="92" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1693, &quot;y&quot;: 1508, &quot;w&quot;: 192, &quot;h&quot;: 137}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Fire_Burst_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="312.9" y="208.3" width="628.1" height="418.7" />
+    </objectgroup>
+  </tile>
+  <tile id="147" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_ice_burst_01" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="88" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 352, &quot;y&quot;: 990, &quot;w&quot;: 192, &quot;h&quot;: 178}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Burst_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="298.7" y="189.2" width="656.6" height="437.8" />
+    </objectgroup>
+  </tile>
+  <tile id="148" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_ice_crystal_01" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="84" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 266, &quot;w&quot;: 192, &quot;h&quot;: 119}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="283.1" y="168.4" width="687.9" height="458.6" />
+    </objectgroup>
+  </tile>
+  <tile id="149" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_ice_crystal_02" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="96" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 506, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 91}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Crystal_02.png" width="1536" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="30.7" y="20.5" width="1474.6" height="491.5" />
+    </objectgroup>
+  </tile>
+  <tile id="150" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_ice_splash" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="92" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1549, &quot;y&quot;: 505, &quot;w&quot;: 192, &quot;h&quot;: 98}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Ice_Splash.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="312.9" y="208.3" width="628.1" height="418.7" />
+    </objectgroup>
+  </tile>
+  <tile id="151" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_blue_arc_01" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="76" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 818, &quot;y&quot;: 408, &quot;w&quot;: 169, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="246.9" y="120.1" width="760.3" height="506.9" />
+    </objectgroup>
+  </tile>
+  <tile id="152" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_blue_arc_02" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="80" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1234, &quot;y&quot;: 1344, &quot;w&quot;: 192, &quot;h&quot;: 153}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Arc_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="265.9" y="145.5" width="722.3" height="481.5" />
+    </objectgroup>
+  </tile>
+  <tile id="153" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_blue_sweep" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="88" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 759, &quot;y&quot;: 389, &quot;w&quot;: 192, &quot;h&quot;: 110}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Blue_Sweep.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="298.7" y="189.2" width="656.6" height="437.8" />
+    </objectgroup>
+  </tile>
+  <tile id="154" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_gold_arc_02" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="82" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 634, &quot;y&quot;: 408, &quot;w&quot;: 180, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Arc_02.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="274.6" y="157.2" width="704.7" height="469.8" />
+    </objectgroup>
+  </tile>
+  <tile id="155" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_gold_sweep" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="90" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 315, &quot;y&quot;: 389, &quot;w&quot;: 192, &quot;h&quot;: 111}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Gold_Sweep.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="306.0" y="199.0" width="642.0" height="428.0" />
+    </objectgroup>
+  </tile>
+  <tile id="156" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_dust_trail" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="78" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1582, &quot;y&quot;: 617, &quot;w&quot;: 192, &quot;h&quot;: 74}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Dust_Trail.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="256.6" y="133.1" width="740.8" height="493.9" />
+    </objectgroup>
+  </tile>
+  <tile id="157" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_smoke_small" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1745, &quot;y&quot;: 505, &quot;w&quot;: 192, &quot;h&quot;: 95}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Smoke_Small.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="202.1" y="60.5" width="849.8" height="566.5" />
+    </objectgroup>
+  </tile>
+  <tile id="158" type="vfx">
+    <properties>
+      <property name="assetId" type="string" value="vfx_star_sparks_01" />
+      <property name="category" type="string" value="vfx" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="84" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.5" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 113, &quot;y&quot;: 715, &quot;w&quot;: 192, &quot;h&quot;: 58}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/VFX/Static_Elements/Star_Sparks_01.png" width="1774" height="887" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="0.0" width="1774" height="648.8" />
+    </objectgroup>
+  </tile>
+  <tile id="159" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="ref_enemy_boar" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="74" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1039, &quot;y&quot;: 1661, &quot;w&quot;: 176, &quot;h&quot;: 132}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="236.6" y="633.1" width="780.9" height="520.6" />
+    </objectgroup>
+  </tile>
+  <tile id="160" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="ref_enemy_goblin" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="62" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-2.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1772, &quot;y&quot;: 389, &quot;w&quot;: 176, &quot;h&quot;: 108}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="161.0" y="532.4" width="932.0" height="621.3" />
+    </objectgroup>
+  </tile>
+  <tile id="161" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="ref_enemy_mushroom" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="54" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1054, &quot;y&quot;: 1344, &quot;w&quot;: 176, &quot;h&quot;: 157}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="92.0" y="440.3" width="1070.1" height="713.4" />
+    </objectgroup>
+  </tile>
+  <tile id="162" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="ref_enemy_skeleton" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="64" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 4, &quot;y&quot;: 1175, &quot;w&quot;: 176, &quot;h&quot;: 165}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="551.8" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="163" type="enemies">
+    <properties>
+      <property name="assetId" type="string" value="ref_boss_crimson_knight" />
+      <property name="category" type="string" value="enemies" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="128" />
+      <property name="tileFootprint" type="string" value="[2, 2]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1430, &quot;y&quot;: 1344, &quot;w&quot;: 224, &quot;h&quot;: 152}" />
+    </properties>
+    <image source="../../../../Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png" width="1254" height="1254" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="175.6" y="551.8" width="902.9" height="601.9" />
+    </objectgroup>
+  </tile>
+  <tile id="164" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_wall_cracked" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="68" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.92" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1529, &quot;y&quot;: 1508, &quot;w&quot;: 160, &quot;h&quot;: 139}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Cracked_Wall.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="165.1" y="479.5" width="693.9" height="462.6" />
+    </objectgroup>
+  </tile>
+  <tile id="165" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_door_locked" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="80" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.96" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 724, &quot;y&quot;: 990, &quot;w&quot;: 125, &quot;h&quot;: 176}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Locked.png" width="864" height="1152" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="183.2" y="774.1" width="497.7" height="331.8" />
+    </objectgroup>
+  </tile>
+  <tile id="166" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_door_boss" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="84" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.96" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 145, &quot;y&quot;: 605, &quot;w&quot;: 120, &quot;h&quot;: 192}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Door_Boss.png" width="864" height="1152" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="195.0" y="789.9" width="474.0" height="316.0" />
+    </objectgroup>
+  </tile>
+  <tile id="167" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_wall_corner" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="64" />
+      <property name="tileFootprint" type="string" value="[1, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.88" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 688, &quot;y&quot;: 1175, &quot;w&quot;: 154, &quot;h&quot;: 160}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_Corner_L.png" width="1024" height="1024" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="143.4" y="409.6" width="737.3" height="491.5" />
+    </objectgroup>
+  </tile>
+  <tile id="168" type="props">
+    <properties>
+      <property name="assetId" type="string" value="prop_wall_tjunction" />
+      <property name="category" type="string" value="props" />
+      <property name="role" type="string" value="sprite" />
+      <property name="displayWidth" type="float" value="88" />
+      <property name="tileFootprint" type="string" value="[2, 1]" />
+      <property name="pivotX" type="float" value="0.5" />
+      <property name="pivotY" type="float" value="0.88" />
+      <property name="atlasPage" type="string" value="dungeon-atlas-1.png" />
+      <property name="atlasRect" type="string" value="{&quot;x&quot;: 1332, &quot;y&quot;: 1661, &quot;w&quot;: 192, &quot;h&quot;: 128}" />
+    </properties>
+    <image source="../../../../Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Wall_TJunction.png" width="1152" height="864" />
+    <objectgroup draworder="index" id="2">
+      <object id="1" name="collider" x="0.0" y="358.1" width="1152" height="402.2" />
+    </objectgroup>
+  </tile>
+</tileset>
