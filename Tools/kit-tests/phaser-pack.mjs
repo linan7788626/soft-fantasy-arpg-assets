@@ -82,7 +82,7 @@ function deriveExpectedPackFromCatalog(catalog) {
 }
 
 async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
-  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js', 'sdk/diorama-phaser.js', 'sdk/wall-baker.js']) {
+  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js', 'sdk/diorama-phaser.js', 'sdk/wall-baker.js', 'sdk/hud-kit.js']) {
     execFileSync(process.execPath, ['--check', resolve(phaserDir, jsFile)]);
   }
 
@@ -131,6 +131,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export function preloadDioramaPack('), 'diorama-phaser.d.ts missing preloadDioramaPack');
   execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'diorama-phaser.js')]);
   execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'wall-baker.js')]);
+  execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'hud-kit.js')]);
 
   // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
@@ -488,6 +489,27 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   const tiledDgState = await page.evaluate(() => window.__PHASER_PACK__.getSceneState());
   assert(tiledDgState.tilemapLayerCount >= 1, `Expected >= 1 TilemapLayer in tiled_dungeon, got ${tiledDgState.tilemapLayerCount}`);
   assert.equal(tiledDgState.hasBakedBgTexture, true, 'tiled_dungeon must dynamically bake diorama-bg-tiled_dungeon at runtime');
+
+  // Phase 4: Verify painted HUD panels, Inventory Subscreen toggle ('I'), and Boss HP bar
+  const initialHud = await page.evaluate(() => window.__PHASER_PACK__.getHudState());
+  assert(initialHud && initialHud.paintedPanels >= 5, `Expected painted HUD mounted, got ${JSON.stringify(initialHud)}`);
+  assert(initialHud.minimapRoomCount >= 9, `Expected >= 9 minimap rooms, got ${initialHud.minimapRoomCount}`);
+  assert.equal(initialHud.subscreenOpen, false, 'Subscreen should start closed');
+  await page.locator('#game-wrap canvas').click({position: {x: 480, y: 360}, timeout: 20000});
+  await page.keyboard.press('i');
+  await page.waitForFunction(() => window.__PHASER_PACK__.getHudState()?.subscreenOpen === true, {timeout: 10000});
+  await page.keyboard.press('i');
+  await page.waitForFunction(() => window.__PHASER_PACK__.getHudState()?.subscreenOpen === false, {timeout: 10000});
+
+  // Engage Boss Golem in overworld and assert painted Boss HP bar becomes visible
+  await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'overworld'}]});
+    for (let i = 0; i < 60; i++) pack.sim.step(1 / 60, {move: {x: 1, y: 0}});
+    pack.syncVisuals();
+  });
+  const bossHud = await page.evaluate(() => window.__PHASER_PACK__.getHudState());
+  assert.equal(bossHud.bossBarVisible, true, 'Painted Boss HP bar must appear when engaging Boss Golem');
 
   // Verify Hero scale stability (idle vs walk East), Spin Attack pose, Push release alpha, and Quest Chest open width in hall
   const hallBugFixChecks = await page.evaluate(() => {
