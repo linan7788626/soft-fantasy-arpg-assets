@@ -819,3 +819,307 @@ export function createDioramaHud(
     onSelectRoom?: ((roomId: string) => void) | null;
   }
 ): DioramaHudHandle;
+
+// fx-kit.js types
+export type DioramaLightPresetName =
+  | 'torch'
+  | 'lantern'
+  | 'crystal_blue'
+  | 'crystal_red'
+  | 'portal'
+  | 'mushroom_glow'
+  | 'shrine'
+  | 'campfire';
+
+export interface DioramaLightPreset {
+  color: number;
+  radius: number;
+  intensity: number;
+  attenuation: number;
+  flickerAmp: number;
+  flickerSpeed: number;
+  offsetY: number;
+}
+
+export const LIGHT_PRESETS: Readonly<Record<DioramaLightPresetName, Readonly<DioramaLightPreset>>>;
+export const DEFAULT_TILT_SHIFT_CONFIG: Readonly<{
+  radius: number;
+  amount: number;
+  contrast: number;
+  blurX: number;
+  blurY: number;
+  strength: number;
+}>;
+export const DEFAULT_VIGNETTE_CONFIG: Readonly<{
+  x: number;
+  y: number;
+  radius: number;
+  strength: number;
+  color: number;
+}>;
+
+export function inferLightPreset(assetId: string): DioramaLightPresetName | null;
+
+export interface DioramaCameraFxHandle {
+  readonly supported: boolean;
+  readonly enabled: boolean;
+  readonly tiltShift: Phaser.Filters.Bokeh | null;
+  readonly vignette: Phaser.Filters.Vignette | null;
+  setEnabled(next: boolean): boolean;
+  isEnabled(): boolean;
+  setTiltShift(params?: Partial<typeof DEFAULT_TILT_SHIFT_CONFIG>): void;
+  setVignette(params?: Partial<typeof DEFAULT_VIGNETTE_CONFIG>): void;
+  getState(): {
+    supported: boolean;
+    enabled: boolean;
+    hasTiltShift: boolean;
+    hasVignette: boolean;
+  };
+  destroy(): void;
+}
+
+export function applyDioramaCameraFX(
+  camera: Phaser.Cameras.Scene2D.Camera,
+  options?: {
+    enabled?: boolean;
+    tiltShift?: boolean | Partial<typeof DEFAULT_TILT_SHIFT_CONFIG>;
+    vignette?: boolean | Partial<typeof DEFAULT_VIGNETTE_CONFIG>;
+  }
+): DioramaCameraFxHandle;
+
+export interface DioramaPointLightHandle {
+  id: string;
+  preset: string;
+  light: Phaser.GameObjects.PointLight;
+  offsetY: number;
+  baseIntensity: number;
+  flickerAmp: number;
+  flickerSpeed: number;
+  phase: number;
+  setColor(hex: number | string): void;
+  setVisible(visible: boolean): void;
+  setPosition(x: number, y: number): void;
+  destroy(): void;
+}
+
+export interface DioramaPointLightRig {
+  readonly supported: boolean;
+  readonly layer: Phaser.GameObjects.Layer | null;
+  addLight(options?: {
+    id?: string | null;
+    x?: number;
+    y?: number;
+    preset?: DioramaLightPresetName | string;
+    color?: number | null;
+    radius?: number | null;
+    intensity?: number | null;
+    attenuation?: number | null;
+    flickerAmp?: number | null;
+    flickerSpeed?: number | null;
+    phase?: number | null;
+    offsetY?: number | null;
+  }): DioramaPointLightHandle | null;
+  removeLight(idOrRec: string | DioramaPointLightHandle): boolean;
+  setColor(id: string, hex: number | string): void;
+  update(timeSec?: number): void;
+  clear(): void;
+  getCount(): number;
+  getState(): { supported: boolean; count: number; depth: number; ids: string[] };
+  destroy(): void;
+}
+
+export function createDioramaPointLightRig(
+  scene: Phaser.Scene,
+  options?: { depth?: number }
+): DioramaPointLightRig;
+
+export interface DioramaSceneLightingHandle {
+  readonly supported: boolean;
+  setAmbientColor(hex: number): void;
+  addLight(x: number, y: number, radius?: number, color?: number, intensity?: number): Phaser.GameObjects.Light | null;
+  addConeLight(
+    x: number,
+    y: number,
+    radius?: number,
+    color?: number,
+    intensity?: number,
+    rotation?: number,
+    innerAngle?: number,
+    outerAngle?: number
+  ): Phaser.GameObjects.Light | null;
+  enableOn(...gameObjects: Phaser.GameObjects.GameObject[]): void;
+  disableOn(...gameObjects: Phaser.GameObjects.GameObject[]): void;
+  clearLights(): void;
+}
+
+export function enableDioramaSceneLighting(
+  scene: Phaser.Scene,
+  options?: { ambientColor?: number }
+): DioramaSceneLightingHandle;
+
+// tiled-loader.js types
+export interface TiledObjectAnchor {
+  x: number;
+  y: number;
+  topLeftX: number;
+  topLeftY: number;
+  width: number;
+  height: number;
+  isTileObject: boolean;
+}
+
+export interface TiledFloorMaskResult {
+  width: number;
+  height: number;
+  floorMask: boolean[][];
+  floorCount: number;
+}
+
+export interface SpawnedTiledProp {
+  id: string | number;
+  name: string;
+  assetId: string;
+  x: number;
+  y: number;
+  sprite: Phaser.GameObjects.Sprite;
+  shadow: Phaser.GameObjects.Ellipse | null;
+  collider: Phaser.GameObjects.Zone | null;
+  light: DioramaPointLightHandle | null;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface SpawnedTiledActor {
+  id: string | number;
+  name: string;
+  type: string;
+  profile: string;
+  animKey: string | null;
+  x: number;
+  y: number;
+  sprite: Phaser.GameObjects.Sprite;
+  shadow: Phaser.GameObjects.Ellipse | null;
+  baseScale: number;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface SpawnedTiledTrigger {
+  id: string | number;
+  name: string;
+  type: string;
+  kind: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  targetRoom: string | null;
+  targetSpawn: string | null;
+  passageCell: number | null;
+  sprite: Phaser.GameObjects.Sprite | null;
+  zone: Phaser.GameObjects.Zone | null;
+  light: DioramaPointLightHandle | null;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface SpawnedTiledObjectsResult {
+  playerSpawn: { x: number; y: number; facing: string; properties: Record<string, unknown>; raw: Record<string, unknown> } | null;
+  props: SpawnedTiledProp[];
+  actors: SpawnedTiledActor[];
+  triggers: SpawnedTiledTrigger[];
+  propColliders: Phaser.Physics.Arcade.StaticGroup | null;
+  triggerZones: Phaser.Physics.Arcade.StaticGroup | null;
+  lights: DioramaPointLightHandle[];
+}
+
+export interface DioramaTiledRoomHandle extends SpawnedTiledObjectsResult {
+  tilemap: Phaser.Tilemaps.Tilemap;
+  tileset: Phaser.Tilemaps.Tileset | null;
+  enclosure: 'dungeon_walls' | 'open_overworld' | string;
+  tileLayers: Phaser.Tilemaps.TilemapLayer[];
+  walls: {
+    compiled: CompiledDioramaWallLayout;
+    baked: ReturnType<typeof bakeDioramaWallTextures>;
+    bgSprite: Phaser.GameObjects.Image;
+    fgSprite: Phaser.GameObjects.Image;
+    lintelSprite: Phaser.GameObjects.Image | null;
+  } | null;
+  wallColliders: Phaser.Physics.Arcade.StaticGroup | null;
+  cameraFx: DioramaCameraFxHandle | null;
+  bounds: { x: number; y: number; width: number; height: number };
+  destroy(): void;
+}
+
+export function parseTiledProperties(
+  rawProps: Array<{ name: string; type?: string; value: unknown }> | Record<string, unknown> | null | undefined
+): Record<string, unknown>;
+
+export function resolveTiledObjectAnchor(
+  obj: { x?: number; y?: number; width?: number; height?: number; gid?: number; point?: boolean },
+  assetMeta?: { pivot?: [number, number] } | null
+): TiledObjectAnchor;
+
+export function extractTiledFloorMask(
+  tilemapOrJson: Phaser.Tilemaps.Tilemap | Record<string, unknown>,
+  options?: {
+    floorLayerName?: string | null;
+    wallLayerName?: string | null;
+    excludeTileIds?: string[];
+  }
+): TiledFloorMaskResult;
+
+export function spawnTiledObjects(
+  scene: Phaser.Scene,
+  pack: Partial<DioramaPackManifest>,
+  tilemap: Phaser.Tilemaps.Tilemap | Record<string, unknown>,
+  options?: {
+    atlasKey?: string;
+    offsetX?: number;
+    offsetY?: number;
+    cellPx?: number;
+    propLayers?: string[];
+    entityLayers?: string[];
+    triggerLayers?: string[];
+    createColliders?: boolean;
+    createShadows?: boolean;
+    pointLightRig?: DioramaPointLightRig | null;
+    layer?: Phaser.GameObjects.Layer | null;
+    onSpawnProp?: ((prop: SpawnedTiledProp) => void) | null;
+    onSpawnActor?: ((actor: SpawnedTiledActor) => void) | null;
+    onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
+  }
+): SpawnedTiledObjectsResult;
+
+export function buildDioramaTiledRoom(
+  scene: Phaser.Scene,
+  pack: Partial<DioramaPackManifest>,
+  options: {
+    mapKey: string;
+    tilesetName?: string;
+    tilesetImageKey?: string;
+    tileWidth?: number;
+    tileHeight?: number;
+    tileMargin?: number;
+    tileSpacing?: number;
+    atlasKey?: string;
+    offsetX?: number;
+    offsetY?: number;
+    tileLayers?: string[] | null;
+    enclosure?: 'auto' | 'dungeon_walls' | 'open_overworld';
+    palette?: { floor?: string; wallFace?: string; wallCap?: string };
+    gates?: Array<number | { passageCell?: number; cell?: number }> | null;
+    partitions?: Array<{ col: number; openRowStart: number; openRowEnd: number }>;
+    createColliders?: boolean;
+    createShadows?: boolean;
+    pointLightRig?: DioramaPointLightRig | null;
+    cameraFx?: boolean | Parameters<typeof applyDioramaCameraFX>[1];
+    wallLayoutKey?: string | null;
+    faceTextureKey?: string;
+    capTextureKey?: string;
+    nativeFaceSize?: [number, number];
+    onSpawnProp?: ((prop: SpawnedTiledProp) => void) | null;
+    onSpawnActor?: ((actor: SpawnedTiledActor) => void) | null;
+    onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
+  }
+): DioramaTiledRoomHandle;

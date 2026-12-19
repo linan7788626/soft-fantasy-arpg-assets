@@ -15,6 +15,12 @@ import {
 import {bakeDioramaWallTextures, compileDioramaWallLayout} from './sdk/wall-baker.js';
 import {createDioramaHud} from './sdk/hud-kit.js';
 import {
+  LIGHT_PRESETS,
+  applyDioramaCameraFX,
+  createDioramaPointLightRig,
+  inferLightPreset,
+} from './sdk/fx-kit.js';
+import {
   formatDialog,
   formatObjective,
   formatPopup,
@@ -590,6 +596,8 @@ class DungeonScene extends Phaser.Scene {
 
     this.roomLayer = this.add.layer();
     this.vfxLayer = this.add.layer();
+    this.cameraFx = applyDioramaCameraFX(this.cameras.main, {enabled: true});
+    this.pointLightRig = createDioramaPointLightRig(this, {depth: 6.5});
     this.pendingIntents = [];
     this.entityViews = {
       props: new Map(),
@@ -661,6 +669,7 @@ class DungeonScene extends Phaser.Scene {
   clearRoomViews() {
     this.roomLayer.removeAll(true);
     this.vfxLayer.removeAll(true);
+    this.pointLightRig?.clear();
     if (this.activeTilemap) {
       this.activeTilemap.destroy();
       this.activeTilemap = null;
@@ -887,6 +896,7 @@ class DungeonScene extends Phaser.Scene {
       }
 
       // Wall torches & banners
+      let torchIdx = 0;
       for (const d of room.decor?.wall || []) {
         const wx = OX + d.cellX * CELL;
         const wy = OY + d.wallY + 12;
@@ -901,6 +911,12 @@ class DungeonScene extends Phaser.Scene {
             .setDepth(6);
           this.roomLayer.add(glow);
           this.torchGlows.push(glow);
+          this.pointLightRig?.addLight({
+            id: `wall_torch_${torchIdx++}`,
+            x: wx,
+            y: wy,
+            preset: 'torch',
+          });
         }
       }
 
@@ -970,7 +986,13 @@ class DungeonScene extends Phaser.Scene {
       this.roomLayer.add(glow);
       this.roomLayer.add(shadow);
       this.roomLayer.add(sp);
-      this.entityViews.switches.set(sw.id, {sprite: sp, glow});
+      const pointLight = this.pointLightRig?.addLight({
+        id: `crystal_switch_${sw.id}`,
+        x: pos.x,
+        y: pos.y,
+        preset: 'crystal_blue',
+      });
+      this.entityViews.switches.set(sw.id, {sprite: sp, glow, pointLight});
     }
     for (const b of room.barriers) {
       const bp = this.cellToWorld(b.x, b.y);
@@ -1018,7 +1040,13 @@ class DungeonScene extends Phaser.Scene {
       sp.setScale((p.width || 68) / sp.width);
       this.roomLayer.add(glow);
       this.roomLayer.add(sp);
-      this.entityViews.portals.push({id: p.id, sprite: sp, glow, baseScale: sp.scaleX});
+      const pointLight = this.pointLightRig?.addLight({
+        id: `portal_${p.id}`,
+        x: pos.x,
+        y: pos.y,
+        preset: 'portal',
+      });
+      this.entityViews.portals.push({id: p.id, sprite: sp, glow, pointLight, baseScale: sp.scaleX});
     }
 
     // Elder NPC
@@ -1096,12 +1124,21 @@ class DungeonScene extends Phaser.Scene {
         this.roomLayer.add(glow);
         this.torchGlows.push(glow);
       }
+      const lightPreset = prop.lightPreset || inferLightPreset(prop.assetId) || (prop.glow ? 'lantern' : null);
+      const pointLight = lightPreset
+        ? this.pointLightRig?.addLight({
+            id: `prop_${prop.id}`,
+            x: pos.x,
+            y: pos.y,
+            preset: lightPreset,
+          })
+        : null;
       const sp = this.add.sprite(pos.x, pos.y, 'dungeon', prop.assetId).setOriginFromFrame();
       sp.setScale(prop.width / sp.width);
       if (prop.flip) sp.setFlipX(true);
       sp.setDepth(isFloor ? 4 : 10 + pos.y * 0.01);
       this.roomLayer.add(sp);
-      this.entityViews.props.set(prop.id, {sprite: sp, shadow, glow});
+      this.entityViews.props.set(prop.id, {sprite: sp, shadow, glow, pointLight});
     }
 
     // Enemies
@@ -1277,10 +1314,11 @@ class DungeonScene extends Phaser.Scene {
     const run = this.sim.run;
     const t = room.simTime;
 
-    // Torch glow flicker
+    // Torch glow & WebGL PointLight flicker
     for (let i = 0; i < this.torchGlows.length; i++) {
       this.torchGlows[i].setAlpha(0.24 + Math.sin(t * 7 + i * 1.7) * 0.06);
     }
+    this.pointLightRig?.update(t);
 
     // Door, lintel, & south foreground cutaway alpha
     if (this.doorSprite) this.doorSprite.setVisible(!room.door);
@@ -1308,9 +1346,11 @@ class DungeonScene extends Phaser.Scene {
       if (run.crystalState === 'red') {
         view.sprite.setTint(0xff8a96);
         view.glow.setTexture('glow-warm');
+        view.pointLight?.setColor(LIGHT_PRESETS.crystal_red.color);
       } else {
         view.sprite.clearTint();
         view.glow.setTexture('glow-blue');
+        view.pointLight?.setColor(LIGHT_PRESETS.crystal_blue.color);
       }
       view.glow.setAlpha(0.4 + Math.sin(t * 5) * 0.08);
     }
@@ -1333,6 +1373,7 @@ class DungeonScene extends Phaser.Scene {
       const pulse = active ? 1 + Math.sin(t * 4.2) * 0.05 : 0.92;
       pv.sprite.setAlpha(active ? 1 : 0.4).setScale(pv.baseScale * pulse);
       pv.glow.setVisible(active).setAlpha(0.45 + Math.sin(t * 4.2) * 0.08);
+      pv.pointLight?.setVisible(active);
     }
     for (const stv of this.entityViews.stairs) {
       const near = Math.hypot(room.hero.x - stv.x, room.hero.y - stv.y) <= stv.radius;
@@ -1378,6 +1419,7 @@ class DungeonScene extends Phaser.Scene {
         view.sprite.destroy();
         view.shadow?.destroy();
         view.glow?.destroy();
+        view.pointLight?.destroy();
         this.entityViews.props.delete(id);
       }
     }
@@ -2584,6 +2626,22 @@ function bindDomAndPublicHandle(game, dungeonScene) {
       btn.addEventListener('click', () => setMode(btn.dataset.mode));
     });
 
+    const fxBtn = document.getElementById('fx-btn');
+    const syncFxButtonLabel = () => {
+      if (!fxBtn) return;
+      const fxOn = Boolean(dungeonScene.cameraFx?.isEnabled());
+      fxBtn.textContent = fxOn ? '✨ 微缩景深: 开' : '✨ 微缩景深: 关';
+      fxBtn.classList.toggle('active', fxOn);
+    };
+    syncFxButtonLabel();
+    if (fxBtn) {
+      fxBtn.addEventListener('click', () => {
+        const next = !dungeonScene.cameraFx?.isEnabled();
+        dungeonScene.cameraFx?.setEnabled(next);
+        syncFxButtonLabel();
+      });
+    }
+
     const muteBtn = document.getElementById('mute-btn');
     if (muteBtn) {
       muteBtn.addEventListener('click', () => {
@@ -2708,6 +2766,9 @@ function bindDomAndPublicHandle(game, dungeonScene) {
 
   window.__PHASER_PACK__ = {
     phaserVersion: Phaser.VERSION,
+    get game() {
+      return game;
+    },
     get mode() {
       return ctrl.mode;
     },
@@ -2717,6 +2778,28 @@ function bindDomAndPublicHandle(game, dungeonScene) {
     sim: ctrl.sim,
     setMode,
     switchRoom,
+    getFxState() {
+      const camState = dungeonScene.cameraFx?.getState() || {
+        supported: false,
+        enabled: false,
+        hasTiltShift: false,
+        hasVignette: false,
+      };
+      return {
+        ...camState,
+        pointLightSupported: Boolean(dungeonScene.pointLightRig?.supported),
+        pointLightCount: dungeonScene.pointLightRig?.getCount() ?? 0,
+      };
+    },
+    setCameraFxEnabled(enabled) {
+      const next = dungeonScene.cameraFx ? dungeonScene.cameraFx.setEnabled(Boolean(enabled)) : false;
+      const fxBtnEl = document.getElementById('fx-btn');
+      if (fxBtnEl) {
+        fxBtnEl.textContent = next ? '✨ 微缩景深: 开' : '✨ 微缩景深: 关';
+        fxBtnEl.classList.toggle('active', next);
+      }
+      return next;
+    },
     get stats() {
       return Object.freeze({...ctrl.cfg.stats});
     },

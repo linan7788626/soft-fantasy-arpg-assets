@@ -8,9 +8,10 @@
     "build:preview": "node Tools/build-preview.mjs",
     "build:godot": "node Tools/build-godot-import.mjs",
     "build:phaser": "python3 Tools/build_kit_catalog.py && python3 Tools/export_phaser_pack.py",
+    "sync:pyquest": "npm run build:phaser && python3 Tools/export_phaser_pack.py --sync-to ../pyquest/public/assets/diorama",
     "test:godot": "npm run build:godot && node Tools/kit-tests/godot.mjs",
     "test:phaser": "npm run build:phaser && node Tools/kit-tests/phaser-pack.mjs",
-    "test:sim": "node --test Tools/kit-tests/sim.test.mjs Tools/kit-tests/wall-baker.test.mjs"
+    "test:sim": "node --test Tools/kit-tests/sim.test.mjs Tools/kit-tests/wall-baker.test.mjs Tools/kit-tests/tiled-loader.test.mjs"
   },
   "devDependencies": {
     "phaser": "^4.3.0",

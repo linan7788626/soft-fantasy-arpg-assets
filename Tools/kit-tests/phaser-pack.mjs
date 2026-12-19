@@ -82,7 +82,18 @@ function deriveExpectedPackFromCatalog(catalog) {
 }
 
 async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
-  for (const jsFile of ['game.js', 'sim.js', 'audio.js', 'strings.js', 'sdk/diorama-phaser.js', 'sdk/wall-baker.js', 'sdk/hud-kit.js']) {
+  for (const jsFile of [
+    'game.js',
+    'sim.js',
+    'audio.js',
+    'strings.js',
+    'sdk/diorama-phaser.js',
+    'sdk/wall-baker.js',
+    'sdk/hud-kit.js',
+    'sdk/fx-kit.js',
+    'sdk/tiled-loader.js',
+    'sdk/starter-scene-example.js',
+  ]) {
     execFileSync(process.execPath, ['--check', resolve(phaserDir, jsFile)]);
   }
 
@@ -129,9 +140,28 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export type DioramaAssetId ='), 'diorama-phaser.d.ts missing DioramaAssetId union');
   assert(dtsText.includes('export type DioramaAnimKey ='), 'diorama-phaser.d.ts missing DioramaAnimKey union');
   assert(dtsText.includes('export function preloadDioramaPack('), 'diorama-phaser.d.ts missing preloadDioramaPack');
-  execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'diorama-phaser.js')]);
-  execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'wall-baker.js')]);
-  execFileSync(process.execPath, ['--check', resolve(distPhaserDir, 'hud-kit.js')]);
+  assert(dtsText.includes('export function applyDioramaCameraFX('), 'diorama-phaser.d.ts missing applyDioramaCameraFX');
+  assert(dtsText.includes('export function createDioramaPointLightRig('), 'diorama-phaser.d.ts missing createDioramaPointLightRig');
+  assert(dtsText.includes('export function buildDioramaTiledRoom('), 'diorama-phaser.d.ts missing buildDioramaTiledRoom');
+  assert(dtsText.includes('export function spawnTiledObjects('), 'diorama-phaser.d.ts missing spawnTiledObjects');
+  for (const distJs of [
+    'diorama-phaser.js',
+    'wall-baker.js',
+    'hud-kit.js',
+    'fx-kit.js',
+    'tiled-loader.js',
+    'starter-scene-example.js',
+  ]) {
+    execFileSync(process.execPath, ['--check', resolve(distPhaserDir, distJs)]);
+  }
+  const distPkg = JSON.parse(await readFile(resolve(distPhaserDir, 'package.json'), 'utf8'));
+  assert.equal(distPkg.name, '@nli/diorama-phaser-sdk');
+  assert.equal(distPkg.type, 'module');
+  for (const sub of ['.', './wall-baker', './hud-kit', './tiled-loader', './fx-kit', './pack.json']) {
+    assert(distPkg.exports?.[sub], `dist/phaser/package.json missing export "${sub}"`);
+  }
+  const distReadme = await readFile(resolve(distPhaserDir, 'README.md'), 'utf8');
+  assert(distReadme.includes('pyquest'), 'dist/phaser/README.md should document pyquest setup');
 
   // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
@@ -145,10 +175,18 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     assert.equal(owMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-overworld.tmj must embed diorama-terrain tileset');
     assert.equal(owMap.tilesets?.[0]?.margin, 2);
     assert.equal(owMap.tilesets?.[0]?.spacing, 4);
+    const owLayerNames = owMap.layers.map(l => l.name);
+    for (const req of ['Ground', 'Paths', 'Props', 'Entities', 'Triggers']) {
+      assert(owLayerNames.includes(req), `sample-overworld.tmj missing layer "${req}"`);
+    }
     const dgMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-dungeon.tmj'), 'utf8'));
     assert.equal(dgMap.width, 16);
     assert.equal(dgMap.height, 12);
     assert.equal(dgMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-dungeon.tmj must embed diorama-terrain tileset');
+    const dgLayerNames = dgMap.layers.map(l => l.name);
+    for (const req of ['Floor', 'Walls', 'Props', 'Entities', 'Triggers']) {
+      assert(dgLayerNames.includes(req), `sample-dungeon.tmj missing layer "${req}"`);
+    }
   }
 
   const configTiles = config.textures?.tiles || {};
@@ -517,6 +555,81 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   const tiledDgState = await page.evaluate(() => window.__PHASER_PACK__.getSceneState());
   assert(tiledDgState.tilemapLayerCount >= 1, `Expected >= 1 TilemapLayer in tiled_dungeon, got ${tiledDgState.tilemapLayerCount}`);
   assert.equal(tiledDgState.hasBakedBgTexture, true, 'tiled_dungeon must dynamically bake diorama-bg-tiled_dungeon at runtime');
+
+  // Track A: Verify Phaser 4 Miniature Tilt-Shift + Vignette + PointLight FX kit and #fx-btn toggle
+  await page.locator('#room-buttons button[data-room="hall"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'hall', {timeout: 20000});
+  const hallFx = await page.evaluate(() => window.__PHASER_PACK__.getFxState());
+  assert.equal(hallFx.supported, true, `Expected WebGL camera FX supported, got ${JSON.stringify(hallFx)}`);
+  assert.equal(hallFx.enabled, true, 'Camera FX should start enabled');
+  assert.equal(hallFx.hasTiltShift, true, 'Tilt-Shift Bokeh filter must be attached');
+  assert.equal(hallFx.hasVignette, true, 'Vignette filter must be attached');
+  assert.equal(hallFx.pointLightSupported, true, 'WebGL PointLight rig must be supported');
+  assert(hallFx.pointLightCount > 0, `Expected hall room to mount PointLights for wall torches/lanterns, got ${hallFx.pointLightCount}`);
+
+  await page.locator('#fx-btn').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.getFxState().enabled === false, {timeout: 10000});
+  const fxBtnOffText = await page.locator('#fx-btn').textContent();
+  assert(fxBtnOffText?.includes('关'), `Expected #fx-btn to indicate off state, got ${fxBtnOffText}`);
+  await page.locator('#fx-btn').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.getFxState().enabled === true, {timeout: 10000});
+
+  // Verify Deep Forest bioluminescent mushrooms & shrine attach PointLights
+  await page.locator('#room-buttons button[data-room="forest"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'forest', {timeout: 20000});
+  const forestFx = await page.evaluate(() => window.__PHASER_PACK__.getFxState());
+  assert(
+    forestFx.pointLightCount >= 3,
+    `Expected >= 3 PointLights in forest room (bioluminescent mushrooms + shrine + portal), got ${forestFx.pointLightCount}`
+  );
+
+  // Track A: Live dynamic import & execution of /sdk/tiled-loader.js against sample-dungeon Tilemap in Phaser 4
+  const tiledLoaderSmoke = await page.evaluate(async () => {
+    const mod = await import('./sdk/tiled-loader.js');
+    const fxMod = await import('./sdk/fx-kit.js');
+    const packHandle = window.__PHASER_PACK__;
+    const scene = packHandle.game.scene.getScene('DungeonScene');
+    const cfg = scene.cfg;
+    const tempLayer = scene.add.layer().setVisible(false);
+    const tempRig = fxMod.createDioramaPointLightRig(scene, {depth: 6.5});
+    const map = scene.make.tilemap({key: 'sample-dungeon'});
+    const mask = mod.extractTiledFloorMask(map);
+    const spawned = mod.spawnTiledObjects(scene, cfg, map, {
+      atlasKey: 'dungeon',
+      layer: tempLayer,
+      createColliders: false,
+      pointLightRig: tempRig,
+    });
+    const summary = {
+      width: mask.width,
+      height: mask.height,
+      floorCount: mask.floorCount,
+      playerSpawn: spawned.playerSpawn
+        ? {x: spawned.playerSpawn.x, y: spawned.playerSpawn.y, facing: spawned.playerSpawn.facing}
+        : null,
+      propCount: spawned.props.length,
+      actorCount: spawned.actors.length,
+      actorAnim: spawned.actors[0]?.animKey || null,
+      triggerCount: spawned.triggers.length,
+      gateCell: spawned.triggers.find(t => t.kind === 'gate')?.passageCell ?? null,
+      lightCount: spawned.lights.length,
+    };
+    tempLayer.removeAll(true);
+    tempLayer.destroy();
+    tempRig.destroy();
+    map.destroy();
+    return summary;
+  });
+  assert.equal(tiledLoaderSmoke.width, 16);
+  assert.equal(tiledLoaderSmoke.height, 12);
+  assert.equal(tiledLoaderSmoke.floorCount, 172);
+  assert.deepEqual(tiledLoaderSmoke.playerSpawn, {x: 480, y: 608, facing: 'north'});
+  assert(tiledLoaderSmoke.propCount >= 4, `Expected >= 4 spawned Tiled props, got ${tiledLoaderSmoke.propCount}`);
+  assert(tiledLoaderSmoke.actorCount >= 1, `Expected >= 1 spawned Tiled actor, got ${tiledLoaderSmoke.actorCount}`);
+  assert.equal(tiledLoaderSmoke.actorAnim, 'skeleton-walk');
+  assert(tiledLoaderSmoke.triggerCount >= 3, `Expected >= 3 spawned Tiled triggers, got ${tiledLoaderSmoke.triggerCount}`);
+  assert.equal(tiledLoaderSmoke.gateCell, 7);
+  assert(tiledLoaderSmoke.lightCount >= 3, `Expected >= 3 auto-attached PointLights on Tiled map, got ${tiledLoaderSmoke.lightCount}`);
 
   // Phase 4: Verify painted HUD panels, Inventory Subscreen toggle ('I'), and Boss HP bar
   const initialHud = await page.evaluate(() => window.__PHASER_PACK__.getHudState());

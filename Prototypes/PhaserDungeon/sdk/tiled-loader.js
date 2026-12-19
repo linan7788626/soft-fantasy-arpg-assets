@@ -1,0 +1,717 @@
+/**
+ * Soft Fantasy ARPG — Phaser 4 Tiled Object-Layer Spawner & All-in-One Room Builder.
+ * Pure ESM (zero DOM dependencies). Works cleanly with Tiled .tmj maps exported by Tools/export_phaser_pack.py.
+ *
+ * Exports:
+ *  - parseTiledProperties(rawProps)
+ *  - resolveTiledObjectAnchor(obj, assetMeta)
+ *  - extractTiledFloorMask(tilemapOrJson, options)
+ *  - spawnTiledObjects(scene, pack, tilemap, options)
+ *  - buildDioramaTiledRoom(scene, pack, options)
+ */
+
+import {
+  DIORAMA_ATLAS_KEY,
+  createActorSprite,
+  createPropSprite,
+  getActorScale,
+} from './diorama-phaser.js';
+import {
+  attachArcadeWallColliders,
+  bakeDioramaWallTextures,
+  compileDioramaWallLayout,
+} from './wall-baker.js';
+import {
+  applyDioramaCameraFX,
+  inferLightPreset,
+} from './fx-kit.js';
+
+export const ACTOR_PRESETS = Object.freeze({
+  npc_elder: Object.freeze({frame: 'npc_elder_anim_0', animKey: 'elder-idle', displayWidth: 58}),
+  goblin_patrol: Object.freeze({frame: 'enemy_goblin_anim_0', animKey: 'goblin-walk', displayWidth: 62}),
+  boar_charge: Object.freeze({frame: 'enemy_boar_anim_0', animKey: 'boar-trot', displayWidth: 74}),
+  skeleton_guard: Object.freeze({frame: 'enemy_skeleton_anim_0', animKey: 'skeleton-walk', displayWidth: 64}),
+  mushroom_hopper: Object.freeze({frame: 'enemy_mushroom_anim_0', animKey: 'mushroom-hop', displayWidth: 54}),
+  bat_orbit: Object.freeze({frame: 'enemy_bat_flap_0', animKey: 'bat-flap', displayWidth: 48}),
+  slime_boss: Object.freeze({frame: 'slime_1', animKey: 'slime-idle', displayWidth: 68}),
+  golem_boss: Object.freeze({frame: 'boss_golem_idle_0', animKey: 'boss-golem-idle', displayWidth: 116}),
+  crimson_knight_boss: Object.freeze({
+    frame: 'boss_crimson_knight_idle_0',
+    animKey: 'crimson-knight-idle',
+    displayWidth: 128,
+  }),
+});
+
+const TRIGGER_VISUAL_DEFAULTS = Object.freeze({
+  portal: 'arena_portal',
+  arena_portal: 'arena_portal',
+  stairs_down: 'stairs_down',
+  stairs_up: 'prop_cliff_stairs',
+  stairs: 'stairs_down',
+  chest: 'chest_closed',
+  chest_closed: 'chest_closed',
+  crystal_switch: 'crystal_switch',
+  switch: 'crystal_switch',
+});
+
+/**
+ * Normalize Tiled custom properties from either array [{name, type, value}] or plain object form.
+ */
+export function parseTiledProperties(rawProps) {
+  const out = {};
+  if (!rawProps) return out;
+  if (Array.isArray(rawProps)) {
+    for (const item of rawProps) {
+      if (!item || typeof item.name !== 'string') continue;
+      out[item.name] = item.value;
+    }
+    return out;
+  }
+  if (typeof rawProps === 'object') {
+    for (const [k, v] of Object.entries(rawProps)) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+/**
+ * Convert a Tiled object's coordinates to a Phaser world-space anchor matching assetMeta.pivot.
+ * Correctly handles Tiled's coordinate convention:
+ *   - Tile Objects (typeof obj.gid === 'number'): (x, y) is the BOTTOM-LEFT of the tile rect.
+ *   - Rectangle Objects: (x, y) is the TOP-LEFT of the rect.
+ *   - Point Objects (obj.point === true or width === 0 && height === 0): (x, y) is the exact point.
+ */
+export function resolveTiledObjectAnchor(obj, assetMeta = null) {
+  const rawX = Number(obj?.x) || 0;
+  const rawY = Number(obj?.y) || 0;
+  const w = Number(obj?.width) || 0;
+  const h = Number(obj?.height) || 0;
+  const isTileObject = typeof obj?.gid === 'number';
+  const isPoint = !isTileObject && (Boolean(obj?.point) || (w === 0 && h === 0));
+
+  const pivot = Array.isArray(assetMeta?.pivot) && assetMeta.pivot.length >= 2
+    ? [Number(assetMeta.pivot[0]), Number(assetMeta.pivot[1])]
+    : [0.5, 0.92];
+
+  if (isPoint) {
+    return {
+      x: rawX,
+      y: rawY,
+      topLeftX: rawX,
+      topLeftY: rawY,
+      width: 0,
+      height: 0,
+      isTileObject: false,
+    };
+  }
+
+  const topLeftX = rawX;
+  const topLeftY = isTileObject ? rawY - h : rawY;
+  return {
+    x: topLeftX + w * pivot[0],
+    y: topLeftY + h * pivot[1],
+    topLeftX,
+    topLeftY,
+    width: w,
+    height: h,
+    isTileObject,
+  };
+}
+
+function buildTilesetTileIdMap(tmj) {
+  const tileIdByGid = new Map();
+  for (const ts of tmj?.tilesets || []) {
+    const firstGid = Number(ts.firstgid) || 1;
+    for (const tile of ts.tiles || []) {
+      const props = parseTiledProperties(tile.properties);
+      if (props.tileId) {
+        tileIdByGid.set(firstGid + Number(tile.id), String(props.tileId));
+      }
+    }
+  }
+  return tileIdByGid;
+}
+
+/**
+ * Extract a W x H boolean[][] floorMask suitable for compileDioramaWallLayout()
+ * from either a live Phaser.Tilemaps.Tilemap or a parsed Tiled .tmj JSON object.
+ */
+export function extractTiledFloorMask(
+  tilemapOrJson,
+  {
+    floorLayerName = null,
+    wallLayerName = 'Walls',
+    excludeTileIds = ['wall_cap'],
+  } = {}
+) {
+  const excludeSet = new Set(excludeTileIds || []);
+
+  // Live Phaser.Tilemaps.Tilemap path
+  if (tilemapOrJson && typeof tilemapOrJson.getLayer === 'function') {
+    const candidateNames = floorLayerName ? [floorLayerName] : ['Floor', 'Ground'];
+    let floorLayer = null;
+    for (const name of candidateNames) {
+      floorLayer = tilemapOrJson.getLayer(name);
+      if (floorLayer) break;
+    }
+    if (!floorLayer && Array.isArray(tilemapOrJson.layers) && tilemapOrJson.layers.length > 0) {
+      floorLayer = tilemapOrJson.layers[0];
+    }
+    const wallLayer = wallLayerName ? tilemapOrJson.getLayer(wallLayerName) : null;
+    const width = Number(floorLayer?.width ?? tilemapOrJson.width) || 0;
+    const height = Number(floorLayer?.height ?? tilemapOrJson.height) || 0;
+
+    const floorMask = [];
+    let floorCount = 0;
+    for (let y = 0; y < height; y++) {
+      const row = [];
+      for (let x = 0; x < width; x++) {
+        const fTile = floorLayer?.data?.[y]?.[x] || null;
+        const wTile = wallLayer?.data?.[y]?.[x] || null;
+        const fHasTile = Boolean(fTile && fTile.index > 0);
+        const wBlocks = Boolean(wTile && wTile.index > 0);
+        const tileId = fTile?.properties?.tileId ? String(fTile.properties.tileId) : null;
+        const isFloor = fHasTile && !wBlocks && !(tileId && excludeSet.has(tileId));
+        row.push(isFloor);
+        if (isFloor) floorCount++;
+      }
+      floorMask.push(row);
+    }
+    return {width, height, floorMask, floorCount};
+  }
+
+  // Raw Tiled .tmj JSON path
+  const tmj = tilemapOrJson || {};
+  const layers = Array.isArray(tmj.layers) ? tmj.layers : [];
+  const findTileLayer = name => layers.find(l => l.type === 'tilelayer' && l.name === name) || null;
+  const candidateNames = floorLayerName ? [floorLayerName] : ['Floor', 'Ground'];
+  let floorLayer = null;
+  for (const name of candidateNames) {
+    floorLayer = findTileLayer(name);
+    if (floorLayer) break;
+  }
+  if (!floorLayer) {
+    floorLayer = layers.find(l => l.type === 'tilelayer') || null;
+  }
+  const wallLayer = wallLayerName ? findTileLayer(wallLayerName) : null;
+  const width = Number(floorLayer?.width ?? tmj.width) || 0;
+  const height = Number(floorLayer?.height ?? tmj.height) || 0;
+  const tileIdByGid = buildTilesetTileIdMap(tmj);
+
+  const floorMask = [];
+  let floorCount = 0;
+  const fData = Array.isArray(floorLayer?.data) ? floorLayer.data : [];
+  const wData = Array.isArray(wallLayer?.data) ? wallLayer.data : [];
+
+  for (let y = 0; y < height; y++) {
+    const row = [];
+    for (let x = 0; x < width; x++) {
+      const idx = y * width + x;
+      // Mask off Tiled flip flag bits (bits 29-31) when reading GIDs
+      const rawFGid = (Number(fData[idx]) || 0) & 0x1fffffff;
+      const rawWGid = (Number(wData[idx]) || 0) & 0x1fffffff;
+      const tileId = tileIdByGid.get(rawFGid) || null;
+      const isFloor = rawFGid > 0 && rawWGid === 0 && !(tileId && excludeSet.has(tileId));
+      row.push(isFloor);
+      if (isFloor) floorCount++;
+    }
+    floorMask.push(row);
+  }
+  return {width, height, floorMask, floorCount};
+}
+
+function readObjectLayers(tilemapOrJson, layerNames) {
+  const results = [];
+  for (const name of layerNames || []) {
+    if (tilemapOrJson && typeof tilemapOrJson.getObjectLayer === 'function') {
+      const ol = tilemapOrJson.getObjectLayer(name);
+      if (ol && Array.isArray(ol.objects)) {
+        results.push({name, objects: ol.objects});
+      }
+    } else if (Array.isArray(tilemapOrJson?.layers)) {
+      const ol = tilemapOrJson.layers.find(l => l.type === 'objectgroup' && l.name === name);
+      if (ol && Array.isArray(ol.objects)) {
+        results.push({name, objects: ol.objects});
+      }
+    }
+  }
+  return results;
+}
+
+function getAssetMeta(pack, assetId) {
+  return pack?.assets?.[assetId] || pack?.catalogMeta?.assets?.[assetId] || null;
+}
+
+function resolveObjType(obj, props) {
+  return String(props.type || obj?.type || obj?.class || '').trim();
+}
+
+/**
+ * Spawn calibrated Diorama props, actors, player spawn, and trigger zones from Tiled object layers.
+ */
+export function spawnTiledObjects(
+  scene,
+  pack,
+  tilemap,
+  {
+    atlasKey = DIORAMA_ATLAS_KEY,
+    offsetX = 0,
+    offsetY = 0,
+    cellPx = pack?.cellPx || 64,
+    propLayers = ['Props'],
+    entityLayers = ['Entities'],
+    triggerLayers = ['Triggers'],
+    createColliders = true,
+    createShadows = true,
+    pointLightRig = null,
+    layer = null,
+    onSpawnProp = null,
+    onSpawnActor = null,
+    onSpawnTrigger = null,
+  } = {}
+) {
+  const hasArcade = Boolean(createColliders && scene?.physics?.add?.staticGroup);
+  const propColliders = hasArcade ? scene.physics.add.staticGroup() : null;
+  const triggerZones = hasArcade ? scene.physics.add.staticGroup() : null;
+  const tex = scene?.textures?.exists?.(atlasKey) ? scene.textures.get(atlasKey) : null;
+
+  let playerSpawn = null;
+  const props = [];
+  const actors = [];
+  const triggers = [];
+  const lights = [];
+
+  const addToLayer = obj => {
+    if (layer && obj) layer.add(obj);
+  };
+
+  // 1) Props object layers
+  for (const {objects} of readObjectLayers(tilemap, propLayers)) {
+    for (const obj of objects) {
+      if (obj.visible === false) continue;
+      const custom = parseTiledProperties(obj.properties);
+      const assetId = String(custom.assetId || resolveObjType(obj, custom) || obj.name || '').trim();
+      if (!assetId || (tex && !tex.has(assetId))) continue;
+
+      const meta = getAssetMeta(pack, assetId);
+      const anchor = resolveTiledObjectAnchor(obj, meta);
+      const wx = offsetX + anchor.x;
+      const wy = offsetY + anchor.y;
+      const displayWidth =
+        typeof custom.displayWidth === 'number'
+          ? custom.displayWidth
+          : obj.width > 0
+            ? obj.width
+            : meta?.displayWidth ?? null;
+
+      const sprite = createPropSprite(scene, pack, wx, wy, assetId, {atlasKey, displayWidth});
+      if (custom.flip || obj.flippedHorizontal) sprite.setFlipX(true);
+      const isFloor = custom.layer === 'floor';
+      sprite.setDepth(isFloor ? 4 : 10 + wy * 0.01);
+      addToLayer(sprite);
+
+      let shadow = null;
+      if (createShadows && !isFloor) {
+        const sw = Math.max(24, (displayWidth || sprite.displayWidth || 48) * 0.52);
+        shadow = scene.add.ellipse(wx, wy - 3, sw, Math.max(10, sw * 0.34), 0x000000, 0.3).setDepth(5);
+        addToLayer(shadow);
+      }
+
+      let collider = null;
+      if (propColliders && !isFloor && custom.collidable !== false) {
+        const fp = Array.isArray(meta?.tileFootprint) ? meta.tileFootprint : [1, 1];
+        const cw = Math.max(18, Math.round(fp[0] * cellPx * 0.72));
+        const ch = Math.max(14, Math.round(fp[1] * cellPx * 0.48));
+        collider = scene.add.zone(wx, wy - ch * 0.5, cw, ch);
+        scene.physics.add.existing(collider, true);
+        propColliders.add(collider);
+      }
+
+      let light = null;
+      const preset = custom.lightPreset || (custom.glow ? inferLightPreset(assetId) || 'lantern' : inferLightPreset(assetId));
+      if (pointLightRig && preset) {
+        light = pointLightRig.addLight({
+          id: `tiled_prop_${obj.id || props.length}`,
+          x: wx,
+          y: wy,
+          preset,
+        });
+        if (light) lights.push(light);
+      }
+
+      const rec = {
+        id: obj.id ?? `prop_${props.length}`,
+        name: obj.name || assetId,
+        assetId,
+        x: wx,
+        y: wy,
+        sprite,
+        shadow,
+        collider,
+        light,
+        properties: custom,
+        raw: obj,
+      };
+      props.push(rec);
+      if (typeof onSpawnProp === 'function') onSpawnProp(rec);
+    }
+  }
+
+  // 2) Entities object layers (player_spawn, NPCs, enemies)
+  for (const {objects} of readObjectLayers(tilemap, entityLayers)) {
+    for (const obj of objects) {
+      if (obj.visible === false) continue;
+      const custom = parseTiledProperties(obj.properties);
+      const kind = resolveObjType(obj, custom) || String(obj.name || '').trim();
+
+      if (kind === 'player_spawn' || obj.name === 'player_spawn' || custom.role === 'player_spawn') {
+        const anchor = resolveTiledObjectAnchor(obj, {pivot: [0.5, 0.5]});
+        playerSpawn = {
+          x: offsetX + anchor.x,
+          y: offsetY + anchor.y,
+          facing: String(custom.facing || 'south'),
+          properties: custom,
+          raw: obj,
+        };
+        continue;
+      }
+
+      const preset = ACTOR_PRESETS[kind] || ACTOR_PRESETS[custom.profile] || null;
+      const initialFrame = custom.frame || preset?.frame || custom.assetId || kind;
+      if (!initialFrame || (tex && !tex.has(initialFrame))) continue;
+
+      const anchor = resolveTiledObjectAnchor(obj, {pivot: [0.5, 0.92]});
+      const wx = offsetX + anchor.x;
+      const wy = offsetY + anchor.y;
+
+      let sprite;
+      if (preset || custom.useActorScale !== false) {
+        const defW = preset?.displayWidth || getAssetMeta(pack, initialFrame)?.displayWidth || null;
+        const scaleMult =
+          typeof custom.displayWidth === 'number' && defW
+            ? custom.displayWidth / defW
+            : typeof custom.scale === 'number'
+              ? custom.scale
+              : 1;
+        sprite = createActorSprite(scene, pack, wx, wy, initialFrame, {
+          atlasKey,
+          scaleMultiplier: scaleMult,
+        });
+      } else {
+        sprite = createPropSprite(scene, pack, wx, wy, initialFrame, {
+          atlasKey,
+          displayWidth: custom.displayWidth ?? null,
+        });
+      }
+
+      sprite.setDepth(kind === 'bat_orbit' ? 22 : 10 + wy * 0.01);
+      if (custom.flip || obj.flippedHorizontal) sprite.setFlipX(true);
+      const animKey = custom.animKey || preset?.animKey || null;
+      if (animKey && scene?.anims?.exists?.(animKey)) {
+        sprite.play(animKey);
+      }
+      addToLayer(sprite);
+
+      let shadow = null;
+      if (createShadows) {
+        const sw = Math.max(30, Math.round((preset?.displayWidth || 56) * 0.65));
+        shadow = scene.add.ellipse(wx, wy - 2, sw, Math.max(12, Math.round(sw * 0.34)), 0x000000, 0.35).setDepth(8.5);
+        addToLayer(shadow);
+      }
+
+      const rec = {
+        id: obj.id ?? `actor_${actors.length}`,
+        name: obj.name || kind,
+        type: kind,
+        profile: String(custom.profile || kind),
+        animKey,
+        x: wx,
+        y: wy,
+        sprite,
+        shadow,
+        baseScale: getActorScale(pack),
+        properties: custom,
+        raw: obj,
+      };
+      actors.push(rec);
+      if (typeof onSpawnActor === 'function') onSpawnActor(rec);
+    }
+  }
+
+  // 3) Triggers object layers (doors, gates, portals, stairs, chests, switches, zones)
+  for (const {objects} of readObjectLayers(tilemap, triggerLayers)) {
+    for (const obj of objects) {
+      if (obj.visible === false) continue;
+      const custom = parseTiledProperties(obj.properties);
+      const kind = resolveObjType(obj, custom) || String(obj.name || 'trigger').trim();
+      const center = resolveTiledObjectAnchor(obj, {pivot: [0.5, 0.5]});
+      const wx = offsetX + center.x;
+      const wy = offsetY + center.y;
+      const zw = Math.max(24, center.width || cellPx);
+      const zh = Math.max(24, center.height || cellPx);
+
+      const visualId = custom.assetId || TRIGGER_VISUAL_DEFAULTS[kind] || null;
+      let sprite = null;
+      if (visualId && custom.showVisual !== false && kind !== 'gate' && (!tex || tex.has(visualId))) {
+        const vAnchor = resolveTiledObjectAnchor(obj, getAssetMeta(pack, visualId) || {pivot: [0.5, 0.5]});
+        const vx = offsetX + vAnchor.x;
+        const vy = offsetY + vAnchor.y;
+        sprite = createPropSprite(scene, pack, vx, vy, visualId, {
+          atlasKey,
+          displayWidth: custom.displayWidth ?? null,
+        });
+        sprite.setDepth(kind === 'portal' || kind.startsWith('stairs') ? 6 : 10 + vy * 0.01);
+        addToLayer(sprite);
+      }
+
+      let light = null;
+      const preset = custom.lightPreset || inferLightPreset(visualId || kind);
+      if (pointLightRig && preset) {
+        light = pointLightRig.addLight({
+          id: `tiled_trigger_${obj.id || triggers.length}`,
+          x: wx,
+          y: wy,
+          preset,
+        });
+        if (light) lights.push(light);
+      }
+
+      const rec = {
+        id: obj.id ?? `trigger_${triggers.length}`,
+        name: obj.name || kind,
+        type: kind,
+        kind,
+        x: wx,
+        y: wy,
+        width: zw,
+        height: zh,
+        targetRoom: custom.targetRoom ?? null,
+        targetSpawn: custom.targetSpawn ?? null,
+        passageCell: typeof custom.passageCell === 'number' ? custom.passageCell : null,
+        sprite,
+        zone: null,
+        light,
+        properties: custom,
+        raw: obj,
+      };
+
+      if (triggerZones) {
+        const zone = scene.add.zone(wx, wy, zw, zh);
+        scene.physics.add.existing(zone, true);
+        if (typeof zone.setData === 'function') {
+          zone.setData('trigger', rec);
+        }
+        triggerZones.add(zone);
+        rec.zone = zone;
+      }
+
+      triggers.push(rec);
+      if (typeof onSpawnTrigger === 'function') onSpawnTrigger(rec);
+    }
+  }
+
+  return {
+    playerSpawn,
+    props,
+    actors,
+    triggers,
+    propColliders,
+    triggerZones,
+    lights,
+  };
+}
+
+/**
+ * All-in-one Phaser 4 Tiled room builder:
+ *  - mounts Tiled terrain tilelayers (2px extruded tileset)
+ *  - spawns Props, Entities, Triggers (+ optional Arcade Physics static groups & PointLights)
+ *  - optionally bakes 3/4 rounded diorama walls + Arcade wall colliders from the Floor mask
+ *  - optionally applies miniature Tilt-Shift & Vignette camera FX
+ */
+export function buildDioramaTiledRoom(
+  scene,
+  pack,
+  {
+    mapKey,
+    tilesetName = 'diorama-terrain',
+    tilesetImageKey = 'diorama-terrain',
+    tileWidth = 64,
+    tileHeight = 64,
+    tileMargin = 2,
+    tileSpacing = 4,
+    atlasKey = DIORAMA_ATLAS_KEY,
+    offsetX = 0,
+    offsetY = 0,
+    tileLayers = null,
+    enclosure = 'auto',
+    palette = {},
+    gates = null,
+    partitions = [],
+    createColliders = true,
+    createShadows = true,
+    pointLightRig = null,
+    cameraFx = false,
+    wallLayoutKey = null,
+    faceTextureKey = 'tile-wall-face',
+    capTextureKey = 'tile-wall-cap',
+    nativeFaceSize = [1024, 512],
+    onSpawnProp = null,
+    onSpawnActor = null,
+    onSpawnTrigger = null,
+  } = {}
+) {
+  if (!mapKey) {
+    throw new Error('buildDioramaTiledRoom requires options.mapKey');
+  }
+  const tilemap = scene.make.tilemap({key: mapKey});
+  const tileset = tilemap.addTilesetImage(
+    tilesetName,
+    tilesetImageKey,
+    tileWidth,
+    tileHeight,
+    tileMargin,
+    tileSpacing
+  );
+
+  const hasWallsLayer = Boolean(tilemap.getLayer('Walls'));
+  const hasFloorLayer = Boolean(tilemap.getLayer('Floor'));
+  const hasGroundLayer = Boolean(tilemap.getLayer('Ground'));
+  const resolvedEnclosure =
+    enclosure === 'auto'
+      ? hasWallsLayer || (hasFloorLayer && !hasGroundLayer)
+        ? 'dungeon_walls'
+        : 'open_overworld'
+      : enclosure;
+
+  const createdTileLayers = [];
+  const targetLayerNames =
+    Array.isArray(tileLayers) && tileLayers.length > 0
+      ? tileLayers
+      : tilemap.layers
+          .map(l => l.name)
+          .filter(name => !(resolvedEnclosure === 'dungeon_walls' && name === 'Walls'));
+
+  if (tileset) {
+    targetLayerNames.forEach((name, idx) => {
+      const layer = tilemap.createLayer(name, tileset, offsetX, offsetY);
+      if (layer) {
+        layer.setDepth(0.6 + idx * 0.4);
+        createdTileLayers.push(layer);
+      }
+    });
+  }
+
+  const spawned = spawnTiledObjects(scene, pack, tilemap, {
+    atlasKey,
+    offsetX,
+    offsetY,
+    cellPx: pack?.cellPx || tileWidth,
+    createColliders,
+    createShadows,
+    pointLightRig,
+    onSpawnProp,
+    onSpawnActor,
+    onSpawnTrigger,
+  });
+
+  let walls = null;
+  let wallColliders = null;
+  const wallNodes = [];
+
+  if (resolvedEnclosure === 'dungeon_walls') {
+    const {width, height, floorMask} = extractTiledFloorMask(tilemap);
+    const resolvedGates = Array.isArray(gates)
+      ? gates
+      : spawned.triggers
+          .filter(tr => tr.kind === 'gate' && typeof tr.passageCell === 'number')
+          .map(tr => tr.passageCell);
+
+    const compiled = compileDioramaWallLayout({
+      width,
+      height,
+      floorMask,
+      partitions,
+      gates: resolvedGates,
+      nativeFaceSize,
+    });
+    const baked = bakeDioramaWallTextures(scene, wallLayoutKey || mapKey, compiled, {
+      palette,
+      faceTextureKey,
+      capTextureKey,
+      nativeFaceSize,
+      paintFloor: false,
+    });
+
+    const [bx, by] = baked.bounds;
+    const bgSprite = scene.add.image(offsetX + bx, offsetY + by, baked.bgKey).setOrigin(0, 0).setDepth(2);
+    const fgSprite = scene.add.image(offsetX + bx, offsetY + by, baked.fgKey).setOrigin(0, 0).setDepth(30);
+    wallNodes.push(bgSprite, fgSprite);
+
+    let lintelSprite = null;
+    if (baked.lintelKey && baked.occlusionRect) {
+      const [lx, ly] = baked.occlusionRect;
+      lintelSprite = scene.add
+        .image(offsetX + lx, offsetY + ly, baked.lintelKey)
+        .setOrigin(0, 0)
+        .setDepth(28)
+        .setVisible(false);
+      wallNodes.push(lintelSprite);
+    }
+
+    if (createColliders && scene?.physics?.add?.staticGroup) {
+      wallColliders = attachArcadeWallColliders(scene, compiled, offsetX, offsetY);
+    }
+
+    walls = {
+      compiled,
+      baked,
+      bgSprite,
+      fgSprite,
+      lintelSprite,
+    };
+  }
+
+  const fxHandle = cameraFx
+    ? applyDioramaCameraFX(scene.cameras.main, cameraFx === true ? {} : cameraFx)
+    : null;
+
+  return {
+    tilemap,
+    tileset,
+    enclosure: resolvedEnclosure,
+    tileLayers: createdTileLayers,
+    walls,
+    wallColliders,
+    ...spawned,
+    cameraFx: fxHandle,
+    bounds: {
+      x: offsetX,
+      y: offsetY,
+      width: tilemap.widthInPixels,
+      height: tilemap.heightInPixels,
+    },
+    destroy() {
+      for (const l of createdTileLayers) l.destroy();
+      for (const n of wallNodes) n.destroy();
+      for (const p of spawned.props) {
+        p.sprite?.destroy();
+        p.shadow?.destroy();
+        p.light?.destroy();
+      }
+      for (const a of spawned.actors) {
+        a.sprite?.destroy();
+        a.shadow?.destroy();
+      }
+      for (const t of spawned.triggers) {
+        t.sprite?.destroy();
+        t.light?.destroy();
+      }
+      spawned.propColliders?.clear(true, true);
+      spawned.triggerZones?.clear(true, true);
+      wallColliders?.clear(true, true);
+      fxHandle?.destroy();
+      tilemap.destroy();
+    },
+  };
+}

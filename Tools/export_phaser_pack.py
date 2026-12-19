@@ -687,6 +687,83 @@ def write_tiled_bundle(
                     {'id': 1, 'name': 'cottage_west', 'type': 'prop_cottage', 'x': 256, 'y': 224, 'width': 176, 'height': 140},
                     {'id': 2, 'name': 'house_east', 'type': 'building_house_blue', 'x': 928, 'y': 224, 'width': 192, 'height': 156},
                     {'id': 3, 'name': 'market_plaza', 'type': 'building_market_stall', 'x': 608, 'y': 240, 'width': 140, 'height': 110},
+                    {
+                        'id': 4,
+                        'name': 'village_lantern',
+                        'type': 'prop_lantern',
+                        'x': 520,
+                        'y': 300,
+                        'width': 44,
+                        'height': 68,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 5,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 640,
+                        'y': 480,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'south'}],
+                    },
+                    {
+                        'id': 6,
+                        'name': 'village_elder',
+                        'type': 'npc_elder',
+                        'x': 544,
+                        'y': 336,
+                        'width': 58,
+                        'height': 84,
+                        'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'elder_intro'}],
+                    },
+                    {'id': 7, 'name': 'road_goblin', 'type': 'goblin_patrol', 'x': 928, 'y': 420, 'width': 62, 'height': 74},
+                    {'id': 8, 'name': 'meadow_boar', 'type': 'boar_charge', 'x': 256, 'y': 560, 'width': 74, 'height': 64},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 9,
+                        'name': 'valley_portal',
+                        'type': 'portal',
+                        'x': 1088,
+                        'y': 320,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'arena'}],
+                    },
+                    {
+                        'id': 10,
+                        'name': 'sanctum_stairs',
+                        'type': 'stairs_down',
+                        'x': 608,
+                        'y': 128,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-dungeon'}],
+                    },
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -695,8 +772,8 @@ def write_tiled_bundle(
                 'y': 0,
             },
         ],
-        'nextlayerid': 4,
-        'nextobjectid': 4,
+        'nextlayerid': 6,
+        'nextobjectid': 11,
         'orientation': 'orthogonal',
         'renderorder': 'right-down',
         'tiledversion': '1.11.0',
@@ -752,9 +829,103 @@ def write_tiled_bundle(
                 'x': 0,
                 'y': 0,
             },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {
+                        'id': 1,
+                        'name': 'sanctum_lantern_w',
+                        'type': 'prop_lantern',
+                        'x': 128,
+                        'y': 128,
+                        'width': 44,
+                        'height': 68,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 2,
+                        'name': 'sanctum_lantern_e',
+                        'type': 'prop_lantern',
+                        'x': 832,
+                        'y': 128,
+                        'width': 44,
+                        'height': 68,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {'id': 3, 'name': 'sanctum_barrel', 'type': 'prop_barrel', 'x': 128, 'y': 384, 'width': 46, 'height': 54},
+                    {'id': 4, 'name': 'sanctum_crate', 'type': 'crate', 'x': 192, 'y': 384, 'width': 56, 'height': 62},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 5,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 480,
+                        'y': 608,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {'id': 6, 'name': 'crypt_skeleton', 'type': 'skeleton_guard', 'x': 640, 'y': 320, 'width': 64, 'height': 80},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 7,
+                        'name': 'north_gate',
+                        'type': 'gate',
+                        'x': 448,
+                        'y': 0,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [
+                            {'name': 'passageCell', 'type': 'int', 'value': 7},
+                            {'name': 'targetRoom', 'type': 'string', 'value': 'sample-overworld'},
+                        ],
+                    },
+                    {'id': 8, 'name': 'sanctum_switch', 'type': 'crystal_switch', 'x': 768, 'y': 256, 'width': 56, 'height': 64},
+                    {
+                        'id': 9,
+                        'name': 'sanctum_chest',
+                        'type': 'chest_closed',
+                        'x': 576,
+                        'y': 128,
+                        'width': 58,
+                        'height': 54,
+                        'properties': [{'name': 'reward', 'type': 'string', 'value': 'dungeon_key'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
         ],
-        'nextlayerid': 3,
-        'nextobjectid': 1,
+        'nextlayerid': 6,
+        'nextobjectid': 10,
         'orientation': 'orthogonal',
         'renderorder': 'right-down',
         'tiledversion': '1.11.0',
@@ -1071,12 +1242,420 @@ export function createDioramaHud(
     onSelectRoom?: ((roomId: string) => void) | null;
   }
 ): DioramaHudHandle;
+
+// fx-kit.js types
+export type DioramaLightPresetName =
+  | 'torch'
+  | 'lantern'
+  | 'crystal_blue'
+  | 'crystal_red'
+  | 'portal'
+  | 'mushroom_glow'
+  | 'shrine'
+  | 'campfire';
+
+export interface DioramaLightPreset {
+  color: number;
+  radius: number;
+  intensity: number;
+  attenuation: number;
+  flickerAmp: number;
+  flickerSpeed: number;
+  offsetY: number;
+}
+
+export const LIGHT_PRESETS: Readonly<Record<DioramaLightPresetName, Readonly<DioramaLightPreset>>>;
+export const DEFAULT_TILT_SHIFT_CONFIG: Readonly<{
+  radius: number;
+  amount: number;
+  contrast: number;
+  blurX: number;
+  blurY: number;
+  strength: number;
+}>;
+export const DEFAULT_VIGNETTE_CONFIG: Readonly<{
+  x: number;
+  y: number;
+  radius: number;
+  strength: number;
+  color: number;
+}>;
+
+export function inferLightPreset(assetId: string): DioramaLightPresetName | null;
+
+export interface DioramaCameraFxHandle {
+  readonly supported: boolean;
+  readonly enabled: boolean;
+  readonly tiltShift: Phaser.Filters.Bokeh | null;
+  readonly vignette: Phaser.Filters.Vignette | null;
+  setEnabled(next: boolean): boolean;
+  isEnabled(): boolean;
+  setTiltShift(params?: Partial<typeof DEFAULT_TILT_SHIFT_CONFIG>): void;
+  setVignette(params?: Partial<typeof DEFAULT_VIGNETTE_CONFIG>): void;
+  getState(): {
+    supported: boolean;
+    enabled: boolean;
+    hasTiltShift: boolean;
+    hasVignette: boolean;
+  };
+  destroy(): void;
+}
+
+export function applyDioramaCameraFX(
+  camera: Phaser.Cameras.Scene2D.Camera,
+  options?: {
+    enabled?: boolean;
+    tiltShift?: boolean | Partial<typeof DEFAULT_TILT_SHIFT_CONFIG>;
+    vignette?: boolean | Partial<typeof DEFAULT_VIGNETTE_CONFIG>;
+  }
+): DioramaCameraFxHandle;
+
+export interface DioramaPointLightHandle {
+  id: string;
+  preset: string;
+  light: Phaser.GameObjects.PointLight;
+  offsetY: number;
+  baseIntensity: number;
+  flickerAmp: number;
+  flickerSpeed: number;
+  phase: number;
+  setColor(hex: number | string): void;
+  setVisible(visible: boolean): void;
+  setPosition(x: number, y: number): void;
+  destroy(): void;
+}
+
+export interface DioramaPointLightRig {
+  readonly supported: boolean;
+  readonly layer: Phaser.GameObjects.Layer | null;
+  addLight(options?: {
+    id?: string | null;
+    x?: number;
+    y?: number;
+    preset?: DioramaLightPresetName | string;
+    color?: number | null;
+    radius?: number | null;
+    intensity?: number | null;
+    attenuation?: number | null;
+    flickerAmp?: number | null;
+    flickerSpeed?: number | null;
+    phase?: number | null;
+    offsetY?: number | null;
+  }): DioramaPointLightHandle | null;
+  removeLight(idOrRec: string | DioramaPointLightHandle): boolean;
+  setColor(id: string, hex: number | string): void;
+  update(timeSec?: number): void;
+  clear(): void;
+  getCount(): number;
+  getState(): { supported: boolean; count: number; depth: number; ids: string[] };
+  destroy(): void;
+}
+
+export function createDioramaPointLightRig(
+  scene: Phaser.Scene,
+  options?: { depth?: number }
+): DioramaPointLightRig;
+
+export interface DioramaSceneLightingHandle {
+  readonly supported: boolean;
+  setAmbientColor(hex: number): void;
+  addLight(x: number, y: number, radius?: number, color?: number, intensity?: number): Phaser.GameObjects.Light | null;
+  addConeLight(
+    x: number,
+    y: number,
+    radius?: number,
+    color?: number,
+    intensity?: number,
+    rotation?: number,
+    innerAngle?: number,
+    outerAngle?: number
+  ): Phaser.GameObjects.Light | null;
+  enableOn(...gameObjects: Phaser.GameObjects.GameObject[]): void;
+  disableOn(...gameObjects: Phaser.GameObjects.GameObject[]): void;
+  clearLights(): void;
+}
+
+export function enableDioramaSceneLighting(
+  scene: Phaser.Scene,
+  options?: { ambientColor?: number }
+): DioramaSceneLightingHandle;
+
+// tiled-loader.js types
+export interface TiledObjectAnchor {
+  x: number;
+  y: number;
+  topLeftX: number;
+  topLeftY: number;
+  width: number;
+  height: number;
+  isTileObject: boolean;
+}
+
+export interface TiledFloorMaskResult {
+  width: number;
+  height: number;
+  floorMask: boolean[][];
+  floorCount: number;
+}
+
+export interface SpawnedTiledProp {
+  id: string | number;
+  name: string;
+  assetId: string;
+  x: number;
+  y: number;
+  sprite: Phaser.GameObjects.Sprite;
+  shadow: Phaser.GameObjects.Ellipse | null;
+  collider: Phaser.GameObjects.Zone | null;
+  light: DioramaPointLightHandle | null;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface SpawnedTiledActor {
+  id: string | number;
+  name: string;
+  type: string;
+  profile: string;
+  animKey: string | null;
+  x: number;
+  y: number;
+  sprite: Phaser.GameObjects.Sprite;
+  shadow: Phaser.GameObjects.Ellipse | null;
+  baseScale: number;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface SpawnedTiledTrigger {
+  id: string | number;
+  name: string;
+  type: string;
+  kind: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  targetRoom: string | null;
+  targetSpawn: string | null;
+  passageCell: number | null;
+  sprite: Phaser.GameObjects.Sprite | null;
+  zone: Phaser.GameObjects.Zone | null;
+  light: DioramaPointLightHandle | null;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface SpawnedTiledObjectsResult {
+  playerSpawn: { x: number; y: number; facing: string; properties: Record<string, unknown>; raw: Record<string, unknown> } | null;
+  props: SpawnedTiledProp[];
+  actors: SpawnedTiledActor[];
+  triggers: SpawnedTiledTrigger[];
+  propColliders: Phaser.Physics.Arcade.StaticGroup | null;
+  triggerZones: Phaser.Physics.Arcade.StaticGroup | null;
+  lights: DioramaPointLightHandle[];
+}
+
+export interface DioramaTiledRoomHandle extends SpawnedTiledObjectsResult {
+  tilemap: Phaser.Tilemaps.Tilemap;
+  tileset: Phaser.Tilemaps.Tileset | null;
+  enclosure: 'dungeon_walls' | 'open_overworld' | string;
+  tileLayers: Phaser.Tilemaps.TilemapLayer[];
+  walls: {
+    compiled: CompiledDioramaWallLayout;
+    baked: ReturnType<typeof bakeDioramaWallTextures>;
+    bgSprite: Phaser.GameObjects.Image;
+    fgSprite: Phaser.GameObjects.Image;
+    lintelSprite: Phaser.GameObjects.Image | null;
+  } | null;
+  wallColliders: Phaser.Physics.Arcade.StaticGroup | null;
+  cameraFx: DioramaCameraFxHandle | null;
+  bounds: { x: number; y: number; width: number; height: number };
+  destroy(): void;
+}
+
+export function parseTiledProperties(
+  rawProps: Array<{ name: string; type?: string; value: unknown }> | Record<string, unknown> | null | undefined
+): Record<string, unknown>;
+
+export function resolveTiledObjectAnchor(
+  obj: { x?: number; y?: number; width?: number; height?: number; gid?: number; point?: boolean },
+  assetMeta?: { pivot?: [number, number] } | null
+): TiledObjectAnchor;
+
+export function extractTiledFloorMask(
+  tilemapOrJson: Phaser.Tilemaps.Tilemap | Record<string, unknown>,
+  options?: {
+    floorLayerName?: string | null;
+    wallLayerName?: string | null;
+    excludeTileIds?: string[];
+  }
+): TiledFloorMaskResult;
+
+export function spawnTiledObjects(
+  scene: Phaser.Scene,
+  pack: Partial<DioramaPackManifest>,
+  tilemap: Phaser.Tilemaps.Tilemap | Record<string, unknown>,
+  options?: {
+    atlasKey?: string;
+    offsetX?: number;
+    offsetY?: number;
+    cellPx?: number;
+    propLayers?: string[];
+    entityLayers?: string[];
+    triggerLayers?: string[];
+    createColliders?: boolean;
+    createShadows?: boolean;
+    pointLightRig?: DioramaPointLightRig | null;
+    layer?: Phaser.GameObjects.Layer | null;
+    onSpawnProp?: ((prop: SpawnedTiledProp) => void) | null;
+    onSpawnActor?: ((actor: SpawnedTiledActor) => void) | null;
+    onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
+  }
+): SpawnedTiledObjectsResult;
+
+export function buildDioramaTiledRoom(
+  scene: Phaser.Scene,
+  pack: Partial<DioramaPackManifest>,
+  options: {
+    mapKey: string;
+    tilesetName?: string;
+    tilesetImageKey?: string;
+    tileWidth?: number;
+    tileHeight?: number;
+    tileMargin?: number;
+    tileSpacing?: number;
+    atlasKey?: string;
+    offsetX?: number;
+    offsetY?: number;
+    tileLayers?: string[] | null;
+    enclosure?: 'auto' | 'dungeon_walls' | 'open_overworld';
+    palette?: { floor?: string; wallFace?: string; wallCap?: string };
+    gates?: Array<number | { passageCell?: number; cell?: number }> | null;
+    partitions?: Array<{ col: number; openRowStart: number; openRowEnd: number }>;
+    createColliders?: boolean;
+    createShadows?: boolean;
+    pointLightRig?: DioramaPointLightRig | null;
+    cameraFx?: boolean | Parameters<typeof applyDioramaCameraFX>[1];
+    wallLayoutKey?: string | null;
+    faceTextureKey?: string;
+    capTextureKey?: string;
+    nativeFaceSize?: [number, number];
+    onSpawnProp?: ((prop: SpawnedTiledProp) => void) | null;
+    onSpawnActor?: ((actor: SpawnedTiledActor) => void) | null;
+    onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
+  }
+): DioramaTiledRoomHandle;
 ''',
     ]
     return '\n'.join(parts)
 
 
-def export_phaser_pack(export_tiled: bool = False) -> None:
+def write_consumer_package_files(
+    dist_dir: Path,
+    version: str,
+    webp_mb: float,
+    total_frames: int,
+    anim_count: int,
+    tile_count: int,
+) -> None:
+    """Write dist/phaser/package.json and dist/phaser/README.md for Vite / Phaser 4 consumers like pyquest."""
+    pkg = {
+        'name': '@nli/diorama-phaser-sdk',
+        'version': version,
+        'description': (
+            'Soft Fantasy ARPG — Standalone Phaser 4 WebP MultiAtlas, Tiled Room Builder, '
+            'Diorama Wall Baker, Miniature Tilt-Shift/PointLight FX Kit & Painted HUD SDK'
+        ),
+        'type': 'module',
+        'main': './diorama-phaser.js',
+        'types': './diorama-phaser.d.ts',
+        'exports': {
+            '.': {'types': './diorama-phaser.d.ts', 'import': './diorama-phaser.js'},
+            './wall-baker': {'types': './diorama-phaser.d.ts', 'import': './wall-baker.js'},
+            './hud-kit': {'types': './diorama-phaser.d.ts', 'import': './hud-kit.js'},
+            './tiled-loader': {'types': './diorama-phaser.d.ts', 'import': './tiled-loader.js'},
+            './fx-kit': {'types': './diorama-phaser.d.ts', 'import': './fx-kit.js'},
+            './starter-scene-example': './starter-scene-example.js',
+            './pack.json': './diorama-pack.json',
+        },
+        'peerDependencies': {
+            'phaser': '^4.0.0',
+        },
+    }
+    (dist_dir / 'package.json').write_text(json.dumps(pkg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+    readme = f'''# `@nli/diorama-phaser-sdk` (Phaser 4 Consumer Bundle)
+
+Standalone WebP MultiAtlas + pure-ESM Phaser 4 runtime SDK generated from `soft-fantasy-arpg-assets`.
+
+- **Payload:** `{webp_mb:.2f} MB` WebP (`{total_frames}` frames, `{anim_count}` animations, `{tile_count}` seamless tiles)
+- **Target Engine:** Phaser `4.3.0+` (WebGL with automatic Canvas fallback guards)
+- **Zero DOM dependencies** across all SDK modules (`diorama-phaser.js`, `wall-baker.js`, `hud-kit.js`, `tiled-loader.js`, `fx-kit.js`)
+
+## Quick Setup in `pyquest` (or any Vite + Phaser 4 repo)
+
+### Option A — Sync static assets into `public/assets/diorama/` (Recommended for Vite)
+
+From the `soft-fantasy-arpg-assets` repo root:
+
+```bash
+npm run sync:pyquest
+# or to any custom path:
+python3 Tools/export_phaser_pack.py --sync-to /path/to/your-game/public/assets/diorama
+```
+
+### Option B — Install JS SDK modules locally via `file:` dependency
+
+In `pyquest/package.json`:
+
+```json
+{{
+  "dependencies": {{
+    "@nli/diorama-phaser-sdk": "file:../soft-fantasy-arpg-assets/dist/phaser"
+  }}
+}}
+```
+
+Then import modules with full TypeScript autocomplete (`diorama-phaser.d.ts`):
+
+```js
+import {{ preloadDioramaPack, loadDioramaTilesFromPack, registerDioramaAnims, createActorSprite }} from '@nli/diorama-phaser-sdk';
+import {{ buildDioramaTiledRoom }} from '@nli/diorama-phaser-sdk/tiled-loader';
+import {{ applyDioramaCameraFX, createDioramaPointLightRig }} from '@nli/diorama-phaser-sdk/fx-kit';
+import {{ createDioramaHud }} from '@nli/diorama-phaser-sdk/hud-kit';
+```
+
+See [`starter-scene-example.js`](./starter-scene-example.js) for a complete, copy-pasteable Arcade Physics + Tiled + Tilt-Shift + PointLight + HUD Phaser 4 scene.
+'''
+    (dist_dir / 'README.md').write_text(readme, encoding='utf-8')
+
+
+def sync_dist_to_target(dist_dir: Path, target_dir: Path) -> int:
+    """Copy built dist/phaser/ consumer bundle to an external target directory (opt-in via --sync-to)."""
+    target_dir = target_dir.resolve()
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for stale_atlas in target_dir.glob('diorama-atlas-*.webp'):
+        stale_atlas.unlink()
+    tiles_target = target_dir / 'tiles'
+    if tiles_target.exists():
+        for stale_tile in tiles_target.glob('*.webp'):
+            stale_tile.unlink()
+
+    copied = 0
+    for src_path in sorted(dist_dir.rglob('*')):
+        rel = src_path.relative_to(dist_dir)
+        dst_path = target_dir / rel
+        if src_path.is_dir():
+            dst_path.mkdir(parents=True, exist_ok=True)
+        else:
+            dst_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_path, dst_path)
+            copied += 1
+    return copied
+
+
+def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -> None:
     """Build Phaser 4 MultiAtlas (PNG showcase + WebP dist/phaser/ SDK), TileSprites, TS types, and optional .tsx."""
     catalog = json.loads(CATALOG_PATH.read_text(encoding='utf-8'))
     world_spec = json.loads(WORLD_SPEC_PATH.read_text(encoding='utf-8'))
@@ -1254,6 +1833,16 @@ def export_phaser_pack(export_tiled: bool = False) -> None:
     raw_mb = raw_kit_bytes / (1024 * 1024)
     packed_mb = packed_bytes / (1024 * 1024)
     webp_mb = packed_webp_bytes / (1024 * 1024)
+
+    write_consumer_package_files(
+        DIST_PHASER_DIR,
+        version=catalog['version'],
+        webp_mb=webp_mb,
+        total_frames=len(frames_to_pack),
+        anim_count=len(anims),
+        tile_count=len(tile_map),
+    )
+
     print(
         f'Phaser 4 pack built: {len(frames_to_pack)} frames across {len(page_stats)} atlas page(s) '
         f'+ {len(tile_map)} TileSprite textures.\n'
@@ -1273,6 +1862,13 @@ def export_phaser_pack(export_tiled: bool = False) -> None:
         f'{tiled_summary["objectEntries"]} object defs, maps={", ".join(tiled_summary["maps"])}.'
     )
 
+    if sync_to:
+        target = Path(sync_to)
+        if not target.is_absolute():
+            target = (ROOT / target).resolve()
+        copied_count = sync_dist_to_target(DIST_PHASER_DIR, target)
+        print(f'Synced {copied_count} files from dist/phaser/ to {target}')
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description='Export Phaser 4 MultiAtlas, WebP SDK bundle, Tiled maps, and dungeon-config.json')
@@ -1281,8 +1877,14 @@ def main() -> None:
         action='store_true',
         help='(Always enabled) Export Tiled .tsx/.tmj bundle into assets/tiled/ and dist/phaser/tiled/.',
     )
+    parser.add_argument(
+        '--sync-to',
+        type=str,
+        default=None,
+        help='Opt-in: copy built dist/phaser/ bundle into an external game directory (e.g. ../pyquest/public/assets/diorama).',
+    )
     args = parser.parse_args()
-    export_phaser_pack(export_tiled=True or args.tiled)
+    export_phaser_pack(export_tiled=True or args.tiled, sync_to=args.sync_to)
 
 
 if __name__ == '__main__':
