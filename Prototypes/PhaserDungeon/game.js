@@ -73,6 +73,9 @@ const DIRECTIONAL_ANIM_PREFIXES = new Set([
   'hero-hurt',
   'hero-shield',
   'hero-lift',
+  'hero-bow',
+  'hero-jump',
+  'hero-swim',
 ]);
 
 function resolveInspectorAnimDef(cfg, animKey, animDir) {
@@ -88,7 +91,7 @@ function getInspectorAnimOptions(cfg) {
   const options = [];
   const seen = new Set();
   for (const anim of cfg.anims) {
-    const match = anim.key.match(/^(hero-(?:walk|push|idle|attack|hurt|shield|lift))-(south|north|east|west)$/);
+    const match = anim.key.match(/^(hero-(?:walk|push|idle|attack|hurt|shield|lift|bow|jump|swim))-(south|north|east|west)$/);
     const baseKey = match ? match[1] : anim.key;
     if (seen.has(baseKey)) continue;
     seen.add(baseKey);
@@ -653,6 +656,8 @@ class DungeonScene extends Phaser.Scene {
       potions: new Map(),
       bombs: new Map(),
       arrows: new Map(),
+      enemyProjectiles: new Map(),
+      braziers: new Map(),
       thrownProps: new Map(),
       switches: new Map(),
       barriers: [],
@@ -685,7 +690,7 @@ class DungeonScene extends Phaser.Scene {
 
   setupInputs() {
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,E,F,B,C,G,SHIFT,ONE,TWO,R');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,SPACE,E,F,B,C,G,V,J,SHIFT,ONE,TWO,R');
 
     const queueIfActive = intent => {
       if (this.ctrl.mode !== 'play' || this.scene.isSleeping()) return;
@@ -697,6 +702,8 @@ class DungeonScene extends Phaser.Scene {
     this.keys.F.on('down', () => queueIfActive({type: 'arrow'}));
     this.keys.B.on('down', () => queueIfActive({type: 'bomb'}));
     this.keys.G.on('down', () => queueIfActive({type: 'lift_throw'}));
+    this.keys.V.on('down', () => queueIfActive({type: 'jump'}));
+    this.keys.J.on('down', () => queueIfActive({type: 'jump'}));
     this.keys.SHIFT.on('down', () => queueIfActive({type: 'dash'}));
     this.keys.E.on('down', () => queueIfActive({type: 'interact'}));
     this.keys.ONE.on('down', () => queueIfActive({type: 'shop_buy', slot: 1}));
@@ -730,6 +737,8 @@ class DungeonScene extends Phaser.Scene {
     this.entityViews.potions.clear();
     this.entityViews.bombs.clear();
     this.entityViews.arrows.clear();
+    this.entityViews.enemyProjectiles.clear();
+    this.entityViews.braziers.clear();
     this.entityViews.thrownProps.clear();
     this.entityViews.switches.clear();
     this.entityViews.barriers = [];
@@ -1195,6 +1204,35 @@ class DungeonScene extends Phaser.Scene {
       this.questChestView = {sprite: sp, glow, cfg: room.questChest};
     }
 
+    // Interactive dungeon braziers (unlit -> lit flame + PointLight)
+    for (const b of room.braziers || []) {
+      const pos = this.cellToWorld(b.x, b.y);
+      const shadow = this.add.ellipse(pos.x, pos.y - 3, 38, 13, 0x000000, 0.34).setDepth(5);
+      const glow = this.add.image(pos.x, pos.y - 28, 'glow-warm')
+        .setDisplaySize(116, 86)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setAlpha(0.36)
+        .setDepth(5.6)
+        .setVisible(Boolean(b.lit));
+      const frame = b.lit && this.textures.get('dungeon').has('prop_brazier_lit_0')
+        ? 'prop_brazier_lit_0'
+        : 'prop_brazier_unlit';
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', frame).setOriginFromFrame();
+      if (b.lit && this.anims.exists('brazier-flame')) {
+        sp.setScale(getActorScale(this.cfg)).play('brazier-flame');
+      } else {
+        sp.setScale((b.width || 52) / Math.max(1, sp.width));
+      }
+      sp.setDepth(10 + pos.y * 0.01);
+      this.roomLayer.add(shadow);
+      this.roomLayer.add(glow);
+      this.roomLayer.add(sp);
+      const pointLight = b.lit
+        ? this.pointLightRig?.addLight({id: `brazier_${b.id}`, x: pos.x, y: pos.y - 16, preset: 'torch'})
+        : null;
+      this.entityViews.braziers.set(b.id, {sprite: sp, shadow, glow, pointLight, lit: Boolean(b.lit), width: b.width || 52, pos});
+    }
+
     // Room props (buildings, trees, fences, flowers, barrels, rocks, bushes, lanterns)
     for (const prop of room.props) {
       const pos = this.cellToWorld(prop.x, prop.y);
@@ -1321,6 +1359,7 @@ class DungeonScene extends Phaser.Scene {
       goblin_patrol: {sheet: 'enemy_goblin_anim', frame: 'enemy_goblin_anim_0', anim: 'goblin-walk', defW: 62},
       mushroom_hopper: {sheet: 'enemy_mushroom_anim', frame: 'enemy_mushroom_anim_0', anim: 'mushroom-hop', defW: 54},
       skeleton_guard: {sheet: 'enemy_skeleton_anim', frame: 'enemy_skeleton_anim_0', anim: 'skeleton-walk', defW: 64},
+      arcane_mage: {sheet: 'enemy_mage_anim', frame: 'enemy_mage_anim_0', anim: 'mage-float', defW: 50},
       crimson_knight_boss: {
         sheet: 'boss_crimson_knight_idle',
         frame: 'boss_crimson_knight_idle_0',
@@ -1556,6 +1595,33 @@ class DungeonScene extends Phaser.Scene {
       }
     }
 
+    // Interactive braziers sync (unlit -> lit animation + dynamic PointLight)
+    for (const b of room.braziers || []) {
+      const view = this.entityViews.braziers.get(b.id);
+      if (!view) continue;
+      if (b.lit && !view.lit) {
+        view.lit = true;
+        if (this.textures.get('dungeon').has('prop_brazier_lit_0')) {
+          view.sprite.setFrame('prop_brazier_lit_0');
+          view.sprite.setOriginFromFrame();
+          view.sprite.setScale(getActorScale(this.cfg));
+          if (this.anims.exists('brazier-flame')) view.sprite.play('brazier-flame', true);
+        }
+        view.glow.setVisible(true);
+        if (!view.pointLight) {
+          view.pointLight = this.pointLightRig?.addLight({
+            id: `brazier_${b.id}`,
+            x: view.pos.x,
+            y: view.pos.y - 16,
+            preset: 'torch',
+          });
+        }
+      }
+      if (view.lit) {
+        view.glow.setAlpha(0.32 + Math.sin(t * 7.5 + b.x) * 0.08);
+      }
+    }
+
     // Enemies sync
     for (const [id, view] of this.entityViews.enemies.entries()) {
       const e = room.enemies.find(item => item.id === id);
@@ -1702,6 +1768,12 @@ class DungeonScene extends Phaser.Scene {
                 : e.phase === 'windup' || e.phase === 'recover'
                   ? pickDirAnim('skeleton-slash', 'skeleton-slash')
                   : pickDirAnim('skeleton-walk', 'skeleton-walk');
+            view.sprite.setFlipX(!isVertical && e.facing === 'west');
+          } else if (e.profile === 'arcane_mage') {
+            targetAnim =
+              e.phase === 'windup' || e.phase === 'recover'
+                ? pickDirAnim('mage-cast', 'mage-cast')
+                : pickDirAnim('mage-float', 'mage-float');
             view.sprite.setFlipX(!isVertical && e.facing === 'west');
           } else if (e.profile === 'crimson_knight_boss') {
             targetAnim =
@@ -1852,6 +1924,28 @@ class DungeonScene extends Phaser.Scene {
       sp.setPosition(pos.x, pos.y - 20);
     }
 
+    // Enemy arcane orb projectiles sync
+    const activeOrbIds = new Set((room.enemyProjectiles || []).map(p => p.id));
+    for (const [id, sp] of this.entityViews.enemyProjectiles.entries()) {
+      if (!activeOrbIds.has(id)) {
+        sp.destroy();
+        this.entityViews.enemyProjectiles.delete(id);
+      }
+    }
+    for (const orb of room.enemyProjectiles || []) {
+      let sp = this.entityViews.enemyProjectiles.get(orb.id);
+      if (!sp) {
+        const frame = this.textures.get('dungeon').has('vfx_arcane_orb_0') ? 'vfx_arcane_orb_0' : 'vfx_sparks';
+        sp = this.add.sprite(0, 0, 'dungeon', frame).setDepth(21.5);
+        sp.setScale(getActorScale(this.cfg));
+        if (this.anims.exists('arcane-orb-pulse')) sp.play('arcane-orb-pulse', true);
+        this.roomLayer.add(sp);
+        this.entityViews.enemyProjectiles.set(orb.id, sp);
+      }
+      const pos = this.cellToWorld(orb.x, orb.y);
+      sp.setPosition(pos.x, pos.y - 24);
+    }
+
     // Thrown props sync
     const activeThrownIds = new Set((room.thrownProps || []).map(tp => tp.id));
     for (const [id, view] of this.entityViews.thrownProps.entries()) {
@@ -1883,8 +1977,18 @@ class DungeonScene extends Phaser.Scene {
       const h = room.hero;
       const pos = this.cellToWorld(h.x, h.y);
       const actorScale = getActorScale(this.cfg);
-      this.heroSprite.setPosition(pos.x, pos.y).setDepth(10 + pos.y * 0.01);
+      const jumpLiftPx = h.jumping ? (h.jumpZ || 0) * 26 : 0;
+      const swimBobPx = h.activity === 'swim' ? Math.sin(t * 6) * 1.5 : 0;
+      this.heroSprite.setPosition(pos.x, pos.y - jumpLiftPx + swimBobPx).setDepth(10 + pos.y * 0.01);
       this.heroShadow.setPosition(pos.x, pos.y - 2);
+      if (h.jumping) {
+        const s = 1 - 0.34 * (h.jumpZ || 0);
+        this.heroShadow.setScale(s).setAlpha(0.34 * (1 - 0.35 * (h.jumpZ || 0)));
+      } else if (h.activity === 'swim') {
+        this.heroShadow.setScale(1).setAlpha(0.08);
+      } else {
+        this.heroShadow.setScale(1).setAlpha(0.34);
+      }
       const blink = h.invulnTimer > 0 && Math.floor(t * 18) % 2 === 0;
       const alpha = blink ? 0.52 : 1;
       this.heroSprite.setAlpha(alpha);
@@ -1916,6 +2020,24 @@ class DungeonScene extends Phaser.Scene {
         this.heroSprite.setScale(actorScale);
       } else if (h.activity === 'lift') {
         const frameName = `hero_lift_${h.facing}_0`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(actorScale);
+      } else if (h.activity === 'jump') {
+        const frameName = `hero_jump_${h.facing}_0`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(actorScale);
+      } else if (h.activity === 'bow') {
+        const frameName = `hero_bow_${h.facing}_0`;
+        this.heroSprite.anims.stop();
+        this.heroSprite.setFrame(frameName);
+        this.heroSprite.setOriginFromFrame();
+        this.heroSprite.setScale(actorScale);
+      } else if (h.activity === 'swim') {
+        const frameName = `hero_swim_${h.facing}_0`;
         this.heroSprite.anims.stop();
         this.heroSprite.setFrame(frameName);
         this.heroSprite.setOriginFromFrame();
@@ -2075,7 +2197,7 @@ class InspectorScene extends Phaser.Scene {
           const sheet = this.cfg.catalogMeta.animSheets?.[st.selectedId];
           if (sheet && sheet.anims?.length) {
             const rawKey = sheet.anims[0].key;
-            const dirMatch = rawKey.match(/^(hero-(?:walk|push|idle|attack|hurt|shield|lift))-(south|north|east|west)$/);
+            const dirMatch = rawKey.match(/^(hero-(?:walk|push|idle|attack|hurt|shield|lift|bow|jump|swim))-(south|north|east|west)$/);
             st.animKey = dirMatch ? dirMatch[1] : rawKey;
             if (dirMatch) st.animDir = dirMatch[2];
             st.animFrame = 0;
@@ -3027,6 +3149,18 @@ function bindDomAndPublicHandle(game, dungeonScene) {
           visible: Boolean(v.sprite?.visible),
           active: Boolean(v.sprite?.active),
           frame: v.sprite?.frame?.name || null,
+        })),
+        braziers: Array.from(dungeonScene.entityViews.braziers.entries()).map(([id, v]) => ({
+          id,
+          lit: Boolean(v.lit),
+          frame: v.sprite?.frame?.name || null,
+          anim: v.sprite?.anims?.currentAnim?.key || null,
+          hasLight: Boolean(v.pointLight),
+        })),
+        enemyProjectiles: Array.from(dungeonScene.entityViews.enemyProjectiles.entries()).map(([id, sp]) => ({
+          id,
+          frame: sp?.frame?.name || null,
+          anim: sp?.anims?.currentAnim?.key || null,
         })),
         npcs: Array.from(dungeonScene.entityViews.npcs.entries()).map(([id, v]) => {
           const simNpc = dungeonScene.sim.room.npcs?.find(n => n.id === id) || null;

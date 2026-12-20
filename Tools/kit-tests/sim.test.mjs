@@ -836,7 +836,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     'slash', 'hit', 'smash', 'gem', 'key', 'chest', 'heal', 'door', 'hurt',
     'portal', 'push', 'dash', 'talk', 'charge_ready', 'spin', 'fuse', 'boom',
     'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam', 'pit',
-    'block', 'lift', 'throw',
+    'block', 'lift', 'throw', 'jump', 'swim', 'brazier_light', 'mage_cast',
   ];
   assert.deepEqual(Object.keys(sfxCues).sort(), [...expectedSfx].sort());
   for (const cue of expectedSfx) {
@@ -890,6 +890,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     ['toast.golem_defeated', {}],
     ['toast.slime_defeated', {}],
     ['toast.crimson_knight_defeated', {}],
+    ['toast.braziers_lit', {}],
     ['toast.victory', {runTime: 12.3, rank: 'S', gems: 25}],
     ['toast.revived', {}],
     ['notice.chest_locked', {}],
@@ -1402,4 +1403,84 @@ test('P2.5 Village Inn interior, evening ambientPreset, 4-way Shopkeeper/Blacksm
   const exitRes = sim.step(0, {intents: [{type: 'interact'}]});
   assert.equal(sim.room.id, 'tiled_overworld', 'interacting on inn doormat must return to tiled_overworld');
   assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'tiled_overworld'));
+});
+
+test('P2.7 Hero bow/jump/swim actions, ranged Arcane Mage orbs + shield block, and dungeon brazier puzzle', () => {
+  // 1) Hero bow draw pose + Roc's Feather jump clearing pit & spikes in puzzle
+  const sim = makeSim('puzzle');
+  assert.equal(sim.room.braziersTotal, 2, 'puzzle must host 2 unlit braziers');
+  assert.equal(sim.room.braziersLit, 0);
+
+  // Shoot an arrow east (clear of braziers) -> triggers hero bowTimer & activity='bow'
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'east'}, {type: 'arrow'}]});
+  assert.equal(sim.room.hero.activity, 'bow', 'firing an arrow must enter bow draw activity');
+  assert(sim.room.hero.bowTimer > 0.15);
+
+  // Roc's Feather jump across puzzle_pit_0 (x: 9.85..11.0, y: 6.3..7.25) without falling/taking damage
+  const pitSnap = sim.snapshot();
+  pitSnap.hero.x = 9.7;
+  pitSnap.hero.y = 6.75;
+  pitSnap.hero.hp = 3;
+  pitSnap.hero.bowTimer = 0;
+  sim.restore(pitSnap);
+  sim.step(1 / 60, {intents: [{type: 'jump'}], move: {x: 1, y: 0}});
+  assert.equal(sim.room.hero.activity, 'jump');
+  assert.equal(sim.room.hero.jumping, true);
+  assert(sim.room.hero.jumpZ > 0);
+  stepFor(sim, 0.2, {move: {x: 1, y: 0}});
+  assert.equal(sim.run.hp, 3, 'jumping over abyss pit must not deal fall damage');
+
+  // Light both puzzle braziers with arrows -> spawns bonus loot_gem_blue & emits toast.braziers_lit
+  const bSnap = sim.snapshot();
+  bSnap.hero.x = 3.5;
+  bSnap.hero.y = 2.2;
+  bSnap.hero.facing = 'west';
+  bSnap.hero.jump = null;
+  bSnap.hero.jumpCooldown = 0;
+  bSnap.hero.arrowCooldown = 0;
+  bSnap.run.arrows = 5;
+  sim.restore(bSnap);
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'west'}, {type: 'arrow'}]});
+  stepFor(sim, 0.25);
+  assert.equal(sim.room.braziersLit, 1, 'arrow hitting first brazier must ignite it');
+
+  const bSnap2 = sim.snapshot();
+  bSnap2.hero.x = 4.2;
+  bSnap2.hero.y = 3.8;
+  bSnap2.hero.arrowCooldown = 0;
+  sim.restore(bSnap2);
+  sim.step(1 / 60, {intents: [{type: 'face', direction: 'west'}, {type: 'arrow'}]});
+  const litEvents = stepFor(sim, 0.3);
+  assert.equal(sim.room.braziersLit, 2, 'igniting second brazier completes puzzle');
+  assert(litEvents.some(e => e.type === 'toast' && e.key === 'toast.braziers_lit'), 'must emit toast.braziers_lit');
+  assert(sim.room.loots.some(l => l.assetId === 'loot_gem_blue'), 'lighting all braziers must spawn bonus gem');
+
+  // 2) Hero shallow-water swimming in beach
+  const beachSim = makeSim('beach');
+  const wSnap = beachSim.snapshot();
+  wSnap.hero.x = 4.5;
+  wSnap.hero.y = 6.7;
+  beachSim.restore(wSnap);
+  const swimEvents = stepFor(beachSim, 0.55, {move: {x: 1, y: 0}});
+  assert.equal(beachSim.room.hero.swimming, true, 'Hero inside beach waterZones must swim');
+  assert.equal(beachSim.room.hero.activity, 'swim');
+  assert(
+    swimEvents.some(e => e.type === 'vfx' && e.assetId === 'vfx_water_splash'),
+    'swimming must periodically emit vfx_water_splash'
+  );
+
+  // 3) Ranged Arcane Mage fires orb in tiled_dungeon & Hero shield deflects it cleanly
+  const dgSim = makeSim('tiled_dungeon');
+  const mSnap = dgSim.snapshot();
+  mSnap.hero.x = 9.5;
+  mSnap.hero.y = 6.8;
+  mSnap.hero.facing = 'east';
+  mSnap.hero.hp = 3;
+  dgSim.restore(mSnap);
+  const fired = stepUntil(dgSim, r => r.enemyProjectiles.length > 0, 2.5, () => ({shieldHold: true}));
+  assert.equal(fired.met, true, 'arcane_mage must fire an arcane orb projectile when hero is in range');
+  // Hold shield facing east until the orb reaches hero and gets deflected with 0 damage
+  const deflected = stepUntil(dgSim, r => r.enemyProjectiles.length === 0, 2.5, () => ({shieldHold: true}));
+  assert.equal(deflected.met, true, 'shield should deflect incoming arcane orb');
+  assert.equal(dgSim.run.hp, 3, 'shielding east against arcane orb must take 0 damage');
 });

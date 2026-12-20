@@ -349,6 +349,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     ['enemy_boar_anim_0', 'enemy_boar_ns_0', 'Boar'],
     ['enemy_goblin_anim_0', 'enemy_goblin_ns_0', 'Goblin'],
     ['enemy_skeleton_anim_0', 'enemy_skeleton_ns_0', 'Skeleton'],
+    ['enemy_mage_anim_0', 'enemy_mage_ns_0', 'Arcane Mage'],
     ['boss_crimson_knight_idle_0', 'boss_crimson_knight_ns_0', 'Crimson Knight'],
   ]) {
     const sFr = frameByName.get(sideFrame);
@@ -369,6 +370,9 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
 
   // P2.3 + P2.4 + P2.5: Verify Town NPC height calibration ([58, 74]px) & idle-vs-walk height parity (<= 3.0px)
   for (const [frameName, label] of [
+    ['npc_elder_anim_0', 'Elder Idle'],
+    ['npc_elder_walk_side_0', 'Elder Walk Side'],
+    ['npc_elder_walk_ns_0', 'Elder Walk NS'],
     ['npc_shopkeeper_anim_0', 'Shopkeeper Idle'],
     ['npc_shopkeeper_walk_side_0', 'Shopkeeper Walk Side'],
     ['npc_shopkeeper_walk_ns_0', 'Shopkeeper Walk NS'],
@@ -388,6 +392,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     assert(hPx >= 58 && hPx <= 74, `${label} NPC rendered height ${hPx.toFixed(1)}px out of [58, 74]`);
   }
   for (const [idleName, sideName, nsName, label] of [
+    ['npc_elder_anim_0', 'npc_elder_walk_side_0', 'npc_elder_walk_ns_0', 'Elder'],
     ['npc_shopkeeper_anim_0', 'npc_shopkeeper_walk_side_0', 'npc_shopkeeper_walk_ns_0', 'Shopkeeper'],
     ['npc_blacksmith_anim_0', 'npc_blacksmith_walk_side_0', 'npc_blacksmith_walk_ns_0', 'Blacksmith'],
     ['npc_villager_anim_0', 'npc_villager_walk_side_0', 'npc_villager_walk_ns_0', 'Villager'],
@@ -402,6 +407,18 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     );
   }
   for (const npcAnim of [
+    'elder-idle',
+    'elder-talk',
+    'elder-walk-side',
+    'elder-walk-south',
+    'elder-walk-north',
+    'hero-bow-south',
+    'hero-jump-south',
+    'hero-swim-south',
+    'mage-float',
+    'mage-cast',
+    'brazier-flame',
+    'arcane-orb-pulse',
     'shopkeeper-idle',
     'shopkeeper-talk',
     'shopkeeper-walk-side',
@@ -1131,6 +1148,82 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert.equal(hallBugFixChecks.liftHero?.scaleX, 0.5, 'Lift Hero scaleX must stay 0.5');
   assert.equal(hallBugFixChecks.liftHero?.carryingVisible, true, 'Overhead carried sprite must be visible when lifting');
 
+  // P2.7: Verify live rendering of Hero bow/jump/swim poses, Puzzle braziers ignition + PointLight, and Arcane Mage orb
+  const p27Runtime = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    const dt = 1 / 60;
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'puzzle'}]});
+    pack.syncVisuals();
+    const initialBraziers = pack.getSceneState().braziers;
+    const lightsBefore = pack.getFxState().pointLightCount;
+
+    // Bow pose + arrow lighting brazier 0
+    const s = pack.sim.snapshot();
+    s.hero.x = 3.5;
+    s.hero.y = 2.2;
+    s.hero.facing = 'west';
+    pack.sim.restore(s);
+    pack.sim.step(dt, {intents: [{type: 'face', direction: 'west'}, {type: 'arrow'}]});
+    pack.syncVisuals();
+    const bowHero = pack.getSceneState().hero;
+    for (let i = 0; i < 20; i++) pack.sim.step(dt, {});
+    pack.syncVisuals();
+    const litBraziers = pack.getSceneState().braziers;
+    const lightsAfter = pack.getFxState().pointLightCount;
+
+    // Roc's Feather jump pose
+    const js = pack.sim.snapshot();
+    js.hero.bowTimer = 0;
+    js.hero.facing = 'south';
+    pack.sim.restore(js);
+    pack.sim.step(dt, {intents: [{type: 'jump'}]});
+    pack.syncVisuals();
+    const jumpHero = pack.getSceneState().hero;
+
+    // Shallow-water swim pose in beach
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'beach'}]});
+    const ws = pack.sim.snapshot();
+    ws.hero.x = 4.5;
+    ws.hero.y = 6.7;
+    ws.hero.facing = 'east';
+    pack.sim.restore(ws);
+    pack.sim.step(dt, {move: {x: 1, y: 0}});
+    pack.syncVisuals();
+    const swimHero = pack.getSceneState().hero;
+
+    // Arcane Mage + arcane-orb-pulse in tiled_dungeon
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'tiled_dungeon'}]});
+    const ms = pack.sim.snapshot();
+    ms.hero.x = 9.5;
+    ms.hero.y = 6.8;
+    pack.sim.restore(ms);
+    let orbState = [];
+    for (let i = 0; i < 120; i++) {
+      pack.sim.step(dt, {shieldHold: true});
+      if (pack.sim.room.enemyProjectiles.length > 0) {
+        pack.syncVisuals();
+        orbState = pack.getSceneState().enemyProjectiles;
+        break;
+      }
+    }
+    const mageView = pack.getSceneState().enemies.find(e => e.id === 'tiled_dg_mage') || null;
+    return {initialBraziers, lightsBefore, litBraziers, lightsAfter, bowHero, jumpHero, swimHero, orbState, mageView};
+  });
+  assert.equal(p27Runtime.initialBraziers.length, 2, 'Expected 2 rendered braziers in puzzle');
+  assert.equal(p27Runtime.initialBraziers[0].frame, 'prop_brazier_unlit');
+  assert.equal(p27Runtime.bowHero?.frame, 'hero_bow_west_0', `Expected hero_bow_west_0, got ${p27Runtime.bowHero?.frame}`);
+  assert.equal(p27Runtime.bowHero?.scaleX, 0.5);
+  assert.equal(p27Runtime.litBraziers.filter(b => b.lit).length, 1, 'Arrow must visually ignite puzzle brazier');
+  assert.equal(p27Runtime.litBraziers.find(b => b.lit)?.anim, 'brazier-flame');
+  assert(p27Runtime.lightsAfter > p27Runtime.lightsBefore, 'Igniting brazier must add dynamic torch PointLight');
+  assert.equal(p27Runtime.jumpHero?.frame, 'hero_jump_south_0', `Expected hero_jump_south_0, got ${p27Runtime.jumpHero?.frame}`);
+  assert.equal(p27Runtime.jumpHero?.scaleX, 0.5);
+  assert.equal(p27Runtime.swimHero?.frame, 'hero_swim_east_0', `Expected hero_swim_east_0, got ${p27Runtime.swimHero?.frame}`);
+  assert.equal(p27Runtime.swimHero?.scaleX, 0.5);
+  assert(p27Runtime.mageView && p27Runtime.mageView.visible, 'Expected visible Arcane Mage in tiled_dungeon');
+  assert(p27Runtime.orbState.length >= 1, 'Expected rendered Arcane Orb projectile in tiled_dungeon');
+  assert.equal(p27Runtime.orbState[0].anim, 'arcane-orb-pulse');
+
   // In overworld, defeat Boss Golem through sim combat intents and verify 2 distinct loot_coin drops
   const bossResult = await page.evaluate(() => {
     const pack = window.__PHASER_PACK__;
@@ -1292,7 +1385,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 39, 'Expected 39 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 48, 'Expected 48 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});

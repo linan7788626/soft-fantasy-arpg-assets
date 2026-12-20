@@ -196,6 +196,8 @@ export function formatToast(keyOrObj, maybeParams) {
       return '史莱姆击败！北门已开启！';
     case 'toast.crimson_knight_defeated':
       return '绯红骑士击败！Boss 大门已开启！';
+    case 'toast.braziers_lit':
+      return '圣火盆全部点燃！掉落神秘蓝宝石！';
     case 'toast.victory':
       return `地牢通关！用时 ${formatTimer(params.runTime ?? 0)} · 评级 ${params.rank ?? 'B'} · 宝石 ${params.gems ?? 0} 枚`;
     case 'toast.revived':

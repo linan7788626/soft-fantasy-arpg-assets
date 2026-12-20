@@ -1,0 +1,106 @@
+{
+  "pack_phase": "P2.7",
+  "title": "Hero Bow/Jump/Swim 4-Way Sheets, Elder 4-Way Walk, Ranged Arcane Mage & Dungeon Brazier Puzzle",
+  "records": [
+    {
+      "delivered_file": "Sprites/Hero_Bow_Four.png",
+      "sha256": "9c732a778d2b0d2e81a5782d4e0a513fc64e8717495f66f364ff45f342a99067",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Hero 4-way recurve bow draw poses (East, South, West, North) matching Hero_Shield_Four"
+    },
+    {
+      "delivered_file": "Sprites/Hero_Jump_Four.png",
+      "sha256": "032e29a572bcfc53ea4b136656040bc788e5b04676996f9b4bba9bb6675945dd",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Hero 4-way Rocs Feather mid-air jump poses (East, South, West, North) matching Hero_Shield_Four"
+    },
+    {
+      "delivered_file": "Sprites/Hero_Swim_Four.png",
+      "sha256": "10538468248d516d987edafe6d2d3164063f4118a7bdb152c3afb84452aca187",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Hero 4-way shallow-water breaststroke swim poses with turquoise ripples (East, South, West, North)"
+    },
+    {
+      "delivered_file": "Sprites/NPC_Elder_Walk_Side_4f.png",
+      "sha256": "6437066afd94f17c8741226bd40f6da72b93f815562876da83f76d8e37364f3e",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Village Elder 4-frame right-facing (East) walking cycle matching NPC_Elder_Anim_4f"
+    },
+    {
+      "delivered_file": "Sprites/NPC_Elder_Walk_NS_4f.png",
+      "sha256": "93a4605b28d4c9a18a46a4ab3b1140e90b108ecd2bd4658bc1b163fb9096b2ea",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Village Elder 4-frame North/South walking cycle (2f South + 2f North) matching NPC_Elder_Anim_4f"
+    },
+    {
+      "delivered_file": "Sprites/Enemy_Mage_Anim_4f.png",
+      "sha256": "3747e1e5030ea8cb0ced04e26f38cf00c9c1580e8f241b7623209d7de43f9ed1",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Ranged Arcane Mage / Wizzrobe 4-frame East-facing float + wand cast strip"
+    },
+    {
+      "delivered_file": "Sprites/Enemy_Mage_NS_4f.png",
+      "sha256": "d4a1714137839539bd14f5b3337a2b9131f48b358252bd8c4b5d602201fe3877",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Ranged Arcane Mage / Wizzrobe 4-frame North/South float + cast strip (2f South + 2f North)"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Dungeon_Brazier_Unlit.png",
+      "sha256": "cdb40cea78b7dca0387772ef98a6e5882920ed6e5f12f4bdc0681b585893191c",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Unlit carved travertine octagonal dungeon brazier pedestal with cold charcoal basin"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Dungeon_Brazier_Lit_3f.png",
+      "sha256": "8aff1042b45f518587251166b32865b23c90367cb0cf09de7a2828f1212c2a84",
+      "native_size": [
+        1536,
+        600
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Lit carved travertine octagonal dungeon brazier 3-frame animated flame loop"
+    },
+    {
+      "delivered_file": "Sprites/VFX_Arcane_Orb_3f.png",
+      "sha256": "abaae60d19a10ea0d00be1662b713b370264fb9e2265da3189819a578e39aecf",
+      "native_size": [
+        1536,
+        600
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Glossy cyan-lavender 3-frame animated Arcane Orb projectile VFX with golden starlight sparks"
+    }
+  ]
+}

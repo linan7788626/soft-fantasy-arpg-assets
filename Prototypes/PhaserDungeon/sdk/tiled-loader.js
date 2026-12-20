@@ -36,6 +36,7 @@ export const ACTOR_PRESETS = Object.freeze({
     frame: 'npc_elder_anim_0',
     animKey: 'elder-idle',
     talkAnimKey: 'elder-talk',
+    walkAnimPrefix: 'elder-walk',
     displayWidth: 58,
   }),
   npc_shopkeeper: Object.freeze({
@@ -69,6 +70,7 @@ export const ACTOR_PRESETS = Object.freeze({
   goblin_patrol: Object.freeze({frame: 'enemy_goblin_anim_0', animKey: 'goblin-walk', displayWidth: 62}),
   boar_charge: Object.freeze({frame: 'enemy_boar_anim_0', animKey: 'boar-trot', displayWidth: 74}),
   skeleton_guard: Object.freeze({frame: 'enemy_skeleton_anim_0', animKey: 'skeleton-walk', displayWidth: 64}),
+  arcane_mage: Object.freeze({frame: 'enemy_mage_anim_0', animKey: 'mage-float', displayWidth: 50}),
   mushroom_hopper: Object.freeze({frame: 'enemy_mushroom_anim_0', animKey: 'mushroom-hop', displayWidth: 54}),
   bat_orbit: Object.freeze({frame: 'enemy_bat_flap_0', animKey: 'bat-flap', displayWidth: 48}),
   slime_boss: Object.freeze({frame: 'slime_1', animKey: 'slime-idle', displayWidth: 68}),
@@ -610,10 +612,12 @@ export function spawnTiledObjects(
     for (const obj of objects) {
       if (obj.visible === false) continue;
       const custom = parseTiledProperties(obj.properties);
-      const assetId = String(custom.assetId || resolveObjType(obj, custom) || obj.name || '').trim();
+      const rawAssetId = String(custom.assetId || resolveObjType(obj, custom) || obj.name || '').trim();
+      const animSheetProp = pack?.catalogMeta?.animSheets?.[rawAssetId] || null;
+      const assetId = animSheetProp?.frameNames?.[0] || rawAssetId;
       if (!assetId || (tex && !tex.has(assetId))) continue;
 
-      const meta = getAssetMeta(pack, assetId);
+      const meta = getAssetMeta(pack, rawAssetId) || animSheetProp || getAssetMeta(pack, assetId);
       const anchor = resolveTiledObjectAnchor(obj, meta);
       const wx = offsetX + anchor.x;
       const wy = offsetY + anchor.y;
@@ -625,6 +629,10 @@ export function spawnTiledObjects(
             : meta?.displayWidth ?? null;
 
       const sprite = createPropSprite(scene, pack, wx, wy, assetId, {atlasKey, displayWidth});
+      const propAnimKey = custom.animKey || animSheetProp?.anims?.[0]?.key || null;
+      if (propAnimKey && scene?.anims?.exists?.(propAnimKey)) {
+        sprite.play(propAnimKey);
+      }
       if (custom.flip || obj.flippedHorizontal) sprite.setFlipX(true);
       const isFloor = custom.layer === 'floor';
       sprite.setDepth(isFloor ? 4 : 10 + wy * 0.01);

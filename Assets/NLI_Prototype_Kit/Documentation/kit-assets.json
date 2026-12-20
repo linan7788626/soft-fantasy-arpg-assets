@@ -1,5 +1,5 @@
 {
-  "version": "0.20.0-curated-diorama-pack",
+  "version": "0.21.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -3936,6 +3936,23 @@
         1
       ],
       "packMaxDim": 192
+    },
+    {
+      "id": "prop_brazier_unlit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Brazier_Unlit.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 52,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
     }
   ],
   "clips": {
@@ -5922,6 +5939,417 @@
             3
           ],
           "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "hero_bow",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Bow_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "frameNames": [
+        "hero_bow_east_0",
+        "hero_bow_south_0",
+        "hero_bow_west_0",
+        "hero_bow_north_0"
+      ],
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 89,
+      "pixelScale": 0.23703,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "hero-bow-east",
+          "frames": [
+            0
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-bow-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-bow-west",
+          "frames": [
+            2
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-bow-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "hero_jump",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Jump_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "frameNames": [
+        "hero_jump_east_0",
+        "hero_jump_south_0",
+        "hero_jump_west_0",
+        "hero_jump_north_0"
+      ],
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 78,
+      "pixelScale": 0.20938,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "hero-jump-east",
+          "frames": [
+            0
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-jump-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-jump-west",
+          "frames": [
+            2
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-jump-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "hero_swim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Swim_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "frameNames": [
+        "hero_swim_east_0",
+        "hero_swim_south_0",
+        "hero_swim_west_0",
+        "hero_swim_north_0"
+      ],
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 74,
+      "pixelScale": 0.19701,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "hero-swim-east",
+          "frames": [
+            0
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-swim-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-swim-west",
+          "frames": [
+            2
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        },
+        {
+          "key": "hero-swim-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 1,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "npc_elder_walk_side",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Elder_Walk_Side_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 52,
+      "pixelScale": 0.13899,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "elder-walk-side",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_elder_walk_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Elder_Walk_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 45,
+      "pixelScale": 0.12851,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "elder-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "elder-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "enemy_mage_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Mage_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 49,
+      "pixelScale": 0.17812,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "mage-float",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        },
+        {
+          "key": "mage-cast",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 7,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_mage_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Mage_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 53,
+      "pixelScale": 0.15766,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "mage-float-south",
+          "frames": [
+            0
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        },
+        {
+          "key": "mage-cast-south",
+          "frames": [
+            1
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "mage-float-north",
+          "frames": [
+            2
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        },
+        {
+          "key": "mage-cast-north",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "prop_brazier_lit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Brazier_Lit_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 3,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 52,
+      "pixelScale": 0.21224,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "brazier-flame",
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "frameRate": 7.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "vfx_arcane_orb",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Arcane_Orb_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 3,
+      "equalColumns": true,
+      "anchorMode": "pivot",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "pixelScale": 0.07589,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "anims": [
+        {
+          "key": "arcane-orb-pulse",
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "frameRate": 10,
           "repeat": -1
         }
       ]

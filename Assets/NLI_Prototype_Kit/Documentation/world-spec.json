@@ -1060,6 +1060,22 @@
           "hitRadius": 0.44
         }
       ],
+      "braziers": [
+        {
+          "id": "puzzle_brazier_0",
+          "x": 2.2,
+          "y": 2.2,
+          "width": 52,
+          "lit": false
+        },
+        {
+          "id": "puzzle_brazier_1",
+          "x": 2.2,
+          "y": 3.8,
+          "width": 52,
+          "lit": false
+        }
+      ],
       "portals": [],
       "stairs": [],
       "elder": null,
@@ -1825,6 +1841,23 @@
           "damage": 1,
           "loot": "loot_gem_blue",
           "lootCount": 1
+        },
+        {
+          "id": "tiled_dg_mage",
+          "assetId": "enemy_mage_anim_0",
+          "profile": "arcane_mage",
+          "x": 12.6,
+          "y": 6.8,
+          "width": 50,
+          "hp": 2,
+          "speed": 1.35,
+          "attackRange": 4.4,
+          "windup": 0.48,
+          "recovery": 1.15,
+          "projectileSpeed": 4.4,
+          "damage": 0.5,
+          "loot": "loot_gem_blue",
+          "lootCount": 1
         }
       ],
       "decor": {
@@ -1859,6 +1892,15 @@
       "cratePlate": null,
       "crystalSwitches": [],
       "spikeTraps": [],
+      "waterZones": [
+        {
+          "id": "beach_shallows",
+          "x": 1.8,
+          "y": 6.15,
+          "width": 8.6,
+          "height": 1.45
+        }
+      ],
       "portals": [
         {
           "id": "beach_to_overworld",

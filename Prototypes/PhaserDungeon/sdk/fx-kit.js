@@ -148,7 +148,8 @@ function setPointLightColor(light, hex) {
 export function inferLightPreset(assetId) {
   const id = String(assetId || '').toLowerCase();
   if (!id) return null;
-  if (id.includes('torch')) return 'torch';
+  if (id.includes('brazier_unlit')) return null;
+  if (id.includes('torch') || id.includes('brazier_lit')) return 'torch';
   if (
     id.includes('lantern') ||
     id.includes('lamp') ||

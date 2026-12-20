@@ -204,7 +204,7 @@ def export_tile_textures(
         with Image.open(src_path) as im:
             resized = im.convert('RGB').resize((width, height), Image.Resampling.LANCZOS)
             resized.save(out_path, format='JPEG', quality=quality, optimize=True)
-            resized.save(webp_path, format='WEBP', lossless=False, quality=90, method=4)
+            resized.save(webp_path, format='WEBP', lossless=False, quality=85, method=6)
         tile_map[asset['id']] = out_name
         webp_tile_map[asset['id']] = f'tiles/{webp_name}'
         jpeg_bytes += out_path.stat().st_size
@@ -277,7 +277,7 @@ def render_atlas_pages(
             atlas_bytes += out_path.stat().st_size
 
             webp_path = dist_dir / webp_image_name
-            canvas.save(webp_path, format='WEBP', lossless=False, quality=90, alpha_quality=95, method=4)
+            canvas.save(webp_path, format='WEBP', lossless=False, quality=84, alpha_quality=90, method=6)
             webp_atlas_bytes += webp_path.stat().st_size
 
             textures.append({
@@ -950,7 +950,13 @@ def write_tiled_bundle(
                         'y': 336,
                         'width': 58,
                         'height': 84,
-                        'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'elder_intro'}],
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'elder_intro'},
+                            {'name': 'patrolDx', 'type': 'float', 'value': 128},
+                            {'name': 'patrolDy', 'type': 'float', 'value': 0},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 42},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.5},
+                        ],
                     },
                     {'id': 7, 'name': 'road_goblin', 'type': 'goblin_patrol', 'x': 928, 'y': 420, 'width': 62, 'height': 74},
                     {'id': 8, 'name': 'meadow_boar', 'type': 'boar_charge', 'x': 256, 'y': 560, 'width': 74, 'height': 64},
@@ -1125,6 +1131,25 @@ def write_tiled_bundle(
                     },
                     {'id': 3, 'name': 'sanctum_barrel', 'type': 'prop_barrel', 'x': 128, 'y': 384, 'width': 46, 'height': 54},
                     {'id': 4, 'name': 'sanctum_crate', 'type': 'crate', 'x': 192, 'y': 384, 'width': 56, 'height': 62},
+                    {
+                        'id': 11,
+                        'name': 'dungeon_brazier_lit',
+                        'type': 'prop_brazier_lit',
+                        'x': 256,
+                        'y': 192,
+                        'width': 52,
+                        'height': 76,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 12,
+                        'name': 'dungeon_brazier_unlit',
+                        'type': 'prop_brazier_unlit',
+                        'x': 256,
+                        'y': 448,
+                        'width': 52,
+                        'height': 64,
+                    },
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -1149,6 +1174,7 @@ def write_tiled_bundle(
                         'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
                     },
                     {'id': 6, 'name': 'crypt_skeleton', 'type': 'skeleton_guard', 'x': 640, 'y': 320, 'width': 64, 'height': 80},
+                    {'id': 13, 'name': 'sanctum_mage', 'type': 'arcane_mage', 'x': 768, 'y': 416, 'width': 50, 'height': 70},
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
