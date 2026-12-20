@@ -33,13 +33,14 @@ Every delivered asset in the repository is traceable through two complementary p
 
 ### Tier B — Curated Toy-Diorama Kit (`Assets/NLI_Prototype_Kit/`)
 - **Automated Gate:** [`Tools/kit-tests/native_art.py`](../Tools/kit-tests/native_art.py) auto-discovers every phase manifest JSON under `Assets/NLI_Prototype_Kit/Documentation/` and verifies byte-exact SHA-256 hashes, Unity `.meta` parity (`0` missing, `0` orphan), alpha-edge cleanliness (`canvasEdgeMaxAlpha <= 8`), foot-anchor accuracy (`< 1e-6` px), and seamless tile continuity (`MAE <= 18.0`).
-- **Verified Kit Provenance Manifests (`18` auto-discovered JSON files, `147` SHA-256 records):**
+- **Verified Kit Provenance Manifests (`19` auto-discovered JSON files, `155` SHA-256 records):**
   - Core Prototype Kit & Hero/Dungeon Foundations (`prototype-kit` generation manifests + frozen [`manifest.json`](../Assets/NLI_Prototype_Kit/Documentation/manifest.json))
   - **P0 Seamless Tiles & Dungeon Extensions:** certified base tiles, dirt path, cliff wall & stairs, turquoise water shoreline & waterfall, abyssal pit, cracked wall, locked/boss doors & modular connectors
   - **P1 Core Animated Actors:** Boss Golem 4-state sheets, Cave Bat flap, Elder idle/talk, Hero 4-way breathing idle, shield block, lift/carry & defeat
   - **P2.1–P2.2 Enemies, 4-Way Motion, Biomes & VFX:** Boar, Goblin, Mushroom, Skeleton, Boss Crimson Knight (side + North/South sheets), Beach / Deep Forest / Mountain Crag biome tiles & props, and 5 multi-frame VFX flipbooks
   - **P2.3 Walkable Interiors & Town NPCs:** [`p2-3-interiors-npcs.json`](../Assets/NLI_Prototype_Kit/Documentation/p2-3-interiors-npcs.json) (`12` records: wood floor, plaster wall face & cap, 6 cottage props, Shopkeeper / Blacksmith / Villager 4f sheets)
   - **P2.4 Wandering Town NPCs & Blacksmith Forge:** [`p2-4-wandering-npcs-forge.json`](../Assets/NLI_Prototype_Kit/Documentation/p2-4-wandering-npcs-forge.json) (`11` records: workshop stone floor, 4-way Villager & Town Guard walk/idle sheets, Forge furnace, anvil, weapon rack, inn stove, potted plant)
+  - **P2.5 Village Inn & 4-Way Shopkeeper / Blacksmith Cast:** [`p2-5-village-inn-evening.json`](../Assets/NLI_Prototype_Kit/Documentation/p2-5-village-inn-evening.json) (`8` records: 4-way Shopkeeper & Blacksmith walk sheets, tavern bar, banquet feast table, cider cask rack, candle chandelier)
 
 ---
 

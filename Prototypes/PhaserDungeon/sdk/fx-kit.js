@@ -5,6 +5,7 @@
  * Includes:
  *  - applyDioramaCameraFX(): Switch Link's Awakening style camera tilt-shift + soft vignette
  *  - createDioramaPointLightRig(): Batched Layer of WebGL PointLights with organic flicker presets
+ *  - createDioramaAmbientOverlay(): Camera-locked Day / Evening / Night ambient atmosphere tint + light boost
  *  - enableDioramaSceneLighting(): Opt-in per-pixel LightsManager helper for normal-mapped / lit scenes
  */
 
@@ -103,6 +104,27 @@ export const DEFAULT_VIGNETTE_CONFIG = Object.freeze({
   color: 0x0b1016,
 });
 
+export const TIME_OF_DAY_PRESETS = Object.freeze({
+  day: Object.freeze({
+    color: 0x1e1830,
+    alpha: 0,
+    lightMultiplier: 1.0,
+    vignetteStrength: 0.18,
+  }),
+  evening: Object.freeze({
+    color: 0x2a1533,
+    alpha: 0.22,
+    lightMultiplier: 1.28,
+    vignetteStrength: 0.25,
+  }),
+  night: Object.freeze({
+    color: 0x0c1836,
+    alpha: 0.38,
+    lightMultiplier: 1.55,
+    vignetteStrength: 0.32,
+  }),
+});
+
 function isWebGL(scene) {
   const webglType = typeof globalThis.Phaser?.WEBGL === 'number' ? globalThis.Phaser.WEBGL : WEBGL_RENDERER_TYPE;
   return Boolean(scene?.renderer && scene.renderer.type === webglType);
@@ -127,7 +149,15 @@ export function inferLightPreset(assetId) {
   const id = String(assetId || '').toLowerCase();
   if (!id) return null;
   if (id.includes('torch')) return 'torch';
-  if (id.includes('lantern') || id.includes('lamp') || id.includes('brazier')) return 'lantern';
+  if (
+    id.includes('lantern') ||
+    id.includes('lamp') ||
+    id.includes('brazier') ||
+    id.includes('chandelier') ||
+    id.includes('candle')
+  ) {
+    return 'lantern';
+  }
   if (
     id.includes('campfire') ||
     id.includes('bonfire') ||
@@ -308,6 +338,22 @@ export function createDioramaPointLightRig(scene, {depth = 6.5} = {}) {
     : null;
   const entries = new Map();
   let seq = 0;
+  let intensityMultiplier = 1.0;
+
+  function setIntensityMultiplier(mult = 1.0) {
+    const clamped = Number.isFinite(Number(mult)) ? Math.max(0.1, Math.min(3.0, Number(mult))) : 1.0;
+    intensityMultiplier = clamped;
+    for (const rec of entries.values()) {
+      if (rec.light?.active) {
+        rec.light.intensity = Math.max(0.02, rec.baseIntensity * intensityMultiplier);
+      }
+    }
+    return intensityMultiplier;
+  }
+
+  function getIntensityMultiplier() {
+    return intensityMultiplier;
+  }
 
   function addLight({
     id = null,
@@ -342,7 +388,7 @@ export function createDioramaPointLightRig(scene, {depth = 6.5} = {}) {
       y + finalOffsetY,
       finalColor,
       finalRadius,
-      finalIntensity,
+      finalIntensity * intensityMultiplier,
       finalAttenuation
     );
     light.setBlendMode(addBlend);
@@ -397,8 +443,8 @@ export function createDioramaPointLightRig(scene, {depth = 6.5} = {}) {
     if (!supported) return;
     for (const rec of entries.values()) {
       if (!rec.light?.active || !rec.light.visible) continue;
-      const wave = Math.sin(timeSec * rec.flickerSpeed + rec.phase) * rec.flickerAmp;
-      rec.light.intensity = Math.max(0.02, rec.baseIntensity + wave);
+      const wave = Math.sin(timeSec * rec.flickerSpeed + rec.phase) * rec.flickerAmp * intensityMultiplier;
+      rec.light.intensity = Math.max(0.02, rec.baseIntensity * intensityMultiplier + wave);
     }
   }
 
@@ -418,6 +464,7 @@ export function createDioramaPointLightRig(scene, {depth = 6.5} = {}) {
       supported,
       count: entries.size,
       depth,
+      intensityMultiplier,
       ids: Array.from(entries.keys()),
     };
   }
@@ -438,11 +485,95 @@ export function createDioramaPointLightRig(scene, {depth = 6.5} = {}) {
     addLight,
     removeLight,
     setColor,
+    setIntensityMultiplier,
+    getIntensityMultiplier,
     update,
     clear,
     getCount,
     getState,
     destroy,
+  };
+}
+
+/**
+ * Create a camera-locked Day / Evening / Night ambient atmosphere overlay that boosts
+ * paired WebGL PointLights and deepens soft Vignette at dusk and night.
+ * Safe in both WebGL and Canvas modes (and headless/unit-test environments).
+ */
+export function createDioramaAmbientOverlay(
+  scene,
+  {
+    preset = 'day',
+    depth = 23.2,
+    width = null,
+    height = null,
+    pointLightRig = null,
+    cameraFx = null,
+  } = {}
+) {
+  const resolvePresetName = name => (TIME_OF_DAY_PRESETS[name] ? name : 'day');
+  let currentPreset = resolvePresetName(preset);
+  let cfg = TIME_OF_DAY_PRESETS[currentPreset];
+
+  const cam = scene?.cameras?.main || null;
+  const viewW = Number(width) || Number(cam?.width) || Number(scene?.scale?.width) || 960;
+  const viewH = Number(height) || Number(cam?.height) || Number(scene?.scale?.height) || 720;
+
+  let rect = null;
+  if (typeof scene?.add?.rectangle === 'function') {
+    rect = scene.add
+      .rectangle(0, 0, viewW, viewH, cfg.color, cfg.alpha)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(depth)
+      .setVisible(cfg.alpha > 0);
+  }
+
+  function applyCurrent() {
+    cfg = TIME_OF_DAY_PRESETS[currentPreset];
+    if (rect) {
+      if (typeof rect.setFillStyle === 'function') {
+        rect.setFillStyle(cfg.color, cfg.alpha);
+      }
+      if (typeof rect.setVisible === 'function') {
+        rect.setVisible(cfg.alpha > 0);
+      }
+    }
+    pointLightRig?.setIntensityMultiplier?.(cfg.lightMultiplier);
+    cameraFx?.setVignette?.({strength: cfg.vignetteStrength});
+  }
+
+  applyCurrent();
+
+  return {
+    get preset() {
+      return currentPreset;
+    },
+    get rect() {
+      return rect;
+    },
+    setPreset(nextPreset) {
+      currentPreset = resolvePresetName(nextPreset);
+      applyCurrent();
+      return currentPreset;
+    },
+    getPreset() {
+      return currentPreset;
+    },
+    getState() {
+      return {
+        preset: currentPreset,
+        alpha: cfg.alpha,
+        color: cfg.color,
+        lightMultiplier: cfg.lightMultiplier,
+        vignetteStrength: cfg.vignetteStrength,
+        visible: Boolean(cfg.alpha > 0),
+      };
+    },
+    destroy() {
+      if (rect?.scene) rect.destroy();
+      rect = null;
+    },
   };
 }
 

@@ -1,0 +1,54 @@
+{
+  "phase": "P2.5 — Village Inn / Tavern Interior, 4-Way Shopkeeper & Blacksmith Walks & Evening Lighting",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "records": [
+    {
+      "id": "prop_inn_bar",
+      "delivered_file": "Sprites/Prop_Interior_TavernBar.png",
+      "sha256": "c4804d16318676b3c208366b800201cde3f61b85c0d4cd8381d37477909739c7",
+      "notes": "Honey-oak tavern bar counter with brass brackets, frothy wooden tankards, glazed ceramic pitcher & brass tap"
+    },
+    {
+      "id": "prop_inn_banquet_table",
+      "delivered_file": "Sprites/Prop_Interior_BanquetTable.png",
+      "sha256": "cae48680eb5c03f55cc9f77d92594a740dfd8d4c2662ca054e5560d340d07408",
+      "notes": "Long timber tavern banquet table with tucked benches, roast supper platter, bread loaf, stew bowls, mugs & candlestick"
+    },
+    {
+      "id": "prop_inn_cask_rack",
+      "delivered_file": "Sprites/Prop_Interior_CaskRack.png",
+      "sha256": "457e397bce2a6b3150be029c37ccafde0269ac98916df2822099d7a298f100fa",
+      "notes": "Carved honey-oak A-frame tavern barrel cradle holding two iron-hooped cider casks with brass spigots & mugs"
+    },
+    {
+      "id": "prop_inn_chandelier",
+      "delivered_file": "Sprites/Prop_Interior_Chandelier.png",
+      "sha256": "f1e3ba3e0082fb3e172065a0c39e8c864869b93083d53f89c41fd97357a0c707",
+      "notes": "Circular honey-oak & riveted wrought-iron tavern candle chandelier wheel with 6 glowing wax candles & support chains"
+    },
+    {
+      "id": "npc_shopkeeper_walk_side",
+      "delivered_file": "Sprites/NPC_Shopkeeper_Walk_Side_4f.png",
+      "sha256": "d2aa15093871345cb280a4ea337c0a5910a293c839afe87676755f7e38afdd60",
+      "notes": "4f side-profile walk cycle for village shopkeeper/innkeeper (shopkeeper-walk-side 0..3)"
+    },
+    {
+      "id": "npc_shopkeeper_walk_ns",
+      "delivered_file": "Sprites/NPC_Shopkeeper_Walk_NS_4f.png",
+      "sha256": "91f64b87ab652139adddd4c2164ffd79043932de907be79658bf607bc286a4b7",
+      "notes": "4f north/south walk cycle for village shopkeeper/innkeeper (shopkeeper-walk-south 0..1, shopkeeper-walk-north 2..3)"
+    },
+    {
+      "id": "npc_blacksmith_walk_side",
+      "delivered_file": "Sprites/NPC_Blacksmith_Walk_Side_4f.png",
+      "sha256": "8c867e63cd0f82e43bf813f50de95c11d320a1ed55a966668b055dafde48f552",
+      "notes": "4f side-profile walk cycle for village blacksmith (blacksmith-walk-side 0..3)"
+    },
+    {
+      "id": "npc_blacksmith_walk_ns",
+      "delivered_file": "Sprites/NPC_Blacksmith_Walk_NS_4f.png",
+      "sha256": "aab513c74b0519799cc60ec3ed4a4283be4b9dc8028a3b4f80ee5e8e0ab127c8",
+      "notes": "4f north/south walk cycle for village blacksmith (blacksmith-walk-south 0..1, blacksmith-walk-north 2..3)"
+    }
+  ]
+}

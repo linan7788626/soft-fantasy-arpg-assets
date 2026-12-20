@@ -25,6 +25,7 @@ import {
 } from './wall-baker.js';
 import {
   applyDioramaCameraFX,
+  createDioramaAmbientOverlay,
   inferLightPreset,
 } from './fx-kit.js';
 
@@ -39,12 +40,14 @@ export const ACTOR_PRESETS = Object.freeze({
     frame: 'npc_shopkeeper_anim_0',
     animKey: 'shopkeeper-idle',
     talkAnimKey: 'shopkeeper-talk',
+    walkAnimPrefix: 'shopkeeper-walk',
     displayWidth: 42,
   }),
   npc_blacksmith: Object.freeze({
     frame: 'npc_blacksmith_anim_0',
     animKey: 'blacksmith-idle',
     talkAnimKey: 'blacksmith-talk',
+    walkAnimPrefix: 'blacksmith-walk',
     displayWidth: 48,
   }),
   npc_villager: Object.freeze({
@@ -782,6 +785,7 @@ export function buildDioramaTiledRoom(
     createShadows = true,
     pointLightRig = null,
     cameraFx = false,
+    ambientPreset = null,
     wallLayoutKey = null,
     faceTextureKey = null,
     capTextureKey = null,
@@ -918,6 +922,14 @@ export function buildDioramaTiledRoom(
   const fxHandle = cameraFx
     ? applyDioramaCameraFX(scene.cameras.main, cameraFx === true ? {} : cameraFx)
     : null;
+  const resolvedAmbientPreset = ambientPreset || (mapProps.ambientPreset ? String(mapProps.ambientPreset) : null);
+  const ambientOverlay = resolvedAmbientPreset
+    ? createDioramaAmbientOverlay(scene, {
+        preset: resolvedAmbientPreset,
+        pointLightRig,
+        cameraFx: fxHandle,
+      })
+    : null;
 
   return {
     tilemap,
@@ -928,6 +940,7 @@ export function buildDioramaTiledRoom(
     wallColliders,
     ...spawned,
     cameraFx: fxHandle,
+    ambientOverlay,
     bounds: {
       x: offsetX,
       y: offsetY,
@@ -953,6 +966,7 @@ export function buildDioramaTiledRoom(
       spawned.propColliders?.clear(true, true);
       spawned.triggerZones?.clear(true, true);
       wallColliders?.clear(true, true);
+      ambientOverlay?.destroy();
       fxHandle?.destroy();
       tilemap.destroy();
     },

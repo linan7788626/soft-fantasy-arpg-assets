@@ -1384,9 +1384,16 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
     if (!vendor) return false;
     const isForge = vendor.shopType === 'forge' || state.run.dialog.shopType === 'forge';
+    const isInn = vendor.shopType === 'inn' || state.run.dialog.shopType === 'inn';
     const isShopkeeper = state.run.dialog.speakerKey === 'npc.shopkeeper';
-    const prefix = isForge ? 'dialog.blacksmith' : isShopkeeper ? 'dialog.shopkeeper' : 'dialog.elder';
-    const cost = vendor.shopCost ?? 5;
+    const prefix = isForge
+      ? 'dialog.blacksmith'
+      : isInn
+        ? 'dialog.innkeeper'
+        : isShopkeeper
+          ? 'dialog.shopkeeper'
+          : 'dialog.elder';
+    const cost = vendor.shopCost ?? (isInn ? 4 : 5);
     if (state.run.gems < cost) {
       state.run.dialog = {
         ...state.run.dialog,
@@ -1399,6 +1406,46 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
 
     state.run.gems -= cost;
+    if (isInn) {
+      if (slot === 1) {
+        const healed = Math.max(0, state.hero.maxHp - state.hero.hp);
+        const addBombs = vendor.shopBombs ?? 1;
+        state.hero.hp = state.hero.maxHp;
+        state.run.bombs += addBombs;
+        emitVfx(events, 'vfx_sparks', vendor.x, vendor.y - 0.4, 76, 0.44, 16);
+        emitPopup(
+          events,
+          'popup.heal',
+          state.hero.x,
+          state.hero.y - 0.52,
+          {amount: healed || state.hero.maxHp},
+          '#9effb8'
+        );
+        emitPopup(events, 'popup.bombs_added', state.hero.x + 0.28, state.hero.y - 0.66, {count: addBombs}, '#ffd5b0');
+        state.run.dialog = {
+          ...state.run.dialog,
+          lineKey: 'dialog.innkeeper.bought_stew',
+          params: {hp: state.hero.hp, bombs: addBombs},
+        };
+      } else {
+        const addArrows = vendor.shopArrows ?? 5;
+        const addBombs = vendor.shopBombs ?? 1;
+        state.run.arrows += addArrows;
+        state.run.bombs += addBombs;
+        emitVfx(events, 'vfx_sparks', vendor.x, vendor.y - 0.4, 76, 0.44, 16);
+        emitPopup(events, 'popup.arrows_added', state.hero.x - 0.25, state.hero.y - 0.52, {count: addArrows}, '#ffe496');
+        emitPopup(events, 'popup.bombs_added', state.hero.x + 0.25, state.hero.y - 0.64, {count: addBombs}, '#ffd5b0');
+        state.run.dialog = {
+          ...state.run.dialog,
+          lineKey: 'dialog.innkeeper.bought_rations',
+          params: {arrows: addArrows, bombs: addBombs},
+        };
+      }
+      emitSfx(events, 'buy');
+      events.push({type: 'dialog', dialog: deepClone(state.run.dialog)});
+      return true;
+    }
+
     if (isForge) {
       if (slot === 1) {
         const healed = Math.max(0, state.hero.maxHp - state.hero.hp);
@@ -2528,6 +2575,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       };
     }
 
+    if (rid === 'inn') {
+      return {
+        key: 'objective.inn',
+        params: {
+          npcCount: (roomState.npcs || []).length,
+        },
+      };
+    }
+
     if (rid === 'beach' || rid === 'forest' || rid === 'crag') {
       const remaining = roomState.enemies.filter(e => e.alive).length;
       return {
@@ -2630,6 +2686,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       groundTile: spec.groundTile || null,
       backgroundColor: spec.backgroundColor || null,
       tiledMap: spec.tiledMap || null,
+      ambientPreset: spec.ambientPreset || 'day',
       runtimeWallBaker: Boolean(spec.runtimeWallBaker),
       palette: spec.palette ? deepClone(spec.palette) : null,
       grid: deepClone(spec.grid),

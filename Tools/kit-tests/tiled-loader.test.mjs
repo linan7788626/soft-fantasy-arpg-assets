@@ -13,7 +13,9 @@ import {
 import {compileDioramaWallLayout} from '../../Prototypes/PhaserDungeon/sdk/wall-baker.js';
 import {
   LIGHT_PRESETS,
+  TIME_OF_DAY_PRESETS,
   applyDioramaCameraFX,
+  createDioramaAmbientOverlay,
   createDioramaPointLightRig,
   inferLightPreset,
 } from '../../Prototypes/PhaserDungeon/sdk/fx-kit.js';
@@ -118,6 +120,30 @@ test('extractTiledFloorMask parses sample-overworld.tmj and sample-dungeon.tmj a
   }
   assert.equal(ACTOR_PRESETS.npc_villager.walkAnimPrefix, 'villager-walk');
   assert.equal(ACTOR_PRESETS.npc_guard.walkAnimPrefix, 'guard-walk');
+  assert.equal(ACTOR_PRESETS.npc_shopkeeper.walkAnimPrefix, 'shopkeeper-walk');
+  assert.equal(ACTOR_PRESETS.npc_blacksmith.walkAnimPrefix, 'blacksmith-walk');
+
+  // Verify sample-inn.tmj (12x8 with 2x2 NE cutout -> 92 wood floor cells + evening ambientPreset)
+  const innTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-inn.tmj'), 'utf8'));
+  const innProps = parseTiledProperties(innTmj.properties);
+  assert.equal(innProps.enclosure, 'dungeon_walls');
+  assert.equal(innProps.wallFaceTile, 'tile_interior_wall_face');
+  assert.equal(innProps.wallCapTile, 'tile_interior_wall_cap');
+  assert.equal(innProps.ambientPreset, 'evening');
+  const innMask = extractTiledFloorMask(innTmj);
+  assert.equal(innMask.width, 12);
+  assert.equal(innMask.height, 8);
+  assert.equal(innMask.floorCount, 92, '12x8 inn minus 2x2 NE cutout must have 92 floor cells');
+  assert.equal(innMask.floorMask[0][10], false, 'NE cellar alcove cutout (10,0) must be non-floor');
+  assert.equal(innMask.floorMask[1][11], false, 'NE cellar alcove cutout (11,1) must be non-floor');
+  assert.equal(innMask.floorMask[3][5], true, 'Inn main hall must be walkable floor');
+  const compiledInn = compileDioramaWallLayout({
+    width: innMask.width,
+    height: innMask.height,
+    floorMask: innMask.floorMask,
+  });
+  assert.equal(compiledInn.floorCells.length, 92);
+  assert(compiledInn.colliders.length > 16, 'Expected inn perimeter Arcade colliders');
 
   // Verify sample-forge.tmj (12x8 with 2x2 NW coal-alcove cutout -> 92 tile_interior_stone floor cells)
   const fgTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-forge.tmj'), 'utf8'));
@@ -253,9 +279,47 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
   assert.equal(inferLightPreset('crystal_switch'), 'crystal_blue');
   assert.equal(inferLightPreset('prop_forge_furnace'), 'campfire');
   assert.equal(inferLightPreset('prop_inn_stove'), 'campfire');
+  assert.equal(inferLightPreset('prop_inn_chandelier'), 'lantern');
   assert.equal(inferLightPreset('prop_forge_anvil'), null);
   assert.equal(inferLightPreset('prop_barrel'), null);
   assert(LIGHT_PRESETS.torch.radius > 0);
+  assert.equal(TIME_OF_DAY_PRESETS.day.alpha, 0);
+  assert(TIME_OF_DAY_PRESETS.evening.alpha > 0 && TIME_OF_DAY_PRESETS.evening.lightMultiplier > 1);
+  assert(TIME_OF_DAY_PRESETS.night.alpha > TIME_OF_DAY_PRESETS.evening.alpha);
+
+  // Mock ambient overlay with light rig + cameraFx synchronization
+  let lastLightMult = 1;
+  let lastVigStrength = 0.18;
+  const mockRect = {
+    color: 0,
+    alpha: 0,
+    visible: false,
+    setOrigin() { return this; },
+    setScrollFactor() { return this; },
+    setDepth() { return this; },
+    setVisible(v) { this.visible = v; return this; },
+    setFillStyle(c, a) { this.color = c; this.alpha = a; return this; },
+    destroy() {},
+  };
+  const ambient = createDioramaAmbientOverlay(
+    {add: {rectangle: () => mockRect}},
+    {
+      preset: 'evening',
+      pointLightRig: {setIntensityMultiplier: m => { lastLightMult = m; }},
+      cameraFx: {setVignette: ({strength}) => { lastVigStrength = strength; }},
+    }
+  );
+  assert.equal(ambient.getPreset(), 'evening');
+  assert.equal(mockRect.visible, true);
+  assert.equal(lastLightMult, TIME_OF_DAY_PRESETS.evening.lightMultiplier);
+  assert.equal(lastVigStrength, TIME_OF_DAY_PRESETS.evening.vignetteStrength);
+  ambient.setPreset('night');
+  assert.equal(ambient.getState().preset, 'night');
+  assert.equal(lastLightMult, TIME_OF_DAY_PRESETS.night.lightMultiplier);
+  ambient.setPreset('day');
+  assert.equal(mockRect.visible, false);
+  assert.equal(lastLightMult, 1.0);
+  ambient.destroy();
 
   // Mock Canvas renderer (type: 1)
   const canvasScene = {renderer: {type: 1}};

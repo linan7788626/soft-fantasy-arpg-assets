@@ -18,6 +18,7 @@ import {createDioramaHud} from './sdk/hud-kit.js';
 import {
   LIGHT_PRESETS,
   applyDioramaCameraFX,
+  createDioramaAmbientOverlay,
   createDioramaPointLightRig,
   inferLightPreset,
 } from './sdk/fx-kit.js';
@@ -512,6 +513,7 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('sample-dungeon', 'assets/tiled/sample-dungeon.tmj');
     this.load.tilemapTiledJSON('sample-interior', 'assets/tiled/sample-interior.tmj');
     this.load.tilemapTiledJSON('sample-forge', 'assets/tiled/sample-forge.tmj');
+    this.load.tilemapTiledJSON('sample-inn', 'assets/tiled/sample-inn.tmj');
   }
 
   create() {
@@ -600,7 +602,17 @@ class DungeonScene extends Phaser.Scene {
     this.roomLayer = this.add.layer();
     this.vfxLayer = this.add.layer();
     this.cameraFx = applyDioramaCameraFX(this.cameras.main, {enabled: true});
-    this.pointLightRig = createDioramaPointLightRig(this, {depth: 6.5});
+    this.pointLightRig = createDioramaPointLightRig(this, {depth: 23.8});
+    this.ambientOverlay = createDioramaAmbientOverlay(this, {
+      preset: 'day',
+      depth: 23.2,
+      width: STAGE_W,
+      height: STAGE_H,
+      pointLightRig: this.pointLightRig,
+      cameraFx: this.cameraFx,
+    });
+    this.timeOfDayOverride = null;
+    this.onTimeOfDaySync = null;
     this.pendingIntents = [];
     this.entityViews = {
       props: new Map(),
@@ -714,6 +726,10 @@ class DungeonScene extends Phaser.Scene {
   rebuildRoom(room) {
     this.clearRoomViews();
     this.renderedRoomId = room.id;
+
+    const targetAmbient = this.timeOfDayOverride || room.ambientPreset || 'day';
+    this.ambientOverlay?.setPreset(targetAmbient);
+    this.onTimeOfDaySync?.(targetAmbient);
 
     const roomW = room.grid.width * CELL;
     const roomH = room.grid.height * CELL;
@@ -2726,6 +2742,31 @@ function bindDomAndPublicHandle(game, dungeonScene) {
       });
     }
 
+    const timeBtn = document.getElementById('time-btn');
+    const timeLabels = {
+      day: '☀️ 昼夜: 白昼',
+      evening: '🌇 昼夜: 黄昏',
+      night: '🌙 昼夜: 夜晚',
+    };
+    const syncTimeButtonLabel = preset => {
+      if (!timeBtn) return;
+      const p = preset || dungeonScene.ambientOverlay?.getPreset() || 'day';
+      timeBtn.textContent = timeLabels[p] || timeLabels.day;
+      timeBtn.classList.toggle('active', p !== 'day');
+    };
+    dungeonScene.onTimeOfDaySync = syncTimeButtonLabel;
+    syncTimeButtonLabel(dungeonScene.ambientOverlay?.getPreset());
+    if (timeBtn) {
+      timeBtn.addEventListener('click', () => {
+        const order = ['day', 'evening', 'night'];
+        const cur = dungeonScene.ambientOverlay?.getPreset() || 'day';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        dungeonScene.timeOfDayOverride = next;
+        dungeonScene.ambientOverlay?.setPreset(next);
+        syncTimeButtonLabel(next);
+      });
+    }
+
     const muteBtn = document.getElementById('mute-btn');
     if (muteBtn) {
       muteBtn.addEventListener('click', () => {
@@ -2873,7 +2914,22 @@ function bindDomAndPublicHandle(game, dungeonScene) {
         ...camState,
         pointLightSupported: Boolean(dungeonScene.pointLightRig?.supported),
         pointLightCount: dungeonScene.pointLightRig?.getCount() ?? 0,
+        lightMultiplier: dungeonScene.pointLightRig?.getIntensityMultiplier() ?? 1,
+        timeOfDay: dungeonScene.ambientOverlay?.getPreset() || 'day',
       };
+    },
+    setTimeOfDay(presetOrAuto) {
+      if (!presetOrAuto || presetOrAuto === 'auto') {
+        dungeonScene.timeOfDayOverride = null;
+        const roomDefault = dungeonScene.sim.room.ambientPreset || 'day';
+        const applied = dungeonScene.ambientOverlay ? dungeonScene.ambientOverlay.setPreset(roomDefault) : roomDefault;
+        dungeonScene.onTimeOfDaySync?.(applied);
+        return applied;
+      }
+      dungeonScene.timeOfDayOverride = String(presetOrAuto);
+      const applied = dungeonScene.ambientOverlay ? dungeonScene.ambientOverlay.setPreset(presetOrAuto) : 'day';
+      dungeonScene.onTimeOfDaySync?.(applied);
+      return applied;
     },
     setCameraFxEnabled(enabled) {
       const next = dungeonScene.cameraFx ? dungeonScene.cameraFx.setEnabled(Boolean(enabled)) : false;

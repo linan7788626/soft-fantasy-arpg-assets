@@ -360,19 +360,23 @@ export function createDioramaHud(
 
   const roomList = Object.values(worldSpec?.rooms || {});
   const subRoomButtons = [];
+  const subCols = roomList.length > 12 ? 3 : 2;
+  const subBtnW = subCols === 3 ? 96 : 138;
+  const subColStep = subCols === 3 ? 102 : 146;
+  const subBaseX = subCols === 3 ? 52 : 86;
   for (let i = 0; i < roomList.length; i++) {
     const r = roomList[i];
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const rx = 86 + col * 146;
-    const ry = 94 + row * 24;
+    const col = i % subCols;
+    const row = Math.floor(i / subCols);
+    const rx = subBaseX + col * subColStep;
+    const ry = 94 + row * 22;
     const btnBg = scene.add
-      .rectangle(rx, ry, 138, 20, 0x2a3d49, 0.9)
+      .rectangle(rx, ry, subBtnW, 19, 0x2a3d49, 0.9)
       .setStrokeStyle(1, 0xd4b270, 0.8)
       .setInteractive({useHandCursor: true});
-    const shortName = (r.label || r.id).slice(0, 14);
+    const shortName = (r.label || r.id).slice(0, subCols === 3 ? 10 : 14);
     const btnTxt = scene.add
-      .text(rx, ry, shortName, {fontSize: '10.5px', fontStyle: 'bold', color: '#f7eed8'})
+      .text(rx, ry, shortName, {fontSize: subCols === 3 ? '9.5px' : '10.5px', fontStyle: 'bold', color: '#f7eed8'})
       .setOrigin(0.5);
     btnBg.on('pointerdown', () => {
       toggleSubscreen(false);

@@ -18,6 +18,7 @@ const ROOM_LABELS = {
   crag: '霜岩山脊 Crag',
   interior: '小屋室内 Cottage',
   forge: '铁匠工坊 Forge',
+  inn: '暮光旅店 Inn',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -58,6 +59,7 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     'npc.blacksmith': '铁匠大师',
     'npc.villager': '村口旅人',
     'npc.guard': '城镇卫兵',
+    'npc.innkeeper': '旅店老板',
   };
 
   let text = '';
@@ -119,18 +121,36 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     case 'dialog.guard.welcome':
       text = '村口与工坊周边一切安好！巡逻途中若遇到哥布林或野猪，记得举盾格挡反击！';
       break;
+    case 'dialog.innkeeper.welcome':
+      text = `暮色已降，欢迎光临暮光旅店！热炖肉汤刚出锅，要不要歇脚补满血或备些旅途干粮？（持有 ${params.gems ?? 0} 枚宝石）`;
+      break;
+    case 'dialog.innkeeper.not_enough_gems':
+      text = `旅店套餐只需 ${shopCost} 枚宝石哦！外头草原的灌木和木桶里经常藏着宝石。`;
+      break;
+    case 'dialog.innkeeper.bought_stew':
+      text = `热汤下肚暖烘烘的！生命值已完全恢复，还附赠 ${params.bombs ?? shopBombs} 枚随身炸弹！`;
+      break;
+    case 'dialog.innkeeper.bought_rations':
+      text = `旅人补给包打包好啦！已为你补满 +${params.arrows ?? shopArrows} 支羽箭与 +${params.bombs ?? shopBombs} 枚炸弹！`;
+      break;
+    case 'dialog.blacksmith.inn_evening':
+      text = '收工后来旅店喝一杯麦芽苹果酒真痛快！烛火吊灯亮着，晚上也能看得一清二楚。';
+      break;
     default:
       text = String(lineKey || '');
   }
 
   const isForgeShop = Boolean(isObj && dialogOrKey.shopType === 'forge');
+  const isInnShop = Boolean(isObj && dialogOrKey.shopType === 'inn');
   return {
     speaker: speakerNames[speakerKey] || '地牢长老',
     text,
     shopHint: hasShop
       ? isForgeShop
         ? `[1] ${shopCost}宝石→满血修整 · [2] ${shopCost}宝石→+${shopBombs}炸弹&+${shopArrows}箭 · [E] 关闭`
-        : `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`
+        : isInnShop
+          ? `[1] ${shopCost}宝石→热汤满血+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭&+${shopBombs}炸弹 · [E] 关闭`
+          : `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`
       : '[E] 关闭对话',
   };
 }
@@ -224,6 +244,8 @@ export function formatObjective(keyOrObj, maybeParams) {
       return `温暖小屋室内 · 靠近 ${params.npcCount ?? 3} 位城镇 NPC 按 E 对话或交易 · 沿南侧门垫按 E 返回阳光村口`;
     case 'objective.forge':
       return '铁匠工坊室内 · 靠近铁匠大师修整满血或锻造补给，或与巡逻卫兵按 E 对话 · 南侧门垫按 E 返回村口';
+    case 'objective.inn':
+      return '暮光旅店室内 (黄昏烛光) · 靠近旅店老板享用热汤补给，或与下班巡步的铁匠按 E 闲聊 · 南侧门垫按 E 返回草原';
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

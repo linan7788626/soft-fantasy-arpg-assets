@@ -1,19 +1,19 @@
 {
-  "version": "0.18.0-curated-diorama-pack",
+  "version": "0.19.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 94,
+    "prototype_kit_assets": 98,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 35,
+    "prototype_kit_anim_sheets": 39,
     "curated_legacy_assets": 116,
-    "total_assets": 210,
-    "total_unique_files": 254
+    "total_assets": 214,
+    "total_unique_files": 262
   },
   "categoryCounts": {
     "tiles": 17,
-    "props": 38,
+    "props": 42,
     "buildings": 21,
     "nature": 27,
     "characters": 9,
@@ -80,7 +80,11 @@
       "prop_forge_anvil",
       "prop_weapon_rack",
       "prop_inn_stove",
-      "prop_potted_plant"
+      "prop_potted_plant",
+      "prop_inn_bar",
+      "prop_inn_banquet_table",
+      "prop_inn_cask_rack",
+      "prop_inn_chandelier"
     ],
     "buildings": [
       "prop_cottage",
@@ -7355,6 +7359,138 @@
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9990443807364936,
       "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_inn_bar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_TavernBar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 140,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        135,
+        301,
+        754,
+        422
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "c4804d16318676b3c208366b800201cde3f61b85c0d4cd8381d37477909739c7",
+      "bytes": 572661,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9990979788825898,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_inn_banquet_table",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_BanquetTable.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        128,
+        317,
+        768,
+        494
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "cae48680eb5c03f55cc9f77d92594a740dfd8d4c2662ca054e5560d340d07408",
+      "bytes": 671667,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.997947078619557,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_inn_cask_rack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_CaskRack.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 92,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        151,
+        143,
+        729,
+        763
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "457e397bce2a6b3150be029c37ccafde0269ac98916df2822099d7a298f100fa",
+      "bytes": 868787,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9989828954954688,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_inn_chandelier",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Chandelier.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 72,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        133,
+        173,
+        757,
+        675
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "f1e3ba3e0082fb3e172065a0c39e8c864869b93083d53f89c41fd97357a0c707",
+      "bytes": 779580,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9951529580881362,
+      "coreMedianAlpha": 255.0
     }
   ],
   "clips": {
@@ -13239,6 +13375,528 @@
         },
         {
           "key": "guard-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_shopkeeper_walk_side",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Shopkeeper_Walk_Side_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 37,
+      "pixelScale": 0.12786,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1374,
+        635
+      ],
+      "alpha": true,
+      "sha256": "d2aa15093871345cb280a4ea337c0a5910a293c839afe87676755f7e38afdd60",
+      "bytes": 892346,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_shopkeeper_walk_side_0",
+          "rect": [
+            48,
+            55,
+            327,
+            532
+          ],
+          "pivot": [
+            0.5,
+            0.9924812030075187
+          ],
+          "footY": 583.0,
+          "coreBbox": [
+            52,
+            59,
+            371,
+            583
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_shopkeeper_walk_side_1",
+          "rect": [
+            415,
+            48,
+            271,
+            539
+          ],
+          "pivot": [
+            0.5,
+            0.9925788497217068
+          ],
+          "footY": 583.0,
+          "coreBbox": [
+            419,
+            52,
+            682,
+            583
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_shopkeeper_walk_side_2",
+          "rect": [
+            726,
+            62,
+            282,
+            525
+          ],
+          "pivot": [
+            0.5,
+            0.9923809523809524
+          ],
+          "footY": 583.0,
+          "coreBbox": [
+            730,
+            66,
+            1004,
+            583
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_shopkeeper_walk_side_3",
+          "rect": [
+            1048,
+            49,
+            278,
+            538
+          ],
+          "pivot": [
+            0.5,
+            0.9925650557620818
+          ],
+          "footY": 583.0,
+          "coreBbox": [
+            1052,
+            53,
+            1322,
+            583
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "shopkeeper-walk-side",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_shopkeeper_walk_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Shopkeeper_Walk_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 36,
+      "pixelScale": 0.12116,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1427,
+        657
+      ],
+      "alpha": true,
+      "sha256": "91f64b87ab652139adddd4c2164ffd79043932de907be79658bf607bc286a4b7",
+      "bytes": 926791,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_shopkeeper_walk_ns_0",
+          "rect": [
+            48,
+            48,
+            303,
+            561
+          ],
+          "pivot": [
+            0.5,
+            0.9928698752228164
+          ],
+          "footY": 605.0,
+          "coreBbox": [
+            52,
+            52,
+            347,
+            605
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_shopkeeper_walk_ns_1",
+          "rect": [
+            391,
+            48,
+            305,
+            561
+          ],
+          "pivot": [
+            0.5,
+            0.9928698752228164
+          ],
+          "footY": 605.0,
+          "coreBbox": [
+            395,
+            52,
+            692,
+            605
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_shopkeeper_walk_ns_2",
+          "rect": [
+            736,
+            48,
+            301,
+            561
+          ],
+          "pivot": [
+            0.5,
+            0.9928698752228164
+          ],
+          "footY": 605.0,
+          "coreBbox": [
+            740,
+            52,
+            1033,
+            605
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_shopkeeper_walk_ns_3",
+          "rect": [
+            1077,
+            49,
+            302,
+            560
+          ],
+          "pivot": [
+            0.5,
+            0.9928571428571429
+          ],
+          "footY": 605.0,
+          "coreBbox": [
+            1081,
+            53,
+            1375,
+            605
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "shopkeeper-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "shopkeeper-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_blacksmith_walk_side",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Blacksmith_Walk_Side_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 39,
+      "pixelScale": 0.13657,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1367,
+        607
+      ],
+      "alpha": true,
+      "sha256": "8c867e63cd0f82e43bf813f50de95c11d320a1ed55a966668b055dafde48f552",
+      "bytes": 868056,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_blacksmith_walk_side_0",
+          "rect": [
+            48,
+            52,
+            306,
+            507
+          ],
+          "pivot": [
+            0.5,
+            0.9921104536489151
+          ],
+          "footY": 555.0,
+          "coreBbox": [
+            52,
+            56,
+            350,
+            555
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_blacksmith_walk_side_1",
+          "rect": [
+            394,
+            48,
+            275,
+            511
+          ],
+          "pivot": [
+            0.5,
+            0.9921722113502935
+          ],
+          "footY": 555.0,
+          "coreBbox": [
+            398,
+            52,
+            665,
+            555
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_blacksmith_walk_side_2",
+          "rect": [
+            709,
+            57,
+            288,
+            502
+          ],
+          "pivot": [
+            0.5,
+            0.9920318725099602
+          ],
+          "footY": 555.0,
+          "coreBbox": [
+            713,
+            61,
+            993,
+            555
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_blacksmith_walk_side_3",
+          "rect": [
+            1037,
+            52,
+            282,
+            507
+          ],
+          "pivot": [
+            0.5,
+            0.9921104536489151
+          ],
+          "footY": 555.0,
+          "coreBbox": [
+            1041,
+            56,
+            1315,
+            555
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "blacksmith-walk-side",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_blacksmith_walk_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Blacksmith_Walk_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 38,
+      "pixelScale": 0.13031,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "nativeSize": [
+        1436,
+        633
+      ],
+      "alpha": true,
+      "sha256": "aab513c74b0519799cc60ec3ed4a4283be4b9dc8028a3b4f80ee5e8e0ab127c8",
+      "bytes": 916695,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "npc_blacksmith_walk_ns_0",
+          "rect": [
+            48,
+            54,
+            297,
+            531
+          ],
+          "pivot": [
+            0.5,
+            0.992467043314501
+          ],
+          "footY": 581.0,
+          "coreBbox": [
+            52,
+            58,
+            341,
+            581
+          ]
+        },
+        {
+          "index": 1,
+          "name": "npc_blacksmith_walk_ns_1",
+          "rect": [
+            385,
+            48,
+            304,
+            537
+          ],
+          "pivot": [
+            0.5,
+            0.9925512104283054
+          ],
+          "footY": 581.0,
+          "coreBbox": [
+            389,
+            52,
+            685,
+            581
+          ]
+        },
+        {
+          "index": 2,
+          "name": "npc_blacksmith_walk_ns_2",
+          "rect": [
+            729,
+            52,
+            311,
+            533
+          ],
+          "pivot": [
+            0.5,
+            0.9924953095684803
+          ],
+          "footY": 581.0,
+          "coreBbox": [
+            733,
+            56,
+            1036,
+            581
+          ]
+        },
+        {
+          "index": 3,
+          "name": "npc_blacksmith_walk_ns_3",
+          "rect": [
+            1080,
+            53,
+            308,
+            532
+          ],
+          "pivot": [
+            0.5,
+            0.9924812030075187
+          ],
+          "footY": 581.0,
+          "coreBbox": [
+            1084,
+            57,
+            1384,
+            581
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "blacksmith-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "blacksmith-walk-north",
           "frames": [
             2,
             3

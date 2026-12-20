@@ -1325,3 +1325,81 @@ test('P2.4 Blacksmith Forge interior, 4-way wandering Town NPCs (patrol/yield/di
   assert.equal(sim.room.id, 'overworld', 'interacting on forge doormat must return to overworld');
   assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'overworld'));
 });
+
+test('P2.5 Village Inn interior, evening ambientPreset, 4-way Shopkeeper/Blacksmith walks & Inn stew/rations shop', () => {
+  const sim = makeSim('tiled_overworld');
+  assert.equal(sim.room.ambientPreset, 'day');
+
+  // Position hero on Sunset Village Inn doormat [4.5, 10.0] in tiled_overworld and interact -> enters "inn"
+  const snap = sim.snapshot();
+  snap.hero.x = 4.5;
+  snap.hero.y = 10.05;
+  snap.hero.hp = 1.5;
+  snap.run.gems = 10;
+  sim.restore(snap);
+
+  const enterRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'inn', 'interacting on tiled_overworld inn doormat must enter inn room');
+  assert.equal(sim.room.ambientPreset, 'evening', 'inn room must declare evening ambient lighting preset');
+  assert.equal(sim.room.npcs.length, 2, 'inn room must host inn_host + inn_patron_smith');
+  assert(enterRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'inn'));
+  assert.equal(formatRoomLabel('inn', worldSpec), '暮光旅店 Inn');
+  assert(formatObjective(sim.run.objective).includes('暮光旅店'));
+
+  // Step 1.0s: inn_host patrols east (shopkeeper-walk) and inn_patron_smith patrols north (blacksmith-walk)
+  const host0 = sim.room.npcs.find(n => n.id === 'inn_host');
+  const smith0 = sim.room.npcs.find(n => n.id === 'inn_patron_smith');
+  stepFor(sim, 1.0);
+  const host1 = sim.room.npcs.find(n => n.id === 'inn_host');
+  const smith1 = sim.room.npcs.find(n => n.id === 'inn_patron_smith');
+  assert(host1.x > host0.x + 0.7, `inn_host should patrol east from ${host0.x}, got ${host1.x}`);
+  assert.equal(host1.facing, 'east');
+  assert.equal(host1.moving, true);
+  assert(smith1.y < smith0.y - 0.7, `inn_patron_smith should patrol north from ${smith0.y}, got ${smith1.y}`);
+  assert.equal(smith1.facing, 'north');
+  assert.equal(smith1.moving, true);
+
+  // Talk to Inn Host & buy slot 1 (Hot Hearth Stew -> full HP + 1 bomb, 4 gems) and slot 2 (+5 arrows & +1 bomb, 4 gems)
+  const shopSnap = sim.snapshot();
+  const curHost = shopSnap.rooms.inn.npcs.find(n => n.id === 'inn_host');
+  shopSnap.hero.x = curHost.x;
+  shopSnap.hero.y = curHost.y + 0.85;
+  shopSnap.hero.hp = 1.5;
+  shopSnap.run.gems = 10;
+  sim.restore(shopSnap);
+
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.npcId, 'inn_host');
+  assert.equal(sim.run.dialog?.shopType, 'inn');
+  const innDlg = formatDialog(sim.run.dialog);
+  assert.equal(innDlg.speaker, '旅店老板');
+  assert(innDlg.shopHint.includes('热汤满血'), `Expected Inn shopHint to describe stew, got ${innDlg.shopHint}`);
+
+  const bombs0 = sim.run.bombs;
+  const arrows0 = sim.run.arrows;
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.hp, 3, 'Inn slot 1 stew must restore full HP (3)');
+  assert.equal(sim.run.bombs, bombs0 + 1, 'Inn slot 1 stew grants +1 bomb');
+  assert.equal(sim.run.gems, 6, 'Inn slot 1 deducts 4 gems');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.innkeeper.bought_stew');
+
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 2}]});
+  assert.equal(sim.run.arrows, arrows0 + 5, 'Inn slot 2 rations grants +5 arrows');
+  assert.equal(sim.run.bombs, bombs0 + 2, 'Inn slot 2 rations grants +1 bomb');
+  assert.equal(sim.run.gems, 2, 'Inn slot 2 deducts 4 gems');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.innkeeper.bought_rations');
+
+  // Insufficient gems (2 < 4)
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.innkeeper.not_enough_gems');
+  sim.step(0, {intents: [{type: 'interact'}]});
+
+  // Exit Inn via south doormat back to tiled_overworld
+  const exitSnap = sim.snapshot();
+  exitSnap.hero.x = 6.0;
+  exitSnap.hero.y = 7.15;
+  sim.restore(exitSnap);
+  const exitRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'tiled_overworld', 'interacting on inn doormat must return to tiled_overworld');
+  assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'tiled_overworld'));
+});

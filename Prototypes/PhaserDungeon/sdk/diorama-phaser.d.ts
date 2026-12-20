@@ -103,6 +103,10 @@ export type DioramaAssetId =
   | "prop_forest_shrine"
   | "prop_forge_anvil"
   | "prop_forge_furnace"
+  | "prop_inn_banquet_table"
+  | "prop_inn_bar"
+  | "prop_inn_cask_rack"
+  | "prop_inn_chandelier"
   | "prop_inn_stove"
   | "prop_interior_bed"
   | "prop_interior_bookshelf"
@@ -414,6 +418,14 @@ export type DioramaFrameName =
   | "npc_blacksmith_anim_1"
   | "npc_blacksmith_anim_2"
   | "npc_blacksmith_anim_3"
+  | "npc_blacksmith_walk_ns_0"
+  | "npc_blacksmith_walk_ns_1"
+  | "npc_blacksmith_walk_ns_2"
+  | "npc_blacksmith_walk_ns_3"
+  | "npc_blacksmith_walk_side_0"
+  | "npc_blacksmith_walk_side_1"
+  | "npc_blacksmith_walk_side_2"
+  | "npc_blacksmith_walk_side_3"
   | "npc_elder"
   | "npc_elder_anim_0"
   | "npc_elder_anim_1"
@@ -435,6 +447,14 @@ export type DioramaFrameName =
   | "npc_shopkeeper_anim_1"
   | "npc_shopkeeper_anim_2"
   | "npc_shopkeeper_anim_3"
+  | "npc_shopkeeper_walk_ns_0"
+  | "npc_shopkeeper_walk_ns_1"
+  | "npc_shopkeeper_walk_ns_2"
+  | "npc_shopkeeper_walk_ns_3"
+  | "npc_shopkeeper_walk_side_0"
+  | "npc_shopkeeper_walk_side_1"
+  | "npc_shopkeeper_walk_side_2"
+  | "npc_shopkeeper_walk_side_3"
   | "npc_villager_anim_0"
   | "npc_villager_anim_1"
   | "npc_villager_anim_2"
@@ -465,6 +485,10 @@ export type DioramaFrameName =
   | "prop_forest_shrine"
   | "prop_forge_anvil"
   | "prop_forge_furnace"
+  | "prop_inn_banquet_table"
+  | "prop_inn_bar"
+  | "prop_inn_cask_rack"
+  | "prop_inn_chandelier"
   | "prop_inn_stove"
   | "prop_interior_bed"
   | "prop_interior_bookshelf"
@@ -600,6 +624,9 @@ export type DioramaAnimKey =
   | "beach-wet-shore"
   | "blacksmith-idle"
   | "blacksmith-talk"
+  | "blacksmith-walk-north"
+  | "blacksmith-walk-side"
+  | "blacksmith-walk-south"
   | "boar-charge"
   | "boar-charge-north"
   | "boar-charge-south"
@@ -674,6 +701,9 @@ export type DioramaAnimKey =
   | "mushroom-puff"
   | "shopkeeper-idle"
   | "shopkeeper-talk"
+  | "shopkeeper-walk-north"
+  | "shopkeeper-walk-side"
+  | "shopkeeper-walk-south"
   | "skeleton-collapse"
   | "skeleton-slash"
   | "skeleton-slash-north"
@@ -931,6 +961,45 @@ export const DEFAULT_VIGNETTE_CONFIG: Readonly<{
   color: number;
 }>;
 
+export type DioramaTimeOfDayPreset = 'day' | 'evening' | 'night';
+
+export interface DioramaTimeOfDayConfig {
+  color: number;
+  alpha: number;
+  lightMultiplier: number;
+  vignetteStrength: number;
+}
+
+export const TIME_OF_DAY_PRESETS: Readonly<Record<DioramaTimeOfDayPreset, Readonly<DioramaTimeOfDayConfig>>>;
+
+export interface DioramaAmbientOverlayHandle {
+  readonly preset: DioramaTimeOfDayPreset;
+  readonly rect: Phaser.GameObjects.Rectangle | null;
+  setPreset(nextPreset: DioramaTimeOfDayPreset | string): DioramaTimeOfDayPreset;
+  getPreset(): DioramaTimeOfDayPreset;
+  getState(): {
+    preset: DioramaTimeOfDayPreset;
+    alpha: number;
+    color: number;
+    lightMultiplier: number;
+    vignetteStrength: number;
+    visible: boolean;
+  };
+  destroy(): void;
+}
+
+export function createDioramaAmbientOverlay(
+  scene: Phaser.Scene,
+  options?: {
+    preset?: DioramaTimeOfDayPreset | string;
+    depth?: number;
+    width?: number | null;
+    height?: number | null;
+    pointLightRig?: DioramaPointLightRig | null;
+    cameraFx?: DioramaCameraFxHandle | null;
+  }
+): DioramaAmbientOverlayHandle;
+
 export function inferLightPreset(assetId: string): DioramaLightPresetName | null;
 
 export interface DioramaCameraFxHandle {
@@ -994,10 +1063,12 @@ export interface DioramaPointLightRig {
   }): DioramaPointLightHandle | null;
   removeLight(idOrRec: string | DioramaPointLightHandle): boolean;
   setColor(id: string, hex: number | string): void;
+  setIntensityMultiplier(mult?: number): number;
+  getIntensityMultiplier(): number;
   update(timeSec?: number): void;
   clear(): void;
   getCount(): number;
-  getState(): { supported: boolean; count: number; depth: number; ids: string[] };
+  getState(): { supported: boolean; count: number; depth: number; intensityMultiplier: number; ids: string[] };
   destroy(): void;
 }
 
@@ -1135,6 +1206,7 @@ export interface DioramaTiledRoomHandle extends SpawnedTiledObjectsResult {
   } | null;
   wallColliders: Phaser.Physics.Arcade.StaticGroup | null;
   cameraFx: DioramaCameraFxHandle | null;
+  ambientOverlay: DioramaAmbientOverlayHandle | null;
   bounds: { x: number; y: number; width: number; height: number };
   destroy(): void;
 }
@@ -1213,6 +1285,7 @@ export function buildDioramaTiledRoom(
     createShadows?: boolean;
     pointLightRig?: DioramaPointLightRig | null;
     cameraFx?: boolean | Parameters<typeof applyDioramaCameraFX>[1];
+    ambientPreset?: DioramaTimeOfDayPreset | string | null;
     wallLayoutKey?: string | null;
     faceTextureKey?: string;
     capTextureKey?: string;

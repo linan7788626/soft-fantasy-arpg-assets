@@ -700,6 +700,7 @@ def write_tiled_bundle(
                         'height': 68,
                         'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
                     },
+                    {'id': 13, 'name': 'inn_south', 'type': 'building_house_orange', 'x': 224, 'y': 512, 'width': 184, 'height': 148},
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -799,6 +800,16 @@ def write_tiled_bundle(
                         'height': 64,
                         'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-dungeon'}],
                     },
+                    {
+                        'id': 14,
+                        'name': 'inn_door',
+                        'type': 'door',
+                        'x': 280,
+                        'y': 640,
+                        'width': 64,
+                        'height': 48,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-inn'}],
+                    },
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -808,7 +819,7 @@ def write_tiled_bundle(
             },
         ],
         'nextlayerid': 6,
-        'nextobjectid': 13,
+        'nextobjectid': 15,
         'orientation': 'orthogonal',
         'renderorder': 'right-down',
         'tiledversion': '1.11.0',
@@ -1075,6 +1086,7 @@ def write_tiled_bundle(
                         'height': 64,
                         'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
                     },
+                    {'id': 13, 'name': 'inn_south', 'type': 'building_house_orange', 'x': 224, 'y': 512, 'width': 184, 'height': 148},
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -1365,6 +1377,229 @@ def write_tiled_bundle(
         'width': fg_w,
     }
 
+    # Build sample-inn.tmj (12x8 cozy evening Village Inn / Tavern with 2x2 NE cellar-alcove cutout)
+    inn_w, inn_h = 12, 8
+    inn_floor = []
+    inn_walls = []
+    for y in range(inn_h):
+        for x in range(inn_w):
+            in_cutout = x >= 10 and y <= 1
+            if in_cutout:
+                inn_floor.append(0)
+                inn_walls.append(g_interior_wall)
+            else:
+                inn_floor.append(g_wood)
+                inn_walls.append(0)
+
+    sample_inn_tmj = {
+        'compressionlevel': -1,
+        'height': inn_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'dungeon_walls'},
+            {'name': 'wallFaceTile', 'type': 'string', 'value': 'tile_interior_wall_face'},
+            {'name': 'wallCapTile', 'type': 'string', 'value': 'tile_interior_wall_cap'},
+            {'name': 'ambientPreset', 'type': 'string', 'value': 'evening'},
+        ],
+        'layers': [
+            {
+                'data': inn_floor,
+                'height': inn_h,
+                'id': 1,
+                'name': 'Floor',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': inn_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': inn_walls,
+                'height': inn_h,
+                'id': 2,
+                'name': 'Walls',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': False,
+                'width': inn_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {'id': 1, 'name': 'inn_bar', 'type': 'prop_inn_bar', 'x': 122, 'y': 64, 'width': 140, 'height': 78},
+                    {'id': 2, 'name': 'inn_cask_rack', 'type': 'prop_inn_cask_rack', 'x': 44, 'y': 14, 'width': 92, 'height': 94},
+                    {
+                        'id': 3,
+                        'name': 'inn_stove',
+                        'type': 'prop_inn_stove',
+                        'x': 456,
+                        'y': 12,
+                        'width': 88,
+                        'height': 100,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 4,
+                        'name': 'inn_banquet_table',
+                        'type': 'prop_inn_banquet_table',
+                        'x': 524,
+                        'y': 234,
+                        'width': 128,
+                        'height': 84,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 5,
+                        'name': 'inn_chandelier',
+                        'type': 'prop_inn_chandelier',
+                        'x': 348,
+                        'y': 96,
+                        'width': 72,
+                        'height': 66,
+                        'properties': [
+                            {'name': 'glow', 'type': 'bool', 'value': True},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {'id': 6, 'name': 'inn_plant', 'type': 'prop_potted_plant', 'x': 660, 'y': 378, 'width': 48, 'height': 56},
+                    {
+                        'id': 7,
+                        'name': 'inn_rug',
+                        'type': 'floor_rug',
+                        'x': 316,
+                        'y': 240,
+                        'width': 136,
+                        'height': 96,
+                        'properties': [
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 8,
+                        'name': 'inn_doormat',
+                        'type': 'prop_interior_doormat',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 46,
+                        'properties': [
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 9,
+                        'name': 'inn_lantern',
+                        'type': 'prop_lantern',
+                        'x': 40,
+                        'y': 160,
+                        'width': 42,
+                        'height': 64,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 10,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 384,
+                        'y': 416,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {
+                        'id': 11,
+                        'name': 'inn_host',
+                        'type': 'npc_shopkeeper',
+                        'x': 172,
+                        'y': 148,
+                        'width': 42,
+                        'height': 68,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.innkeeper.welcome'},
+                            {'name': 'shopType', 'type': 'string', 'value': 'inn'},
+                            {'name': 'waypoints', 'type': 'string', 'value': '[[192,210],[346,210],[346,290],[192,290]]'},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 56},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.1},
+                        ],
+                    },
+                    {
+                        'id': 12,
+                        'name': 'inn_patron_smith',
+                        'type': 'npc_blacksmith',
+                        'x': 400,
+                        'y': 280,
+                        'width': 48,
+                        'height': 68,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.blacksmith.inn_evening'},
+                            {'name': 'waypoints', 'type': 'string', 'value': '[[424,344],[424,224],[520,224]]'},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 54},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.2},
+                        ],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 13,
+                        'name': 'inn_exit',
+                        'type': 'door',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 48,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-overworld'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 6,
+        'nextobjectid': 14,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': inn_w,
+    }
+
     # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups)
     obj_entries = [
         asset for asset in catalog['assets']
@@ -1450,11 +1685,14 @@ def write_tiled_bundle(
         (tdir / 'sample-forge.tmj').write_text(
             json.dumps(sample_forge_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
+        (tdir / 'sample-inn.tmj').write_text(
+            json.dumps(sample_inn_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
 
     return {
         'terrainTiles': len(terrain_specs),
         'objectEntries': len(obj_entries),
-        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj'],
+        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj'],
     }
 
 
@@ -1716,6 +1954,45 @@ export const DEFAULT_VIGNETTE_CONFIG: Readonly<{
   color: number;
 }>;
 
+export type DioramaTimeOfDayPreset = 'day' | 'evening' | 'night';
+
+export interface DioramaTimeOfDayConfig {
+  color: number;
+  alpha: number;
+  lightMultiplier: number;
+  vignetteStrength: number;
+}
+
+export const TIME_OF_DAY_PRESETS: Readonly<Record<DioramaTimeOfDayPreset, Readonly<DioramaTimeOfDayConfig>>>;
+
+export interface DioramaAmbientOverlayHandle {
+  readonly preset: DioramaTimeOfDayPreset;
+  readonly rect: Phaser.GameObjects.Rectangle | null;
+  setPreset(nextPreset: DioramaTimeOfDayPreset | string): DioramaTimeOfDayPreset;
+  getPreset(): DioramaTimeOfDayPreset;
+  getState(): {
+    preset: DioramaTimeOfDayPreset;
+    alpha: number;
+    color: number;
+    lightMultiplier: number;
+    vignetteStrength: number;
+    visible: boolean;
+  };
+  destroy(): void;
+}
+
+export function createDioramaAmbientOverlay(
+  scene: Phaser.Scene,
+  options?: {
+    preset?: DioramaTimeOfDayPreset | string;
+    depth?: number;
+    width?: number | null;
+    height?: number | null;
+    pointLightRig?: DioramaPointLightRig | null;
+    cameraFx?: DioramaCameraFxHandle | null;
+  }
+): DioramaAmbientOverlayHandle;
+
 export function inferLightPreset(assetId: string): DioramaLightPresetName | null;
 
 export interface DioramaCameraFxHandle {
@@ -1779,10 +2056,12 @@ export interface DioramaPointLightRig {
   }): DioramaPointLightHandle | null;
   removeLight(idOrRec: string | DioramaPointLightHandle): boolean;
   setColor(id: string, hex: number | string): void;
+  setIntensityMultiplier(mult?: number): number;
+  getIntensityMultiplier(): number;
   update(timeSec?: number): void;
   clear(): void;
   getCount(): number;
-  getState(): { supported: boolean; count: number; depth: number; ids: string[] };
+  getState(): { supported: boolean; count: number; depth: number; intensityMultiplier: number; ids: string[] };
   destroy(): void;
 }
 
@@ -1920,6 +2199,7 @@ export interface DioramaTiledRoomHandle extends SpawnedTiledObjectsResult {
   } | null;
   wallColliders: Phaser.Physics.Arcade.StaticGroup | null;
   cameraFx: DioramaCameraFxHandle | null;
+  ambientOverlay: DioramaAmbientOverlayHandle | null;
   bounds: { x: number; y: number; width: number; height: number };
   destroy(): void;
 }
@@ -1998,6 +2278,7 @@ export function buildDioramaTiledRoom(
     createShadows?: boolean;
     pointLightRig?: DioramaPointLightRig | null;
     cameraFx?: boolean | Parameters<typeof applyDioramaCameraFX>[1];
+    ambientPreset?: DioramaTimeOfDayPreset | string | null;
     wallLayoutKey?: string | null;
     faceTextureKey?: string;
     capTextureKey?: string;
