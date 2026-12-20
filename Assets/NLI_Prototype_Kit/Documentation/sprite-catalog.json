@@ -1,18 +1,18 @@
 {
-  "version": "0.19.0-curated-diorama-pack",
+  "version": "0.20.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 98,
+    "prototype_kit_assets": 104,
     "prototype_kit_clip_sheets": 9,
     "prototype_kit_anim_sheets": 39,
     "curated_legacy_assets": 116,
-    "total_assets": 214,
-    "total_unique_files": 262
+    "total_assets": 220,
+    "total_unique_files": 268
   },
   "categoryCounts": {
-    "tiles": 17,
+    "tiles": 23,
     "props": 42,
     "buildings": 21,
     "nature": 27,
@@ -33,6 +33,12 @@
       "tile_water",
       "autotile_path_9slice",
       "autotile_cliff_9slice",
+      "autotile_wang_grass_dirt",
+      "autotile_wang_grass_water",
+      "autotile_wang_sand_water",
+      "autotile_wang_grass_sand",
+      "autotile_wang_grass_moss",
+      "autotile_wang_floor_pit",
       "tile_dungeon_pit",
       "tile_beach_sand",
       "tile_forest_moss",
@@ -630,6 +636,276 @@
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9985470531256986,
       "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "autotile_wang_grass_dirt",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_DirtPath.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "33d164c283a2f0b2aad0ee53289e1b781573de97e0a7802c46ff0da83b7f7a2e",
+      "bytes": 985157,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "grass_dirt",
+        "terrainA": "floor_grass",
+        "terrainB": "tile_path_dirt",
+        "wangSet": "Overworld Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
+      "id": "autotile_wang_grass_water",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_Water.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "bebdce608896f255e96701989d10f2ff1e30f2bd1f4c86b49a5ed4b2318e946f",
+      "bytes": 994994,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "grass_water",
+        "terrainA": "floor_grass",
+        "terrainB": "tile_water",
+        "wangSet": "Overworld Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
+      "id": "autotile_wang_sand_water",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Sand_Water.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "c46eb1fb16753881673477ebbe9cccc832bb163cb3613b403dc3ff7103a93515",
+      "bytes": 913410,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "sand_water",
+        "terrainA": "tile_beach_sand",
+        "terrainB": "tile_water",
+        "wangSet": "Overworld Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
+      "id": "autotile_wang_grass_sand",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_Sand.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "6fdb94eac396e9dd7fbb4a2a69744d6fa7f3bb74bd3d040788006936743d49c4",
+      "bytes": 859544,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "grass_sand",
+        "terrainA": "floor_grass",
+        "terrainB": "tile_beach_sand",
+        "wangSet": "Overworld Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
+      "id": "autotile_wang_grass_moss",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_Moss.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "9ec6ad742a846ba966e02fe1d26791b7b34e05445afd421db3c150ebdce60b61",
+      "bytes": 891274,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "grass_moss",
+        "terrainA": "floor_grass",
+        "terrainB": "tile_forest_moss",
+        "wangSet": "Overworld Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
+      "id": "autotile_wang_floor_pit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Floor_AbyssPit.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "bbc18174a726826eeee6e8f0bd63aa100efa1bc62045de1c89293f48f0f85a36",
+      "bytes": 681517,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "floor_pit",
+        "terrainA": "floor",
+        "terrainB": "tile_dungeon_pit",
+        "wangSet": "Dungeon Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
     },
     {
       "id": "prop_cliff_stairs",
@@ -14518,6 +14794,68 @@
           "verticalMae": 6.984,
           "horizontalRmse": 6.612,
           "verticalRmse": 8.907
+        }
+      }
+    ],
+    "wangContinuity": [
+      {
+        "id": "autotile_wang_grass_dirt",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_DirtPath.png",
+        "pairKey": "grass_dirt",
+        "wangSet": "Overworld Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_grass_water",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_Water.png",
+        "pairKey": "grass_water",
+        "wangSet": "Overworld Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_sand_water",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Sand_Water.png",
+        "pairKey": "sand_water",
+        "wangSet": "Overworld Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_grass_sand",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_Sand.png",
+        "pairKey": "grass_sand",
+        "wangSet": "Overworld Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_grass_moss",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_Moss.png",
+        "pairKey": "grass_moss",
+        "wangSet": "Overworld Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_floor_pit",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Floor_AbyssPit.png",
+        "pairKey": "floor_pit",
+        "wangSet": "Dungeon Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
         }
       }
     ]

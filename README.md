@@ -4,10 +4,10 @@
 
 ![Pack style overview — Overworld Village & Biomes, Walkable Interiors & Blacksmith Forge, Dungeons, Bosses, VFX & Painted HUD](overview.png)
 
-- **Curated Diorama Kit Version:** `0.19.0-curated-diorama-pack` (Base Unity Pack `v0.2.1` preserved byte-for-byte)
+- **Curated Diorama Kit Version:** `0.20.0-curated-diorama-pack` (Base Unity Pack `v0.2.1` preserved byte-for-byte)
 - **Visual Style Lock:** `NL-ARPG-SOFT-766DF2B7` — warm ceramic/clay toy-diorama painterly art (`64px` logical cell PPU, `pixelPostprocessing: "none"`)
-- **Unified Curated Inventory:** **`262` unique native files** (`98` kit assets + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `39` animated actor/terrain/VFX sheets)
-- **Phaser 4 (`4.3.0`) WebP Consumer SDK (`dist/phaser/`):** **`406` calibrated frames** across `3` `2048×2048` MultiAtlas pages + **`15` certified seamless `TileSprite` textures** + **`104` animations** in **`5.37 MB` WebP** (`97.6%` smaller than `221.83 MB` raw kit)
+- **Unified Curated Inventory:** **`268` unique native files** (`104` kit assets including `6` certified `4×4` Wang corner autotile sheets + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `39` animated actor/terrain/VFX sheets)
+- **Phaser 4 (`4.3.0`) WebP Consumer SDK (`dist/phaser/`):** **`406` calibrated frames** across `3` `2048×2048` MultiAtlas pages + **`15` certified seamless `TileSprite` textures** + **`104` Tiled Wang terrain tiles (`2` native `<wangsets>`)** + **`104` animations** in **`5.37 MB` WebP** (`97.6%` smaller than `226.91 MB` raw kit)
 - **中文快速上手指南:** See [`README_START_HERE.md`](README_START_HERE.md) · **License & Provenance Ledger:** See [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md)
 
 ---
@@ -116,10 +116,11 @@ soft-fantasy-arpg-assets/
 All asset builds are non-destructive: source PNG/JPG files under `Assets/` remain byte-identical.
 
 ```bash
-npm run build:phaser                  # Rebuild sprite-catalog.json, MultiAtlas, WebP SDK & Tiled bundle
+npm run build:wang                    # Deterministically regenerate the 6 certified 4×4 Wang corner autotile sheets
+npm run build:phaser                  # Rebuild sprite-catalog.json, MultiAtlas, WebP SDK & Tiled <wangsets> bundle
 npm run build:overview                # Regenerate root overview.png storefront banner
-python3 Tools/kit-tests/native_art.py # Provenance (155/155), edge alpha, foot anchors, 15 seamless tiles & Unity .meta
-npm run test:sim                      # Zero-Phaser sim.js, wall-baker.js, tiled-loader.js & fx-kit.js tests (24/24)
+python3 Tools/kit-tests/native_art.py # Provenance (161/161), edge alpha, foot anchors, 15 tiles + 6 Wang sheets & Unity .meta
+npm run test:sim                      # Zero-Phaser sim.js, wall-baker.js, tiled-loader.js & fx-kit.js tests (25/25)
 npm run test:phaser                   # Full build + headless Chromium Phaser 4.3 WebGL runtime & Inspector suite
 ```
 

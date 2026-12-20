@@ -395,8 +395,9 @@ def build_anims(catalog: dict, packed_names: set[str]) -> list[dict]:
     return anims
 
 
-def build_catalog_meta(catalog: dict) -> dict:
+def build_catalog_meta(catalog: dict, tiled_summary: dict | None = None) -> dict:
     """Build compact per-asset, clip, and combat metadata for the Phaser Pack Inspector."""
+    wang_indices_by_asset = (tiled_summary or {}).get('wangTerrainIndicesByAsset', {})
     assets_meta: dict[str, dict] = {}
     for entry in catalog['assets']:
         meta = {
@@ -417,6 +418,12 @@ def build_catalog_meta(catalog: dict) -> dict:
             meta['seamlessCertified'] = entry['seamlessCertified']
         if 'tileSeamScore' in entry:
             meta['tileSeamScore'] = entry['tileSeamScore']
+        if 'wangConfig' in entry:
+            meta['wangConfig'] = entry['wangConfig']
+        if 'wangSeamScore' in entry:
+            meta['wangSeamScore'] = entry['wangSeamScore']
+        if entry['id'] in wang_indices_by_asset:
+            meta['wangTerrainIndices'] = wang_indices_by_asset[entry['id']]
         if entry.get('alphaEdgeWarning'):
             meta['alphaEdgeWarning'] = True
         assets_meta[entry['id']] = meta
@@ -497,24 +504,41 @@ def write_tiled_bundle(
     frame_lookup: dict[str, tuple[str, dict]],
     tiled_dirs: list[Path],
 ) -> dict:
-    """Export production Tiled bundle: extruded terrain PNG + .tsx, objects .tsx with collision boxes, and embedded-tileset .tmj maps."""
+    """Export production Tiled bundle: extruded terrain PNG + <wangsets> .tsx, objects .tsx with collision boxes, and embedded-tileset .tmj maps."""
     tile_entries = [
         asset for asset in catalog['assets']
         if asset['role'] == 'tile' and asset.get('seamlessAxis', 'both') == 'both'
     ]
+    wang_sheets = [
+        asset for asset in catalog['assets']
+        if asset['role'] == 'autotile_sheet' and isinstance(asset.get('wangConfig'), dict)
+    ]
+
+    # Source Wang-participating base tiles from their exact periodic 256x256 master cell (mask 0 / 15)
+    # so base tiles and transition tiles share exact 64x64 boundary pixels.
+    periodic_master_crop: dict[str, tuple[str, tuple[float, float, float, float]]] = {}
+    for ws in wang_sheets:
+        wc = ws['wangConfig']
+        if wc['terrainA'] not in periodic_master_crop:
+            periodic_master_crop[wc['terrainA']] = (ws['file'], (0.0, 0.0, 0.25, 0.25))
+        if wc['terrainB'] not in periodic_master_crop:
+            periodic_master_crop[wc['terrainB']] = (ws['file'], (0.75, 0.75, 0.25, 0.25))
+
     terrain_specs: list[dict] = []
+    # Keep GIDs 1..20 (local IDs 0..19) in their exact backwards-compatible order
     for asset in tile_entries:
         aid = asset['id']
         hazard = aid in ('tile_water', 'tile_dungeon_pit')
         walkable = aid not in ('wall_cap', 'tile_interior_wall_cap', 'tile_water', 'tile_dungeon_pit')
+        src_file, crop = periodic_master_crop.get(aid, (asset['file'], (0.0, 0.0, 1.0, 1.0)))
         terrain_specs.append({
             'tileId': aid,
-            'file': asset['file'],
+            'file': src_file,
             'walkable': walkable,
             'hazard': hazard,
-            'crop': (0, 0, 1.0, 1.0),
+            'crop': crop,
         })
-    # Add subtle 2x2 sub-variants of grass and stone floor for organic Tiled painting
+    # Add subtle 2x2 sub-variants of grass and stone floor for manual Tiled stamping
     for base_id in ('floor_grass', 'floor'):
         base_asset = next((a for a in tile_entries if a['id'] == base_id), None)
         if base_asset:
@@ -527,6 +551,41 @@ def write_tiled_bundle(
                     'crop': (u0, v0, 0.5, 0.5),
                 })
 
+    # Append 14 transition tiles (mask = 1..14) per certified 4x4 Wang sheet at indices 20..103
+    wang_transition_meta: list[dict] = []
+    for ws in wang_sheets:
+        wc = ws['wangConfig']
+        pair_key = wc['pairKey']
+        terrain_a = wc['terrainA']
+        terrain_b = wc['terrainB']
+        b_is_hazard = terrain_b in ('tile_water', 'tile_dungeon_pit')
+        for mask in range(1, 15):
+            col = mask % 4
+            row = mask // 4
+            b_corners = bin(mask).count('1')
+            hazard = b_is_hazard and b_corners >= 2
+            walkable = not hazard
+            tile_id = f'wang_{pair_key}_{mask:02d}'
+            idx_in_sheet = len(terrain_specs)
+            terrain_specs.append({
+                'tileId': tile_id,
+                'file': ws['file'],
+                'walkable': walkable,
+                'hazard': hazard,
+                'wangPair': pair_key,
+                'wangMask': mask,
+                'crop': (col * 0.25, row * 0.25, 0.25, 0.25),
+            })
+            wang_transition_meta.append({
+                'sheetId': ws['id'],
+                'wangSet': wc['wangSet'],
+                'pairKey': pair_key,
+                'terrainA': terrain_a,
+                'terrainB': terrain_b,
+                'mask': mask,
+                'localTileId': idx_in_sheet,
+            })
+
     tile_px = 64
     margin = 2
     spacing = 4
@@ -537,6 +596,7 @@ def write_tiled_bundle(
     terrain_img = Image.new('RGBA', (sheet_w, sheet_h), (0, 0, 0, 0))
 
     gid_by_tile_id: dict[str, int] = {}
+    local_id_by_tile_id: dict[str, int] = {}
     tiles_meta_json: list[dict] = []
     img_cache: dict[str, Image.Image] = {}
     try:
@@ -573,17 +633,107 @@ def write_tiled_bundle(
             terrain_img.paste(padded, (dx - 2, dy - 2))
 
             gid_by_tile_id[spec['tileId']] = idx + 1
+            local_id_by_tile_id[spec['tileId']] = idx
+            props_list = [
+                {'name': 'tileId', 'type': 'string', 'value': spec['tileId']},
+                {'name': 'walkable', 'type': 'bool', 'value': spec['walkable']},
+                {'name': 'hazard', 'type': 'bool', 'value': spec['hazard']},
+            ]
+            if 'wangPair' in spec:
+                props_list.append({'name': 'wangPair', 'type': 'string', 'value': spec['wangPair']})
+                props_list.append({'name': 'wangMask', 'type': 'int', 'value': int(spec['wangMask'])})
             tiles_meta_json.append({
                 'id': idx,
-                'properties': [
-                    {'name': 'tileId', 'type': 'string', 'value': spec['tileId']},
-                    {'name': 'walkable', 'type': 'bool', 'value': spec['walkable']},
-                    {'name': 'hazard', 'type': 'bool', 'value': spec['hazard']},
-                ],
+                'properties': props_list,
             })
     finally:
         for im in img_cache.values():
             im.close()
+
+    # Build 16-tile local index table per autotile_sheet for Pack Inspector previews
+    wang_indices_by_asset: dict[str, list[int]] = {}
+    for ws in wang_sheets:
+        wc = ws['wangConfig']
+        pair_key = wc['pairKey']
+        indices = [local_id_by_tile_id[wc['terrainA']]]
+        for mask in range(1, 15):
+            indices.append(local_id_by_tile_id[f'wang_{pair_key}_{mask:02d}'])
+        indices.append(local_id_by_tile_id[wc['terrainB']])
+        wang_indices_by_asset[ws['id']] = indices
+
+    # Build native Tiled 1.10/1.11 corner Wang sets (Overworld Terrains & Dungeon Terrains)
+    wangset_defs = [
+        {
+            'name': 'Overworld Terrains',
+            'type': 'corner',
+            'tile': local_id_by_tile_id['floor_grass'],
+            'colors': [
+                {'name': 'Grass', 'color': '#5ab552', 'tile': local_id_by_tile_id['floor_grass'], 'probability': 1, '_tileId': 'floor_grass'},
+                {'name': 'Dirt Path', 'color': '#c8935a', 'tile': local_id_by_tile_id['tile_path_dirt'], 'probability': 1, '_tileId': 'tile_path_dirt'},
+                {'name': 'Water', 'color': '#2ea8c8', 'tile': local_id_by_tile_id['tile_water'], 'probability': 1, '_tileId': 'tile_water'},
+                {'name': 'Beach Sand', 'color': '#e6c98a', 'tile': local_id_by_tile_id['tile_beach_sand'], 'probability': 1, '_tileId': 'tile_beach_sand'},
+                {'name': 'Forest Moss', 'color': '#2f7a47', 'tile': local_id_by_tile_id['tile_forest_moss'], 'probability': 1, '_tileId': 'tile_forest_moss'},
+            ],
+        },
+        {
+            'name': 'Dungeon Terrains',
+            'type': 'corner',
+            'tile': local_id_by_tile_id['floor'],
+            'colors': [
+                {'name': 'Dungeon Stone', 'color': '#d8c7a8', 'tile': local_id_by_tile_id['floor'], 'probability': 1, '_tileId': 'floor'},
+                {'name': 'Abyss Pit', 'color': '#171e29', 'tile': local_id_by_tile_id['tile_dungeon_pit'], 'probability': 1, '_tileId': 'tile_dungeon_pit'},
+            ],
+        },
+    ]
+
+    wangsets_json: list[dict] = []
+    wang_lookup_by_set: dict[str, dict[tuple[int, int, int, int], int]] = {}
+    for wdef in wangset_defs:
+        color_idx_by_tile: dict[str, int] = {}
+        colors_out: list[dict] = []
+        wangtiles_out: list[dict] = []
+        corner_lookup: dict[tuple[int, int, int, int], int] = {}
+
+        for ci, cspec in enumerate(wdef['colors'], 1):
+            color_idx_by_tile[cspec['_tileId']] = ci
+            colors_out.append({
+                'name': cspec['name'],
+                'color': cspec['color'],
+                'tile': cspec['tile'],
+                'probability': cspec['probability'],
+            })
+            # Pure all-4-corners tile
+            wangtiles_out.append({
+                'tileid': cspec['tile'],
+                'wangid': [0, ci, 0, ci, 0, ci, 0, ci],
+            })
+            corner_lookup[(ci, ci, ci, ci)] = cspec['tile']
+
+        for item in wang_transition_meta:
+            if item['wangSet'] != wdef['name']:
+                continue
+            ca = color_idx_by_tile[item['terrainA']]
+            cb = color_idx_by_tile[item['terrainB']]
+            m = item['mask']
+            tl = cb if ((m >> 3) & 1) else ca
+            tr = cb if ((m >> 2) & 1) else ca
+            br = cb if ((m >> 1) & 1) else ca
+            bl = cb if (m & 1) else ca
+            # Tiled 8-element wangid order: [Top, TopRight, Right, BottomRight, Bottom, BottomLeft, Left, TopLeft]
+            wangtiles_out.append({
+                'tileid': item['localTileId'],
+                'wangid': [0, tr, 0, br, 0, bl, 0, tl],
+            })
+            corner_lookup[(tl, tr, br, bl)] = item['localTileId']
+
+        wangsets_json.append({
+            'name': wdef['name'],
+            'type': wdef['type'],
+            'tile': wdef['tile'],
+            'colors': colors_out,
+            'wangtiles': wangtiles_out,
+        })
+        wang_lookup_by_set[wdef['name']] = corner_lookup
 
     # Build diorama-terrain.tsx XML
     terrain_tsx_el = ET.Element('tileset', {
@@ -608,6 +758,25 @@ def write_tiled_bundle(
         for prop in tmeta['properties']:
             val_str = 'true' if prop['value'] is True else 'false' if prop['value'] is False else str(prop['value'])
             ET.SubElement(pel, 'property', {'name': prop['name'], 'type': prop['type'], 'value': val_str})
+    wangsets_el = ET.SubElement(terrain_tsx_el, 'wangsets')
+    for ws_obj in wangsets_json:
+        ws_el = ET.SubElement(wangsets_el, 'wangset', {
+            'name': ws_obj['name'],
+            'type': ws_obj['type'],
+            'tile': str(ws_obj['tile']),
+        })
+        for col_obj in ws_obj['colors']:
+            ET.SubElement(ws_el, 'wangcolor', {
+                'name': col_obj['name'],
+                'color': col_obj['color'],
+                'tile': str(col_obj['tile']),
+                'probability': str(col_obj['probability']),
+            })
+        for wt_obj in ws_obj['wangtiles']:
+            ET.SubElement(ws_el, 'wangtile', {
+                'tileid': str(wt_obj['tileid']),
+                'wangid': ','.join(str(v) for v in wt_obj['wangid']),
+            })
     ET.indent(terrain_tsx_el, space='  ')
     terrain_tsx_str = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(terrain_tsx_el, encoding='unicode') + '\n'
 
@@ -625,33 +794,82 @@ def write_tiled_bundle(
         'tileheight': tile_px,
         'tilewidth': tile_px,
         'tiles': tiles_meta_json,
+        'wangsets': wangsets_json,
     }
 
-    # Build sample-overworld.tmj (20x14 scrolling village-to-lake valley)
-    g_grass = gid_by_tile_id['floor_grass']
-    g_grass_v = [gid_by_tile_id.get(f'floor_grass_var{i}', g_grass) for i in range(1, 5)]
-    g_path = gid_by_tile_id.get('tile_path_dirt', gid_by_tile_id['floor'])
-    g_water = gid_by_tile_id.get('tile_water', g_grass)
+    def solve_wang_layer(
+        corner_grid: list[list[int]],
+        wangset_name: str,
+        omit_pure_color: int | None = None,
+    ) -> list[int]:
+        lookup = wang_lookup_by_set[wangset_name]
+        h = len(corner_grid) - 1
+        w = len(corner_grid[0]) - 1
+        data: list[int] = []
+        for y in range(h):
+            for x in range(w):
+                key = (
+                    corner_grid[y][x],
+                    corner_grid[y][x + 1],
+                    corner_grid[y + 1][x + 1],
+                    corner_grid[y + 1][x],
+                )
+                if omit_pure_color is not None and key == (omit_pure_color, omit_pure_color, omit_pure_color, omit_pure_color):
+                    data.append(0)
+                    continue
+                assert key in lookup, f'Unresolved Wang corner tuple {key} at ({x}, {y}) in {wangset_name}'
+                data.append(lookup[key] + 1)  # 1-based Tiled GID
+        return data
+
+    # Build sample-overworld.tmj (20x14 scrolling village-to-lake valley with organic Wang corner transitions)
     g_floor = gid_by_tile_id['floor']
-    g_floor_v = [gid_by_tile_id.get(f'floor_var{i}', g_floor) for i in range(1, 5)]
-    g_pit = gid_by_tile_id.get('tile_dungeon_pit', g_floor)
     g_wall = gid_by_tile_id.get('wall_cap', g_floor)
     g_wood = gid_by_tile_id.get('tile_interior_wood', g_floor)
     g_interior_stone = gid_by_tile_id.get('tile_interior_stone', g_floor)
     g_interior_wall = gid_by_tile_id.get('tile_interior_wall_cap', g_wall)
 
     ow_w, ow_h = 20, 14
-    ow_ground = []
-    ow_paths = []
-    for y in range(ow_h):
-        for x in range(ow_w):
-            is_lake = x >= 14 and x <= 18 and y >= 7 and y <= 11
-            if is_lake:
-                ow_ground.append(g_water)
-            else:
-                ow_ground.append(g_grass_v[(x * 3 + y * 5) % len(g_grass_v)] if (x + y) % 3 == 0 else g_grass)
-            on_road = (y in (5, 6) and 2 <= x <= 17) or (x in (9, 10) and 2 <= y <= 12)
-            ow_paths.append(g_path if (on_road and not is_lake) else 0)
+    # Overworld Wang colors: 1=Grass, 2=Dirt Path, 3=Water, 4=Beach Sand, 5=Forest Moss
+    ow_ground_corners = [[1 for _ in range(ow_w + 1)] for _ in range(ow_h + 1)]
+    # NW & north-central woodland moss glades (Grass <-> Forest Moss)
+    for vy in range(1, 3):
+        for vx in range(1, 4):
+            ow_ground_corners[vy][vx] = 5
+    for vy in range(1, 4):
+        for vx in range(11, 14):
+            ow_ground_corners[vy][vx] = 5
+    # SW cozy meadow pond (Grass <-> Water direct bank)
+    for vy in range(11, 13):
+        for vx in range(1, 3):
+            ow_ground_corners[vy][vx] = 3
+    # SE golden sandy beach cove (Grass <-> Beach Sand outer collar) + inner turquoise lake (Beach Sand <-> Water)
+    for vy in range(7, 13):
+        for vx in range(13, 20):
+            if (vx, vy) in ((13, 7), (19, 7), (13, 12), (19, 12)):
+                continue
+            ow_ground_corners[vy][vx] = 4
+    for vy in range(8, 12):
+        for vx in range(15, 19):
+            if (vx, vy) in ((15, 8), (18, 8), (15, 11), (18, 11)):
+                continue
+            ow_ground_corners[vy][vx] = 3
+
+    ow_ground = solve_wang_layer(ow_ground_corners, 'Overworld Terrains')
+
+    # Village crossroads & Inn/Cottage approach roads (Grass <-> Dirt Path on Paths layer, 0 outside road)
+    ow_path_corners = [[1 for _ in range(ow_w + 1)] for _ in range(ow_h + 1)]
+    for vx in range(2, 13):
+        ow_path_corners[6][vx] = 2
+    for vy in range(2, 13):
+        ow_path_corners[vy][10] = 2
+    # Cottage front yard spur & Sunset Inn doormat spur
+    for vx in (4, 5):
+        ow_path_corners[5][vx] = 2
+    for vx in range(5, 10):
+        ow_path_corners[11][vx] = 2
+    ow_path_corners[10][5] = 2
+
+    ow_paths = solve_wang_layer(ow_path_corners, 'Overworld Terrains', omit_pure_color=1)
 
     sample_overworld_tmj = {
         'compressionlevel': -1,
@@ -675,7 +893,7 @@ def write_tiled_bundle(
                 'height': ow_h,
                 'id': 2,
                 'name': 'Paths',
-                'opacity': 0.92,
+                'opacity': 1,
                 'type': 'tilelayer',
                 'visible': True,
                 'width': ow_w,
@@ -831,19 +1049,24 @@ def write_tiled_bundle(
         'width': ow_w,
     }
 
-    # Build sample-dungeon.tmj (16x12 multi-chamber sanctum with cutout + internal divider + pit)
+    # Build sample-dungeon.tmj (16x12 multi-chamber sanctum with cutout + internal divider + Wang-beveled chasm pit)
     dg_w, dg_h = 16, 12
+    # Dungeon Terrains Wang colors: 1=Dungeon Stone, 2=Abyss Pit
+    dg_corners = [[1 for _ in range(dg_w + 1)] for _ in range(dg_h + 1)]
+    for vy in (4, 5):
+        for vx in (5, 6):
+            dg_corners[vy][vx] = 2
+    dg_solved = solve_wang_layer(dg_corners, 'Dungeon Terrains')
     dg_floor = []
     dg_walls = []
     for y in range(dg_h):
         for x in range(dg_w):
             in_cutout = x >= 11 and y >= 8
-            is_pit = (x == 5 and 3 <= y <= 5)
             if in_cutout:
                 dg_floor.append(0)
                 dg_walls.append(g_wall)
             else:
-                dg_floor.append(g_pit if is_pit else g_floor_v[(x * 2 + y * 3) % len(g_floor_v)])
+                dg_floor.append(dg_solved[y * dg_w + x])
                 dg_walls.append(0)
 
     sample_dungeon_tmj = {
@@ -1691,6 +1914,8 @@ def write_tiled_bundle(
 
     return {
         'terrainTiles': len(terrain_specs),
+        'wangSets': len(wangsets_json),
+        'wangTerrainIndicesByAsset': wang_indices_by_asset,
         'objectEntries': len(obj_entries),
         'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj'],
     }
@@ -2112,6 +2337,24 @@ export interface TiledFloorMaskResult {
   floorCount: number;
 }
 
+export interface TiledTerrainGridResult {
+  width: number;
+  height: number;
+  walkableGrid: boolean[][];
+  hazardGrid: boolean[][];
+  tileIds: Array<Array<string | null>>;
+  walkableCount: number;
+  hazardCount: number;
+}
+
+export interface TiledWangCornerGridResult {
+  width: number;
+  height: number;
+  tileIds: number[][];
+  gids: number[][];
+  unmatchedCount: number;
+}
+
 export interface SpawnedTiledProp {
   id: string | number;
   name: string;
@@ -2221,6 +2464,25 @@ export function extractTiledFloorMask(
     excludeTileIds?: string[];
   }
 ): TiledFloorMaskResult;
+
+export function extractTiledTerrainGrid(
+  tilemapOrJson: Phaser.Tilemaps.Tilemap | Record<string, unknown>,
+  options?: {
+    layerNames?: string[];
+    wallLayerName?: string | null;
+  }
+): TiledTerrainGridResult;
+
+export function autoTileWangCornerGrid(
+  cornerGrid: number[][],
+  wangSetOrTmj: Record<string, unknown>,
+  options?: {
+    wangSetName?: string | null;
+    firstGid?: number;
+    fallbackTileId?: number;
+    omitPureColor?: number | null;
+  }
+): TiledWangCornerGridResult;
 
 export function spawnTiledObjects(
   scene: Phaser.Scene,
@@ -2482,6 +2744,12 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
     active_anim_keys = {a['key'] for a in anims}
     active_vfx_map = {k: v for k, v in VFX_ANIM_MAP.items() if v in active_anim_keys}
 
+    tiled_summary = write_tiled_bundle(
+        catalog,
+        frame_lookup,
+        [OUT_DIR / 'tiled', DIST_PHASER_DIR / 'tiled'],
+    )
+
     config = {
         'version': catalog['version'],
         'styleCode': catalog['styleCode'],
@@ -2503,7 +2771,7 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
         },
         'anims': anims,
         'vfxAnimMap': active_vfx_map,
-        'catalogMeta': build_catalog_meta(catalog),
+        'catalogMeta': build_catalog_meta(catalog, tiled_summary),
         'worldSpec': world_spec,
         'walls': walls,
         'sfxCues': sfx_cues,
@@ -2595,13 +2863,9 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
     for pg in page_stats:
         print(f'  - {pg["image"]}: {pg["size"][0]}x{pg["size"][1]} ({pg["frames"]} frames)')
 
-    tiled_summary = write_tiled_bundle(
-        catalog,
-        frame_lookup,
-        [OUT_DIR / 'tiled', DIST_PHASER_DIR / 'tiled'],
-    )
     print(
-        f'Tiled bundle exported: {tiled_summary["terrainTiles"]} terrain tiles, '
+        f'Tiled bundle exported: {tiled_summary["terrainTiles"]} terrain tiles '
+        f'({tiled_summary["wangSets"]} Wang sets), '
         f'{tiled_summary["objectEntries"]} object defs, maps={", ".join(tiled_summary["maps"])}.'
     )
 

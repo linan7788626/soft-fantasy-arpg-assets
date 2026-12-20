@@ -1119,6 +1119,24 @@ export interface TiledFloorMaskResult {
   floorCount: number;
 }
 
+export interface TiledTerrainGridResult {
+  width: number;
+  height: number;
+  walkableGrid: boolean[][];
+  hazardGrid: boolean[][];
+  tileIds: Array<Array<string | null>>;
+  walkableCount: number;
+  hazardCount: number;
+}
+
+export interface TiledWangCornerGridResult {
+  width: number;
+  height: number;
+  tileIds: number[][];
+  gids: number[][];
+  unmatchedCount: number;
+}
+
 export interface SpawnedTiledProp {
   id: string | number;
   name: string;
@@ -1228,6 +1246,25 @@ export function extractTiledFloorMask(
     excludeTileIds?: string[];
   }
 ): TiledFloorMaskResult;
+
+export function extractTiledTerrainGrid(
+  tilemapOrJson: Phaser.Tilemaps.Tilemap | Record<string, unknown>,
+  options?: {
+    layerNames?: string[];
+    wallLayerName?: string | null;
+  }
+): TiledTerrainGridResult;
+
+export function autoTileWangCornerGrid(
+  cornerGrid: number[][],
+  wangSetOrTmj: Record<string, unknown>,
+  options?: {
+    wangSetName?: string | null;
+    firstGid?: number;
+    fallbackTileId?: number;
+    omitPureColor?: number | null;
+  }
+): TiledWangCornerGridResult;
 
 export function spawnTiledObjects(
   scene: Phaser.Scene,

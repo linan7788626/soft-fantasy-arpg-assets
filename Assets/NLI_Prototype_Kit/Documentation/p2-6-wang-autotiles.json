@@ -1,0 +1,43 @@
+{
+  "phase": "P2.6 — Tiled Wang Corner Autotiles & Organic Terrain Transitions",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "generator": "Tools/build_wang_autotiles.py",
+  "records": [
+    {
+      "id": "autotile_wang_grass_dirt",
+      "delivered_file": "Sprites/Autotile_Wang_Grass_DirtPath.png",
+      "sha256": "33d164c283a2f0b2aad0ee53289e1b781573de97e0a7802c46ff0da83b7f7a2e",
+      "notes": "4x4 Wang corner autotile sheet (Grass <-> Dirt Path): crisp grass-blade overhang curb, sunlit turf rim & recessed dirt contact shadow"
+    },
+    {
+      "id": "autotile_wang_grass_water",
+      "delivered_file": "Sprites/Autotile_Wang_Grass_Water.png",
+      "sha256": "bebdce608896f255e96701989d10f2ff1e30f2bd1f4c86b49a5ed4b2318e946f",
+      "notes": "4x4 Wang corner autotile sheet (Grass <-> Water): grassy embankment lip, warm clay bank, creamy toy-diorama seafoam & shallow turquoise shelf"
+    },
+    {
+      "id": "autotile_wang_sand_water",
+      "delivered_file": "Sprites/Autotile_Wang_Sand_Water.png",
+      "sha256": "c46eb1fb16753881673477ebbe9cccc832bb163cb3613b403dc3ff7103a93515",
+      "notes": "4x4 Wang corner autotile sheet (Beach Sand <-> Water): damp darkened wet-sand band, glossy white surf foam crest & shallow lagoon gradient"
+    },
+    {
+      "id": "autotile_wang_grass_sand",
+      "delivered_file": "Sprites/Autotile_Wang_Grass_Sand.png",
+      "sha256": "6fdb94eac396e9dd7fbb4a2a69744d6fa7f3bb74bd3d040788006936743d49c4",
+      "notes": "4x4 Wang corner autotile sheet (Grass <-> Beach Sand): tufted meadow verge with warm turf highlight and soft cast shadow onto coastal sand"
+    },
+    {
+      "id": "autotile_wang_grass_moss",
+      "delivered_file": "Sprites/Autotile_Wang_Grass_Moss.png",
+      "sha256": "9ec6ad742a846ba966e02fe1d26791b7b34e05445afd421db3c150ebdce60b61",
+      "notes": "4x4 Wang corner autotile sheet (Grass <-> Forest Moss): luminance-keyed clover & moss organic woodland border"
+    },
+    {
+      "id": "autotile_wang_floor_pit",
+      "delivered_file": "Sprites/Autotile_Wang_Floor_AbyssPit.png",
+      "sha256": "bbc18174a726826eeee6e8f0bd63aa100efa1bc62045de1c89293f48f0f85a36",
+      "notes": "4x4 Wang corner autotile sheet (Dungeon Stone <-> Abyss Pit): beveled travertine stone brink with oblique 50-deg recessed chasm wall"
+    }
+  ]
+}

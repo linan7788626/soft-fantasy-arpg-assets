@@ -146,6 +146,8 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export function spawnTiledObjects('), 'diorama-phaser.d.ts missing spawnTiledObjects');
   assert(dtsText.includes('export function updateTiledNpcWander('), 'diorama-phaser.d.ts missing updateTiledNpcWander');
   assert(dtsText.includes('export function createDioramaAmbientOverlay('), 'diorama-phaser.d.ts missing createDioramaAmbientOverlay');
+  assert(dtsText.includes('export function extractTiledTerrainGrid('), 'diorama-phaser.d.ts missing extractTiledTerrainGrid');
+  assert(dtsText.includes('export function autoTileWangCornerGrid('), 'diorama-phaser.d.ts missing autoTileWangCornerGrid');
   for (const distJs of [
     'diorama-phaser.js',
     'wall-baker.js',
@@ -172,9 +174,16 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
       assert(st.size > 100, `Missing or empty Tiled artifact: ${tiledRoot}/${f}`);
     }
     const owMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-overworld.tmj'), 'utf8'));
+    const terrainTsx = await readFile(resolve(tiledRoot, 'diorama-terrain.tsx'), 'utf8');
+    assert(terrainTsx.includes('tilecount="104"'), `Expected 104 tiles in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('<wangsets>'), `Missing <wangsets> in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('name="Overworld Terrains"'), `Missing Overworld Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('name="Dungeon Terrains"'), `Missing Dungeon Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert.equal(owMap.width, 20);
     assert.equal(owMap.height, 14);
     assert.equal(owMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-overworld.tmj must embed diorama-terrain tileset');
+    assert.equal(owMap.tilesets?.[0]?.tilecount, 104);
+    assert.equal(owMap.tilesets?.[0]?.wangsets?.length, 2);
     assert.equal(owMap.tilesets?.[0]?.margin, 2);
     assert.equal(owMap.tilesets?.[0]?.spacing, 4);
     const owLayerNames = owMap.layers.map(l => l.name);
@@ -592,7 +601,15 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   );
   assert.deepEqual(renderedRoomBtns, roomIds, 'Header room buttons must match worldSpec.rooms');
 
-  // Switch across all 12 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
+  // Verify Camera FX starts enabled at boot, then pause software Bokeh during the 17-room SwiftShader sweep
+  const bootFx = await page.evaluate(() => window.__PHASER_PACK__.getFxState());
+  assert.equal(bootFx.supported, true, `Expected WebGL camera FX supported at boot, got ${JSON.stringify(bootFx)}`);
+  assert.equal(bootFx.enabled, true, 'Camera FX should start enabled at boot');
+  assert.equal(bootFx.hasTiltShift, true, 'Tilt-Shift Bokeh filter must be attached at boot');
+  assert.equal(bootFx.hasVignette, true, 'Vignette filter must be attached at boot');
+  await page.evaluate(() => window.__PHASER_PACK__.setCameraFxEnabled(false));
+
+  // Switch across all 15 rooms and revisit baked 'hall' to verify ensureBakedRoomShell cache reuse
   for (const targetRoom of [
     'overworld',
     'wilds',
@@ -650,9 +667,10 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   // Track A: Verify Phaser 4 Miniature Tilt-Shift + Vignette + PointLight FX kit and #fx-btn toggle
   await page.locator('#room-buttons button[data-room="hall"]').click({timeout: 20000});
   await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'hall', {timeout: 20000});
+  await page.evaluate(() => window.__PHASER_PACK__.setCameraFxEnabled(true));
   const hallFx = await page.evaluate(() => window.__PHASER_PACK__.getFxState());
   assert.equal(hallFx.supported, true, `Expected WebGL camera FX supported, got ${JSON.stringify(hallFx)}`);
-  assert.equal(hallFx.enabled, true, 'Camera FX should start enabled');
+  assert.equal(hallFx.enabled, true, 'Camera FX should be enabled');
   assert.equal(hallFx.hasTiltShift, true, 'Tilt-Shift Bokeh filter must be attached');
   assert.equal(hallFx.hasVignette, true, 'Vignette filter must be attached');
   assert.equal(hallFx.pointLightSupported, true, 'WebGL PointLight rig must be supported');
@@ -664,6 +682,8 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert(fxBtnOffText?.includes('关'), `Expected #fx-btn to indicate off state, got ${fxBtnOffText}`);
   await page.locator('#fx-btn').click({timeout: 20000});
   await page.waitForFunction(() => window.__PHASER_PACK__.getFxState().enabled === true, {timeout: 10000});
+  // Keep full-screen software Bokeh paused after FX verification so remaining SwiftShader room/Inspector checks stay responsive
+  await page.evaluate(() => window.__PHASER_PACK__.setCameraFxEnabled(false));
 
   // Verify Deep Forest bioluminescent mushrooms & shrine attach PointLights
   await page.locator('#room-buttons button[data-room="forest"]').click({timeout: 20000});
@@ -685,6 +705,10 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     const tempRig = fxMod.createDioramaPointLightRig(scene, {depth: 6.5});
     const map = scene.make.tilemap({key: 'sample-dungeon'});
     const mask = mod.extractTiledFloorMask(map);
+    const dgTerrain = mod.extractTiledTerrainGrid(map);
+    const owMap = scene.make.tilemap({key: 'sample-overworld'});
+    const owTerrain = mod.extractTiledTerrainGrid(owMap);
+    owMap.destroy();
     const spawned = mod.spawnTiledObjects(scene, cfg, map, {
       atlasKey: 'dungeon',
       layer: tempLayer,
@@ -695,6 +719,10 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       width: mask.width,
       height: mask.height,
       floorCount: mask.floorCount,
+      dgPitHazard: dgTerrain.hazardGrid[4]?.[5] === true,
+      dgNorthBrinkId: dgTerrain.tileIds[3]?.[5] || null,
+      owHazardCount: owTerrain.hazardCount,
+      owRoadWalkable: owTerrain.walkableGrid[5]?.[9] === true,
       playerSpawn: spawned.playerSpawn
         ? {x: spawned.playerSpawn.x, y: spawned.playerSpawn.y, facing: spawned.playerSpawn.facing}
         : null,
@@ -714,6 +742,10 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert.equal(tiledLoaderSmoke.width, 16);
   assert.equal(tiledLoaderSmoke.height, 12);
   assert.equal(tiledLoaderSmoke.floorCount, 172);
+  assert.equal(tiledLoaderSmoke.dgPitHazard, true, 'Live Phaser Tilemap sample-dungeon must flag pit (5,4) as hazard');
+  assert(tiledLoaderSmoke.dgNorthBrinkId?.startsWith('wang_floor_pit_'), `Expected live sample-dungeon brink wang_floor_pit_*, got ${tiledLoaderSmoke.dgNorthBrinkId}`);
+  assert(tiledLoaderSmoke.owHazardCount >= 6, `Expected >= 6 live hazard tiles in sample-overworld, got ${tiledLoaderSmoke.owHazardCount}`);
+  assert.equal(tiledLoaderSmoke.owRoadWalkable, true, 'Live Phaser Tilemap sample-overworld road (9,5) must be walkable');
   assert.deepEqual(tiledLoaderSmoke.playerSpawn, {x: 480, y: 608, facing: 'north'});
   assert(tiledLoaderSmoke.propCount >= 4, `Expected >= 4 spawned Tiled props, got ${tiledLoaderSmoke.propCount}`);
   assert(tiledLoaderSmoke.actorCount >= 1, `Expected >= 1 spawned Tiled actor, got ${tiledLoaderSmoke.actorCount}`);
@@ -1219,7 +1251,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     undefined,
     'All 5 enemies_static_ref entries should be graduated to enemies'
   );
-  for (const category of ['buildings', 'items', 'enemies']) {
+  for (const category of ['buildings', 'items', 'enemies', 'tiles']) {
     await page.locator(`#inspector-categories button[data-category="${category}"]`).click({timeout: 20000});
     await page.waitForFunction(
       cat =>
@@ -1235,6 +1267,14 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       config.catalogMeta.categories[category],
       `Inspector category "${category}" filteredIds mismatch`
     );
+    if (category === 'tiles') {
+      assert.equal(inspState.filteredIds.length, 23, 'Expected 17 base/9-slice + 6 Wang autotile sheets in tiles category');
+      assert(inspState.filteredIds.includes('autotile_wang_grass_water'), 'Missing autotile_wang_grass_water in tiles inspector');
+      const hasWangTex = await page.evaluate(() =>
+        window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_water')
+      );
+      assert.equal(hasWangTex, true, 'Expected pre-baked wang-preview-autotile_wang_grass_water canvas texture');
+    }
     await page.waitForTimeout(40);
   }
 

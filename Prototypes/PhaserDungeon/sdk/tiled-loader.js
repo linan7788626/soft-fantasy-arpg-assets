@@ -6,6 +6,8 @@
  *  - parseTiledProperties(rawProps)
  *  - resolveTiledObjectAnchor(obj, assetMeta)
  *  - extractTiledFloorMask(tilemapOrJson, options)
+ *  - extractTiledTerrainGrid(tilemapOrJson, options)
+ *  - autoTileWangCornerGrid(cornerGrid, wangSetOrTmj, options)
  *  - spawnTiledObjects(scene, pack, tilemap, options)
  *  - updateTiledNpcWander(actors, dtSec, options)
  *  - buildDioramaTiledRoom(scene, pack, options)
@@ -155,15 +157,22 @@ export function resolveTiledObjectAnchor(obj, assetMeta = null) {
   };
 }
 
-function buildTilesetTileIdMap(tmj) {
-  const tileIdByGid = new Map();
+function buildTilesetPropsMap(tmj) {
+  const propsByGid = new Map();
   for (const ts of tmj?.tilesets || []) {
     const firstGid = Number(ts.firstgid) || 1;
     for (const tile of ts.tiles || []) {
-      const props = parseTiledProperties(tile.properties);
-      if (props.tileId) {
-        tileIdByGid.set(firstGid + Number(tile.id), String(props.tileId));
-      }
+      propsByGid.set(firstGid + Number(tile.id), parseTiledProperties(tile.properties));
+    }
+  }
+  return propsByGid;
+}
+
+function buildTilesetTileIdMap(tmj) {
+  const tileIdByGid = new Map();
+  for (const [gid, props] of buildTilesetPropsMap(tmj).entries()) {
+    if (props.tileId) {
+      tileIdByGid.set(gid, String(props.tileId));
     }
   }
   return tileIdByGid;
@@ -255,6 +264,236 @@ export function extractTiledFloorMask(
     floorMask.push(row);
   }
   return {width, height, floorMask, floorCount};
+}
+
+function resolveLiveTileProps(tilemap, tile) {
+  if (!tile || tile.index <= 0) return null;
+  if (tile.properties && Object.keys(tile.properties).length > 0) {
+    return tile.properties;
+  }
+  for (const ts of tilemap?.tilesets || []) {
+    const localId = tile.index - (Number(ts.firstgid) || 1);
+    const props = ts.tileProperties?.[localId];
+    if (props) return props;
+  }
+  return {};
+}
+
+/**
+ * Extract per-cell walkability, hazard, and resolved tileId grids across stacked Tiled terrain layers
+ * (supports both live Phaser.Tilemaps.Tilemap instances and raw parsed .tmj JSON maps).
+ */
+export function extractTiledTerrainGrid(
+  tilemapOrJson,
+  {
+    layerNames = ['Ground', 'Floor', 'Paths'],
+    wallLayerName = 'Walls',
+  } = {}
+) {
+  const isLive = Boolean(tilemapOrJson && typeof tilemapOrJson.getLayer === 'function');
+  let width = 0;
+  let height = 0;
+  const walkableGrid = [];
+  const hazardGrid = [];
+  const tileIds = [];
+  let walkableCount = 0;
+  let hazardCount = 0;
+
+  if (isLive) {
+    const activeLayers = [];
+    for (const name of layerNames || []) {
+      const l = tilemapOrJson.getLayer(name);
+      if (l) activeLayers.push(l);
+    }
+    if (activeLayers.length === 0 && Array.isArray(tilemapOrJson.layers) && tilemapOrJson.layers.length > 0) {
+      activeLayers.push(tilemapOrJson.layers[0]);
+    }
+    const wallLayer = wallLayerName ? tilemapOrJson.getLayer(wallLayerName) : null;
+    width = Number(activeLayers[0]?.width ?? tilemapOrJson.width) || 0;
+    height = Number(activeLayers[0]?.height ?? tilemapOrJson.height) || 0;
+
+    for (let y = 0; y < height; y++) {
+      const wRow = [];
+      const hRow = [];
+      const idRow = [];
+      for (let x = 0; x < width; x++) {
+        const wTile = wallLayer?.data?.[y]?.[x] || null;
+        const blockedByWall = Boolean(wTile && wTile.index > 0);
+        let topTile = null;
+        for (const layer of activeLayers) {
+          const candidate = layer?.data?.[y]?.[x] || null;
+          if (candidate && candidate.index > 0) {
+            topTile = candidate;
+          }
+        }
+        if (!topTile || blockedByWall) {
+          wRow.push(false);
+          hRow.push(false);
+          idRow.push(null);
+          continue;
+        }
+        const props = resolveLiveTileProps(tilemapOrJson, topTile) || {};
+        const hazard = Boolean(props.hazard === true);
+        const walkable = props.walkable !== undefined ? Boolean(props.walkable) : !hazard;
+        const tid = props.tileId ? String(props.tileId) : null;
+        wRow.push(walkable);
+        hRow.push(hazard);
+        idRow.push(tid);
+        if (walkable) walkableCount++;
+        if (hazard) hazardCount++;
+      }
+      walkableGrid.push(wRow);
+      hazardGrid.push(hRow);
+      tileIds.push(idRow);
+    }
+    return {width, height, walkableGrid, hazardGrid, tileIds, walkableCount, hazardCount};
+  }
+
+  // Raw Tiled .tmj JSON path
+  const tmj = tilemapOrJson || {};
+  const layers = Array.isArray(tmj.layers) ? tmj.layers : [];
+  const findTileLayer = name => layers.find(l => l.type === 'tilelayer' && l.name === name) || null;
+  const activeLayers = [];
+  for (const name of layerNames || []) {
+    const l = findTileLayer(name);
+    if (l) activeLayers.push(l);
+  }
+  if (activeLayers.length === 0) {
+    const first = layers.find(l => l.type === 'tilelayer');
+    if (first) activeLayers.push(first);
+  }
+  const wallLayer = wallLayerName ? findTileLayer(wallLayerName) : null;
+  const wallData = Array.isArray(wallLayer?.data) ? wallLayer.data : [];
+  width = Number(activeLayers[0]?.width ?? tmj.width) || 0;
+  height = Number(activeLayers[0]?.height ?? tmj.height) || 0;
+  const propsByGid = buildTilesetPropsMap(tmj);
+
+  for (let y = 0; y < height; y++) {
+    const wRow = [];
+    const hRow = [];
+    const idRow = [];
+    for (let x = 0; x < width; x++) {
+      const idx = y * width + x;
+      const wallGid = (Number(wallData[idx]) || 0) & 0x1fffffff;
+      let topGid = 0;
+      for (const layer of activeLayers) {
+        const g = (Number(layer?.data?.[idx]) || 0) & 0x1fffffff;
+        if (g > 0) topGid = g;
+      }
+      if (topGid === 0 || wallGid > 0) {
+        wRow.push(false);
+        hRow.push(false);
+        idRow.push(null);
+        continue;
+      }
+      const props = propsByGid.get(topGid) || {};
+      const hazard = Boolean(props.hazard === true);
+      const walkable = props.walkable !== undefined ? Boolean(props.walkable) : !hazard;
+      const tid = props.tileId ? String(props.tileId) : null;
+      wRow.push(walkable);
+      hRow.push(hazard);
+      idRow.push(tid);
+      if (walkable) walkableCount++;
+      if (hazard) hazardCount++;
+    }
+    walkableGrid.push(wRow);
+    hazardGrid.push(hRow);
+    tileIds.push(idRow);
+  }
+
+  return {width, height, walkableGrid, hazardGrid, tileIds, walkableCount, hazardCount};
+}
+
+function resolveWangSetObject(wangSetOrTmj, wangSetName = null) {
+  if (!wangSetOrTmj || typeof wangSetOrTmj !== 'object') return null;
+  if (Array.isArray(wangSetOrTmj.wangtiles)) return wangSetOrTmj;
+  let sets = [];
+  if (Array.isArray(wangSetOrTmj.wangsets)) {
+    sets = wangSetOrTmj.wangsets;
+  } else if (Array.isArray(wangSetOrTmj.tilesets)) {
+    for (const ts of wangSetOrTmj.tilesets) {
+      if (Array.isArray(ts.wangsets)) sets.push(...ts.wangsets);
+    }
+  }
+  if (sets.length === 0) return null;
+  if (wangSetName) {
+    return sets.find(s => s.name === wangSetName) || null;
+  }
+  return sets[0];
+}
+
+/**
+ * Deterministically resolve an (H+1) x (W+1) corner-terrain vertex grid against a Tiled corner Wang set.
+ * Matches Tiled 1.10/1.11 wangid order: [Top, TopRight, Right, BottomRight, Bottom, BottomLeft, Left, TopLeft].
+ */
+export function autoTileWangCornerGrid(
+  cornerGrid,
+  wangSetOrTmj,
+  {
+    wangSetName = null,
+    firstGid = 1,
+    fallbackTileId = 0,
+    omitPureColor = null,
+  } = {}
+) {
+  const wangSet = resolveWangSetObject(wangSetOrTmj, wangSetName);
+  if (!wangSet) {
+    throw new Error(`Wang set not found${wangSetName ? `: ${wangSetName}` : ''}`);
+  }
+  if (!Array.isArray(cornerGrid) || cornerGrid.length < 2 || !Array.isArray(cornerGrid[0]) || cornerGrid[0].length < 2) {
+    throw new Error('autoTileWangCornerGrid requires a 2D cornerGrid of size >= 2x2');
+  }
+
+  const lookup = new Map();
+  for (const wt of wangSet.wangtiles || []) {
+    const rawId = Array.isArray(wt.wangid)
+      ? wt.wangid.map(Number)
+      : String(wt.wangid || '')
+          .split(',')
+          .map(s => Number(s.trim()));
+    if (rawId.length !== 8) continue;
+    // Corner slots in Tiled wangid: TL=7, TR=1, BR=3, BL=5
+    const key = `${rawId[7]},${rawId[1]},${rawId[3]},${rawId[5]}`;
+    if (!lookup.has(key)) {
+      lookup.set(key, Number(wt.tileid));
+    }
+  }
+
+  const height = cornerGrid.length - 1;
+  const width = cornerGrid[0].length - 1;
+  const tileIds = [];
+  const gids = [];
+  let unmatchedCount = 0;
+
+  for (let y = 0; y < height; y++) {
+    const tidRow = [];
+    const gidRow = [];
+    for (let x = 0; x < width; x++) {
+      const tl = Number(cornerGrid[y][x]) || 0;
+      const tr = Number(cornerGrid[y][x + 1]) || 0;
+      const br = Number(cornerGrid[y + 1][x + 1]) || 0;
+      const bl = Number(cornerGrid[y + 1][x]) || 0;
+      if (omitPureColor !== null && tl === omitPureColor && tr === omitPureColor && br === omitPureColor && bl === omitPureColor) {
+        tidRow.push(-1);
+        gidRow.push(0);
+        continue;
+      }
+      const key = `${tl},${tr},${br},${bl}`;
+      if (lookup.has(key)) {
+        const localId = lookup.get(key);
+        tidRow.push(localId);
+        gidRow.push(firstGid + localId);
+      } else {
+        unmatchedCount++;
+        tidRow.push(fallbackTileId);
+        gidRow.push(firstGid + fallbackTileId);
+      }
+    }
+    tileIds.push(tidRow);
+    gids.push(gidRow);
+  }
+
+  return {width, height, tileIds, gids, unmatchedCount};
 }
 
 function readObjectLayers(tilemapOrJson, layerNames) {

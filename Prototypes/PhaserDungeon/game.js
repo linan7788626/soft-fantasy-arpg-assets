@@ -461,6 +461,9 @@ function resolvePreviewMedia(cfg, assetId) {
       const texKey = `tile-${assetId.replace(/_/g, '-')}`;
       return {type: 'image', textureKey: texKey, meta};
     }
+    if (meta.role === 'autotile_sheet') {
+      return {type: 'image', textureKey: `wang-preview-${assetId}`, meta};
+    }
     if (meta.role === 'combat_sheet') {
       const mapped = COMBAT_SHEET_PREVIEW_FRAME[assetId] || 'hero_attack_south_1';
       return {type: 'atlas', frame: mapped, meta, mappedFrame: mapped};
@@ -527,6 +530,35 @@ class BootScene extends Phaser.Scene {
 
   finishBoot(cfg) {
     registerDioramaAnims(this, cfg, {atlasKey: 'dungeon'});
+
+    // Pre-bake compact 256x256 4x4 Wang preview textures directly from diorama-terrain
+    const terrainTex = this.textures.exists('diorama-terrain') ? this.textures.get('diorama-terrain').getSourceImage() : null;
+    if (terrainTex) {
+      const tilePx = 64;
+      const margin = 2;
+      const spacing = 4;
+      const sheetCols = 8;
+      for (const [aid, meta] of Object.entries(cfg.catalogMeta?.assets || {})) {
+        if (meta.role !== 'autotile_sheet' || !Array.isArray(meta.wangTerrainIndices) || meta.wangTerrainIndices.length !== 16) {
+          continue;
+        }
+        const texKey = `wang-preview-${aid}`;
+        if (this.textures.exists(texKey)) continue;
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        for (let m = 0; m < 16; m++) {
+          const tid = meta.wangTerrainIndices[m];
+          const sx = margin + (tid % sheetCols) * (tilePx + spacing);
+          const sy = margin + Math.floor(tid / sheetCols) * (tilePx + spacing);
+          const dx = (m % 4) * tilePx;
+          const dy = Math.floor(m / 4) * tilePx;
+          ctx.drawImage(terrainTex, sx, sy, tilePx, tilePx, dx, dy, tilePx, tilePx);
+        }
+        this.textures.addCanvas(texKey, c);
+      }
+    }
 
     if (!this.textures.exists('glow-warm')) {
       this.textures.addCanvas(
@@ -2312,6 +2344,16 @@ class InspectorScene extends Phaser.Scene {
             padding: {x: 4, y: 1},
           })
         );
+      } else if (meta?.role === 'autotile_sheet') {
+        this.stageLayer.add(
+          this.add.text(cx + 6, cy + 5, 'WANG 16T', {
+            fontSize: '9px',
+            fontStyle: 'bold',
+            color: '#102218',
+            backgroundColor: '#8cf5a8',
+            padding: {x: 4, y: 1},
+          })
+        );
       } else if (meta?.role === 'static_enemy_ref') {
         this.stageLayer.add(
           this.add.text(cx + 6, cy + 5, 'STATIC REF', {
@@ -2590,7 +2632,9 @@ function syncInspectorDom(cfg, st) {
     } else {
       const seam = meta.tileSeamScore
         ? `H=${meta.tileSeamScore.horizontalMae.toFixed(1)}, V=${meta.tileSeamScore.verticalMae.toFixed(1)} [${meta.seamlessAxis || 'both'} · ${meta.seamlessCertified ? '<span class="meta-ok">CERTIFIED</span>' : '<span class="meta-warn">Uncertified</span>'}]`
-        : 'N/A';
+        : meta.wangSeamScore
+          ? `Wang 4×4 H=${meta.wangSeamScore.maxHorizontalMae.toFixed(3)}, V=${meta.wangSeamScore.maxVerticalMae.toFixed(3)} [<span class="meta-ok">${meta.wangConfig?.wangSet || 'Wang'}</span>]`
+          : 'N/A';
       const roleNote =
         meta.role === 'static_enemy_ref'
           ? '<span class="meta-warn">static_enemy_ref (Needs Animation)</span>'

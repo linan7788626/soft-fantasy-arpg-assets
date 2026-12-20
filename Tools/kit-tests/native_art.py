@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / 'Assets/NLI_Prototype_Kit'
 DOC = KIT / 'Documentation'
 
-ALLOWED_ROLES = {'tile', 'sprite', 'combat_sheet', 'static_enemy_ref'}
+ALLOWED_ROLES = {'tile', 'sprite', 'autotile_sheet', 'combat_sheet', 'static_enemy_ref'}
 ALLOWED_SOURCE_PACKS = {'prototype_kit', 'curated_legacy'}
 LEGACY_EXCLUDED_PATTERNS = (
     'Hero_Poses/',
@@ -24,6 +24,7 @@ LEGACY_EXCLUDED_PATTERNS = (
 )
 PROTOTYPE_EDGE_ALPHA_MAX = 8
 SEAMLESS_CERTIFIED_MAX_MAE = 18.0
+WANG_SHEET_MAX_MAE = 2.0
 ALLOWED_SEAMLESS_AXES = {'both', 'horizontal', 'vertical'}
 
 
@@ -162,6 +163,7 @@ def verify_catalog_assets(catalog: dict) -> dict:
     seen_shas: dict[str, str] = {}
     edge_warnings: list[dict] = []
     tile_reports: list[dict] = []
+    wang_reports: list[dict] = []
     kit_edge_max = 0
     legacy_edge_max = 0
 
@@ -251,6 +253,51 @@ def verify_catalog_assets(catalog: dict) -> dict:
                     **score,
                 })
 
+            if role == 'autotile_sheet':
+                assert im.mode == 'RGB', f'Wang autotile_sheet {aid} must be RGB, got {im.mode}'
+                wc = entry.get('wangConfig')
+                assert isinstance(wc, dict) and {'grid', 'cellPx', 'pairKey', 'terrainA', 'terrainB', 'wangSet'} <= set(wc), (
+                    f'Wang autotile_sheet {aid} missing wangConfig fields'
+                )
+                cols, rows = int(wc['grid'][0]), int(wc['grid'][1])
+                cpx = int(wc['cellPx'])
+                assert cols == 4 and rows == 4 and im.size == (cols * cpx, rows * cpx), (
+                    f'Wang autotile_sheet {aid} unexpected size {im.size}'
+                )
+                arr = np.asarray(im.convert('RGB'), dtype=np.float32)
+                cells = [
+                    arr[(m // 4) * cpx : (m // 4 + 1) * cpx, (m % 4) * cpx : (m % 4 + 1) * cpx]
+                    for m in range(16)
+                ]
+                max_h = 0.0
+                max_v = 0.0
+                for m1 in range(16):
+                    tr1 = (m1 >> 2) & 1
+                    br1 = (m1 >> 1) & 1
+                    bl1 = m1 & 1
+                    for m2 in range(16):
+                        tl2 = (m2 >> 3) & 1
+                        tr2 = (m2 >> 2) & 1
+                        bl2 = m2 & 1
+                        if tr1 == tl2 and br1 == bl2:
+                            max_h = max(max_h, float(np.mean(np.abs(cells[m1][:, -1, :] - cells[m2][:, 0, :]))))
+                        if bl1 == tl2 and br1 == tr2:
+                            max_v = max(max_v, float(np.mean(np.abs(cells[m1][-1, :, :] - cells[m2][0, :, :]))))
+                wscore = entry.get('wangSeamScore')
+                assert isinstance(wscore, dict), f'Wang autotile_sheet {aid} missing wangSeamScore'
+                assert abs(wscore['maxHorizontalMae'] - max_h) < 0.01
+                assert abs(wscore['maxVerticalMae'] - max_v) < 0.01
+                assert max_h <= WANG_SHEET_MAX_MAE and max_v <= WANG_SHEET_MAX_MAE, (
+                    f'Wang autotile_sheet {aid} exceeds {WANG_SHEET_MAX_MAE} MAE: H={max_h:.3f}, V={max_v:.3f}'
+                )
+                wang_reports.append({
+                    'id': aid,
+                    'pairKey': wc['pairKey'],
+                    'wangSet': wc['wangSet'],
+                    'maxHorizontalMae': round(max_h, 3),
+                    'maxVerticalMae': round(max_v, 3),
+                })
+
     return {
         'seen_files': seen_files,
         'seen_shas': seen_shas,
@@ -258,6 +305,7 @@ def verify_catalog_assets(catalog: dict) -> dict:
         'legacy_edge_max': legacy_edge_max,
         'edge_warnings': edge_warnings,
         'tile_reports': tile_reports,
+        'wang_reports': wang_reports,
     }
 
 
@@ -502,6 +550,7 @@ def verify_sprite_catalog() -> dict:
         'legacy_edge_max': asset_res['legacy_edge_max'],
         'edge_warnings': asset_res['edge_warnings'],
         'tile_reports': asset_res['tile_reports'],
+        'wang_reports': asset_res['wang_reports'],
     }
 
 
@@ -539,6 +588,13 @@ def main() -> None:
             f'H_MAE={t["horizontalMae"]:6.3f} V_MAE={t["verticalMae"]:6.3f} '
             f'(H_RMSE={t["horizontalRmse"]:6.3f}, V_RMSE={t["verticalRmse"]:6.3f})'
         )
+    if cat_summary.get('wang_reports'):
+        print(f'Wang corner autotile continuity ({len(cat_summary["wang_reports"])} certified 4x4 sheets, limit <= {WANG_SHEET_MAX_MAE}):')
+        for w in cat_summary['wang_reports']:
+            print(
+                f'  - {w["id"]:26s} [{w["wangSet"]:18s}]: '
+                f'H_MAE={w["maxHorizontalMae"]:5.3f} V_MAE={w["maxVerticalMae"]:5.3f}'
+            )
     print(f'Unity .meta hygiene: {meta_items} Assets items, {meta_files} .meta files, 0 missing, 0 orphan.')
 
 

@@ -21,7 +21,7 @@ DOC_DIR = KIT_DIR / 'Documentation'
 KIT_ASSETS_PATH = DOC_DIR / 'kit-assets.json'
 CATALOG_PATH = DOC_DIR / 'sprite-catalog.json'
 
-ALLOWED_ROLES = {'tile', 'sprite', 'combat_sheet', 'static_enemy_ref'}
+ALLOWED_ROLES = {'tile', 'sprite', 'autotile_sheet', 'combat_sheet', 'static_enemy_ref'}
 ALLOWED_SOURCE_PACKS = {'prototype_kit', 'curated_legacy'}
 ALLOWED_PREFIXES = (
     'Assets/NLI_Prototype_Kit/Sprites/',
@@ -36,6 +36,7 @@ LEGACY_EXCLUDED_PATTERNS = (
 )
 PROTOTYPE_EDGE_ALPHA_MAX = 8
 SEAMLESS_CERTIFIED_MAX_MAE = 18.0
+WANG_SHEET_MAX_MAE = 2.0
 ALLOWED_SEAMLESS_AXES = {'both', 'horizontal', 'vertical'}
 DIRECTIONS = ('east', 'south', 'west', 'north')
 
@@ -100,6 +101,40 @@ def compute_tile_seam_score(im: Image.Image) -> dict[str, float]:
     }
 
 
+def compute_wang_seam_score(im: Image.Image, cell_px: int = 256, grid: tuple[int, int] = (4, 4)) -> dict[str, float]:
+    cols, rows = grid
+    assert cols == 4 and rows == 4 and im.width == cols * cell_px and im.height == rows * cell_px, (
+        f'Wang autotile sheet must be {cols*cell_px}x{rows*cell_px}, got {im.size}'
+    )
+    arr = np.asarray(im.convert('RGB'), dtype=np.float32)
+    cells = [
+        arr[(m // 4) * cell_px : (m // 4 + 1) * cell_px, (m % 4) * cell_px : (m % 4 + 1) * cell_px]
+        for m in range(16)
+    ]
+    max_h = 0.0
+    max_v = 0.0
+    for m1 in range(16):
+        tr1 = (m1 >> 2) & 1
+        br1 = (m1 >> 1) & 1
+        bl1 = m1 & 1
+        for m2 in range(16):
+            tl2 = (m2 >> 3) & 1
+            tr2 = (m2 >> 2) & 1
+            bl2 = m2 & 1
+            if tr1 == tl2 and br1 == bl2:
+                mae_h = float(np.mean(np.abs(cells[m1][:, -1, :] - cells[m2][:, 0, :])))
+                if mae_h > max_h:
+                    max_h = mae_h
+            if bl1 == tl2 and br1 == tr2:
+                mae_v = float(np.mean(np.abs(cells[m1][-1, :, :] - cells[m2][0, :, :])))
+                if mae_v > max_v:
+                    max_v = mae_v
+    return {
+        'maxHorizontalMae': round(max_h, 3),
+        'maxVerticalMae': round(max_v, 3),
+    }
+
+
 def build_asset_entry(raw: dict, qa: dict) -> tuple[dict, str]:
     asset_id = raw['id']
     source_pack = raw['sourcePack']
@@ -133,6 +168,18 @@ def build_asset_entry(raw: dict, qa: dict) -> tuple[dict, str]:
 
         rect = compute_alpha_rect(im, alpha, raw.get('rectDivisor'))
         seam_score = compute_tile_seam_score(im) if role == 'tile' else None
+        wang_seam_score = None
+        if role == 'autotile_sheet':
+            assert im.mode == 'RGB', f'Wang autotile_sheet must be RGB: {raw["file"]} (got {im.mode})'
+            wang_cfg = raw.get('wangConfig')
+            assert isinstance(wang_cfg, dict) and {'grid', 'cellPx', 'pairKey', 'terrainA', 'terrainB', 'wangSet'} <= set(wang_cfg), (
+                f'Wang autotile_sheet {asset_id} missing wangConfig fields'
+            )
+            wang_seam_score = compute_wang_seam_score(
+                im,
+                cell_px=int(wang_cfg['cellPx']),
+                grid=(int(wang_cfg['grid'][0]), int(wang_cfg['grid'][1])),
+            )
 
     entry = {
         'id': asset_id,
@@ -198,6 +245,25 @@ def build_asset_entry(raw: dict, qa: dict) -> tuple[dict, str]:
             'seamlessAxis': seamless_axis,
             'seamlessCertified': entry['seamlessCertified'],
             'tileSeamScore': seam_score,
+        })
+
+    if role == 'autotile_sheet':
+        wang_cfg = raw['wangConfig']
+        assert wang_seam_score is not None
+        assert wang_seam_score['maxHorizontalMae'] <= WANG_SHEET_MAX_MAE, (
+            f'Wang autotile_sheet {asset_id} failed H MAE: {wang_seam_score["maxHorizontalMae"]}'
+        )
+        assert wang_seam_score['maxVerticalMae'] <= WANG_SHEET_MAX_MAE, (
+            f'Wang autotile_sheet {asset_id} failed V MAE: {wang_seam_score["maxVerticalMae"]}'
+        )
+        entry['wangConfig'] = wang_cfg
+        entry['wangSeamScore'] = wang_seam_score
+        qa['wangContinuity'].append({
+            'id': asset_id,
+            'file': raw['file'],
+            'pairKey': wang_cfg['pairKey'],
+            'wangSet': wang_cfg['wangSet'],
+            'wangSeamScore': wang_seam_score,
         })
 
     return entry, digest
@@ -692,7 +758,7 @@ def build_catalog() -> dict:
     cell_px = int(spec['cellPx'])
     assert cell_px > 0
 
-    qa: dict[str, list] = {'alphaEdgeWarnings': [], 'tileContinuity': []}
+    qa: dict[str, list] = {'alphaEdgeWarnings': [], 'tileContinuity': [], 'wangContinuity': []}
     assets: list[dict] = []
     seen_ids: set[str] = set()
     seen_files: set[str] = set()
@@ -712,6 +778,15 @@ def build_catalog() -> dict:
         assets.append(entry)
 
     asset_by_id = {entry['id']: entry for entry in assets}
+    for entry in assets:
+        if entry['role'] == 'autotile_sheet':
+            wc = entry['wangConfig']
+            assert wc['terrainA'] in asset_by_id and asset_by_id[wc['terrainA']]['role'] == 'tile', (
+                f'Wang sheet {entry["id"]} references unknown terrainA tile: {wc["terrainA"]}'
+            )
+            assert wc['terrainB'] in asset_by_id and asset_by_id[wc['terrainB']]['role'] == 'tile', (
+                f'Wang sheet {entry["id"]} references unknown terrainB tile: {wc["terrainB"]}'
+            )
     clips, clip_shas = build_clips(spec['clips'], set(seen_shas))
     anim_sheets, anim_sheet_shas = build_anim_sheets(spec.get('animSheets', []), set(seen_shas) | clip_shas)
     push_offsets = compute_push_contact_offsets(clips['pushes'], cell_px, spec['pushBoxContacts'])

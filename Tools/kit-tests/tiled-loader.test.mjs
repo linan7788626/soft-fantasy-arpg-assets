@@ -5,7 +5,9 @@ import {resolve} from 'node:path';
 
 import {
   ACTOR_PRESETS,
+  autoTileWangCornerGrid,
   extractTiledFloorMask,
+  extractTiledTerrainGrid,
   parseTiledProperties,
   resolveTiledObjectAnchor,
   updateTiledNpcWander,
@@ -339,4 +341,83 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
   assert.equal(rig.getCount(), 0);
   rig.update(1.5);
   rig.destroy();
+});
+
+test('P2.6 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
+  const terrainTsx = await readFile(resolve(tiledDir, 'diorama-terrain.tsx'), 'utf8');
+  assert(terrainTsx.includes('tilecount="104"'), 'diorama-terrain.tsx must export 104 terrain tiles');
+  assert(terrainTsx.includes('<wangsets>'), 'diorama-terrain.tsx missing <wangsets>');
+  assert(terrainTsx.includes('name="Overworld Terrains" type="corner"'), 'Missing Overworld Terrains corner wangset');
+  assert(terrainTsx.includes('name="Dungeon Terrains" type="corner"'), 'Missing Dungeon Terrains corner wangset');
+
+  const owTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-overworld.tmj'), 'utf8'));
+  const ts = owTmj.tilesets[0];
+  assert.equal(ts.tilecount, 104);
+  assert.equal(ts.wangsets.length, 2);
+
+  // Verify GIDs 1..20 (local IDs 0..19) stay backwards-compatible
+  const tileIdAt = id => parseTiledProperties(ts.tiles.find(t => t.id === id)?.properties).tileId;
+  assert.equal(tileIdAt(0), 'floor');
+  assert.equal(tileIdAt(1), 'floor_grass');
+  assert.equal(tileIdAt(3), 'tile_path_dirt');
+  assert.equal(tileIdAt(4), 'tile_water');
+  assert.equal(tileIdAt(5), 'tile_dungeon_pit');
+  assert.equal(tileIdAt(6), 'tile_beach_sand');
+  assert.equal(tileIdAt(7), 'tile_forest_moss');
+
+  const owSet = ts.wangsets.find(w => w.name === 'Overworld Terrains');
+  const dgSet = ts.wangsets.find(w => w.name === 'Dungeon Terrains');
+  assert.equal(owSet.colors.length, 5);
+  assert.equal(owSet.wangtiles.length, 75, '5 pure + 5*14 transition wangtiles in Overworld Terrains');
+  assert.equal(dgSet.colors.length, 2);
+  assert.equal(dgSet.wangtiles.length, 16, '2 pure + 14 transition wangtiles in Dungeon Terrains');
+
+  // Verify extractTiledTerrainGrid on sample-overworld.tmj (stacked Ground + Paths)
+  const owTerrain = extractTiledTerrainGrid(owTmj);
+  assert.equal(owTerrain.width, 20);
+  assert.equal(owTerrain.height, 14);
+  assert(owTerrain.hazardCount >= 6, `Expected lake & pond hazard cells in sample-overworld, got ${owTerrain.hazardCount}`);
+  assert(owTerrain.walkableCount >= 220, `Expected walkable meadow/road/beach cells, got ${owTerrain.walkableCount}`);
+  // Road intersection at (9, 5) must resolve to a walkable Grass<->Dirt Wang tile
+  assert.equal(owTerrain.walkableGrid[5][9], true);
+  assert.equal(owTerrain.hazardGrid[5][9], false);
+  assert(owTerrain.tileIds[5][9]?.startsWith('wang_grass_dirt_') || owTerrain.tileIds[5][9] === 'tile_path_dirt');
+  // Lake interior at (16, 9) must be non-walkable water hazard
+  assert.equal(owTerrain.walkableGrid[9][16], false);
+  assert.equal(owTerrain.hazardGrid[9][16], true);
+
+  // Verify extractTiledTerrainGrid on sample-dungeon.tmj (beveled abyss pit + SE wall cutout)
+  const dgTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-dungeon.tmj'), 'utf8'));
+  const dgTerrain = extractTiledTerrainGrid(dgTmj);
+  assert.equal(dgTerrain.width, 16);
+  assert.equal(dgTerrain.height, 12);
+  assert.equal(dgTerrain.walkableGrid[4][5], false, 'Pit center (5,4) must be non-walkable');
+  assert.equal(dgTerrain.hazardGrid[4][5], true, 'Pit center (5,4) must be hazard');
+  assert.equal(dgTerrain.tileIds[4][5], 'tile_dungeon_pit');
+  assert(dgTerrain.tileIds[3][5]?.startsWith('wang_floor_pit_'), `Pit north brink (5,3) should be wang_floor_pit_*, got ${dgTerrain.tileIds[3][5]}`);
+  assert.equal(dgTerrain.walkableGrid[8][11], false, 'SE cutout (11,8) must be non-walkable');
+  assert.equal(dgTerrain.walkableGrid[1][1], true, 'Open dungeon stone (1,1) must be walkable');
+
+  // Verify autoTileWangCornerGrid solves all 16 combinations for Dungeon Terrains & Overworld pairs with 0 unmatched
+  const testCorners = [
+    [1, 1, 1, 1, 1],
+    [1, 2, 2, 1, 1],
+    [1, 2, 2, 2, 1],
+    [1, 1, 2, 1, 1],
+    [1, 1, 1, 1, 1],
+  ];
+  const solvedDg = autoTileWangCornerGrid(testCorners, dgTmj, {wangSetName: 'Dungeon Terrains'});
+  assert.equal(solvedDg.width, 4);
+  assert.equal(solvedDg.height, 4);
+  assert.equal(solvedDg.unmatchedCount, 0);
+  assert.equal(solvedDg.tileIds[1][1], 5, 'All-4-pit corners must map to local tileId 5 (tile_dungeon_pit)');
+  assert.equal(solvedDg.tileIds[0][0], 91, 'Single BR pit corner (mask=2) must map to wang_floor_pit_02 (local tileId 91)');
+
+  const solvedOwPaths = autoTileWangCornerGrid(testCorners, owTmj, {
+    wangSetName: 'Overworld Terrains',
+    omitPureColor: 1,
+  });
+  assert.equal(solvedOwPaths.unmatchedCount, 0);
+  assert.equal(solvedOwPaths.gids[0][3], 0, 'Pure Grass cell omitted when omitPureColor=1');
+  assert.equal(solvedOwPaths.tileIds[1][1], 3, 'Pure Dirt cell maps to local tileId 3 (tile_path_dirt)');
 });
