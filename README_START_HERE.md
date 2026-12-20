@@ -2,7 +2,7 @@
 
 ![素材包总览图 — 村口与生态、可行走建筑室内与铁匠工坊、地牢 Boss 与手绘 HUD](overview.png)
 
-**NLI Soft Fantasy ARPG** 是一套《塞尔达传说：织梦岛》（Switch）风格的 **2D 暖色陶土微缩模型（Toy-Diorama）动作 RPG 素材包**，内含可直接接入的 **Phaser 4 (`4.3.0`, WebGL) 独立消费端 SDK（`@nli/diorama-phaser-sdk`，含 Core 轻量包与 Full 完整包分级）**、**Tiled（`.tsx`/`.tmj`）关卡套件**、**16 房间互动试玩展厅 + Pack Inspector 素材检视器**、统一离线图鉴 [`preview.html`](preview.html) 与一键商店发布包打包器，同时完整保留 **Unity `v0.2.1` 基础静态包（224 张原生 PNG + 224 个 Prefab）**。
+**NLI Soft Fantasy ARPG** 是一套《塞尔达传说：织梦岛》（Switch）风格的 **2D 暖色陶土微缩模型（Toy-Diorama）动作 RPG 素材包**，内含可直接接入的 **Phaser 4 (`4.3.0`, WebGL) 独立消费端 SDK（`@nli/diorama-phaser-sdk`，含 Core 轻量包与 Full 完整包分级）**、**Tiled（`.tsx`/`.tmj`）关卡套件**、**16 房间互动试玩展厅 + Pack Inspector 素材检视器**、统一离线图鉴 [`preview.html`](preview.html) 与一键商店发布包打包器，同时保留去重后的 **Unity 精选静态包（116 张原生 PNG + 116 个 Prefab，保留原 GUID）**。
 
 - **当前策划版版本：** `1.0.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
 - **统一精选资源规模：** **`290` 个唯一原生文件**（`117` 件策划套件素材含 `6` 套认证 `4×4` Wang 角点自动平铺表与 `6` 张手绘角色对话半身像 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `48` 套角色/城镇 NPC/怪物/岸线/火盆/VFX 动画表）
@@ -65,7 +65,7 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 
 - **Play Showcase（16 个可玩房间）：** 阳光村口（可从门垫按 `E` 走入杂货小屋与铁匠工坊，主角支持弓箭 `[F]`、跳跃 `[V]`/`[J]`、涉水游泳）、森林猎场、战斗大厅、L 形回廊、机关房（含远程奥术法师与可点燃火盆谜题）、史莱姆竞技场、深渊圣殿、卷轴草原（可走入暮光旅店）/ 卷轴地牢（Tiled 相机跟随）、阳光海岸、幽邃密林（可从石龛门垫进入圣殿室内）、霜岩山脊、小屋室内、铁匠工坊、暮光旅店与皇家神殿圣所（大理石地板、祭坛/彩窗光柱/祈福雕像与光尘天气），页眉支持实时切换微缩景深、白昼/黄昏/夜晚与 7 种生态天气。
 - **Pack Inspector（素材检视器）：** 页眉一键切换，支持全分类 + `Anim Sheets`（48 套动画表）筛选、5 种背景、Scale Lineup 比例对照、`3×3 Tile Wrap` 无缝检视、`4×4 Wang` 预览与 4 向逐帧动画测试。
-- **统一离线资产图鉴：** 无需本地服务器，直接双击打开 [`preview.html`](preview.html)（`128.8 KB`，覆盖全部 `290` 个精选文件并内置 `<canvas>` 动画播放器）或 [`Assets/NLI_SoftFantasy_ARPG/Previews/Asset_Catalog.html`](Assets/NLI_SoftFantasy_ARPG/Previews/Asset_Catalog.html)（中文基础包对照）。
+- **统一离线资产图鉴：** 无需本地服务器，直接双击打开 [`preview.html`](preview.html)（`128.8 KB`，覆盖全部 `290` 个精选文件并内置 `<canvas>` 动画播放器）。
 
 ---
 
@@ -79,16 +79,16 @@ npm run build:phaser                  # 重建统一目录、Phaser 4 MultiAtlas
 npm run build:overview                # 重新生成仓库根目录 overview.png 展示总图
 npm run build:catalog-html            # 生成根目录统一离线图鉴 preview.html（< 200 KB）
 npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.0.0.zip
-python3 Tools/kit-tests/native_art.py # 校验 183 条 SHA-256 溯源（22 份清单）、边界 Alpha、脚底锚点、17 张无缝贴图 + 6 套 Wang 表与 Unity .meta
+python3 Tools/kit-tests/native_art.py # 校验 174 条 SHA-256 溯源（21 份清单）、边界 Alpha、脚底锚点、17 张无缝贴图 + 6 套 Wang 表与 Unity .meta
 npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled Wang 加载器单元校验（28 项）
 npm run test:phaser                   # 全量打包 + 无头 Chromium Phaser 4.3 运行时、Core 分级包与检视器端到端验收
 ```
 
 ---
 
-## 四、Unity 基础静态包使用说明 (`Assets/NLI_SoftFantasy_ARPG` v0.2.1)
+## 四、Unity 精选静态包使用说明 (`Assets/NLI_SoftFantasy_ARPG`)
 
-原 `v0.2.1` Unity 基础包（224 张原生透明 PNG + 224 个静态 Prefab，保留历史 GUID）完整冻结保存，未做任何破坏性改动：
+去重精选后的 Unity 静态包（`116` 张原生透明 PNG + `116` 个静态 Prefab，保留历史 GUID）可直接导入 Unity 使用：
 
 1. 将 `Assets/NLI_SoftFantasy_ARPG` 连同同级 `.meta` 文件整体复制进 Unity 工程的 `Assets/` 目录。
 2. 默认导入建议：`100 PPU`、中心 Pivot、`Bilinear`、`Clamp`、无压缩、无非幂次缩放（原始画布尺寸见 `Documentation/Asset_Manifest.json`）。

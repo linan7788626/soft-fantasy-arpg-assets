@@ -15,20 +15,10 @@ sysinfo.txt
 *.swp
 *~
 
-# Byte-identical copies of Sprites/ (verified by MD5) — kept locally, not pushed
-Assets/NLI_SoftFantasy_ARPG/Source/Generated/
-
-# Internal copy marker
-.base-copy-complete
-Assets/NLI_SoftFantasy_ARPG/Source/Generated.meta
-
 # Local rejected generation drafts, agent state, and test dependency cache
 .local/
 .omx/
 dist/
 graphify-out/
 node_modules/
-Prototypes/GodotImport/.godot/
-Prototypes/GodotImport/Art/
 __pycache__/
-Prototypes/GodotImport/Validation/*.import

@@ -26,15 +26,14 @@ This document consolidates the licensing scope, clean-room originality statement
 
 Every delivered asset in the repository is traceable through two complementary provenance archives:
 
-### Tier A — Base Pack (`Assets/NLI_SoftFantasy_ARPG/`, v0.2.1)
-- **Scope:** `224` native static PNG sprites (`219` redrawn + `4` approved originals + `1` static `NPC_Elder.png`) paired with `224` Unity static Prefabs.
-- **Records:** [`Assets/NLI_SoftFantasy_ARPG/Documentation/PROVENANCE.md`](../Assets/NLI_SoftFantasy_ARPG/Documentation/PROVENANCE.md), `Asset_Manifest.json`, `Generation_Records/` (`220` JSON generation records), and `Generation_Prompts/` (`5` prompt archives).
-- **Deduplication:** `116` compatible sprites from `Assets/NLI_SoftFantasy_ARPG/Sprites/` are referenced directly (zero file duplication) by the unified diorama catalog (`31` byte-identical cross-pack duplicates excluded automatically via SHA-256 in [`Tools/build_kit_catalog.py`](../Tools/build_kit_catalog.py)).
+### Tier A — Curated Base Pack Subset (`Assets/NLI_SoftFantasy_ARPG/`)
+- **Scope:** `116` deduplicated native static PNG sprites paired with `116` Unity static Prefabs (preserved GUIDs), referenced directly with zero file duplication by the unified diorama catalog. (The `108` byte-identical cross-pack duplicates / excluded static poses & terrain samples and pre-redraw comparison thumbnails were pruned post-`v1.0.0`.)
+- **Records:** [`Assets/NLI_SoftFantasy_ARPG/Documentation/PROVENANCE.md`](../Assets/NLI_SoftFantasy_ARPG/Documentation/PROVENANCE.md), `Asset_Manifest.json` (`116` entries), `Asset_Index.csv` (`116` rows), `Generation_Records/` (`113` JSON records), and `Generation_Prompts/` (`3` castle prompt archives).
 
 ### Tier B — Curated Toy-Diorama Kit (`Assets/NLI_Prototype_Kit/`)
 - **Automated Gate:** [`Tools/kit-tests/native_art.py`](../Tools/kit-tests/native_art.py) auto-discovers every phase manifest JSON under `Assets/NLI_Prototype_Kit/Documentation/` and verifies byte-exact SHA-256 hashes, Unity `.meta` parity (`0` missing, `0` orphan), alpha-edge cleanliness (`canvasEdgeMaxAlpha <= 8`), foot-anchor accuracy (`< 1e-6` px), seamless tile continuity (`MAE <= 18.0`), and 4×4 Wang corner autotile continuity (`MAE <= 2.0`).
-- **Verified Kit Provenance Manifests (`22` auto-discovered JSON files, `183` SHA-256 records):**
-  - Core Prototype Kit & Hero/Dungeon Foundations (`prototype-kit` generation manifests + frozen [`manifest.json`](../Assets/NLI_Prototype_Kit/Documentation/manifest.json))
+- **Verified Kit Provenance Manifests (`21` auto-discovered JSON files, `174` SHA-256 records — `1:1` with all `174` active sprites/tiles/sheets in `Assets/NLI_Prototype_Kit/Sprites/`):**
+  - Core Prototype Kit & Hero/Dungeon Foundations (`generation-records.json`, `round2/3/5-generation.json`, `diorama-art.json`, `atmosphere-vfx-art.json`, `combat-art.json`, `directional-combat-art.json`, `quest-art.json`)
   - **P0 Seamless Tiles & Dungeon Extensions:** certified base tiles, dirt path, cliff wall & stairs, turquoise water shoreline & waterfall, abyssal pit, cracked wall, locked/boss doors & modular connectors
   - **P1 Core Animated Actors:** Boss Golem 4-state sheets, Cave Bat flap, Elder idle/talk, Hero 4-way breathing idle, shield block, lift/carry & defeat
   - **P2.1–P2.2 Enemies, 4-Way Motion, Biomes & VFX:** Boar, Goblin, Mushroom, Skeleton, Boss Crimson Knight (side + North/South sheets), Beach / Deep Forest / Mountain Crag biome tiles & props, and 5 multi-frame VFX flipbooks
@@ -47,11 +46,6 @@ Every delivered asset in the repository is traceable through two complementary p
 
 ---
 
-## 4. Frozen Compatibility Boundaries ([`ADR-0003`](adr/0003-asset-pack-and-phaser-first-focus.md))
+## 4. Legacy Retirement & Active Geometry Boundary ([`ADR-0003`](adr/0003-asset-pack-and-phaser-first-focus.md))
 
-Until future multi-engine publication (P3 Unity `.unitypackage` & Godot 4 `.tres` upgrades), the following legacy artifacts remain frozen and regression-checked by `native_art.py`:
-
-- [`Assets/NLI_Prototype_Kit/Documentation/manifest.json`](../Assets/NLI_Prototype_Kit/Documentation/manifest.json) (`66` native images, `69` module/clip entries, `20` combat regions)
-- `Prototypes/DungeonWalk/` (legacy standalone HTML walk prototype)
-- `Prototypes/GodotImport/` (legacy Godot 4.x import trial)
-- `Tools/wall_geometry.py` (frozen Python rounded diorama wall compiler)
+Following the `v1.0.0` Phaser 4 release, the superseded legacy prototypes (`Prototypes/DungeonWalk/`, `Prototypes/GodotImport/`), legacy `manifest.json`, pre-production `Samples/`, and unreferenced draft/duplicate sprites were retired from the active tree (preserved in git history at tag `v1.0.0`). [`Tools/wall_geometry.py`](../Tools/wall_geometry.py) remains active as the deterministic classic `12×8` diorama wall compiler imported by [`Tools/export_phaser_pack.py`](../Tools/export_phaser_pack.py).

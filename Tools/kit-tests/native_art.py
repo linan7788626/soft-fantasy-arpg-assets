@@ -109,37 +109,6 @@ def verify_provenance_records() -> tuple[int, int]:
     return record_files, total_records
 
 
-def verify_frozen_manifest() -> tuple[int, int, int]:
-    """Verify frozen manifest.json integrity read-only without modifying Prototypes/DungeonWalk/."""
-    manifest = json.loads((DOC / 'manifest.json').read_text(encoding='utf-8'))
-    entries = (
-        manifest['assets']
-        + list(manifest['walks'].values())
-        + list(manifest['idles'].values())
-        + list(manifest['pushes'].values())
-    )
-    unique_files: set[str] = set()
-    for entry in entries:
-        path = KIT / entry['file']
-        assert sha256_file(path) == entry['sha256'], path
-        unique_files.add(entry['file'])
-        with Image.open(path) as im:
-            assert list(im.size) == entry['native_size']
-            if im.mode == 'RGBA':
-                a = np.array(im.getchannel('A'))
-                assert a.max() >= 250 and a.min() == 0, path
-                edge_max = max(int(edge.max()) for edge in (a[0], a[-1], a[:, 0], a[:, -1]))
-                assert edge_max <= PROTOTYPE_EDGE_ALPHA_MAX, f'Visible contour touches canvas edge: {path}'
-            if 'frames' in entry:
-                verify_clip_frames(entry['frames'], im.width, im.height, 'foot_y', entry['file'], 0.001)
-
-    pose_assets = {entry['id']: entry for entry in manifest['assets']}
-    combat_count = verify_combat_regions(
-        manifest['combat']['hero_actions'], pose_assets, 'native_size', 'foot_px', 0.001
-    )
-    return len(unique_files), len(entries), combat_count
-
-
 def verify_unity_meta_hygiene() -> tuple[int, int]:
     """Ensure 0 missing and 0 orphan Unity .meta files across Assets/."""
     assets_root = ROOT / 'Assets'
@@ -556,15 +525,10 @@ def verify_sprite_catalog() -> dict:
 
 def main() -> None:
     prov_files, prov_records = verify_provenance_records()
-    m_images, m_entries, m_combat = verify_frozen_manifest()
     meta_items, meta_files = verify_unity_meta_hygiene()
     cat_summary = verify_sprite_catalog()
 
     print(f'Provenance: {prov_records} records verified across {prov_files} auto-discovered JSON files.')
-    print(
-        f'Frozen manifest: {m_images} native images, {m_entries} module/clip entries '
-        f'and {m_combat} combat regions verified without changing PNG bytes.'
-    )
     print(
         f'Unified sprite-catalog.json: {cat_summary["kit_assets"]} kit + {cat_summary["legacy_assets"]} curated legacy assets '
         f'+ {cat_summary["clip_files"]} clip sheets + {cat_summary["anim_files"]} anim sheets = '
