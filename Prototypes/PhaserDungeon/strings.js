@@ -17,6 +17,7 @@ const ROOM_LABELS = {
   forest: '幽邃密林 Forest',
   crag: '霜岩山脊 Crag',
   interior: '小屋室内 Cottage',
+  forge: '铁匠工坊 Forge',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -56,6 +57,7 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     'npc.shopkeeper': '杂货店老板',
     'npc.blacksmith': '铁匠大师',
     'npc.villager': '村口旅人',
+    'npc.guard': '城镇卫兵',
   };
 
   let text = '';
@@ -99,18 +101,36 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     case 'dialog.blacksmith.welcome':
       text = '哈哈，这把锻造锤刚打磨完！进深渊圣殿记得多用长按蓄力回旋斩破开骑士盾牌！';
       break;
+    case 'dialog.blacksmith.forge_welcome':
+      text = `欢迎来到铁匠工坊！炉火正旺，需要修整护甲恢复满血，还是锻造战备补给包？（持有 ${params.gems ?? 0} 枚宝石）`;
+      break;
+    case 'dialog.blacksmith.not_enough_gems':
+      text = `锻造材料可不便宜，每项工坊服务需要 ${shopCost} 枚宝石哦！打破外头的木桶或击败怪物就能凑齐。`;
+      break;
+    case 'dialog.blacksmith.bought_repair':
+      text = '叮当——护甲与盾牌修整完毕，生命值已完全恢复！放心去挑战深渊圣殿吧！';
+      break;
+    case 'dialog.blacksmith.bought_bundle':
+      text = `刚出炉的精锻补给！已为你装上 +${params.bombs ?? shopBombs} 枚炸弹与 +${params.arrows ?? shopArrows} 支羽箭！`;
+      break;
     case 'dialog.villager.welcome':
       text = '清晨刚在密林采了满篮香草花～听说海岸的沙滩和北边霜岩山脊藏着不少宝物呢！';
+      break;
+    case 'dialog.guard.welcome':
+      text = '村口与工坊周边一切安好！巡逻途中若遇到哥布林或野猪，记得举盾格挡反击！';
       break;
     default:
       text = String(lineKey || '');
   }
 
+  const isForgeShop = Boolean(isObj && dialogOrKey.shopType === 'forge');
   return {
     speaker: speakerNames[speakerKey] || '地牢长老',
     text,
     shopHint: hasShop
-      ? `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`
+      ? isForgeShop
+        ? `[1] ${shopCost}宝石→满血修整 · [2] ${shopCost}宝石→+${shopBombs}炸弹&+${shopArrows}箭 · [E] 关闭`
+        : `[1] ${shopCost}宝石→+${shopBombs}炸弹 · [2] ${shopCost}宝石→+${shopArrows}箭矢 · [E] 关闭`
       : '[E] 关闭对话',
   };
 }
@@ -202,6 +222,8 @@ export function formatObjective(keyOrObj, maybeParams) {
       return `霜岩山脊 · 矿洞入口与晶石矿车 · 靠近矿洞按 E 可进入深渊圣殿 · 剩余敌人 ${params.remaining ?? 0}/${params.total ?? 2}`;
     case 'objective.interior':
       return `温暖小屋室内 · 靠近 ${params.npcCount ?? 3} 位城镇 NPC 按 E 对话或交易 · 沿南侧门垫按 E 返回阳光村口`;
+    case 'objective.forge':
+      return '铁匠工坊室内 · 靠近铁匠大师修整满血或锻造补给，或与巡逻卫兵按 E 对话 · 南侧门垫按 E 返回村口';
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

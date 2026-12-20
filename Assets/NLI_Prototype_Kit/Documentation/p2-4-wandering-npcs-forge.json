@@ -1,0 +1,72 @@
+{
+  "phase": "P2.4 — Wandering 4-Direction Town NPCs & Blacksmith Forge / Inn Interiors",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "records": [
+    {
+      "id": "tile_interior_stone",
+      "delivered_file": "Sprites/Tile_Interior_StoneFloor.jpg",
+      "sha256": "81e50189382a56471286d5fd895335add401ed7f1e7983352a8e8153524f5eb6",
+      "notes": "Seamless certified warm sandstone/terracotta workshop hearthstone floor tile (H_MAE=5.104, V_MAE=6.984)"
+    },
+    {
+      "id": "prop_forge_furnace",
+      "delivered_file": "Sprites/Prop_Interior_ForgeFurnace.png",
+      "sha256": "46e7b3881f2d053d03273e22436245a46ce403d4294fe698145ba224c613793d",
+      "notes": "Iron-banded stone blacksmith smelting forge furnace with glowing coals, chimney hood, wooden bellows & quench trough"
+    },
+    {
+      "id": "prop_forge_anvil",
+      "delivered_file": "Sprites/Prop_Interior_Anvil.png",
+      "sha256": "1a3f2b389f9a972bd760b56da1a45716ef741babd9c9a02ef9d385297426967a",
+      "notes": "Chunky dark-iron blacksmith anvil on iron-hooped oak tree-stump base with tongs & glowing orange iron ingot"
+    },
+    {
+      "id": "prop_weapon_rack",
+      "delivered_file": "Sprites/Prop_Interior_WeaponRack.png",
+      "sha256": "bb605b9f2527b401ea0b88ef8ddba158ae05ccd576bf29fec00d51f6cdeeb926",
+      "notes": "Carved honey-oak A-frame weapon rack holding three steel-and-brass broadswords and a painted round buckler shield"
+    },
+    {
+      "id": "prop_inn_stove",
+      "delivered_file": "Sprites/Prop_Interior_KitchenStove.png",
+      "sha256": "33b194f4e62fb666432a51918b76c0bb6da8d794a64badae1c627907b0ef20b2",
+      "notes": "Red-brick & cast-iron village inn cooking stove with glowing fire-grate door, stovepipe, copper soup pot & wooden spoon"
+    },
+    {
+      "id": "prop_potted_plant",
+      "delivered_file": "Sprites/Prop_Interior_PottedPlant.png",
+      "sha256": "adf04a5e96ca522782a2718d594d463f79c46492f0c28e435b2019652170cbf7",
+      "notes": "Glazed terracotta potted houseplant with rounded glossy emerald leaves and cream-white & golden blossoms"
+    },
+    {
+      "id": "npc_villager_walk_side",
+      "delivered_file": "Sprites/NPC_Villager_Walk_Side_4f.png",
+      "sha256": "a34ae8e09ff2eedccfb46a86ad4d14c218494d3b757511b1c32fd86240bf540e",
+      "notes": "4f side-profile walking cycle for village NPC with flower basket (villager-walk-side 0..3)"
+    },
+    {
+      "id": "npc_villager_walk_ns",
+      "delivered_file": "Sprites/NPC_Villager_Walk_NS_4f.png",
+      "sha256": "60178cfa139c123f2d50eb1b6d3a630623a95779f6282451f24ea404d9e946c2",
+      "notes": "4f north/south walking cycle for village NPC with flower basket (villager-walk-south 0..1, villager-walk-north 2..3)"
+    },
+    {
+      "id": "npc_guard_anim",
+      "delivered_file": "Sprites/NPC_TownGuard_Anim_4f.png",
+      "sha256": "1386ac5bba458e0791904793006ba044e6ef580515d8eb837c01ae944bcf85e7",
+      "notes": "4f animated village town guard with kettle helm, blue tabard & spear (guard-idle 0..1, guard-talk 2..3)"
+    },
+    {
+      "id": "npc_guard_walk_side",
+      "delivered_file": "Sprites/NPC_TownGuard_Walk_Side_4f.png",
+      "sha256": "55970c24e885d00ae511e6a7e725eaa592bb70ec88e7e94943626c651a2bc05a",
+      "notes": "4f side-profile patrol march cycle for village town guard (guard-walk-side 0..3)"
+    },
+    {
+      "id": "npc_guard_walk_ns",
+      "delivered_file": "Sprites/NPC_TownGuard_Walk_NS_4f.png",
+      "sha256": "12a36b85f5027b2e268b86cf12b92c98e58fb97b0c80e93ab13c9f9c12d9d271",
+      "notes": "4f north/south patrol march cycle for village town guard (guard-walk-south 0..1, guard-walk-north 2..3)"
+    }
+  ]
+}

@@ -637,6 +637,7 @@ def write_tiled_bundle(
     g_pit = gid_by_tile_id.get('tile_dungeon_pit', g_floor)
     g_wall = gid_by_tile_id.get('wall_cap', g_floor)
     g_wood = gid_by_tile_id.get('tile_interior_wood', g_floor)
+    g_interior_stone = gid_by_tile_id.get('tile_interior_stone', g_floor)
     g_interior_wall = gid_by_tile_id.get('tile_interior_wall_cap', g_wall)
 
     ow_w, ow_h = 20, 14
@@ -734,6 +735,38 @@ def write_tiled_bundle(
                     },
                     {'id': 7, 'name': 'road_goblin', 'type': 'goblin_patrol', 'x': 928, 'y': 420, 'width': 62, 'height': 74},
                     {'id': 8, 'name': 'meadow_boar', 'type': 'boar_charge', 'x': 256, 'y': 560, 'width': 74, 'height': 64},
+                    {
+                        'id': 11,
+                        'name': 'village_villager',
+                        'type': 'npc_villager',
+                        'x': 352,
+                        'y': 384,
+                        'width': 40,
+                        'height': 66,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.villager.welcome'},
+                            {'name': 'patrolDx', 'type': 'float', 'value': 160},
+                            {'name': 'patrolDy', 'type': 'float', 'value': 0},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 54},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.2},
+                        ],
+                    },
+                    {
+                        'id': 12,
+                        'name': 'village_guard',
+                        'type': 'npc_guard',
+                        'x': 736,
+                        'y': 288,
+                        'width': 37,
+                        'height': 70,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.guard.welcome'},
+                            {'name': 'patrolDx', 'type': 'float', 'value': 0},
+                            {'name': 'patrolDy', 'type': 'float', 'value': 160},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 60},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.0},
+                        ],
+                    },
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -775,7 +808,7 @@ def write_tiled_bundle(
             },
         ],
         'nextlayerid': 6,
-        'nextobjectid': 11,
+        'nextobjectid': 13,
         'orientation': 'orthogonal',
         'renderorder': 'right-down',
         'tiledversion': '1.11.0',
@@ -1148,6 +1181,190 @@ def write_tiled_bundle(
         'width': in_w,
     }
 
+    # Build sample-forge.tmj (12x8 stone-floored Blacksmith Forge with 2x2 NW coal-alcove cutout)
+    fg_w, fg_h = 12, 8
+    fg_floor = []
+    fg_walls = []
+    for y in range(fg_h):
+        for x in range(fg_w):
+            in_cutout = x <= 1 and y <= 1
+            if in_cutout:
+                fg_floor.append(0)
+                fg_walls.append(g_interior_wall)
+            else:
+                fg_floor.append(g_interior_stone)
+                fg_walls.append(0)
+
+    sample_forge_tmj = {
+        'compressionlevel': -1,
+        'height': fg_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'dungeon_walls'},
+            {'name': 'wallFaceTile', 'type': 'string', 'value': 'tile_interior_wall_face'},
+            {'name': 'wallCapTile', 'type': 'string', 'value': 'tile_interior_wall_cap'},
+        ],
+        'layers': [
+            {
+                'data': fg_floor,
+                'height': fg_h,
+                'id': 1,
+                'name': 'Floor',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': fg_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': fg_walls,
+                'height': fg_h,
+                'id': 2,
+                'name': 'Walls',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': False,
+                'width': fg_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {
+                        'id': 1,
+                        'name': 'forge_furnace',
+                        'type': 'prop_forge_furnace',
+                        'x': 318,
+                        'y': 4,
+                        'width': 132,
+                        'height': 118,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {'id': 2, 'name': 'forge_anvil', 'type': 'prop_forge_anvil', 'x': 236, 'y': 148, 'width': 68, 'height': 82},
+                    {'id': 3, 'name': 'forge_weapon_rack', 'type': 'prop_weapon_rack', 'x': 566, 'y': 36, 'width': 88, 'height': 92},
+                    {'id': 4, 'name': 'forge_barrel', 'type': 'prop_barrel', 'x': 684, 'y': 142, 'width': 44, 'height': 52},
+                    {'id': 5, 'name': 'forge_crate', 'type': 'crate', 'x': 66, 'y': 224, 'width': 56, 'height': 58},
+                    {
+                        'id': 6,
+                        'name': 'forge_lantern',
+                        'type': 'prop_lantern',
+                        'x': 676,
+                        'y': 356,
+                        'width': 44,
+                        'height': 64,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 7,
+                        'name': 'forge_doormat',
+                        'type': 'prop_interior_doormat',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 46,
+                        'properties': [
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 8,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 384,
+                        'y': 416,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {
+                        'id': 9,
+                        'name': 'master_blacksmith',
+                        'type': 'npc_blacksmith',
+                        'x': 442,
+                        'y': 114,
+                        'width': 48,
+                        'height': 68,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.blacksmith.forge_welcome'},
+                            {'name': 'shopType', 'type': 'string', 'value': 'forge'},
+                        ],
+                    },
+                    {
+                        'id': 10,
+                        'name': 'forge_guard',
+                        'type': 'npc_guard',
+                        'x': 206,
+                        'y': 234,
+                        'width': 37,
+                        'height': 70,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.guard.welcome'},
+                            {'name': 'waypoints', 'type': 'string', 'value': '[[224,298],[544,298],[544,376],[224,376]]'},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 56},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.1},
+                        ],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 11,
+                        'name': 'forge_exit',
+                        'type': 'door',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 48,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-overworld'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 6,
+        'nextobjectid': 12,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': fg_w,
+    }
+
     # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups)
     obj_entries = [
         asset for asset in catalog['assets']
@@ -1230,11 +1447,14 @@ def write_tiled_bundle(
         (tdir / 'sample-interior.tmj').write_text(
             json.dumps(sample_interior_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
+        (tdir / 'sample-forge.tmj').write_text(
+            json.dumps(sample_forge_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
 
     return {
         'terrainTiles': len(terrain_specs),
         'objectEntries': len(obj_entries),
-        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj'],
+        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj'],
     }
 
 
@@ -1627,12 +1847,27 @@ export interface SpawnedTiledProp {
   raw: Record<string, unknown>;
 }
 
+export interface TiledNpcPatrolState {
+  waypoints: Array<{ x: number; y: number }>;
+  waypointIdx: number;
+  speed: number;
+  pauseDuration: number;
+  pauseTimer: number;
+  facing: 'north' | 'south' | 'east' | 'west' | string;
+  moving: boolean;
+  paused: boolean;
+}
+
 export interface SpawnedTiledActor {
   id: string | number;
   name: string;
   type: string;
   profile: string;
   animKey: string | null;
+  idleAnimKey: string | null;
+  talkAnimKey: string | null;
+  walkAnimPrefix: string | null;
+  patrolState: TiledNpcPatrolState | null;
   x: number;
   y: number;
   sprite: Phaser.GameObjects.Sprite;
@@ -1728,6 +1963,17 @@ export function spawnTiledObjects(
     onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
   }
 ): SpawnedTiledObjectsResult;
+
+export function updateTiledNpcWander(
+  actors: SpawnedTiledActor[],
+  dtSec?: number,
+  options?: {
+    playerX?: number | null;
+    playerY?: number | null;
+    yieldRadius?: number;
+    pausedActorIds?: Set<string | number> | Array<string | number> | null;
+  }
+): number;
 
 export function buildDioramaTiledRoom(
   scene: Phaser.Scene,

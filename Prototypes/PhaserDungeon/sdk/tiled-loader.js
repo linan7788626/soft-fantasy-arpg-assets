@@ -7,6 +7,7 @@
  *  - resolveTiledObjectAnchor(obj, assetMeta)
  *  - extractTiledFloorMask(tilemapOrJson, options)
  *  - spawnTiledObjects(scene, pack, tilemap, options)
+ *  - updateTiledNpcWander(actors, dtSec, options)
  *  - buildDioramaTiledRoom(scene, pack, options)
  */
 
@@ -50,7 +51,15 @@ export const ACTOR_PRESETS = Object.freeze({
     frame: 'npc_villager_anim_0',
     animKey: 'villager-idle',
     talkAnimKey: 'villager-talk',
+    walkAnimPrefix: 'villager-walk',
     displayWidth: 40,
+  }),
+  npc_guard: Object.freeze({
+    frame: 'npc_guard_anim_0',
+    animKey: 'guard-idle',
+    talkAnimKey: 'guard-talk',
+    walkAnimPrefix: 'guard-walk',
+    displayWidth: 37,
   }),
   goblin_patrol: Object.freeze({frame: 'enemy_goblin_anim_0', animKey: 'goblin-walk', displayWidth: 62}),
   boar_charge: Object.freeze({frame: 'enemy_boar_anim_0', animKey: 'boar-trot', displayWidth: 74}),
@@ -271,6 +280,50 @@ function resolveObjType(obj, props) {
   return String(props.type || obj?.type || obj?.class || '').trim();
 }
 
+function parseTiledWaypoints(custom, startX, startY, offsetX = 0, offsetY = 0) {
+  const out = [];
+  const raw = custom?.waypoints;
+  if (Array.isArray(raw)) {
+    for (const pt of raw) {
+      if (Array.isArray(pt) && pt.length >= 2) {
+        const px = Number(pt[0]);
+        const py = Number(pt[1]);
+        if (Number.isFinite(px) && Number.isFinite(py)) out.push({x: offsetX + px, y: offsetY + py});
+      } else if (pt && typeof pt === 'object' && Number.isFinite(Number(pt.x)) && Number.isFinite(Number(pt.y))) {
+        out.push({x: offsetX + Number(pt.x), y: offsetY + Number(pt.y)});
+      }
+    }
+  } else if (typeof raw === 'string' && raw.trim()) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parseTiledWaypoints({waypoints: parsed}, startX, startY, offsetX, offsetY);
+        }
+      } catch {
+        // fall through to delimited syntax
+      }
+    }
+    for (const token of trimmed.split(/[;|]/)) {
+      const parts = token.split(',').map(s => Number(s.trim()));
+      if (parts.length >= 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
+        out.push({x: offsetX + parts[0], y: offsetY + parts[1]});
+      }
+    }
+  }
+  if (out.length >= 2) return out;
+  const pdx = Number(custom?.patrolDx) || 0;
+  const pdy = Number(custom?.patrolDy) || 0;
+  if (Math.abs(pdx) > 1 || Math.abs(pdy) > 1) {
+    return [
+      {x: startX, y: startY},
+      {x: startX + pdx, y: startY + pdy},
+    ];
+  }
+  return [];
+}
+
 /**
  * Spawn calibrated Diorama props, actors, player spawn, and trigger zones from Tiled object layers.
  */
@@ -444,12 +497,37 @@ export function spawnTiledObjects(
         addToLayer(shadow);
       }
 
+      const walkAnimPrefix = custom.walkAnimPrefix || preset?.walkAnimPrefix || null;
+      const talkAnimKey = custom.talkAnimKey || preset?.talkAnimKey || null;
+      const waypoints = parseTiledWaypoints(custom, wx, wy, offsetX, offsetY);
+      const patrolState =
+        waypoints.length >= 2
+          ? {
+              waypoints,
+              waypointIdx: 1,
+              speed: Number(custom.patrolSpeed) > 0 ? Number(custom.patrolSpeed) : 56,
+              pauseDuration:
+                Number(custom.pauseDuration ?? custom.patrolPause) >= 0 &&
+                (custom.pauseDuration !== undefined || custom.patrolPause !== undefined)
+                  ? Number(custom.pauseDuration ?? custom.patrolPause)
+                  : 1.2,
+              pauseTimer: 0,
+              facing: String(custom.facing || 'south'),
+              moving: false,
+              paused: false,
+            }
+          : null;
+
       const rec = {
         id: obj.id ?? `actor_${actors.length}`,
         name: obj.name || kind,
         type: kind,
         profile: String(custom.profile || kind),
         animKey,
+        idleAnimKey: animKey,
+        talkAnimKey,
+        walkAnimPrefix,
+        patrolState,
         x: wx,
         y: wy,
         sprite,
@@ -544,6 +622,134 @@ export function spawnTiledObjects(
     triggerZones,
     lights,
   };
+}
+
+function directionFromDelta(dx, dy, fallback = 'south') {
+  if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) return fallback;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'east' : 'west';
+  return dy >= 0 ? 'south' : 'north';
+}
+
+function syncActorWanderSprite(actor) {
+  const st = actor.patrolState;
+  const sprite = actor.sprite;
+  if (sprite) {
+    if (typeof sprite.setPosition === 'function') sprite.setPosition(actor.x, actor.y);
+    else {
+      sprite.x = actor.x;
+      sprite.y = actor.y;
+    }
+    if (typeof sprite.setDepth === 'function') sprite.setDepth(10 + actor.y * 0.01);
+
+    let desiredKey = actor.idleAnimKey || actor.animKey || null;
+    let desiredFlipX = false;
+    if (st.moving && actor.walkAnimPrefix) {
+      if (st.facing === 'north') {
+        desiredKey = `${actor.walkAnimPrefix}-north`;
+      } else if (st.facing === 'south') {
+        desiredKey = `${actor.walkAnimPrefix}-south`;
+      } else {
+        desiredKey = `${actor.walkAnimPrefix}-side`;
+        desiredFlipX = st.facing === 'west';
+      }
+    }
+    if (typeof sprite.setFlipX === 'function') sprite.setFlipX(desiredFlipX);
+    else sprite.flipX = desiredFlipX;
+
+    if (desiredKey && typeof sprite.play === 'function') {
+      const animManager = sprite.scene?.anims || null;
+      const canPlay = animManager ? animManager.exists(desiredKey) : true;
+      const currentKey = sprite.anims?.currentAnim?.key || null;
+      if (canPlay && currentKey !== desiredKey) {
+        sprite.play(desiredKey, true);
+      }
+    }
+  }
+  if (actor.shadow) {
+    if (typeof actor.shadow.setPosition === 'function') actor.shadow.setPosition(actor.x, actor.y - 2);
+    else {
+      actor.shadow.x = actor.x;
+      actor.shadow.y = actor.y - 2;
+    }
+  }
+}
+
+/**
+ * Step waypoint-patrolling Town NPCs spawned by spawnTiledObjects / buildDioramaTiledRoom.
+ * Supports 4-way directional walk animations (`walkAnimPrefix` + `-north`/`-south`/`-side` with flipX),
+ * polite yielding when the player walks close, and pausing during dialog.
+ * Returns the count of actors actively moving this frame.
+ */
+export function updateTiledNpcWander(
+  actors,
+  dtSec = 0,
+  {
+    playerX = null,
+    playerY = null,
+    yieldRadius = 40,
+    pausedActorIds = null,
+  } = {}
+) {
+  if (!Array.isArray(actors) || actors.length === 0) return 0;
+  const dt = Math.max(0, Math.min(0.25, Number(dtSec) || 0));
+  const hasPlayer = Number.isFinite(playerX) && Number.isFinite(playerY);
+  const pausedSet = pausedActorIds instanceof Set ? pausedActorIds : Array.isArray(pausedActorIds) ? new Set(pausedActorIds) : null;
+  let movingCount = 0;
+
+  for (const actor of actors) {
+    const st = actor?.patrolState;
+    if (!st || !Array.isArray(st.waypoints) || st.waypoints.length < 2) continue;
+
+    if (st.paused || (pausedSet && (pausedSet.has(actor.id) || pausedSet.has(actor.name)))) {
+      st.moving = false;
+      if (hasPlayer) st.facing = directionFromDelta(playerX - actor.x, playerY - actor.y, st.facing);
+      syncActorWanderSprite(actor);
+      continue;
+    }
+
+    if (hasPlayer && yieldRadius > 0) {
+      const pdx = playerX - actor.x;
+      const pdy = playerY - actor.y;
+      if (Math.hypot(pdx, pdy) <= yieldRadius) {
+        st.moving = false;
+        st.facing = directionFromDelta(pdx, pdy, st.facing);
+        syncActorWanderSprite(actor);
+        continue;
+      }
+    }
+
+    if (st.pauseTimer > 0) {
+      st.pauseTimer = Math.max(0, st.pauseTimer - dt);
+      st.moving = false;
+      syncActorWanderSprite(actor);
+      continue;
+    }
+
+    const target = st.waypoints[st.waypointIdx % st.waypoints.length];
+    const dx = target.x - actor.x;
+    const dy = target.y - actor.y;
+    const dist = Math.hypot(dx, dy);
+    const step = st.speed * dt;
+
+    if (dist <= Math.max(2, step)) {
+      actor.x = target.x;
+      actor.y = target.y;
+      st.waypointIdx = (st.waypointIdx + 1) % st.waypoints.length;
+      st.pauseTimer = st.pauseDuration;
+      st.moving = false;
+    } else if (step > 0) {
+      actor.x += (dx / dist) * step;
+      actor.y += (dy / dist) * step;
+      st.facing = directionFromDelta(dx, dy, st.facing);
+      st.moving = true;
+      movingCount++;
+    } else {
+      st.moving = false;
+    }
+
+    syncActorWanderSprite(actor);
+  }
+  return movingCount;
 }
 
 /**

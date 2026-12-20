@@ -1,5 +1,5 @@
 {
-  "version": "0.17.0-curated-diorama-pack",
+  "version": "0.18.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -3590,6 +3590,116 @@
         1
       ],
       "packMaxDim": 160
+    },
+    {
+      "id": "tile_interior_stone",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Interior_StoneFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "interior_stone.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "prop_forge_furnace",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_ForgeFurnace.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 132,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_forge_anvil",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_Anvil.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 68,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
+    },
+    {
+      "id": "prop_weapon_rack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_WeaponRack.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_inn_stove",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_KitchenStove.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 88,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_potted_plant",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Interior_PottedPlant.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 48,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
     }
   ],
   "clips": {
@@ -5253,6 +5363,187 @@
             3
           ],
           "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_villager_walk_side",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Villager_Walk_Side_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 36,
+      "pixelScale": 0.12531,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "villager-walk-side",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_villager_walk_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Villager_Walk_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 36,
+      "pixelScale": 0.12955,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "villager-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "villager-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_guard_anim",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_TownGuard_Anim_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 37,
+      "pixelScale": 0.13202,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "guard-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 2.5,
+          "repeat": -1
+        },
+        {
+          "key": "guard-talk",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_guard_walk_side",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_TownGuard_Walk_Side_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 47,
+      "pixelScale": 0.17647,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "guard-walk-side",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "npc_guard_walk_ns",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_TownGuard_Walk_NS_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.96
+      ],
+      "displayWidth": 43,
+      "pixelScale": 0.15756,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "guard-walk-south",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "guard-walk-north",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6.5,
           "repeat": -1
         }
       ]

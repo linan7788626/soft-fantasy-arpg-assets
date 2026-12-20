@@ -128,7 +128,16 @@ export function inferLightPreset(assetId) {
   if (!id) return null;
   if (id.includes('torch')) return 'torch';
   if (id.includes('lantern') || id.includes('lamp') || id.includes('brazier')) return 'lantern';
-  if (id.includes('campfire') || id.includes('bonfire') || id.includes('hearth')) return 'campfire';
+  if (
+    id.includes('campfire') ||
+    id.includes('bonfire') ||
+    id.includes('hearth') ||
+    id.includes('furnace') ||
+    id.includes('stove') ||
+    (id.includes('forge') && !id.includes('anvil'))
+  ) {
+    return 'campfire';
+  }
   if (id.includes('glow_mushroom') || id.includes('biolum')) return 'mushroom_glow';
   if (id.includes('shrine')) return 'shrine';
   if (id.includes('portal')) return 'portal';

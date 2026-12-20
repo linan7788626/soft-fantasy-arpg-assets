@@ -1222,3 +1222,106 @@ test('P2.3 Walkable Cottage Interior & Town NPCs: door entry, multi-NPC talk/sho
   assert.equal(sim.room.id, 'overworld', 'interacting on interior doormat must return to overworld');
   assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'overworld'));
 });
+
+test('P2.4 Blacksmith Forge interior, 4-way wandering Town NPCs (patrol/yield/dialog pause), & Forge shop services', () => {
+  const sim = makeSim('overworld');
+
+  // Position hero on blue house front doormat [8.9, 2.85] and interact -> enters "forge"
+  const snap = sim.snapshot();
+  snap.hero.x = 8.9;
+  snap.hero.y = 2.88;
+  snap.hero.hp = 1.5;
+  snap.run.gems = 12;
+  sim.restore(snap);
+
+  const enterRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'forge', 'interacting on blue house doormat must enter forge room');
+  assert.equal(sim.room.npcs.length, 2, 'forge room must host master_blacksmith + forge_guard');
+  assert(enterRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'forge'));
+  assert.equal(formatRoomLabel('forge', worldSpec), '铁匠工坊 Forge');
+  assert(formatObjective(sim.run.objective).includes('铁匠工坊'));
+
+  // 1) forge_guard deterministically patrols east along waypoint loop
+  const guard0 = sim.room.npcs.find(n => n.id === 'forge_guard');
+  const gx0 = guard0.x;
+  stepFor(sim, 1.0);
+  const guard1 = sim.room.npcs.find(n => n.id === 'forge_guard');
+  assert(guard1.x > gx0 + 0.8, `forge_guard should patrol east from ${gx0}, got ${guard1.x}`);
+  assert.equal(guard1.facing, 'east', 'forge_guard should face east while marching east');
+  assert.equal(guard1.moving, true, 'forge_guard should report moving=true mid-leg');
+
+  // 2) Polite yield: hero standing within 0.5 cells causes forge_guard to stop & face hero
+  const yieldSnap = sim.snapshot();
+  const gNow = yieldSnap.rooms.forge.npcs.find(n => n.id === 'forge_guard');
+  yieldSnap.hero.x = gNow.x;
+  yieldSnap.hero.y = gNow.y + 0.45;
+  sim.restore(yieldSnap);
+  const gxBeforeYield = sim.room.npcs.find(n => n.id === 'forge_guard').x;
+  stepFor(sim, 0.4);
+  const gAfterYield = sim.room.npcs.find(n => n.id === 'forge_guard');
+  assert.equal(gAfterYield.x, gxBeforeYield, 'forge_guard must yield politely and pause when hero is within 0.62 cells');
+  assert.equal(gAfterYield.moving, false);
+  assert.equal(gAfterYield.facing, 'south', 'yielding forge_guard must face hero to the south');
+
+  // 3) Talking to forge_guard opens Guard dialog & keeps guard paused facing hero even outside yield radius
+  const talkSnap = sim.snapshot();
+  const gTalk = talkSnap.rooms.forge.npcs.find(n => n.id === 'forge_guard');
+  talkSnap.hero.x = gTalk.x - 1.0;
+  talkSnap.hero.y = gTalk.y;
+  sim.restore(talkSnap);
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.npcId, 'forge_guard');
+  assert.equal(sim.run.dialog?.speakerKey, 'npc.guard');
+  const guardDlg = formatDialog(sim.run.dialog);
+  assert.equal(guardDlg.speaker, '城镇卫兵');
+  assert(guardDlg.text.includes('巡逻'));
+  const gxDialog0 = sim.room.npcs.find(n => n.id === 'forge_guard').x;
+  stepFor(sim, 0.4);
+  const gAfterDialogStep = sim.room.npcs.find(n => n.id === 'forge_guard');
+  assert.equal(gAfterDialogStep.x, gxDialog0, 'forge_guard must stay paused while dialog is open');
+  assert.equal(gAfterDialogStep.facing, 'west', 'talking forge_guard must face hero to the west');
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog, null);
+
+  // 4) Master Blacksmith Forge shop services: slot 1 = full HP armor repair, slot 2 = forged ammo bundle (+3 bombs, +5 arrows)
+  const forgeShopSnap = sim.snapshot();
+  forgeShopSnap.hero.x = 7.2;
+  forgeShopSnap.hero.y = 3.2;
+  forgeShopSnap.hero.hp = 1.5;
+  forgeShopSnap.run.gems = 12;
+  sim.restore(forgeShopSnap);
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.npcId, 'master_blacksmith');
+  assert.equal(sim.run.dialog?.shopType, 'forge');
+  const forgeDlg = formatDialog(sim.run.dialog);
+  assert.equal(forgeDlg.speaker, '铁匠大师');
+  assert(forgeDlg.shopHint.includes('满血修整'), `Expected Forge shopHint to describe repair, got ${forgeDlg.shopHint}`);
+
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.hp, 3, 'Forge slot 1 must restore hero HP to full maxHp (3)');
+  assert.equal(sim.run.maxHp, 3, 'Forge slot 1 must preserve 3-heart HUD cap');
+  assert.equal(sim.run.gems, 7, 'Forge slot 1 deducts 5 gems');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.blacksmith.bought_repair');
+
+  const bombs0 = sim.run.bombs;
+  const arrows0 = sim.run.arrows;
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 2}]});
+  assert.equal(sim.run.bombs, bombs0 + 3, 'Forge slot 2 grants +3 bombs');
+  assert.equal(sim.run.arrows, arrows0 + 5, 'Forge slot 2 grants +5 arrows');
+  assert.equal(sim.run.gems, 2, 'Forge slot 2 deducts 5 gems');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.blacksmith.bought_bundle');
+
+  // Insufficient gems check (2 < 5)
+  sim.step(0, {intents: [{type: 'shop_buy', slot: 1}]});
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.blacksmith.not_enough_gems');
+  sim.step(0, {intents: [{type: 'interact'}]});
+
+  // 5) Exit Forge back to Overworld via south doormat
+  const exitSnap = sim.snapshot();
+  exitSnap.hero.x = 6.0;
+  exitSnap.hero.y = 7.15;
+  sim.restore(exitSnap);
+  const exitRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'overworld', 'interacting on forge doormat must return to overworld');
+  assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'overworld'));
+});

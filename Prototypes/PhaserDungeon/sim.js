@@ -258,6 +258,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       npcs: (spec.npcs || []).map((n, idx) => ({
         id: n.id || `${roomId}:npc:${idx}`,
         ...deepClone(n),
+        facing: n.facing || 'south',
+        moving: false,
+        waypointIdx: Array.isArray(n.waypoints) && n.waypoints.length >= 2 ? 1 : 0,
+        pauseTimer: 0,
+        speed: n.speed ?? 1.2,
+        pauseDuration: n.pauseDuration ?? 1.1,
       })),
       portals: (spec.portals || []).map((p, idx) => ({
         id: p.id || `${roomId}:portal:${idx}`,
@@ -1114,6 +1120,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         }
       }
       if (nearest) {
+        nearest.facing = dirFromVector(
+          state.hero.x - nearest.x,
+          state.hero.y - nearest.y,
+          nearest.facing || 'south'
+        );
+        nearest.moving = false;
         const dialog = {
           npcId: nearest.id,
           speakerKey: nearest.speakerKey || `npc.${nearest.role || 'villager'}`,
@@ -1122,6 +1134,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             gems: state.run.gems,
             cost: nearest.shopCost ?? 5,
           },
+          shopType: nearest.shopType || null,
           shopCost: nearest.shopCost ?? null,
           shopBombs: nearest.shopBombs ?? null,
           shopArrows: nearest.shopArrows ?? null,
@@ -1370,8 +1383,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       vendor = roomState.elder;
     }
     if (!vendor) return false;
+    const isForge = vendor.shopType === 'forge' || state.run.dialog.shopType === 'forge';
     const isShopkeeper = state.run.dialog.speakerKey === 'npc.shopkeeper';
-    const prefix = isShopkeeper ? 'dialog.shopkeeper' : 'dialog.elder';
+    const prefix = isForge ? 'dialog.blacksmith' : isShopkeeper ? 'dialog.shopkeeper' : 'dialog.elder';
     const cost = vendor.shopCost ?? 5;
     if (state.run.gems < cost) {
       state.run.dialog = {
@@ -1385,6 +1399,43 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
 
     state.run.gems -= cost;
+    if (isForge) {
+      if (slot === 1) {
+        const healed = Math.max(0, state.hero.maxHp - state.hero.hp);
+        state.hero.hp = state.hero.maxHp;
+        emitVfx(events, 'vfx_sparks', vendor.x, vendor.y - 0.4, 76, 0.44, 16);
+        emitPopup(
+          events,
+          'popup.heal',
+          state.hero.x,
+          state.hero.y - 0.52,
+          {amount: healed || state.hero.maxHp},
+          '#9effb8'
+        );
+        state.run.dialog = {
+          ...state.run.dialog,
+          lineKey: 'dialog.blacksmith.bought_repair',
+          params: {hp: state.hero.hp, maxHp: state.hero.maxHp},
+        };
+      } else {
+        const addBombs = vendor.shopBombs ?? 3;
+        const addArrows = vendor.shopArrows ?? 5;
+        state.run.bombs += addBombs;
+        state.run.arrows += addArrows;
+        emitVfx(events, 'vfx_sparks', vendor.x, vendor.y - 0.4, 76, 0.44, 16);
+        emitPopup(events, 'popup.bombs_added', state.hero.x - 0.25, state.hero.y - 0.52, {count: addBombs}, '#ffd5b0');
+        emitPopup(events, 'popup.arrows_added', state.hero.x + 0.25, state.hero.y - 0.64, {count: addArrows}, '#ffe496');
+        state.run.dialog = {
+          ...state.run.dialog,
+          lineKey: 'dialog.blacksmith.bought_bundle',
+          params: {bombs: addBombs, arrows: addArrows},
+        };
+      }
+      emitSfx(events, 'buy');
+      events.push({type: 'dialog', dialog: deepClone(state.run.dialog)});
+      return true;
+    }
+
     if (slot === 1) {
       const add = vendor.shopBombs ?? 2;
       state.run.bombs += add;
@@ -2181,6 +2232,62 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
   }
 
+  function stepNpcs(roomState, dt) {
+    if (!roomState.npcs || roomState.npcs.length === 0) return;
+    for (const npc of roomState.npcs) {
+      if (!Array.isArray(npc.waypoints) || npc.waypoints.length < 2) {
+        npc.moving = false;
+        continue;
+      }
+      if (state.run.dialog && state.run.dialog.npcId === npc.id) {
+        npc.moving = false;
+        npc.facing = dirFromVector(state.hero.x - npc.x, state.hero.y - npc.y, npc.facing || 'south');
+        continue;
+      }
+      const hdx = state.hero.x - npc.x;
+      const hdy = state.hero.y - npc.y;
+      if (Math.hypot(hdx, hdy) <= 0.62) {
+        npc.moving = false;
+        npc.facing = dirFromVector(hdx, hdy, npc.facing || 'south');
+        continue;
+      }
+      if (npc.pauseTimer > 0) {
+        npc.pauseTimer = Math.max(0, npc.pauseTimer - dt);
+        npc.moving = false;
+        continue;
+      }
+      const target = npc.waypoints[npc.waypointIdx % npc.waypoints.length];
+      const tx = Array.isArray(target) ? target[0] : target.x;
+      const ty = Array.isArray(target) ? target[1] : target.y;
+      const dx = tx - npc.x;
+      const dy = ty - npc.y;
+      const dist = Math.hypot(dx, dy);
+      const stepLen = (npc.speed ?? 1.2) * dt;
+      if (dist <= Math.max(0.03, stepLen)) {
+        npc.x = tx;
+        npc.y = ty;
+        npc.waypointIdx = (npc.waypointIdx + 1) % npc.waypoints.length;
+        npc.pauseTimer = npc.pauseDuration ?? 1.1;
+        npc.moving = false;
+      } else if (stepLen > 0) {
+        const nx = npc.x + (dx / dist) * stepLen;
+        const ny = npc.y + (dy / dist) * stepLen;
+        if (isSolid(roomState, nx, ny)) {
+          npc.waypointIdx = (npc.waypointIdx + 1) % npc.waypoints.length;
+          npc.pauseTimer = npc.pauseDuration ?? 1.1;
+          npc.moving = false;
+        } else {
+          npc.x = nx;
+          npc.y = ny;
+          npc.facing = dirFromVector(dx, dy, npc.facing || 'south');
+          npc.moving = true;
+        }
+      } else {
+        npc.moving = false;
+      }
+    }
+  }
+
   function stepSpikeTraps(roomState, dt, events) {
     if (state.latches.spikeInvuln > 0) {
       state.latches.spikeInvuln = Math.max(0, state.latches.spikeInvuln - dt);
@@ -2294,6 +2401,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     stepArrows(roomState, dt, events);
     stepThrownProps(roomState, dt, events);
     stepEnemies(roomState, dt, events);
+    stepNpcs(roomState, dt);
     stepSpikeTraps(roomState, dt, events);
     stepPits(roomState, events);
     checkPotionPickup(roomState, events);
@@ -2405,6 +2513,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     if (rid === 'interior') {
       return {
         key: 'objective.interior',
+        params: {
+          npcCount: (roomState.npcs || []).length,
+        },
+      };
+    }
+
+    if (rid === 'forge') {
+      return {
+        key: 'objective.forge',
         params: {
           npcCount: (roomState.npcs || []).length,
         },

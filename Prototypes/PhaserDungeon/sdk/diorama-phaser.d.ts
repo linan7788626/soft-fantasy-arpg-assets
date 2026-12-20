@@ -101,6 +101,9 @@ export type DioramaAssetId =
   | "prop_forest_glow_mushrooms"
   | "prop_forest_hollow_log"
   | "prop_forest_shrine"
+  | "prop_forge_anvil"
+  | "prop_forge_furnace"
+  | "prop_inn_stove"
   | "prop_interior_bed"
   | "prop_interior_bookshelf"
   | "prop_interior_counter"
@@ -113,6 +116,7 @@ export type DioramaAssetId =
   | "prop_mountain_minecart"
   | "prop_palm_tree"
   | "prop_pennant"
+  | "prop_potted_plant"
   | "prop_rock"
   | "prop_stone_pillars"
   | "prop_supply_crates"
@@ -121,6 +125,7 @@ export type DioramaAssetId =
   | "prop_wall_corner"
   | "prop_wall_cracked"
   | "prop_wall_tjunction"
+  | "prop_weapon_rack"
   | "prop_wooden_bench"
   | "prop_wooden_fence"
   | "quest_key"
@@ -414,6 +419,18 @@ export type DioramaFrameName =
   | "npc_elder_anim_1"
   | "npc_elder_anim_2"
   | "npc_elder_anim_3"
+  | "npc_guard_anim_0"
+  | "npc_guard_anim_1"
+  | "npc_guard_anim_2"
+  | "npc_guard_anim_3"
+  | "npc_guard_walk_ns_0"
+  | "npc_guard_walk_ns_1"
+  | "npc_guard_walk_ns_2"
+  | "npc_guard_walk_ns_3"
+  | "npc_guard_walk_side_0"
+  | "npc_guard_walk_side_1"
+  | "npc_guard_walk_side_2"
+  | "npc_guard_walk_side_3"
   | "npc_shopkeeper_anim_0"
   | "npc_shopkeeper_anim_1"
   | "npc_shopkeeper_anim_2"
@@ -422,6 +439,14 @@ export type DioramaFrameName =
   | "npc_villager_anim_1"
   | "npc_villager_anim_2"
   | "npc_villager_anim_3"
+  | "npc_villager_walk_ns_0"
+  | "npc_villager_walk_ns_1"
+  | "npc_villager_walk_ns_2"
+  | "npc_villager_walk_ns_3"
+  | "npc_villager_walk_side_0"
+  | "npc_villager_walk_side_1"
+  | "npc_villager_walk_side_2"
+  | "npc_villager_walk_side_3"
   | "pillar"
   | "plate"
   | "plate_pressed"
@@ -438,6 +463,9 @@ export type DioramaFrameName =
   | "prop_forest_glow_mushrooms"
   | "prop_forest_hollow_log"
   | "prop_forest_shrine"
+  | "prop_forge_anvil"
+  | "prop_forge_furnace"
+  | "prop_inn_stove"
   | "prop_interior_bed"
   | "prop_interior_bookshelf"
   | "prop_interior_counter"
@@ -450,6 +478,7 @@ export type DioramaFrameName =
   | "prop_mountain_minecart"
   | "prop_palm_tree"
   | "prop_pennant"
+  | "prop_potted_plant"
   | "prop_rock"
   | "prop_stone_pillars"
   | "prop_supply_crates"
@@ -458,6 +487,7 @@ export type DioramaFrameName =
   | "prop_wall_corner"
   | "prop_wall_cracked"
   | "prop_wall_tjunction"
+  | "prop_weapon_rack"
   | "prop_wooden_bench"
   | "prop_wooden_fence"
   | "quest_key"
@@ -555,6 +585,7 @@ export type DioramaTileId =
   | "tile_cliff_wall"
   | "tile_dungeon_pit"
   | "tile_forest_moss"
+  | "tile_interior_stone"
   | "tile_interior_wall_cap"
   | "tile_interior_wall_face"
   | "tile_interior_wood"
@@ -603,6 +634,11 @@ export type DioramaAnimKey =
   | "goblin-walk"
   | "goblin-walk-north"
   | "goblin-walk-south"
+  | "guard-idle"
+  | "guard-talk"
+  | "guard-walk-north"
+  | "guard-walk-side"
+  | "guard-walk-south"
   | "hero-attack-east"
   | "hero-attack-north"
   | "hero-attack-south"
@@ -653,6 +689,9 @@ export type DioramaAnimKey =
   | "vfx-water-splash"
   | "villager-idle"
   | "villager-talk"
+  | "villager-walk-north"
+  | "villager-walk-side"
+  | "villager-walk-south"
   | "water-shoreline"
   | "waterfall-loop";
 
@@ -1023,12 +1062,27 @@ export interface SpawnedTiledProp {
   raw: Record<string, unknown>;
 }
 
+export interface TiledNpcPatrolState {
+  waypoints: Array<{ x: number; y: number }>;
+  waypointIdx: number;
+  speed: number;
+  pauseDuration: number;
+  pauseTimer: number;
+  facing: 'north' | 'south' | 'east' | 'west' | string;
+  moving: boolean;
+  paused: boolean;
+}
+
 export interface SpawnedTiledActor {
   id: string | number;
   name: string;
   type: string;
   profile: string;
   animKey: string | null;
+  idleAnimKey: string | null;
+  talkAnimKey: string | null;
+  walkAnimPrefix: string | null;
+  patrolState: TiledNpcPatrolState | null;
   x: number;
   y: number;
   sprite: Phaser.GameObjects.Sprite;
@@ -1124,6 +1178,17 @@ export function spawnTiledObjects(
     onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
   }
 ): SpawnedTiledObjectsResult;
+
+export function updateTiledNpcWander(
+  actors: SpawnedTiledActor[],
+  dtSec?: number,
+  options?: {
+    playerX?: number | null;
+    playerY?: number | null;
+    yieldRadius?: number;
+    pausedActorIds?: Set<string | number> | Array<string | number> | null;
+  }
+): number;
 
 export function buildDioramaTiledRoom(
   scene: Phaser.Scene,

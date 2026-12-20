@@ -8,6 +8,7 @@ import {
   extractTiledFloorMask,
   parseTiledProperties,
   resolveTiledObjectAnchor,
+  updateTiledNpcWander,
 } from '../../Prototypes/PhaserDungeon/sdk/tiled-loader.js';
 import {compileDioramaWallLayout} from '../../Prototypes/PhaserDungeon/sdk/wall-baker.js';
 import {
@@ -110,11 +111,137 @@ test('extractTiledFloorMask parses sample-overworld.tmj and sample-dungeon.tmj a
   assert.equal(compiledInterior.floorCells.length, 92);
   assert(compiledInterior.colliders.length > 16, 'Expected interior perimeter Arcade colliders');
 
-  for (const npcType of ['npc_elder', 'npc_shopkeeper', 'npc_blacksmith', 'npc_villager']) {
+  for (const npcType of ['npc_elder', 'npc_shopkeeper', 'npc_blacksmith', 'npc_villager', 'npc_guard']) {
     assert(ACTOR_PRESETS[npcType]?.frame, `Missing ACTOR_PRESETS.${npcType}.frame`);
     assert(ACTOR_PRESETS[npcType]?.animKey, `Missing ACTOR_PRESETS.${npcType}.animKey`);
     assert(ACTOR_PRESETS[npcType]?.talkAnimKey, `Missing ACTOR_PRESETS.${npcType}.talkAnimKey`);
   }
+  assert.equal(ACTOR_PRESETS.npc_villager.walkAnimPrefix, 'villager-walk');
+  assert.equal(ACTOR_PRESETS.npc_guard.walkAnimPrefix, 'guard-walk');
+
+  // Verify sample-forge.tmj (12x8 with 2x2 NW coal-alcove cutout -> 92 tile_interior_stone floor cells)
+  const fgTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-forge.tmj'), 'utf8'));
+  const fgProps = parseTiledProperties(fgTmj.properties);
+  assert.equal(fgProps.enclosure, 'dungeon_walls');
+  assert.equal(fgProps.wallFaceTile, 'tile_interior_wall_face');
+  assert.equal(fgProps.wallCapTile, 'tile_interior_wall_cap');
+  const fgMask = extractTiledFloorMask(fgTmj);
+  assert.equal(fgMask.width, 12);
+  assert.equal(fgMask.height, 8);
+  assert.equal(fgMask.floorCount, 92, '12x8 forge minus 2x2 NW cutout must have 92 floor cells');
+  assert.equal(fgMask.floorMask[0][0], false, 'NW coal-alcove cutout (0,0) must be non-floor');
+  assert.equal(fgMask.floorMask[1][1], false, 'NW coal-alcove cutout (1,1) must be non-floor');
+  assert.equal(fgMask.floorMask[2][2], true, 'Forge center cell must be walkable floor');
+  const compiledForge = compileDioramaWallLayout({
+    width: fgMask.width,
+    height: fgMask.height,
+    floorMask: fgMask.floorMask,
+  });
+  assert.equal(compiledForge.floorCells.length, 92);
+  assert(compiledForge.colliders.length > 16, 'Expected forge perimeter Arcade colliders');
+});
+
+test('updateTiledNpcWander steps 4-way patrol, flipX, waypoint pauses, and polite player yield', () => {
+  const played = [];
+  const makeMockActor = (id, waypoints, prefix) => ({
+    id,
+    name: id,
+    x: waypoints[0].x,
+    y: waypoints[0].y,
+    animKey: `${prefix.replace('-walk', '')}-idle`,
+    idleAnimKey: `${prefix.replace('-walk', '')}-idle`,
+    walkAnimPrefix: prefix,
+    patrolState: {
+      waypoints,
+      waypointIdx: 1,
+      speed: 100,
+      pauseDuration: 0.5,
+      pauseTimer: 0,
+      facing: 'south',
+      moving: false,
+      paused: false,
+    },
+    sprite: {
+      x: waypoints[0].x,
+      y: waypoints[0].y,
+      flipX: false,
+      depth: 10,
+      anims: {currentAnim: {key: null}},
+      setPosition(x, y) {
+        this.x = x;
+        this.y = y;
+      },
+      setDepth(d) {
+        this.depth = d;
+      },
+      setFlipX(f) {
+        this.flipX = f;
+      },
+      play(key) {
+        this.anims.currentAnim = {key};
+        played.push(key);
+      },
+    },
+    shadow: {
+      x: 0,
+      y: 0,
+      setPosition(x, y) {
+        this.x = x;
+        this.y = y;
+      },
+    },
+  });
+
+  const guard = makeMockActor(
+    'guard_1',
+    [
+      {x: 100, y: 100},
+      {x: 200, y: 100},
+      {x: 200, y: 200},
+      {x: 100, y: 200},
+    ],
+    'guard-walk'
+  );
+
+  // Move east -> guard-walk-side, flipX=false
+  let moving = updateTiledNpcWander([guard], 0.25);
+  assert.equal(moving, 1);
+  assert.equal(guard.x, 125);
+  assert.equal(guard.patrolState.facing, 'east');
+  assert.equal(guard.sprite.anims.currentAnim.key, 'guard-walk-side');
+  assert.equal(guard.sprite.flipX, false);
+
+  // Polite yield when player is close (<= 40px)
+  moving = updateTiledNpcWander([guard], 0.2, {playerX: 125, playerY: 130, yieldRadius: 40});
+  assert.equal(moving, 0);
+  assert.equal(guard.x, 125);
+  assert.equal(guard.patrolState.facing, 'south');
+  assert.equal(guard.sprite.anims.currentAnim.key, 'guard-idle');
+
+  // Arrive at (200, 100) and pause for 0.5s, then move south -> guard-walk-south
+  for (let i = 0; i < 4; i++) updateTiledNpcWander([guard], 0.2);
+  assert.equal(guard.x, 200);
+  assert.equal(guard.patrolState.moving, false);
+  for (let i = 0; i < 3; i++) updateTiledNpcWander([guard], 0.2); // clear 0.5s pause
+  updateTiledNpcWander([guard], 0.2);
+  assert.equal(guard.patrolState.facing, 'south');
+  assert.equal(guard.sprite.anims.currentAnim.key, 'guard-walk-south');
+
+  // Reach (200, 200), clear pause, move west -> guard-walk-side + flipX=true
+  for (let i = 0; i < 5; i++) updateTiledNpcWander([guard], 0.2);
+  for (let i = 0; i < 3; i++) updateTiledNpcWander([guard], 0.2);
+  updateTiledNpcWander([guard], 0.2);
+  assert.equal(guard.patrolState.facing, 'west');
+  assert.equal(guard.sprite.anims.currentAnim.key, 'guard-walk-side');
+  assert.equal(guard.sprite.flipX, true);
+
+  // Reach (100, 200), clear pause, move north -> guard-walk-north
+  for (let i = 0; i < 5; i++) updateTiledNpcWander([guard], 0.2);
+  for (let i = 0; i < 3; i++) updateTiledNpcWander([guard], 0.2);
+  updateTiledNpcWander([guard], 0.2);
+  assert.equal(guard.patrolState.facing, 'north');
+  assert.equal(guard.sprite.anims.currentAnim.key, 'guard-walk-north');
+  assert.equal(guard.sprite.flipX, false);
 });
 
 test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL', () => {
@@ -124,6 +251,9 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
   assert.equal(inferLightPreset('prop_forest_shrine'), 'shrine');
   assert.equal(inferLightPreset('arena_portal'), 'portal');
   assert.equal(inferLightPreset('crystal_switch'), 'crystal_blue');
+  assert.equal(inferLightPreset('prop_forge_furnace'), 'campfire');
+  assert.equal(inferLightPreset('prop_inn_stove'), 'campfire');
+  assert.equal(inferLightPreset('prop_forge_anvil'), null);
   assert.equal(inferLightPreset('prop_barrel'), null);
   assert(LIGHT_PRESETS.torch.radius > 0);
 

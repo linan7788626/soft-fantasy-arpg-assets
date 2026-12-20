@@ -511,6 +511,7 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('sample-overworld', 'assets/tiled/sample-overworld.tmj');
     this.load.tilemapTiledJSON('sample-dungeon', 'assets/tiled/sample-dungeon.tmj');
     this.load.tilemapTiledJSON('sample-interior', 'assets/tiled/sample-interior.tmj');
+    this.load.tilemapTiledJSON('sample-forge', 'assets/tiled/sample-forge.tmj');
   }
 
   create() {
@@ -1119,6 +1120,7 @@ class DungeonScene extends Phaser.Scene {
         baseScale,
         idleAnim: npc.idleAnim || null,
         talkAnim: npc.talkAnim || null,
+        walkAnimPrefix: npc.walkAnimPrefix || null,
         animated: hasNpcAnim,
       });
     }
@@ -1445,15 +1447,33 @@ class DungeonScene extends Phaser.Scene {
     for (const npc of room.npcs || []) {
       const nv = this.entityViews.npcs.get(npc.id);
       if (!nv) continue;
+      const np = this.cellToWorld(npc.x, npc.y);
+      nv.shadow.setPosition(np.x, np.y - 2);
+      nv.sprite.setPosition(np.x, np.y).setDepth(10 + np.y * 0.01);
+      nv.cue.setPosition(np.x, np.y - nv.sprite.displayHeight - 10);
       const talking = Boolean(run.dialog && run.dialog.npcId === npc.id);
       if (nv.animated) {
-        const targetAnim = talking && nv.talkAnim ? nv.talkAnim : nv.idleAnim;
+        let targetAnim = nv.idleAnim;
+        let flipX = false;
+        if (talking && nv.talkAnim) {
+          targetAnim = nv.talkAnim;
+        } else if (npc.moving && nv.walkAnimPrefix) {
+          if (npc.facing === 'north') {
+            targetAnim = `${nv.walkAnimPrefix}-north`;
+          } else if (npc.facing === 'south') {
+            targetAnim = `${nv.walkAnimPrefix}-south`;
+          } else {
+            targetAnim = `${nv.walkAnimPrefix}-side`;
+            flipX = npc.facing === 'west';
+          }
+        }
         if (targetAnim && nv.sprite.anims.currentAnim?.key !== targetAnim && this.anims.exists(targetAnim)) {
           nv.sprite.play(targetAnim, true);
         }
+        nv.sprite.setFlipX(flipX);
         nv.sprite.setOriginFromFrame();
       } else {
-        nv.sprite.setY(nv.baseY + Math.sin(t * 2.4) * 1.5);
+        nv.sprite.setY(np.y + Math.sin(t * 2.4) * 1.5);
       }
       const near = Math.hypot(room.hero.x - npc.x, room.hero.y - npc.y) <= (npc.talkRadius ?? 1.35) + 0.2;
       nv.cue.setVisible(near && !run.dialog);
@@ -2908,13 +2928,21 @@ function bindDomAndPublicHandle(game, dungeonScene) {
           active: Boolean(v.sprite?.active),
           frame: v.sprite?.frame?.name || null,
         })),
-        npcs: Array.from(dungeonScene.entityViews.npcs.entries()).map(([id, v]) => ({
-          id,
-          visible: Boolean(v.sprite?.visible),
-          active: Boolean(v.sprite?.active),
-          frame: v.sprite?.frame?.name || null,
-          anim: v.sprite?.anims?.currentAnim?.key || null,
-        })),
+        npcs: Array.from(dungeonScene.entityViews.npcs.entries()).map(([id, v]) => {
+          const simNpc = dungeonScene.sim.room.npcs?.find(n => n.id === id) || null;
+          return {
+            id,
+            visible: Boolean(v.sprite?.visible),
+            active: Boolean(v.sprite?.active),
+            frame: v.sprite?.frame?.name || null,
+            anim: v.sprite?.anims?.currentAnim?.key || null,
+            x: simNpc?.x ?? null,
+            y: simNpc?.y ?? null,
+            facing: simNpc?.facing ?? null,
+            moving: Boolean(simNpc?.moving),
+            flipX: Boolean(v.sprite?.flipX),
+          };
+        }),
         heroVisible: Boolean(dungeonScene.heroSprite?.visible && dungeonScene.heroSprite?.active),
         hero: dungeonScene.heroSprite
           ? {

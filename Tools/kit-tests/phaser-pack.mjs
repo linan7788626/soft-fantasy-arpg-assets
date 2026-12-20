@@ -144,6 +144,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export function createDioramaPointLightRig('), 'diorama-phaser.d.ts missing createDioramaPointLightRig');
   assert(dtsText.includes('export function buildDioramaTiledRoom('), 'diorama-phaser.d.ts missing buildDioramaTiledRoom');
   assert(dtsText.includes('export function spawnTiledObjects('), 'diorama-phaser.d.ts missing spawnTiledObjects');
+  assert(dtsText.includes('export function updateTiledNpcWander('), 'diorama-phaser.d.ts missing updateTiledNpcWander');
   for (const distJs of [
     'diorama-phaser.js',
     'wall-baker.js',
@@ -165,7 +166,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
 
   // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
-    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj']) {
+    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj']) {
       const st = await stat(resolve(tiledRoot, f));
       assert(st.size > 100, `Missing or empty Tiled artifact: ${tiledRoot}/${f}`);
     }
@@ -194,6 +195,14 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     const inLayerNames = inMap.layers.map(l => l.name);
     for (const req of ['Floor', 'Walls', 'Props', 'Entities', 'Triggers']) {
       assert(inLayerNames.includes(req), `sample-interior.tmj missing layer "${req}"`);
+    }
+    const fgMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-forge.tmj'), 'utf8'));
+    assert.equal(fgMap.width, 12);
+    assert.equal(fgMap.height, 8);
+    assert.equal(fgMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-forge.tmj must embed diorama-terrain tileset');
+    const fgLayerNames = fgMap.layers.map(l => l.name);
+    for (const req of ['Floor', 'Walls', 'Props', 'Entities', 'Triggers']) {
+      assert(fgLayerNames.includes(req), `sample-forge.tmj missing layer "${req}"`);
     }
   }
 
@@ -340,19 +349,51 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert.equal(config.vfxAnimMap?.vfx_water_splash, 'vfx-water-splash');
   assert.equal(config.vfxAnimMap?.vfx_sparks, 'vfx-pickup-sparkle');
 
-  // P2.3: Verify Town NPC height calibration (harmonized with npc_elder_anim 63.1px in [58, 74]px)
+  // P2.3 + P2.4: Verify Town NPC height calibration ([58, 74]px) & idle-vs-walk height parity (<= 3.0px)
   for (const [frameName, label] of [
     ['npc_shopkeeper_anim_0', 'Shopkeeper'],
     ['npc_blacksmith_anim_0', 'Blacksmith'],
-    ['npc_villager_anim_0', 'Villager'],
+    ['npc_villager_anim_0', 'Villager Idle'],
+    ['npc_villager_walk_side_0', 'Villager Walk Side'],
+    ['npc_villager_walk_ns_0', 'Villager Walk NS'],
+    ['npc_guard_anim_0', 'Town Guard Idle'],
+    ['npc_guard_walk_side_0', 'Town Guard Walk Side'],
+    ['npc_guard_walk_ns_0', 'Town Guard Walk NS'],
   ]) {
     const fr = frameByName.get(frameName);
-    assert(fr, `Missing P2.3 Town NPC frame: ${frameName}`);
+    assert(fr, `Missing Town NPC frame: ${frameName}`);
     const hPx = fr.frame.h * actorScale;
     assert(hPx >= 58 && hPx <= 74, `${label} NPC rendered height ${hPx.toFixed(1)}px out of [58, 74]`);
   }
-  for (const npcAnim of ['shopkeeper-idle', 'shopkeeper-talk', 'blacksmith-idle', 'blacksmith-talk', 'villager-idle', 'villager-talk']) {
-    assert(animKeys.has(npcAnim), `Missing P2.3 Town NPC anim: ${npcAnim}`);
+  for (const [idleName, sideName, nsName, label] of [
+    ['npc_villager_anim_0', 'npc_villager_walk_side_0', 'npc_villager_walk_ns_0', 'Villager'],
+    ['npc_guard_anim_0', 'npc_guard_walk_side_0', 'npc_guard_walk_ns_0', 'Town Guard'],
+  ]) {
+    const ih = frameByName.get(idleName).frame.h * actorScale;
+    const sh = frameByName.get(sideName).frame.h * actorScale;
+    const nh = frameByName.get(nsName).frame.h * actorScale;
+    assert(
+      Math.max(Math.abs(ih - sh), Math.abs(ih - nh), Math.abs(sh - nh)) <= 3.0,
+      `${label} idle/side/NS height drift exceeds 3.0px (idle=${ih.toFixed(1)}, side=${sh.toFixed(1)}, ns=${nh.toFixed(1)})`
+    );
+  }
+  for (const npcAnim of [
+    'shopkeeper-idle',
+    'shopkeeper-talk',
+    'blacksmith-idle',
+    'blacksmith-talk',
+    'villager-idle',
+    'villager-talk',
+    'villager-walk-side',
+    'villager-walk-south',
+    'villager-walk-north',
+    'guard-idle',
+    'guard-talk',
+    'guard-walk-side',
+    'guard-walk-south',
+    'guard-walk-north',
+  ]) {
+    assert(animKeys.has(npcAnim), `Missing Town NPC anim: ${npcAnim}`);
   }
 
   return {frameNames, rectsByPage, expectedTiles};
@@ -521,6 +562,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'forest',
     'crag',
     'interior',
+    'forge',
   ]);
 
   const renderedRoomBtns = await page.evaluate(() =>
@@ -543,6 +585,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'forest',
     'crag',
     'interior',
+    'forge',
     'hall',
     'overworld',
   ]) {
@@ -723,6 +766,82 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert.equal(interiorBuilderSmoke.triggerCount, 2, 'Expected 2 triggers in sample-interior.tmj');
   assert(interiorBuilderSmoke.lightCount >= 2, `Expected hearth + lantern PointLights in sample-interior.tmj, got ${interiorBuilderSmoke.lightCount}`);
   assert.deepEqual(interiorBuilderSmoke.playerSpawn, {x: 384, y: 416});
+
+  // P2.4: Verify Blacksmith Forge room, 4-way patrolling guard animation, and buildDioramaTiledRoom('sample-forge') + updateTiledNpcWander
+  await page.locator('#room-buttons button[data-room="forge"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'forge', {timeout: 20000});
+  const forgeRuntime = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    const sc0 = pack.getSceneState();
+    const fx = pack.getFxState();
+    const guard0 = sc0.npcs.find(n => n.id === 'forge_guard');
+    for (let i = 0; i < 72; i++) pack.sim.step(1 / 60, {});
+    pack.syncVisuals();
+    const sc1 = pack.getSceneState();
+    const guard1 = sc1.npcs.find(n => n.id === 'forge_guard');
+    return {sc0, fx, guard0, guard1};
+  });
+  assert.equal(forgeRuntime.sc0.hasBakedBgTexture, true, 'forge must dynamically bake custom interior walls');
+  assert(forgeRuntime.sc0.tilemapLayerCount >= 1, 'forge must render sample-forge TilemapLayer');
+  assert(forgeRuntime.fx.pointLightCount >= 3, `Expected >= 3 PointLights in forge (furnace + 2 lanterns), got ${forgeRuntime.fx.pointLightCount}`);
+  assert.equal(forgeRuntime.sc0.npcs.length, 2, 'forge must render master_blacksmith + forge_guard');
+  assert(
+    forgeRuntime.guard1.x > forgeRuntime.guard0.x + 0.8,
+    `forge_guard must patrol east over 1.2s (from ${forgeRuntime.guard0.x} to ${forgeRuntime.guard1.x})`
+  );
+  assert(
+    forgeRuntime.guard1.anim?.startsWith('guard-walk-'),
+    `Expected forge_guard walking anim guard-walk-*, got ${forgeRuntime.guard1.anim}`
+  );
+
+  const forgeBuilderSmoke = await page.evaluate(async () => {
+    const mod = await import('./sdk/tiled-loader.js');
+    const fxMod = await import('./sdk/fx-kit.js');
+    const scene = window.__PHASER_PACK__.game.scene.getScene('DungeonScene');
+    const rig = fxMod.createDioramaPointLightRig(scene, {depth: 6.5});
+    const built = mod.buildDioramaTiledRoom(scene, scene.cfg, {
+      mapKey: 'sample-forge',
+      atlasKey: 'dungeon',
+      wallLayoutKey: 'smoke-forge-check',
+      createColliders: false,
+      pointLightRig: rig,
+    });
+    const guard = built.actors.find(a => a.type === 'npc_guard');
+    const x0 = guard?.x ?? 0;
+    const moving1 = mod.updateTiledNpcWander(built.actors, 0.25);
+    const moving2 = mod.updateTiledNpcWander(built.actors, 0.25);
+    const x1 = guard?.x ?? 0;
+    const guardAnim = guard?.sprite?.anims?.currentAnim?.key || null;
+    const out = {
+      enclosure: built.enclosure,
+      tileLayers: built.tileLayers.length,
+      hasWalls: Boolean(built.walls?.baked?.bgKey),
+      floorCells: built.walls?.compiled?.floorCells?.length ?? 0,
+      propCount: built.props.length,
+      actorCount: built.actors.length,
+      triggerCount: built.triggers.length,
+      lightCount: built.lights.length,
+      guardMoved: x1 > x0 + 10,
+      guardMovingCount: moving1 + moving2,
+      guardAnim,
+      playerSpawn: built.playerSpawn ? {x: built.playerSpawn.x, y: built.playerSpawn.y} : null,
+    };
+    built.destroy();
+    rig.destroy();
+    return out;
+  });
+  assert.equal(forgeBuilderSmoke.enclosure, 'dungeon_walls');
+  assert(forgeBuilderSmoke.tileLayers >= 1);
+  assert.equal(forgeBuilderSmoke.hasWalls, true);
+  assert.equal(forgeBuilderSmoke.floorCells, 92);
+  assert(forgeBuilderSmoke.propCount >= 7, `Expected >= 7 props in sample-forge.tmj, got ${forgeBuilderSmoke.propCount}`);
+  assert.equal(forgeBuilderSmoke.actorCount, 2, 'Expected 2 Town NPCs in sample-forge.tmj');
+  assert.equal(forgeBuilderSmoke.triggerCount, 1, 'Expected 1 exit trigger in sample-forge.tmj');
+  assert(forgeBuilderSmoke.lightCount >= 2, `Expected furnace + lantern PointLights in sample-forge.tmj, got ${forgeBuilderSmoke.lightCount}`);
+  assert.equal(forgeBuilderSmoke.guardMoved, true, 'updateTiledNpcWander must move patrolling forge_guard');
+  assert(forgeBuilderSmoke.guardMovingCount >= 2);
+  assert(forgeBuilderSmoke.guardAnim?.startsWith('guard-walk-'), `Expected guard-walk-* anim, got ${forgeBuilderSmoke.guardAnim}`);
+  assert.deepEqual(forgeBuilderSmoke.playerSpawn, {x: 384, y: 416});
 
   // Phase 4: Verify painted HUD panels, Inventory Subscreen toggle ('I'), and Boss HP bar
   const initialHud = await page.evaluate(() => window.__PHASER_PACK__.getHudState());
@@ -1014,7 +1133,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 30, 'Expected 30 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 35, 'Expected 35 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -1050,7 +1169,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'blacksmith-talk', 'villager-talk', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'beach-wet-shore']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'blacksmith-talk', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'beach-wet-shore']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,
