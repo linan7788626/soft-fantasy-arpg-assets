@@ -28,6 +28,7 @@ import {
 import {
   applyDioramaCameraFX,
   createDioramaAmbientOverlay,
+  createDioramaWeatherFX,
   inferLightPreset,
 } from './fx-kit.js';
 
@@ -1033,6 +1034,7 @@ export function buildDioramaTiledRoom(
     pointLightRig = null,
     cameraFx = false,
     ambientPreset = null,
+    weatherPreset = null,
     wallLayoutKey = null,
     faceTextureKey = null,
     capTextureKey = null,
@@ -1177,6 +1179,11 @@ export function buildDioramaTiledRoom(
         cameraFx: fxHandle,
       })
     : null;
+  const resolvedWeatherPreset = weatherPreset || (mapProps.weatherPreset ? String(mapProps.weatherPreset) : null);
+  const weatherFx =
+    resolvedWeatherPreset && resolvedWeatherPreset !== 'none'
+      ? createDioramaWeatherFX(scene, {preset: resolvedWeatherPreset})
+      : null;
 
   return {
     tilemap,
@@ -1188,6 +1195,7 @@ export function buildDioramaTiledRoom(
     ...spawned,
     cameraFx: fxHandle,
     ambientOverlay,
+    weatherFx,
     bounds: {
       x: offsetX,
       y: offsetY,
@@ -1214,6 +1222,7 @@ export function buildDioramaTiledRoom(
       spawned.triggerZones?.clear(true, true);
       wallColliders?.clear(true, true);
       ambientOverlay?.destroy();
+      weatherFx?.destroy();
       fxHandle?.destroy();
       tilemap.destroy();
     },

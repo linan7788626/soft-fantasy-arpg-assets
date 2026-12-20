@@ -16,9 +16,11 @@ import {compileDioramaWallLayout} from '../../Prototypes/PhaserDungeon/sdk/wall-
 import {
   LIGHT_PRESETS,
   TIME_OF_DAY_PRESETS,
+  WEATHER_PRESETS,
   applyDioramaCameraFX,
   createDioramaAmbientOverlay,
   createDioramaPointLightRig,
+  createDioramaWeatherFX,
   inferLightPreset,
 } from '../../Prototypes/PhaserDungeon/sdk/fx-kit.js';
 
@@ -345,14 +347,14 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
 
 test('P2.6 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
   const terrainTsx = await readFile(resolve(tiledDir, 'diorama-terrain.tsx'), 'utf8');
-  assert(terrainTsx.includes('tilecount="104"'), 'diorama-terrain.tsx must export 104 terrain tiles');
+  assert(terrainTsx.includes('tilecount="105"'), 'diorama-terrain.tsx must export 105 terrain tiles');
   assert(terrainTsx.includes('<wangsets>'), 'diorama-terrain.tsx missing <wangsets>');
   assert(terrainTsx.includes('name="Overworld Terrains" type="corner"'), 'Missing Overworld Terrains corner wangset');
   assert(terrainTsx.includes('name="Dungeon Terrains" type="corner"'), 'Missing Dungeon Terrains corner wangset');
 
   const owTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-overworld.tmj'), 'utf8'));
   const ts = owTmj.tilesets[0];
-  assert.equal(ts.tilecount, 104);
+  assert.equal(ts.tilecount, 105);
   assert.equal(ts.wangsets.length, 2);
 
   // Verify GIDs 1..20 (local IDs 0..19) stay backwards-compatible
@@ -420,4 +422,39 @@ test('P2.6 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid'
   assert.equal(solvedOwPaths.unmatchedCount, 0);
   assert.equal(solvedOwPaths.gids[0][3], 0, 'Pure Grass cell omitted when omitPureColor=1');
   assert.equal(solvedOwPaths.tileIds[1][1], 3, 'Pure Dirt cell maps to local tileId 3 (tile_path_dirt)');
+});
+
+test('P2.8 sample-sanctum.tmj floor mask (88 marble cells), weatherPreset, WEATHER_PRESETS & headless createDioramaWeatherFX', async () => {
+  const sancTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-sanctum.tmj'), 'utf8'));
+  const props = parseTiledProperties(sancTmj.properties);
+  assert.equal(props.enclosure, 'dungeon_walls');
+  assert.equal(props.wallFaceTile, 'tile_sanctum_wall_face');
+  assert.equal(props.wallCapTile, 'tile_interior_wall_cap');
+  assert.equal(props.weatherPreset, 'sunmotes');
+  const mask = extractTiledFloorMask(sancTmj);
+  assert.equal(mask.width, 12);
+  assert.equal(mask.height, 8);
+  assert.equal(mask.floorCount, 88, '12x8 sanctum minus NW 2x2 and NE 2x2 cutouts must have 88 floor cells');
+  assert.equal(mask.floorMask[0][0], false);
+  assert.equal(mask.floorMask[0][11], false);
+  assert.equal(mask.floorMask[4][6], true);
+
+  assert.equal(inferLightPreset('prop_brazier_unlit'), null);
+  assert.equal(inferLightPreset('prop_brazier_lit'), 'torch');
+  assert.equal(inferLightPreset('prop_sanctum_altar'), 'lantern');
+  assert.equal(inferLightPreset('prop_sanctum_window'), 'lantern');
+  assert.equal(inferLightPreset('prop_sanctum_statue'), 'shrine');
+  assert.equal(ACTOR_PRESETS.npc_elder.walkAnimPrefix, 'elder-walk');
+  assert.equal(ACTOR_PRESETS.arcane_mage.animKey, 'mage-float');
+
+  for (const key of ['none', 'fireflies', 'embers', 'leaves', 'rain', 'snow', 'sunmotes']) {
+    assert(WEATHER_PRESETS[key], `Missing WEATHER_PRESETS.${key}`);
+  }
+  const wx = createDioramaWeatherFX(null, {preset: 'sunmotes'});
+  assert.equal(wx.getPreset(), 'sunmotes');
+  assert(wx.getState().activeCount >= 16);
+  wx.update(0.05);
+  wx.setPreset('none');
+  assert.equal(wx.getState().activeCount, 0);
+  wx.destroy();
 });

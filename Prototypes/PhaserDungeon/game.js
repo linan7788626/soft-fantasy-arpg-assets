@@ -20,6 +20,7 @@ import {
   applyDioramaCameraFX,
   createDioramaAmbientOverlay,
   createDioramaPointLightRig,
+  createDioramaWeatherFX,
   inferLightPreset,
 } from './sdk/fx-kit.js';
 import {
@@ -520,6 +521,7 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('sample-interior', 'assets/tiled/sample-interior.tmj');
     this.load.tilemapTiledJSON('sample-forge', 'assets/tiled/sample-forge.tmj');
     this.load.tilemapTiledJSON('sample-inn', 'assets/tiled/sample-inn.tmj');
+    this.load.tilemapTiledJSON('sample-sanctum', 'assets/tiled/sample-sanctum.tmj');
   }
 
   create() {
@@ -646,8 +648,16 @@ class DungeonScene extends Phaser.Scene {
       pointLightRig: this.pointLightRig,
       cameraFx: this.cameraFx,
     });
+    this.weatherFx = createDioramaWeatherFX(this, {
+      preset: 'none',
+      depth: 23.5,
+      width: STAGE_W,
+      height: STAGE_H,
+    });
     this.timeOfDayOverride = null;
     this.onTimeOfDaySync = null;
+    this.weatherOverride = null;
+    this.onWeatherSync = null;
     this.pendingIntents = [];
     this.entityViews = {
       props: new Map(),
@@ -717,6 +727,7 @@ class DungeonScene extends Phaser.Scene {
     if (res.room.id !== this.renderedRoomId) {
       this.rebuildRoom(res.room);
     }
+    this.weatherFx?.update(0);
     this.syncVisuals();
     return res;
   }
@@ -771,6 +782,10 @@ class DungeonScene extends Phaser.Scene {
     const targetAmbient = this.timeOfDayOverride || room.ambientPreset || 'day';
     this.ambientOverlay?.setPreset(targetAmbient);
     this.onTimeOfDaySync?.(targetAmbient);
+
+    const targetWeather = this.weatherOverride || room.weatherPreset || 'none';
+    this.weatherFx?.setPreset(targetWeather);
+    this.onWeatherSync?.(targetWeather);
 
     const roomW = room.grid.width * CELL;
     const roomH = room.grid.height * CELL;
@@ -2122,6 +2137,7 @@ class DungeonScene extends Phaser.Scene {
     if (res.room.id !== this.renderedRoomId) {
       this.rebuildRoom(res.room);
     }
+    this.weatherFx?.update(dt);
     this.syncVisuals();
   }
 }
@@ -2933,6 +2949,35 @@ function bindDomAndPublicHandle(game, dungeonScene) {
       });
     }
 
+    const weatherBtn = document.getElementById('weather-btn');
+    const weatherLabels = {
+      none: '🍃 天气: 无',
+      sunmotes: '✨ 天气: 圣光微尘',
+      fireflies: '🪲 天气: 萤火虫',
+      leaves: '🍃 天气: 飘叶',
+      snow: '❄️ 天气: 飞雪',
+      rain: '🌧️ 天气: 细雨',
+      embers: '🔥 天气: 火星',
+    };
+    const syncWeatherButtonLabel = preset => {
+      if (!weatherBtn) return;
+      const p = preset || dungeonScene.weatherFx?.getPreset() || 'none';
+      weatherBtn.textContent = weatherLabels[p] || weatherLabels.none;
+      weatherBtn.classList.toggle('active', p !== 'none');
+    };
+    dungeonScene.onWeatherSync = syncWeatherButtonLabel;
+    syncWeatherButtonLabel(dungeonScene.weatherFx?.getPreset());
+    if (weatherBtn) {
+      weatherBtn.addEventListener('click', () => {
+        const order = ['none', 'sunmotes', 'fireflies', 'leaves', 'snow', 'rain', 'embers'];
+        const cur = dungeonScene.weatherFx?.getPreset() || 'none';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        dungeonScene.weatherOverride = next;
+        dungeonScene.weatherFx?.setPreset(next);
+        syncWeatherButtonLabel(next);
+      });
+    }
+
     const muteBtn = document.getElementById('mute-btn');
     if (muteBtn) {
       muteBtn.addEventListener('click', () => {
@@ -3082,7 +3127,22 @@ function bindDomAndPublicHandle(game, dungeonScene) {
         pointLightCount: dungeonScene.pointLightRig?.getCount() ?? 0,
         lightMultiplier: dungeonScene.pointLightRig?.getIntensityMultiplier() ?? 1,
         timeOfDay: dungeonScene.ambientOverlay?.getPreset() || 'day',
+        weather: dungeonScene.weatherFx?.getPreset() || 'none',
+        weatherCount: dungeonScene.weatherFx?.getState()?.activeCount ?? 0,
       };
+    },
+    setWeather(presetOrAuto) {
+      if (!presetOrAuto || presetOrAuto === 'auto') {
+        dungeonScene.weatherOverride = null;
+        const roomDefault = dungeonScene.sim.room.weatherPreset || 'none';
+        const applied = dungeonScene.weatherFx ? dungeonScene.weatherFx.setPreset(roomDefault) : roomDefault;
+        dungeonScene.onWeatherSync?.(applied);
+        return applied;
+      }
+      dungeonScene.weatherOverride = String(presetOrAuto);
+      const applied = dungeonScene.weatherFx ? dungeonScene.weatherFx.setPreset(presetOrAuto) : 'none';
+      dungeonScene.onWeatherSync?.(applied);
+      return applied;
     },
     setTimeOfDay(presetOrAuto) {
       if (!presetOrAuto || presetOrAuto === 'auto') {

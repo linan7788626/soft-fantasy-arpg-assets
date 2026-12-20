@@ -123,6 +123,10 @@ export type DioramaAssetId =
   | "prop_pennant"
   | "prop_potted_plant"
   | "prop_rock"
+  | "prop_sanctum_altar"
+  | "prop_sanctum_pillar"
+  | "prop_sanctum_statue"
+  | "prop_sanctum_window"
   | "prop_stone_pillars"
   | "prop_supply_crates"
   | "prop_tree"
@@ -167,6 +171,12 @@ export type DioramaAssetId =
   | "ui_panel_parchment_03"
   | "ui_panel_stone"
   | "ui_panel_stone_purple"
+  | "ui_portrait_blacksmith"
+  | "ui_portrait_elder"
+  | "ui_portrait_hero"
+  | "ui_portrait_shopkeeper"
+  | "ui_portrait_townguard"
+  | "ui_portrait_villager"
   | "ui_slot_bow"
   | "ui_slot_swords"
   | "vfx_blue_arc_01"
@@ -537,6 +547,10 @@ export type DioramaFrameName =
   | "prop_pennant"
   | "prop_potted_plant"
   | "prop_rock"
+  | "prop_sanctum_altar"
+  | "prop_sanctum_pillar"
+  | "prop_sanctum_statue"
+  | "prop_sanctum_window"
   | "prop_stone_pillars"
   | "prop_supply_crates"
   | "prop_tree"
@@ -581,6 +595,12 @@ export type DioramaFrameName =
   | "ui_panel_parchment_03"
   | "ui_panel_stone"
   | "ui_panel_stone_purple"
+  | "ui_portrait_blacksmith"
+  | "ui_portrait_elder"
+  | "ui_portrait_hero"
+  | "ui_portrait_shopkeeper"
+  | "ui_portrait_townguard"
+  | "ui_portrait_villager"
   | "ui_slot_bow"
   | "ui_slot_swords"
   | "vfx_arcane_orb_0"
@@ -651,6 +671,8 @@ export type DioramaTileId =
   | "tile_interior_wood"
   | "tile_mountain_slate"
   | "tile_path_dirt"
+  | "tile_sanctum_marble"
+  | "tile_sanctum_wall_face"
   | "tile_water"
   | "wall_cap"
   | "wall_face";
@@ -1382,6 +1404,7 @@ export function buildDioramaTiledRoom(
     pointLightRig?: DioramaPointLightRig | null;
     cameraFx?: boolean | Parameters<typeof applyDioramaCameraFX>[1];
     ambientPreset?: DioramaTimeOfDayPreset | string | null;
+    weatherPreset?: DioramaWeatherPreset | string | null;
     wallLayoutKey?: string | null;
     faceTextureKey?: string;
     capTextureKey?: string;
@@ -1391,3 +1414,31 @@ export function buildDioramaTiledRoom(
     onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
   }
 ): DioramaTiledRoomHandle;
+
+export type DioramaWeatherPreset = 'none' | 'fireflies' | 'embers' | 'leaves' | 'rain' | 'snow' | 'sunmotes';
+
+export interface DioramaWeatherFXHandle {
+  readonly preset: DioramaWeatherPreset;
+  readonly enabled: boolean;
+  setPreset(nextPreset: DioramaWeatherPreset | string): DioramaWeatherPreset;
+  getPreset(): DioramaWeatherPreset;
+  setEnabled(next: boolean): boolean;
+  isEnabled(): boolean;
+  update(dtSec?: number): void;
+  getState(): { preset: DioramaWeatherPreset; enabled: boolean; activeCount: number; rendered: boolean };
+  destroy(): void;
+}
+
+export const WEATHER_PRESETS: Readonly<Record<DioramaWeatherPreset, Record<string, unknown>>>;
+export const PORTRAIT_BY_SPEAKER: Readonly<Record<string, DioramaFrameName>>;
+
+export function createDioramaWeatherFX(
+  scene: Phaser.Scene,
+  options?: {
+    preset?: DioramaWeatherPreset | string;
+    depth?: number;
+    width?: number | null;
+    height?: number | null;
+    enabled?: boolean;
+  }
+): DioramaWeatherFXHandle;

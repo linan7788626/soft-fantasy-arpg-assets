@@ -148,6 +148,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export function createDioramaAmbientOverlay('), 'diorama-phaser.d.ts missing createDioramaAmbientOverlay');
   assert(dtsText.includes('export function extractTiledTerrainGrid('), 'diorama-phaser.d.ts missing extractTiledTerrainGrid');
   assert(dtsText.includes('export function autoTileWangCornerGrid('), 'diorama-phaser.d.ts missing autoTileWangCornerGrid');
+  assert(dtsText.includes('export function createDioramaWeatherFX('), 'diorama-phaser.d.ts missing createDioramaWeatherFX');
   for (const distJs of [
     'diorama-phaser.js',
     'wall-baker.js',
@@ -169,20 +170,20 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
 
   // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
-    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj']) {
+    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj', 'sample-sanctum.tmj']) {
       const st = await stat(resolve(tiledRoot, f));
       assert(st.size > 100, `Missing or empty Tiled artifact: ${tiledRoot}/${f}`);
     }
     const owMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-overworld.tmj'), 'utf8'));
     const terrainTsx = await readFile(resolve(tiledRoot, 'diorama-terrain.tsx'), 'utf8');
-    assert(terrainTsx.includes('tilecount="104"'), `Expected 104 tiles in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('tilecount="105"'), `Expected 105 tiles in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('<wangsets>'), `Missing <wangsets> in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Overworld Terrains"'), `Missing Overworld Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Dungeon Terrains"'), `Missing Dungeon Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert.equal(owMap.width, 20);
     assert.equal(owMap.height, 14);
     assert.equal(owMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-overworld.tmj must embed diorama-terrain tileset');
-    assert.equal(owMap.tilesets?.[0]?.tilecount, 104);
+    assert.equal(owMap.tilesets?.[0]?.tilecount, 105);
     assert.equal(owMap.tilesets?.[0]?.wangsets?.length, 2);
     assert.equal(owMap.tilesets?.[0]?.margin, 2);
     assert.equal(owMap.tilesets?.[0]?.spacing, 4);
@@ -611,6 +612,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'interior',
     'forge',
     'inn',
+    'sanctum',
   ]);
 
   const renderedRoomBtns = await page.evaluate(() =>
@@ -643,6 +645,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'interior',
     'forge',
     'inn',
+    'sanctum',
     'hall',
     'overworld',
   ]) {
@@ -1011,6 +1014,120 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert.equal(innBuilderSmoke.smithMoved, true);
   assert(innBuilderSmoke.smithAnim?.startsWith('blacksmith-walk-'), `Expected blacksmith-walk-*, got ${innBuilderSmoke.smithAnim}`);
 
+  // P2.8: Verify Royal Shrine Sanctum room, sunmotes Weather FX, #weather-btn cycle, patrolling Elder (elder-walk-*),
+  // dynamic painted speaker portraits (Elder vs Shopkeeper vs Blacksmith), and buildDioramaTiledRoom('sample-sanctum')
+  await page.locator('#room-buttons button[data-room="sanctum"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'sanctum', {timeout: 20000});
+  const sanctumRuntime = await page.evaluate(() => {
+    const pack = window.__PHASER_PACK__;
+    pack.sim.step(0, {intents: [{type: 'retry_room'}]});
+    pack.syncVisuals();
+    const sc0 = pack.getSceneState();
+    const fx0 = pack.getFxState();
+    const elder0 = sc0.npcs.find(n => n.id === 'sanctum_elder');
+    for (let i = 0; i < 66; i++) pack.sim.step(1 / 60, {});
+    pack.syncVisuals();
+    const sc1 = pack.getSceneState();
+    const elder1 = sc1.npcs.find(n => n.id === 'sanctum_elder');
+
+    // Open dialog with sanctum_elder -> verifies ui_portrait_elder
+    const snap = pack.sim.snapshot();
+    const curE = snap.rooms.sanctum.npcs.find(n => n.id === 'sanctum_elder');
+    snap.hero.x = curE.x;
+    snap.hero.y = curE.y + 0.85;
+    pack.sim.restore(snap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    const elderHud = pack.getHudState();
+
+    // Open dialog with cottage_shopkeeper in interior -> verifies ui_portrait_shopkeeper
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'interior'}]});
+    const sSnap = pack.sim.snapshot();
+    sSnap.hero.x = 3.1;
+    sSnap.hero.y = 3.5;
+    pack.sim.restore(sSnap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    const shopHud = pack.getHudState();
+
+    // Open dialog with forge_blacksmith in forge -> verifies ui_portrait_blacksmith
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'forge'}]});
+    const fSnap = pack.sim.snapshot();
+    fSnap.hero.x = 7.4;
+    fSnap.hero.y = 2.65;
+    pack.sim.restore(fSnap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    const smithHud = pack.getHudState();
+
+    return {sc0, fx0, elder0, elder1, elderHud, shopHud, smithHud};
+  });
+  assert.equal(sanctumRuntime.sc0.hasBakedBgTexture, true, 'sanctum must dynamically bake marble temple walls');
+  assert(sanctumRuntime.sc0.tilemapLayerCount >= 1, 'sanctum must render sample-sanctum TilemapLayer');
+  assert.equal(sanctumRuntime.fx0.weather, 'sunmotes', 'sanctum must auto-activate sunmotes Weather FX');
+  assert(sanctumRuntime.fx0.weatherCount >= 16, `Expected >= 16 weather particles in sanctum, got ${sanctumRuntime.fx0.weatherCount}`);
+  assert(
+    sanctumRuntime.elder1.x > sanctumRuntime.elder0.x + 0.6,
+    `sanctum_elder must patrol east in sanctum (from ${sanctumRuntime.elder0?.x} to ${sanctumRuntime.elder1?.x})`
+  );
+  assert(sanctumRuntime.elder1.anim?.startsWith('elder-walk-'), `Expected elder-walk-* anim, got ${sanctumRuntime.elder1.anim}`);
+  assert.equal(sanctumRuntime.elderHud?.dialogPortraitFrame, 'ui_portrait_elder');
+  assert.equal(sanctumRuntime.shopHud?.dialogPortraitFrame, 'ui_portrait_shopkeeper');
+  assert.equal(sanctumRuntime.smithHud?.dialogPortraitFrame, 'ui_portrait_blacksmith');
+
+  // Test #weather-btn click cycle and restore auto
+  await page.locator('#room-buttons button[data-room="sanctum"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'sanctum', {timeout: 20000});
+  await page.locator('#weather-btn').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.getFxState().weather === 'fireflies', {timeout: 10000});
+  await page.evaluate(() => window.__PHASER_PACK__.setWeather('auto'));
+  await page.waitForFunction(() => window.__PHASER_PACK__.getFxState().weather === 'sunmotes', {timeout: 10000});
+
+  const sanctumBuilderSmoke = await page.evaluate(async () => {
+    const mod = await import('./sdk/tiled-loader.js');
+    const fxMod = await import('./sdk/fx-kit.js');
+    const scene = window.__PHASER_PACK__.game.scene.getScene('DungeonScene');
+    const rig = fxMod.createDioramaPointLightRig(scene, {depth: 23.8});
+    const built = mod.buildDioramaTiledRoom(scene, scene.cfg, {
+      mapKey: 'sample-sanctum',
+      atlasKey: 'dungeon',
+      wallLayoutKey: 'smoke-sanctum-check',
+      createColliders: false,
+      pointLightRig: rig,
+    });
+    const elder = built.actors.find(a => a.type === 'npc_elder');
+    const ex0 = elder?.x ?? 0;
+    mod.updateTiledNpcWander(built.actors, 0.25);
+    mod.updateTiledNpcWander(built.actors, 0.25);
+    const out = {
+      enclosure: built.enclosure,
+      tileLayers: built.tileLayers.length,
+      hasWalls: Boolean(built.walls?.baked?.bgKey),
+      floorCells: built.walls?.compiled?.floorCells?.length ?? 0,
+      weatherPreset: built.weatherFx?.getPreset() || null,
+      propCount: built.props.length,
+      actorCount: built.actors.length,
+      triggerCount: built.triggers.length,
+      lightCount: built.lights.length,
+      elderMoved: (elder?.x ?? 0) > ex0 + 10,
+      elderAnim: elder?.sprite?.anims?.currentAnim?.key || null,
+    };
+    built.destroy();
+    rig.destroy();
+    return out;
+  });
+  assert.equal(sanctumBuilderSmoke.enclosure, 'dungeon_walls');
+  assert(sanctumBuilderSmoke.tileLayers >= 1);
+  assert.equal(sanctumBuilderSmoke.hasWalls, true);
+  assert.equal(sanctumBuilderSmoke.floorCells, 88);
+  assert.equal(sanctumBuilderSmoke.weatherPreset, 'sunmotes');
+  assert(sanctumBuilderSmoke.propCount >= 8, `Expected >= 8 props in sample-sanctum.tmj, got ${sanctumBuilderSmoke.propCount}`);
+  assert.equal(sanctumBuilderSmoke.actorCount, 2);
+  assert.equal(sanctumBuilderSmoke.triggerCount, 1);
+  assert(sanctumBuilderSmoke.lightCount >= 5, `Expected >= 5 PointLights in sample-sanctum.tmj, got ${sanctumBuilderSmoke.lightCount}`);
+  assert.equal(sanctumBuilderSmoke.elderMoved, true);
+  assert(sanctumBuilderSmoke.elderAnim?.startsWith('elder-walk-'), `Expected elder-walk-*, got ${sanctumBuilderSmoke.elderAnim}`);
+
   // Phase 4: Verify painted HUD panels, Inventory Subscreen toggle ('I'), and Boss HP bar
   const initialHud = await page.evaluate(() => window.__PHASER_PACK__.getHudState());
   assert(initialHud && initialHud.paintedPanels >= 5, `Expected painted HUD mounted, got ${JSON.stringify(initialHud)}`);
@@ -1361,7 +1478,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       `Inspector category "${category}" filteredIds mismatch`
     );
     if (category === 'tiles') {
-      assert.equal(inspState.filteredIds.length, 23, 'Expected 17 base/9-slice + 6 Wang autotile sheets in tiles category');
+      assert.equal(inspState.filteredIds.length, 25, 'Expected 19 base/9-slice + 6 Wang autotile sheets in tiles category');
       assert(inspState.filteredIds.includes('autotile_wang_grass_water'), 'Missing autotile_wang_grass_water in tiles inspector');
       const hasWangTex = await page.evaluate(() =>
         window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_water')

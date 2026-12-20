@@ -1484,3 +1484,55 @@ test('P2.7 Hero bow/jump/swim actions, ranged Arcane Mage orbs + shield block, a
   assert.equal(deflected.met, true, 'shield should deflect incoming arcane orb');
   assert.equal(dgSim.run.hp, 3, 'shielding east against arcane orb must take 0 damage');
 });
+
+test('P2.8 Royal Shrine Sanctum interior, weatherPreset propagation, patrolling Elder/Guard & speakerKey dialog formatting', () => {
+  const sim = makeSim('forest');
+  assert.equal(sim.room.weatherPreset, 'fireflies');
+
+  // Position hero on Forest Shrine doormat [6.0, 2.65] -> enters sanctum
+  const snap = sim.snapshot();
+  snap.hero.x = 6.0;
+  snap.hero.y = 2.65;
+  sim.restore(snap);
+
+  const enterRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'sanctum', 'interacting on forest shrine doormat must enter sanctum');
+  assert.equal(sim.room.weatherPreset, 'sunmotes', 'sanctum must declare sunmotes weatherPreset');
+  assert.equal(sim.room.npcs.length, 2, 'sanctum must host sanctum_elder + sanctum_guard');
+  assert(enterRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'sanctum'));
+  assert.equal(formatRoomLabel('sanctum', worldSpec), '圣域神殿 Sanctum');
+  assert(formatObjective(sim.run.objective).includes('圣域神殿'));
+
+  // Step 1.0s: sanctum_elder patrols east & sanctum_guard patrols west
+  const elder0 = sim.room.npcs.find(n => n.id === 'sanctum_elder');
+  const guard0 = sim.room.npcs.find(n => n.id === 'sanctum_guard');
+  stepFor(sim, 1.0);
+  const elder1 = sim.room.npcs.find(n => n.id === 'sanctum_elder');
+  const guard1 = sim.room.npcs.find(n => n.id === 'sanctum_guard');
+  assert(elder1.x > elder0.x + 0.6, `sanctum_elder should patrol east from ${elder0.x}, got ${elder1.x}`);
+  assert.equal(elder1.facing, 'east');
+  assert.equal(elder1.moving, true);
+  assert(guard1.x < guard0.x - 0.6, `sanctum_guard should patrol west from ${guard0.x}, got ${guard1.x}`);
+  assert.equal(guard1.facing, 'west');
+
+  // Talk to sanctum_elder -> formatted dialog includes speakerKey 'npc.elder'
+  const talkSnap = sim.snapshot();
+  const curElder = talkSnap.rooms.sanctum.npcs.find(n => n.id === 'sanctum_elder');
+  talkSnap.hero.x = curElder.x;
+  talkSnap.hero.y = curElder.y + 0.85;
+  sim.restore(talkSnap);
+  sim.step(0, {intents: [{type: 'interact'}]});
+  const elderDlg = formatDialog(sim.run.dialog);
+  assert.equal(elderDlg.speakerKey, 'npc.elder');
+  assert(elderDlg.text.includes('圣域神殿'));
+
+  // Exit sanctum via south doormat -> returns to forest
+  const exitSnap = sim.snapshot();
+  exitSnap.run.dialog = null;
+  exitSnap.hero.x = 6.0;
+  exitSnap.hero.y = 7.15;
+  sim.restore(exitSnap);
+  const exitRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.room.id, 'forest');
+  assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'forest'));
+});

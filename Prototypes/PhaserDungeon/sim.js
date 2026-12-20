@@ -2850,6 +2850,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       };
     }
 
+    if (rid === 'sanctum') {
+      return {
+        key: 'objective.sanctum',
+        params: {
+          npcCount: (roomState.npcs || []).length,
+        },
+      };
+    }
+
     if (rid === 'beach' || rid === 'forest' || rid === 'crag') {
       const remaining = roomState.enemies.filter(e => e.alive).length;
       return {
@@ -2957,6 +2966,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       backgroundColor: spec.backgroundColor || null,
       tiledMap: spec.tiledMap || null,
       ambientPreset: spec.ambientPreset || 'day',
+      weatherPreset: spec.weatherPreset || 'none',
       runtimeWallBaker: Boolean(spec.runtimeWallBaker),
       palette: spec.palette ? deepClone(spec.palette) : null,
       grid: deepClone(spec.grid),

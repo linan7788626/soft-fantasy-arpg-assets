@@ -125,6 +125,76 @@ export const TIME_OF_DAY_PRESETS = Object.freeze({
   }),
 });
 
+export const WEATHER_PRESETS = Object.freeze({
+  none: Object.freeze({count: 0}),
+  fireflies: Object.freeze({
+    count: 22,
+    shape: 'circle',
+    colors: [0xd4ff7a, 0x7ef7c8, 0xfff099],
+    size: [2.2, 4.2],
+    vx: [-14, 14],
+    vy: [-16, 10],
+    alpha: [0.35, 0.85],
+    pulseSpeed: 3.4,
+    blendAdd: true,
+  }),
+  embers: Object.freeze({
+    count: 26,
+    shape: 'circle',
+    colors: [0xff8c42, 0xffd166, 0xff5a5f],
+    size: [1.8, 3.6],
+    vx: [-18, 22],
+    vy: [-48, -22],
+    alpha: [0.45, 0.9],
+    pulseSpeed: 5.5,
+    blendAdd: true,
+  }),
+  leaves: Object.freeze({
+    count: 18,
+    shape: 'rect',
+    colors: [0x90d468, 0xf2c15a, 0xe8894a],
+    size: [5.5, 8.5],
+    vx: [16, 36],
+    vy: [18, 34],
+    alpha: [0.55, 0.85],
+    pulseSpeed: 2.2,
+    blendAdd: false,
+  }),
+  rain: Object.freeze({
+    count: 32,
+    shape: 'streak',
+    colors: [0xa8dcff, 0xd8f0ff],
+    size: [1.6, 13],
+    vx: [-55, -35],
+    vy: [290, 380],
+    alpha: [0.32, 0.58],
+    pulseSpeed: 0,
+    blendAdd: false,
+  }),
+  snow: Object.freeze({
+    count: 28,
+    shape: 'circle',
+    colors: [0xffffff, 0xe2f2ff],
+    size: [2.0, 4.2],
+    vx: [-16, 18],
+    vy: [24, 52],
+    alpha: [0.5, 0.88],
+    pulseSpeed: 1.8,
+    blendAdd: false,
+  }),
+  sunmotes: Object.freeze({
+    count: 24,
+    shape: 'circle',
+    colors: [0xfff2b2, 0xffe484, 0xffffff],
+    size: [2.0, 4.5],
+    vx: [6, 16],
+    vy: [8, 20],
+    alpha: [0.22, 0.62],
+    pulseSpeed: 2.4,
+    blendAdd: true,
+  }),
+});
+
 function isWebGL(scene) {
   const webglType = typeof globalThis.Phaser?.WEBGL === 'number' ? globalThis.Phaser.WEBGL : WEBGL_RENDERER_TYPE;
   return Boolean(scene?.renderer && scene.renderer.type === webglType);
@@ -155,7 +225,10 @@ export function inferLightPreset(assetId) {
     id.includes('lamp') ||
     id.includes('brazier') ||
     id.includes('chandelier') ||
-    id.includes('candle')
+    id.includes('candle') ||
+    id.includes('sanctum_altar') ||
+    id.includes('sanctum_window') ||
+    id.includes('sunbeam')
   ) {
     return 'lantern';
   }
@@ -170,7 +243,7 @@ export function inferLightPreset(assetId) {
     return 'campfire';
   }
   if (id.includes('glow_mushroom') || id.includes('biolum')) return 'mushroom_glow';
-  if (id.includes('shrine')) return 'shrine';
+  if (id.includes('shrine') || id.includes('sanctum_statue') || id.includes('save_statue')) return 'shrine';
   if (id.includes('portal')) return 'portal';
   if (id.includes('crystal_switch') || id.includes('switch_crystal')) return 'crystal_blue';
   return null;
@@ -574,6 +647,152 @@ export function createDioramaAmbientOverlay(
     destroy() {
       if (rect?.scene) rect.destroy();
       rect = null;
+    },
+  };
+}
+
+/**
+ * Lightweight pooled screen-space Diorama Weather FX (fireflies, embers, leaves, rain, snow, sunmotes).
+ * Zero shaders, <= 32 pooled shapes, safe in WebGL, Canvas, and headless unit-test environments.
+ */
+export function createDioramaWeatherFX(
+  scene,
+  {
+    preset = 'none',
+    depth = 23.5,
+    width = null,
+    height = null,
+    enabled = true,
+  } = {}
+) {
+  const resolvePreset = name => (WEATHER_PRESETS[name] ? name : 'none');
+  const cam = scene?.cameras?.main || null;
+  const viewW = Number(width) || Number(cam?.width) || Number(scene?.scale?.width) || 960;
+  const viewH = Number(height) || Number(cam?.height) || Number(scene?.scale?.height) || 720;
+  const canRender = Boolean(typeof scene?.add?.circle === 'function' && typeof scene?.add?.rectangle === 'function');
+  const addBlend = typeof globalThis.Phaser?.BlendModes?.ADD === 'number'
+    ? globalThis.Phaser.BlendModes.ADD
+    : ADD_BLEND_MODE;
+
+  let currentPreset = resolvePreset(preset);
+  let isEnabled = Boolean(enabled);
+  let elapsed = 0;
+  let particles = [];
+
+  // Deterministic pseudo-random helper so unit tests & visuals stay crisp and reproducible
+  let seed = 1337;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const randRange = (lo, hi) => lo + (hi - lo) * nextRand();
+
+  function clearParticles() {
+    for (const p of particles) {
+      if (p.node?.scene) p.node.destroy();
+    }
+    particles = [];
+  }
+
+  function rebuildParticles() {
+    clearParticles();
+    const spec = WEATHER_PRESETS[currentPreset] || WEATHER_PRESETS.none;
+    if (!isEnabled || !spec.count || spec.count <= 0) return;
+    seed = 1337 + currentPreset.length * 97;
+    for (let i = 0; i < spec.count; i++) {
+      const x = randRange(0, viewW);
+      const y = randRange(0, viewH);
+      const vx = randRange(spec.vx[0], spec.vx[1]);
+      const vy = randRange(spec.vy[0], spec.vy[1]);
+      const color = spec.colors[i % spec.colors.length];
+      const baseAlpha = randRange(spec.alpha[0], spec.alpha[1]);
+      const phase = randRange(0, Math.PI * 2);
+      let node = null;
+      if (canRender) {
+        if (spec.shape === 'streak') {
+          node = scene.add.rectangle(x, y, spec.size[0], spec.size[1], color, baseAlpha).setRotation(0.14);
+        } else if (spec.shape === 'rect') {
+          const sz = randRange(spec.size[0], spec.size[1]);
+          node = scene.add.rectangle(x, y, sz, sz * 0.58, color, baseAlpha).setRotation(randRange(0, Math.PI));
+        } else {
+          const r = randRange(spec.size[0], spec.size[1]);
+          node = scene.add.circle(x, y, r, color, baseAlpha);
+        }
+        node.setScrollFactor(0).setDepth(depth);
+        if (spec.blendAdd && typeof node.setBlendMode === 'function') {
+          node.setBlendMode(addBlend);
+        }
+      }
+      particles.push({x, y, vx, vy, baseAlpha, phase, pulseSpeed: spec.pulseSpeed || 0, shape: spec.shape, node});
+    }
+  }
+
+  rebuildParticles();
+
+  function update(dtSec = 0) {
+    const dt = Math.max(0, Math.min(0.1, Number(dtSec) || 0));
+    elapsed += dt;
+    if (!isEnabled || particles.length === 0) return;
+    for (const p of particles) {
+      const sway = p.shape === 'rect' ? Math.sin(elapsed * 2.4 + p.phase) * 16 : p.pulseSpeed ? Math.sin(elapsed * 1.4 + p.phase) * 6 : 0;
+      p.x += (p.vx + sway) * dt;
+      p.y += p.vy * dt;
+      if (p.x < -16) p.x += viewW + 32;
+      else if (p.x > viewW + 16) p.x -= viewW + 32;
+      if (p.y < -16) p.y += viewH + 32;
+      else if (p.y > viewH + 16) p.y -= viewH + 32;
+
+      if (p.node?.active) {
+        p.node.setPosition(p.x, p.y);
+        if (p.pulseSpeed > 0) {
+          const a = p.baseAlpha * (0.62 + 0.38 * Math.sin(elapsed * p.pulseSpeed + p.phase));
+          p.node.setAlpha(a);
+        }
+        if (p.shape === 'rect') {
+          p.node.setRotation(p.phase + Math.sin(elapsed * 2.1 + p.phase) * 0.6);
+        }
+      }
+    }
+  }
+
+  return {
+    get preset() {
+      return currentPreset;
+    },
+    get enabled() {
+      return isEnabled;
+    },
+    setPreset(nextPreset) {
+      const resolved = resolvePreset(nextPreset);
+      if (resolved === currentPreset && particles.length > 0 === (isEnabled && WEATHER_PRESETS[resolved].count > 0)) {
+        return currentPreset;
+      }
+      currentPreset = resolved;
+      rebuildParticles();
+      return currentPreset;
+    },
+    getPreset() {
+      return currentPreset;
+    },
+    setEnabled(next) {
+      isEnabled = Boolean(next);
+      rebuildParticles();
+      return isEnabled;
+    },
+    isEnabled() {
+      return isEnabled;
+    },
+    update,
+    getState() {
+      return {
+        preset: currentPreset,
+        enabled: isEnabled,
+        activeCount: particles.length,
+        rendered: canRender,
+      };
+    },
+    destroy() {
+      clearParticles();
     },
   };
 }

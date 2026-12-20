@@ -19,6 +19,7 @@ const ROOM_LABELS = {
   interior: '小屋室内 Cottage',
   forge: '铁匠工坊 Forge',
   inn: '暮光旅店 Inn',
+  sanctum: '圣域神殿 Sanctum',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -136,6 +137,12 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     case 'dialog.blacksmith.inn_evening':
       text = '收工后来旅店喝一杯麦芽苹果酒真痛快！烛火吊灯亮着，晚上也能看得一清二楚。';
       break;
+    case 'dialog.elder.sanctum_welcome':
+      text = '欢迎来到圣域神殿，勇者！彩窗洒下的日光守护着这片宁静圣坛，随时可以来此祈福休整。';
+      break;
+    case 'dialog.guard.sanctum_welcome':
+      text = '圣域神殿秩序井然！我将守望圣坛与女神祝福雕像，愿光辉庇佑你的冒险旅途！';
+      break;
     default:
       text = String(lineKey || '');
   }
@@ -144,6 +151,7 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
   const isInnShop = Boolean(isObj && dialogOrKey.shopType === 'inn');
   return {
     speaker: speakerNames[speakerKey] || '地牢长老',
+    speakerKey,
     text,
     shopHint: hasShop
       ? isForgeShop
@@ -248,6 +256,8 @@ export function formatObjective(keyOrObj, maybeParams) {
       return '铁匠工坊室内 · 靠近铁匠大师修整满血或锻造补给，或与巡逻卫兵按 E 对话 · 南侧门垫按 E 返回村口';
     case 'objective.inn':
       return '暮光旅店室内 (黄昏烛光) · 靠近旅店老板享用热汤补给，或与下班巡步的铁匠按 E 闲聊 · 南侧门垫按 E 返回草原';
+    case 'objective.sanctum':
+      return '圣域神殿室内 (彩窗微尘) · 靠近巡步的长老与神殿卫兵按 E 对话，瞻仰女神祝福雕像 · 南侧门垫按 E 返回密林';
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

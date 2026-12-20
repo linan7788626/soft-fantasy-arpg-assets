@@ -1,25 +1,25 @@
 {
-  "version": "0.21.0-curated-diorama-pack",
+  "version": "0.22.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 105,
+    "prototype_kit_assets": 117,
     "prototype_kit_clip_sheets": 9,
     "prototype_kit_anim_sheets": 48,
     "curated_legacy_assets": 116,
-    "total_assets": 221,
-    "total_unique_files": 278
+    "total_assets": 233,
+    "total_unique_files": 290
   },
   "categoryCounts": {
-    "tiles": 23,
-    "props": 43,
+    "tiles": 25,
+    "props": 47,
     "buildings": 21,
     "nature": 27,
     "characters": 9,
     "enemies": 10,
     "items": 38,
-    "ui": 28,
+    "ui": 34,
     "vfx": 22
   },
   "categories": {
@@ -46,7 +46,9 @@
       "tile_interior_wood",
       "tile_interior_wall_face",
       "tile_interior_wall_cap",
-      "tile_interior_stone"
+      "tile_interior_stone",
+      "tile_sanctum_marble",
+      "tile_sanctum_wall_face"
     ],
     "props": [
       "prop_cliff_stairs",
@@ -91,7 +93,11 @@
       "prop_inn_banquet_table",
       "prop_inn_cask_rack",
       "prop_inn_chandelier",
-      "prop_brazier_unlit"
+      "prop_brazier_unlit",
+      "prop_sanctum_altar",
+      "prop_sanctum_window",
+      "prop_sanctum_statue",
+      "prop_sanctum_pillar"
     ],
     "buildings": [
       "prop_cottage",
@@ -236,7 +242,13 @@
       "ui_gem_02",
       "ui_gem_03",
       "ui_heart_red_02",
-      "ui_heart_red_03"
+      "ui_heart_red_03",
+      "ui_portrait_hero",
+      "ui_portrait_elder",
+      "ui_portrait_shopkeeper",
+      "ui_portrait_blacksmith",
+      "ui_portrait_villager",
+      "ui_portrait_townguard"
     ],
     "vfx": [
       "vfx_slash",
@@ -7800,6 +7812,424 @@
       "bytes": 855909,
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9845903743659801,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_hero",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Hero.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        96,
+        28,
+        319,
+        456
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "3a0317c079b08d57b5414b17a09659e1b0273c5753e016ca10f76ccf66d3b504",
+      "bytes": 204071,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9672194410796788,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_elder",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Elder.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        28,
+        28,
+        456,
+        455
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "e5b86b7acc3d93a94d170b178a4371af9fb4a26ce4a598f07f9c722217ad4362",
+      "bytes": 311900,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9680756807289014,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_shopkeeper",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Shopkeeper.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        72,
+        28,
+        368,
+        456
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "ec4f8b690a531a16f16cbbd815d931de587f7043f9acc6cfc4aa0fc448a13abe",
+      "bytes": 229338,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9702884311730237,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_blacksmith",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Blacksmith.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        52,
+        28,
+        407,
+        456
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "8bbbe1c43173640507116f750bb0596fa18e0412df353c32e1488c4c5438a0ab",
+      "bytes": 257376,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9704630207583105,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_villager",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Villager.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        103,
+        28,
+        306,
+        456
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "6fa938f2a238c63e88bcad5c5333ec7cc5cee2033a387e8c21ee82a9931fce96",
+      "bytes": 210278,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9642916313383816,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_townguard",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_TownGuard.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        64,
+        28,
+        383,
+        456
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "6ae8f9f44396f2626dc0a0c59d7c8ae0e01192a66f3d9bd1dcb6f4276b03f087",
+      "bytes": 240107,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9544366945355444,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "tile_sanctum_marble",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_MarbleFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "af07734c5f704da6c3f191627bdb4e931d7297158ea2e0390dfeb3294d251143",
+      "bytes": 296371,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "tile_sanctum_marble.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 2.05,
+        "verticalMae": 1.964,
+        "horizontalRmse": 2.973,
+        "verticalRmse": 2.942
+      }
+    },
+    {
+      "id": "tile_sanctum_wall_face",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_Wall_Face.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1344,
+        756
+      ],
+      "nativeSize": [
+        1344,
+        756
+      ],
+      "alpha": false,
+      "sha256": "e6f6e01bdd683bb7c6549ced2d318cfb8f2548671a98ac52f56ae55c28cc2ae2",
+      "bytes": 340324,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "tile_sanctum_wall_face.jpg",
+        "width": 672,
+        "height": 378,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 4.649,
+        "verticalMae": 33.493,
+        "horizontalRmse": 9.097,
+        "verticalRmse": 38.087
+      }
+    },
+    {
+      "id": "prop_sanctum_altar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_Altar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 124,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 256,
+      "rect": [
+        58,
+        303,
+        908,
+        663
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "0a613524b89b08a7af69e63666b48021e86aca56a6415f3fb192586024027ef9",
+      "bytes": 805148,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9646120015919708,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_sanctum_window",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_SunbeamWindow.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        153,
+        57,
+        718,
+        910
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "e6e4bbbbc38b97c0826816466a2e0017228e408c292fcf57e6703f73902988d4",
+      "bytes": 1044730,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9837873751672679,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_sanctum_statue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_SaveStatue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224,
+      "rect": [
+        236,
+        58,
+        551,
+        908
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "79aecd990cd56ec0882185d09ca77a05228ba84ac4616dfb4461942b40cbeee9",
+      "bytes": 749490,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9722453635108161,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_sanctum_pillar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_Pillar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192,
+      "rect": [
+        277,
+        58,
+        470,
+        908
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": true,
+      "sha256": "a854c5b4b726081f62971bea6f584784242d2ac0e29a72ed3b44866ad5ec1d9c",
+      "bytes": 561634,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9741337538654004,
       "coreMedianAlpha": 255.0
     }
   ],
@@ -16034,6 +16464,30 @@
           "verticalMae": 6.984,
           "horizontalRmse": 6.612,
           "verticalRmse": 8.907
+        }
+      },
+      {
+        "id": "tile_sanctum_marble",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_MarbleFloor.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 2.05,
+          "verticalMae": 1.964,
+          "horizontalRmse": 2.973,
+          "verticalRmse": 2.942
+        }
+      },
+      {
+        "id": "tile_sanctum_wall_face",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_Wall_Face.jpg",
+        "seamlessAxis": "horizontal",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 4.649,
+          "verticalMae": 33.493,
+          "horizontalRmse": 9.097,
+          "verticalRmse": 38.087
         }
       }
     ],

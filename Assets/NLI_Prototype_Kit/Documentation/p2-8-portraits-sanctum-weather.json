@@ -1,0 +1,126 @@
+{
+  "pack_phase": "P2.8",
+  "title": "6 Painted NPC/Hero Dialog Bust Portraits, Royal Shrine Sanctum Tiles & Interior Props",
+  "records": [
+    {
+      "delivered_file": "Sprites/UI_Portrait_Hero.png",
+      "sha256": "3a0317c079b08d57b5414b17a09659e1b0273c5753e016ca10f76ccf66d3b504",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Painted 3/4 bust dialogue portrait of chibi Hero Knight"
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Elder.png",
+      "sha256": "e5b86b7acc3d93a94d170b178a4371af9fb4a26ce4a598f07f9c722217ad4362",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Painted 3/4 bust dialogue portrait of Village Elder sage"
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Shopkeeper.png",
+      "sha256": "ec4f8b690a531a16f16cbbd815d931de587f7043f9acc6cfc4aa0fc448a13abe",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Painted 3/4 bust dialogue portrait of Shopkeeper/Innkeeper"
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Blacksmith.png",
+      "sha256": "8bbbe1c43173640507116f750bb0596fa18e0412df353c32e1488c4c5438a0ab",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Painted 3/4 bust dialogue portrait of Master Blacksmith"
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Villager.png",
+      "sha256": "6fa938f2a238c63e88bcad5c5333ec7cc5cee2033a387e8c21ee82a9931fce96",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Painted 3/4 bust dialogue portrait of Village Traveler"
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_TownGuard.png",
+      "sha256": "6ae8f9f44396f2626dc0a0c59d7c8ae0e01192a66f3d9bd1dcb6f4276b03f087",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Painted 3/4 bust dialogue portrait of Town Guard"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Sanctum_Altar.png",
+      "sha256": "0a613524b89b08a7af69e63666b48021e86aca56a6415f3fb192586024027ef9",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Carved marble & gold Royal Shrine Sanctum altar with blue silk runner and candelabras"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Sanctum_SunbeamWindow.png",
+      "sha256": "e6e4bbbbc38b97c0826816466a2e0017228e408c292fcf57e6703f73902988d4",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Arched Royal Shrine stained-glass sunbeam temple window"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Sanctum_SaveStatue.png",
+      "sha256": "79aecd990cd56ec0882185d09ca77a05228ba84ac4616dfb4461942b40cbeee9",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Chibi winged goddess blessing statue holding glowing blue crystal on marble plinth"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Sanctum_Pillar.png",
+      "sha256": "a854c5b4b726081f62971bea6f584784242d2ac0e29a72ed3b44866ad5ec1d9c",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Fluted cream-marble Sanctum temple pillar with gilded capital and blue-gold base ring"
+    },
+    {
+      "delivered_file": "Sprites/Tile_Sanctum_MarbleFloor.jpg",
+      "sha256": "af07734c5f704da6c3f191627bdb4e931d7297158ea2e0390dfeb3294d251143",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Seamless top-down cream-ivory Royal Shrine temple marble floor with pale-gold diamond corner inlays"
+    },
+    {
+      "delivered_file": "Sprites/Tile_Sanctum_Wall_Face.jpg",
+      "sha256": "e6f6e01bdd683bb7c6549ced2d318cfb8f2548671a98ac52f56ae55c28cc2ae2",
+      "native_size": [
+        1344,
+        756
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Horizontally seamless oblique Royal Shrine temple interior wall elevation with fluted pilasters and gold frieze"
+    }
+  ]
+}

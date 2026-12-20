@@ -1,5 +1,5 @@
 {
-  "version": "0.21.0-curated-diorama-pack",
+  "version": "0.22.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -3953,6 +3953,226 @@
         1
       ],
       "packMaxDim": 160
+    },
+    {
+      "id": "ui_portrait_hero",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Hero.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "ui_portrait_elder",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Elder.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "ui_portrait_shopkeeper",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Shopkeeper.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "ui_portrait_blacksmith",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Blacksmith.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "ui_portrait_villager",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Villager.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "ui_portrait_townguard",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_TownGuard.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "tile_sanctum_marble",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_MarbleFloor.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "tile_sanctum_marble.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "tile_sanctum_wall_face",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_Wall_Face.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "horizontal",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "tile_sanctum_wall_face.jpg",
+        "width": 672,
+        "height": 378,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "prop_sanctum_altar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_Altar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 124,
+      "tileFootprint": [
+        2,
+        1
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_sanctum_window",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_SunbeamWindow.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 74,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_sanctum_statue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_SaveStatue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 76,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 224
+    },
+    {
+      "id": "prop_sanctum_pillar",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Sanctum_Pillar.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 192
     }
   ],
   "clips": {

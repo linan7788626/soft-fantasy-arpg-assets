@@ -6,6 +6,16 @@
 
 import {DIORAMA_ATLAS_KEY} from './diorama-phaser.js';
 
+export const PORTRAIT_BY_SPEAKER = Object.freeze({
+  'npc.elder': 'ui_portrait_elder',
+  'npc.shopkeeper': 'ui_portrait_shopkeeper',
+  'npc.innkeeper': 'ui_portrait_shopkeeper',
+  'npc.blacksmith': 'ui_portrait_blacksmith',
+  'npc.villager': 'ui_portrait_villager',
+  'npc.guard': 'ui_portrait_townguard',
+  hero: 'ui_portrait_hero',
+});
+
 const BOSS_LABELS = {
   golem_boss: '远古石像守卫 · Boss Golem',
   slime_boss: '巨型史莱姆 · Slime Boss',
@@ -241,10 +251,12 @@ export function createDioramaHud(
     .setOrigin(0.5);
   bossBox.add([bossBg, bossFill, bossFrame, bossLabel]);
 
-  // 5) Painted Elder Dialog Box (ui_panel_parchment_01)
+  // 5) Painted NPC / Hero Dialog Box (ui_panel_parchment_01 + dynamic painted bust portrait)
   const dialogBox = scene.add.container(stageWidth / 2, stageHeight - 74).setVisible(false).setDepth(42);
   const dlgBg = makePaintedPanel(scene, 0, 0, atlasKey, 'ui_panel_parchment_01', 736, 108, [28, 28, 24, 24], 0.5);
-  const dlgPortrait = makePaintedIcon(scene, -310, 0, atlasKey, 'npc_elder', 58);
+  const initialPortraitFrame = scene.textures.get(atlasKey).has('ui_portrait_elder') ? 'ui_portrait_elder' : 'npc_elder';
+  const dlgPortrait = makePaintedIcon(scene, -310, 0, atlasKey, initialPortraitFrame, 62);
+  let activePortraitFrame = initialPortraitFrame;
   const dlgSpeaker = scene.add.text(-260, -34, '地牢长老', {
     fontSize: '14px',
     fontStyle: 'bold',
@@ -360,23 +372,26 @@ export function createDioramaHud(
 
   const roomList = Object.values(worldSpec?.rooms || {});
   const subRoomButtons = [];
-  const subCols = roomList.length > 12 ? 3 : 2;
-  const subBtnW = subCols === 3 ? 96 : 138;
-  const subColStep = subCols === 3 ? 102 : 146;
-  const subBaseX = subCols === 3 ? 52 : 86;
+  const subCols = roomList.length > 15 ? 4 : roomList.length > 12 ? 3 : 2;
+  const subBtnW = subCols === 4 ? 79 : subCols === 3 ? 96 : 138;
+  const subColStep = subCols === 4 ? 84 : subCols === 3 ? 102 : 146;
+  const subBaseX = subCols === 4 ? 45 : subCols === 3 ? 52 : 86;
+  const subRowStep = subCols === 4 ? 24 : 22;
+  const subCharLimit = subCols === 4 ? 8 : subCols === 3 ? 10 : 14;
+  const subFontSize = subCols === 4 ? '9px' : subCols === 3 ? '9.5px' : '10.5px';
   for (let i = 0; i < roomList.length; i++) {
     const r = roomList[i];
     const col = i % subCols;
     const row = Math.floor(i / subCols);
     const rx = subBaseX + col * subColStep;
-    const ry = 94 + row * 22;
+    const ry = 94 + row * subRowStep;
     const btnBg = scene.add
       .rectangle(rx, ry, subBtnW, 19, 0x2a3d49, 0.9)
       .setStrokeStyle(1, 0xd4b270, 0.8)
       .setInteractive({useHandCursor: true});
-    const shortName = (r.label || r.id).slice(0, subCols === 3 ? 10 : 14);
+    const shortName = (r.label || r.id).slice(0, subCharLimit);
     const btnTxt = scene.add
-      .text(rx, ry, shortName, {fontSize: subCols === 3 ? '9.5px' : '10.5px', fontStyle: 'bold', color: '#f7eed8'})
+      .text(rx, ry, shortName, {fontSize: subFontSize, fontStyle: 'bold', color: '#f7eed8'})
       .setOrigin(0.5);
     btnBg.on('pointerdown', () => {
       toggleSubscreen(false);
@@ -410,6 +425,7 @@ export function createDioramaHud(
     subscreenOpen: false,
     minimapRoomCount: minimapNodes.size,
     paintedPanels: 5,
+    dialogPortraitFrame: activePortraitFrame,
   };
 
   function renderDialog(dlg) {
@@ -417,6 +433,19 @@ export function createDioramaHud(
       dialogBox.setVisible(false);
       return;
     }
+    const desiredPortrait = dlg.portraitFrame || PORTRAIT_BY_SPEAKER[dlg.speakerKey] || 'ui_portrait_elder';
+    const tex = scene.textures.get(atlasKey);
+    const resolvedPortrait = tex.has(desiredPortrait)
+      ? desiredPortrait
+      : tex.has('ui_portrait_elder')
+        ? 'ui_portrait_elder'
+        : 'npc_elder';
+    if (dlgPortrait && dlgPortrait.frame?.name !== resolvedPortrait) {
+      dlgPortrait.setFrame(resolvedPortrait);
+      dlgPortrait.setScale(62 / Math.max(1, dlgPortrait.width, dlgPortrait.height));
+    }
+    activePortraitFrame = resolvedPortrait;
+    lastState = {...lastState, dialogPortraitFrame: activePortraitFrame};
     dlgSpeaker.setText(dlg.speaker || '地牢长老');
     dlgText.setText(dlg.text || '');
     dlgHint.setText(dlg.shopHint || '');
@@ -518,6 +547,7 @@ export function createDioramaHud(
       subscreenOpen,
       minimapRoomCount: minimapNodes.size,
       paintedPanels: 5,
+      dialogPortraitFrame: activePortraitFrame,
     };
   }
 

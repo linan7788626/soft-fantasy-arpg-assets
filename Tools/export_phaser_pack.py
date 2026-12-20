@@ -525,8 +525,25 @@ def write_tiled_bundle(
             periodic_master_crop[wc['terrainB']] = (ws['file'], (0.75, 0.75, 0.25, 0.25))
 
     terrain_specs: list[dict] = []
-    # Keep GIDs 1..20 (local IDs 0..19) in their exact backwards-compatible order
-    for asset in tile_entries:
+    # Keep GIDs 1..104 (local IDs 0..103) in their exact backwards-compatible order; append newer tiles after index 103
+    legacy_base_ids = {
+        'floor',
+        'floor_grass',
+        'wall_cap',
+        'tile_path_dirt',
+        'tile_water',
+        'tile_dungeon_pit',
+        'tile_beach_sand',
+        'tile_forest_moss',
+        'tile_mountain_slate',
+        'tile_interior_wood',
+        'tile_interior_wall_cap',
+        'tile_interior_stone',
+    }
+    base_tile_entries = [a for a in tile_entries if a['id'] in legacy_base_ids]
+    extra_tile_entries = [a for a in tile_entries if a['id'] not in legacy_base_ids]
+
+    def append_tile_spec(asset: dict) -> None:
         aid = asset['id']
         hazard = aid in ('tile_water', 'tile_dungeon_pit')
         walkable = aid not in ('wall_cap', 'tile_interior_wall_cap', 'tile_water', 'tile_dungeon_pit')
@@ -538,6 +555,9 @@ def write_tiled_bundle(
             'hazard': hazard,
             'crop': crop,
         })
+
+    for asset in base_tile_entries:
+        append_tile_spec(asset)
     # Add subtle 2x2 sub-variants of grass and stone floor for manual Tiled stamping
     for base_id in ('floor_grass', 'floor'):
         base_asset = next((a for a in tile_entries if a['id'] == base_id), None)
@@ -585,6 +605,10 @@ def write_tiled_bundle(
                 'mask': mask,
                 'localTileId': idx_in_sheet,
             })
+
+    # Append post-P2.6 expansion terrain tiles (e.g. tile_sanctum_marble at index 104+) without shifting GIDs 1..104
+    for asset in extra_tile_entries:
+        append_tile_spec(asset)
 
     tile_px = 64
     margin = 2
@@ -826,6 +850,7 @@ def write_tiled_bundle(
     g_wall = gid_by_tile_id.get('wall_cap', g_floor)
     g_wood = gid_by_tile_id.get('tile_interior_wood', g_floor)
     g_interior_stone = gid_by_tile_id.get('tile_interior_stone', g_floor)
+    g_sanctum_marble = gid_by_tile_id.get('tile_sanctum_marble', g_floor)
     g_interior_wall = gid_by_tile_id.get('tile_interior_wall_cap', g_wall)
 
     ow_w, ow_h = 20, 14
@@ -1849,6 +1874,247 @@ def write_tiled_bundle(
         'width': inn_w,
     }
 
+    # Build sample-sanctum.tmj (12x8 sunlit Royal Shrine Sanctum with NW+NE 2x2 cutouts -> 88 marble floor cells)
+    sanc_w, sanc_h = 12, 8
+    sanc_floor = []
+    sanc_walls = []
+    for y in range(sanc_h):
+        for x in range(sanc_w):
+            in_cutout = (x <= 1 and y <= 1) or (x >= 10 and y <= 1)
+            if in_cutout:
+                sanc_floor.append(0)
+                sanc_walls.append(g_interior_wall)
+            else:
+                sanc_floor.append(g_sanctum_marble)
+                sanc_walls.append(0)
+
+    sample_sanctum_tmj = {
+        'compressionlevel': -1,
+        'height': sanc_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'dungeon_walls'},
+            {'name': 'wallFaceTile', 'type': 'string', 'value': 'tile_sanctum_wall_face'},
+            {'name': 'wallCapTile', 'type': 'string', 'value': 'tile_interior_wall_cap'},
+            {'name': 'ambientPreset', 'type': 'string', 'value': 'day'},
+            {'name': 'weatherPreset', 'type': 'string', 'value': 'sunmotes'},
+        ],
+        'layers': [
+            {
+                'data': sanc_floor,
+                'height': sanc_h,
+                'id': 1,
+                'name': 'Floor',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': sanc_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': sanc_walls,
+                'height': sanc_h,
+                'id': 2,
+                'name': 'Walls',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': False,
+                'width': sanc_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {
+                        'id': 1,
+                        'name': 'sanctum_altar',
+                        'type': 'prop_sanctum_altar',
+                        'x': 322,
+                        'y': 44,
+                        'width': 124,
+                        'height': 84,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 2,
+                        'name': 'sanctum_statue_w',
+                        'type': 'prop_sanctum_statue',
+                        'x': 160,
+                        'y': 74,
+                        'width': 76,
+                        'height': 88,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 3,
+                        'name': 'sanctum_statue_e',
+                        'type': 'prop_sanctum_statue',
+                        'x': 532,
+                        'y': 74,
+                        'width': 76,
+                        'height': 88,
+                        'properties': [
+                            {'name': 'glow', 'type': 'bool', 'value': True},
+                            {'name': 'flip', 'type': 'bool', 'value': True},
+                        ],
+                    },
+                    {
+                        'id': 4,
+                        'name': 'sanctum_pillar_w',
+                        'type': 'prop_sanctum_pillar',
+                        'x': 122,
+                        'y': 236,
+                        'width': 58,
+                        'height': 84,
+                    },
+                    {
+                        'id': 5,
+                        'name': 'sanctum_pillar_e',
+                        'type': 'prop_sanctum_pillar',
+                        'x': 588,
+                        'y': 236,
+                        'width': 58,
+                        'height': 84,
+                    },
+                    {
+                        'id': 6,
+                        'name': 'sanctum_window_w',
+                        'type': 'prop_sanctum_window',
+                        'x': 234,
+                        'y': 14,
+                        'width': 70,
+                        'height': 74,
+                        'properties': [
+                            {'name': 'glow', 'type': 'bool', 'value': True},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 7,
+                        'name': 'sanctum_window_e',
+                        'type': 'prop_sanctum_window',
+                        'x': 464,
+                        'y': 14,
+                        'width': 70,
+                        'height': 74,
+                        'properties': [
+                            {'name': 'glow', 'type': 'bool', 'value': True},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 8,
+                        'name': 'sanctum_doormat',
+                        'type': 'prop_interior_doormat',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 46,
+                        'properties': [
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 9,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 384,
+                        'y': 416,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {
+                        'id': 10,
+                        'name': 'sanctum_elder',
+                        'type': 'npc_elder',
+                        'x': 294,
+                        'y': 208,
+                        'width': 58,
+                        'height': 84,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.elder.sanctum_welcome'},
+                            {'name': 'waypoints', 'type': 'string', 'value': '[[294,208],[474,208],[474,266],[294,266]]'},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 52},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.2},
+                        ],
+                    },
+                    {
+                        'id': 11,
+                        'name': 'sanctum_guard',
+                        'type': 'npc_guard',
+                        'x': 524,
+                        'y': 352,
+                        'width': 37,
+                        'height': 70,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.guard.sanctum_welcome'},
+                            {'name': 'waypoints', 'type': 'string', 'value': '[[524,352],[268,352]]'},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 56},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.1},
+                        ],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 12,
+                        'name': 'sanctum_exit',
+                        'type': 'door',
+                        'x': 348,
+                        'y': 432,
+                        'width': 72,
+                        'height': 48,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'forest'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 6,
+        'nextobjectid': 13,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': sanc_w,
+    }
+
     # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups)
     obj_entries = [
         asset for asset in catalog['assets']
@@ -1937,13 +2203,16 @@ def write_tiled_bundle(
         (tdir / 'sample-inn.tmj').write_text(
             json.dumps(sample_inn_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
+        (tdir / 'sample-sanctum.tmj').write_text(
+            json.dumps(sample_sanctum_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
 
     return {
         'terrainTiles': len(terrain_specs),
         'wangSets': len(wangsets_json),
         'wangTerrainIndicesByAsset': wang_indices_by_asset,
         'objectEntries': len(obj_entries),
-        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj'],
+        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj', 'sample-sanctum.tmj'],
     }
 
 
@@ -2567,6 +2836,7 @@ export function buildDioramaTiledRoom(
     pointLightRig?: DioramaPointLightRig | null;
     cameraFx?: boolean | Parameters<typeof applyDioramaCameraFX>[1];
     ambientPreset?: DioramaTimeOfDayPreset | string | null;
+    weatherPreset?: DioramaWeatherPreset | string | null;
     wallLayoutKey?: string | null;
     faceTextureKey?: string;
     capTextureKey?: string;
@@ -2576,6 +2846,34 @@ export function buildDioramaTiledRoom(
     onSpawnTrigger?: ((trigger: SpawnedTiledTrigger) => void) | null;
   }
 ): DioramaTiledRoomHandle;
+
+export type DioramaWeatherPreset = 'none' | 'fireflies' | 'embers' | 'leaves' | 'rain' | 'snow' | 'sunmotes';
+
+export interface DioramaWeatherFXHandle {
+  readonly preset: DioramaWeatherPreset;
+  readonly enabled: boolean;
+  setPreset(nextPreset: DioramaWeatherPreset | string): DioramaWeatherPreset;
+  getPreset(): DioramaWeatherPreset;
+  setEnabled(next: boolean): boolean;
+  isEnabled(): boolean;
+  update(dtSec?: number): void;
+  getState(): { preset: DioramaWeatherPreset; enabled: boolean; activeCount: number; rendered: boolean };
+  destroy(): void;
+}
+
+export const WEATHER_PRESETS: Readonly<Record<DioramaWeatherPreset, Record<string, unknown>>>;
+export const PORTRAIT_BY_SPEAKER: Readonly<Record<string, DioramaFrameName>>;
+
+export function createDioramaWeatherFX(
+  scene: Phaser.Scene,
+  options?: {
+    preset?: DioramaWeatherPreset | string;
+    depth?: number;
+    width?: number | null;
+    height?: number | null;
+    enabled?: boolean;
+  }
+): DioramaWeatherFXHandle;
 ''',
     ]
     return '\n'.join(parts)
