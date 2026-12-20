@@ -44,6 +44,62 @@ PAD = 4
 ATLAS_DENSITY = 2.0
 DIRECTIONS = ('south', 'north', 'east', 'west')
 
+CORE_PROP_FRAMES = frozenset({
+    'crate',
+    'plate',
+    'plate_pressed',
+    'door_closed',
+    'prop_door_locked',
+    'prop_door_boss',
+    'chest_closed',
+    'chest_open',
+    'crystal_switch',
+    'floor_spikes',
+    'portal',
+    'arena_portal',
+    'stairs_down',
+    'prop_interior_doormat',
+    'prop_barrel',
+    'prop_bush',
+    'prop_rock',
+    'prop_lantern',
+    'wall_torch',
+    'wall_banner',
+    'floor_grate',
+    'floor_rug',
+    'prop_brazier_unlit',
+})
+
+CORE_TILE_IDS = (
+    'floor',
+    'floor_grass',
+    'wall_face',
+    'wall_cap',
+    'tile_path_dirt',
+    'tile_water',
+    'tile_dungeon_pit',
+)
+
+
+def partition_core_frames(catalog: dict, frames: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Split packed frames into Core tier (Hero/NPCs/HUD/VFX/Items/core props) and Expansion tier."""
+    asset_cat = {asset['id']: asset['category'] for asset in catalog['assets']}
+    sheet_cat: dict[str, str] = {}
+    for sheet in catalog.get('animSheets', []):
+        for frame in sheet.get('frames', []):
+            sheet_cat[frame['name']] = sheet['category']
+
+    core_frames: list[dict] = []
+    expansion_frames: list[dict] = []
+    for item in frames:
+        fn = item['filename']
+        cat_name = asset_cat.get(fn) or sheet_cat.get(fn) or ('characters' if fn.startswith('hero_') else 'other')
+        if cat_name in ('characters', 'ui', 'vfx', 'items') or fn in CORE_PROP_FRAMES or fn.startswith('prop_brazier_lit_'):
+            core_frames.append(item)
+        else:
+            expansion_frames.append(item)
+    return core_frames, expansion_frames
+
 
 def round_half_up(value: float) -> int:
     """Round positive dimensions half-up to stay consistent with canvas exports."""
@@ -2886,14 +2942,20 @@ def write_consumer_package_files(
     total_frames: int,
     anim_count: int,
     tile_count: int,
+    core_webp_mb: float,
+    core_frames: int,
+    core_anim_count: int,
+    core_tile_count: int,
+    core_page_count: int,
+    total_page_count: int,
 ) -> None:
     """Write dist/phaser/package.json and dist/phaser/README.md for Vite / Phaser 4 consumers like pyquest."""
     pkg = {
         'name': '@nli/diorama-phaser-sdk',
         'version': version,
         'description': (
-            'Soft Fantasy ARPG — Standalone Phaser 4 WebP MultiAtlas, Tiled Room Builder, '
-            'Diorama Wall Baker, Miniature Tilt-Shift/PointLight FX Kit & Painted HUD SDK'
+            'Soft Fantasy ARPG — Standalone Phaser 4 WebP MultiAtlas (Core + Full tiers), Tiled Room Builder, '
+            'Diorama Wall Baker, Miniature Tilt-Shift/PointLight/Weather FX Kit & Painted HUD SDK'
         ),
         'type': 'module',
         'main': './diorama-phaser.js',
@@ -2906,6 +2968,7 @@ def write_consumer_package_files(
             './fx-kit': {'types': './diorama-phaser.d.ts', 'import': './fx-kit.js'},
             './starter-scene-example': './starter-scene-example.js',
             './pack.json': './diorama-pack.json',
+            './core-pack.json': './diorama-core-pack.json',
         },
         'peerDependencies': {
             'phaser': '^4.0.0',
@@ -2915,9 +2978,10 @@ def write_consumer_package_files(
 
     readme = f'''# `@nli/diorama-phaser-sdk` (Phaser 4 Consumer Bundle)
 
-Standalone WebP MultiAtlas + pure-ESM Phaser 4 runtime SDK generated from `soft-fantasy-arpg-assets`.
+Standalone WebP MultiAtlas + pure-ESM Phaser 4 runtime SDK generated from `soft-fantasy-arpg-assets` (`v{version}`).
 
-- **Payload:** `{webp_mb:.2f} MB` WebP (`{total_frames}` frames, `{anim_count}` animations, `{tile_count}` seamless tiles)
+- **Full Pack (`diorama-pack.json`):** `{webp_mb:.2f} MB` WebP (`{total_frames}` frames across `{total_page_count}` pages, `{anim_count}` animations, `{tile_count}` seamless tiles)
+- **Core Pack (`diorama-core-pack.json`):** `{core_webp_mb:.2f} MB` WebP (`{core_frames}` frames sharing the leading `{core_page_count}` atlas pages with zero file duplication, `{core_anim_count}` animations, `{core_tile_count}` core seamless tiles — Hero, Town NPCs, HUD/Portraits, Items, VFX & essential dungeon props)
 - **Target Engine:** Phaser `4.3.0+` (WebGL with automatic Canvas fallback guards)
 - **Zero DOM dependencies** across all SDK modules (`diorama-phaser.js`, `wall-baker.js`, `hud-kit.js`, `tiled-loader.js`, `fx-kit.js`)
 
@@ -2950,11 +3014,21 @@ Then import modules with full TypeScript autocomplete (`diorama-phaser.d.ts`):
 ```js
 import {{ preloadDioramaPack, loadDioramaTilesFromPack, registerDioramaAnims, createActorSprite }} from '@nli/diorama-phaser-sdk';
 import {{ buildDioramaTiledRoom }} from '@nli/diorama-phaser-sdk/tiled-loader';
-import {{ applyDioramaCameraFX, createDioramaPointLightRig }} from '@nli/diorama-phaser-sdk/fx-kit';
+import {{ applyDioramaCameraFX, createDioramaPointLightRig, createDioramaWeatherFX }} from '@nli/diorama-phaser-sdk/fx-kit';
 import {{ createDioramaHud }} from '@nli/diorama-phaser-sdk/hud-kit';
+
+// Full Pack (all biomes, bosses, buildings & interiors):
+preloadDioramaPack(this, {{ baseUrl: 'assets/diorama' }});
+
+// Or lightweight Core Pack (< 3.5 MB fast boot: Hero, NPCs, HUD/Portraits, Items, VFX & core props):
+preloadDioramaPack(this, {{
+  baseUrl: 'assets/diorama',
+  packJson: 'diorama-core-pack.json',
+  atlasJson: 'diorama-core-atlas.json',
+}});
 ```
 
-See [`starter-scene-example.js`](./starter-scene-example.js) for a complete, copy-pasteable Arcade Physics + Tiled + Tilt-Shift + PointLight + HUD Phaser 4 scene.
+See [`starter-scene-example.js`](./starter-scene-example.js) for a complete, copy-pasteable Arcade Physics + Tiled + Tilt-Shift + PointLight + Weather + HUD Phaser 4 scene.
 '''
     (dist_dir / 'README.md').write_text(readme, encoding='utf-8')
 
@@ -3001,7 +3075,12 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
 
     frames_to_pack = collect_frames_to_pack(catalog)
     packed_names = {item['filename'] for item in frames_to_pack}
-    pages = shelf_pack_frames(frames_to_pack)
+    core_frames, expansion_frames = partition_core_frames(catalog, frames_to_pack)
+    core_frame_names = {item['filename'] for item in core_frames}
+    core_pages = shelf_pack_frames(core_frames)
+    expansion_pages = shelf_pack_frames(expansion_frames)
+    pages = core_pages + expansion_pages
+    core_page_count = len(core_pages)
     (
         textures,
         page_stats,
@@ -3045,11 +3124,42 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
     webp_atlas_path = DIST_PHASER_DIR / 'diorama-atlas.json'
     webp_atlas_path.write_text(json.dumps(webp_atlas_json, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
+    core_webp_textures = webp_textures[:core_page_count]
+    core_webp_page_stats = webp_page_stats[:core_page_count]
+    core_webp_atlas_json = {
+        'textures': core_webp_textures,
+        'meta': {
+            'app': 'NLI Soft Fantasy ARPG — Tools/export_phaser_pack.py',
+            'version': catalog['version'],
+            'tier': 'core',
+            'format': 'Phaser 4 MultiAtlas Core Tier (WebP, shared leading pages)',
+            'source_kit_pixel_postprocessing': catalog['pixelPostprocessing'],
+            'derived_export_note': (
+                'Zero-duplication Core tier referencing leading diorama-atlas-*.webp pages; '
+                'source PNGs/JPGs under Assets/ remain byte-identical.'
+            ),
+        },
+    }
+    core_webp_atlas_path = DIST_PHASER_DIR / 'diorama-core-atlas.json'
+    core_webp_atlas_path.write_text(
+        json.dumps(core_webp_atlas_json, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+    )
+
+    core_webp_tile_map = {tid: webp_tile_map[tid] for tid in CORE_TILE_IDS if tid in webp_tile_map}
+    core_atlas_webp_bytes = sum((DIST_PHASER_DIR / tex['image']).stat().st_size for tex in core_webp_textures)
+    core_tile_webp_bytes = sum((DIST_PHASER_DIR / rel).stat().st_size for rel in core_webp_tile_map.values())
+    core_packed_webp_bytes = core_atlas_webp_bytes + core_tile_webp_bytes + core_webp_atlas_path.stat().st_size
+
     packed_bytes = tile_bytes + atlas_png_bytes + atlas_path.stat().st_size
     packed_webp_bytes = webp_tile_bytes + atlas_webp_bytes + webp_atlas_path.stat().st_size
+    assert packed_webp_bytes < 6 * 1024 * 1024, f'Full dist/phaser WebP exceeds 6.0 MB budget: {packed_webp_bytes}'
+    assert core_packed_webp_bytes < int(3.5 * 1024 * 1024), (
+        f'Core dist/phaser WebP exceeds 3.5 MB budget: {core_packed_webp_bytes}'
+    )
     raw_kit_bytes = compute_raw_kit_bytes(catalog)
     savings_percent = round((1.0 - packed_bytes / raw_kit_bytes) * 100.0, 1)
     webp_savings_percent = round((1.0 - packed_webp_bytes / raw_kit_bytes) * 100.0, 1)
+    core_webp_savings_percent = round((1.0 - core_packed_webp_bytes / raw_kit_bytes) * 100.0, 1)
 
     walls = wall_geometry.make_walls(
         asset_by_id['wall_cap']['nativeSize'],
@@ -3130,6 +3240,7 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
     }
     diorama_pack = {
         'version': catalog['version'],
+        'tier': 'full',
         'styleCode': catalog['styleCode'],
         'phaserMajor': 4,
         'cellPx': int(catalog['cellPx']),
@@ -3158,6 +3269,50 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
         json.dumps(diorama_pack, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
     )
 
+    core_anims = [a for a in anims if all(f in core_frame_names for f in a['frames'])]
+    core_anim_keys = {a['key'] for a in core_anims}
+    core_vfx_map = {k: v for k, v in VFX_ANIM_MAP.items() if v in core_anim_keys}
+    core_slim_assets = {
+        aid: meta
+        for aid, meta in slim_assets.items()
+        if aid in core_frame_names or aid in core_webp_tile_map
+    }
+    core_slim_anim_sheets = {
+        sheet['id']: slim_anim_sheets[sheet['id']]
+        for sheet in catalog.get('animSheets', [])
+        if sheet['frames'] and all(f['name'] in core_frame_names for f in sheet['frames'])
+    }
+    diorama_core_pack = {
+        'version': catalog['version'],
+        'tier': 'core',
+        'styleCode': catalog['styleCode'],
+        'phaserMajor': 4,
+        'cellPx': int(catalog['cellPx']),
+        'atlasDensity': ATLAS_DENSITY,
+        'textures': {
+            'atlas': 'diorama-core-atlas.json',
+            'tiles': core_webp_tile_map,
+        },
+        'stats': {
+            'total_frames': len(core_frames),
+            'atlas_pages': core_webp_page_stats,
+            'raw_kit_bytes': raw_kit_bytes,
+            'packed_webp_bytes': core_packed_webp_bytes,
+            'savings_percent': core_webp_savings_percent,
+        },
+        'anims': core_anims,
+        'vfxAnimMap': core_vfx_map,
+        'assets': core_slim_assets,
+        'animSheets': core_slim_anim_sheets,
+        'sfxCues': sfx_cues,
+        'calibration': {
+            'pushContactOffsets': catalog['pushContactOffsets'],
+        },
+    }
+    (DIST_PHASER_DIR / 'diorama-core-pack.json').write_text(
+        json.dumps(diorama_core_pack, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+    )
+
     dts_content = generate_typescript_defs(catalog, anims, sorted(packed_names), sorted(tile_map.keys()))
     (SDK_SRC_DIR / 'diorama-phaser.d.ts').write_text(dts_content, encoding='utf-8')
     (DIST_PHASER_DIR / 'diorama-phaser.d.ts').write_text(dts_content, encoding='utf-8')
@@ -3168,6 +3323,7 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
     raw_mb = raw_kit_bytes / (1024 * 1024)
     packed_mb = packed_bytes / (1024 * 1024)
     webp_mb = packed_webp_bytes / (1024 * 1024)
+    core_webp_mb = core_packed_webp_bytes / (1024 * 1024)
 
     write_consumer_package_files(
         DIST_PHASER_DIR,
@@ -3176,13 +3332,21 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
         total_frames=len(frames_to_pack),
         anim_count=len(anims),
         tile_count=len(tile_map),
+        core_webp_mb=core_webp_mb,
+        core_frames=len(core_frames),
+        core_anim_count=len(core_anims),
+        core_tile_count=len(core_webp_tile_map),
+        core_page_count=core_page_count,
+        total_page_count=len(webp_page_stats),
     )
 
     print(
         f'Phaser 4 pack built: {len(frames_to_pack)} frames across {len(page_stats)} atlas page(s) '
         f'+ {len(tile_map)} TileSprite textures.\n'
         f'Showcase PNG: {packed_mb:.2f} MB packed vs {raw_mb:.2f} MB raw kit ({savings_percent}% reduction).\n'
-        f'Consumer WebP (dist/phaser/): {webp_mb:.2f} MB packed ({webp_savings_percent}% reduction).'
+        f'Consumer WebP Full (dist/phaser/): {webp_mb:.2f} MB packed ({webp_savings_percent}% reduction).\n'
+        f'Consumer WebP Core (diorama-core-pack.json): {core_webp_mb:.2f} MB ({len(core_frames)} frames across '
+        f'leading {core_page_count} page(s) + {len(core_webp_tile_map)} tiles, {len(core_anims)} anims, zero file duplication).'
     )
     for pg in page_stats:
         print(f'  - {pg["image"]}: {pg["size"][0]}x{pg["size"][1]} ({pg["frames"]} frames)')

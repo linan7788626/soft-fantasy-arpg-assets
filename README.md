@@ -1,13 +1,15 @@
 # Soft Fantasy ARPG Assets
 
-**NLI Soft Fantasy ARPG** — a warm, clay/ceramic *Link's Awakening* (Switch)–inspired **2D toy-diorama Action RPG asset pack**, paired with a standalone **Phaser 4 (`4.3.0`, WebGL) Consumer SDK** (`@nli/diorama-phaser-sdk`), **Tiled (`.tsx` / `.tmj`)** level-authoring bundle, interactive **15-room Play Showcase + Pack Inspector**, and the preserved **Unity `v0.2.1` base pack** (`224` static sprites + prefabs).
+**NLI Soft Fantasy ARPG** — a warm, clay/ceramic *Link's Awakening* (Switch)–inspired **2D toy-diorama Action RPG asset pack**, paired with a standalone **Phaser 4 (`4.3.0`, WebGL) Consumer SDK** (`@nli/diorama-phaser-sdk` with Core & Full WebP tiers), **Tiled (`.tsx` / `.tmj`)** level-authoring bundle, interactive **16-room Play Showcase + Pack Inspector**, unified offline [`preview.html`](preview.html) catalog, storefront `.zip` release builder, and the preserved **Unity `v0.2.1` base pack** (`224` static sprites + prefabs).
 
 ![Pack style overview — Overworld Village & Biomes, Walkable Interiors & Blacksmith Forge, Dungeons, Bosses, VFX & Painted HUD](overview.png)
 
-- **Curated Diorama Kit Version:** `0.20.0-curated-diorama-pack` (Base Unity Pack `v0.2.1` preserved byte-for-byte)
+- **Curated Diorama Kit Version:** `1.0.0-curated-diorama-pack` (Base Unity Pack `v0.2.1` preserved byte-for-byte)
 - **Visual Style Lock:** `NL-ARPG-SOFT-766DF2B7` — warm ceramic/clay toy-diorama painterly art (`64px` logical cell PPU, `pixelPostprocessing: "none"`)
-- **Unified Curated Inventory:** **`268` unique native files** (`104` kit assets including `6` certified `4×4` Wang corner autotile sheets + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `39` animated actor/terrain/VFX sheets)
-- **Phaser 4 (`4.3.0`) WebP Consumer SDK (`dist/phaser/`):** **`406` calibrated frames** across `3` `2048×2048` MultiAtlas pages + **`15` certified seamless `TileSprite` textures** + **`104` Tiled Wang terrain tiles (`2` native `<wangsets>`)** + **`104` animations** in **`5.37 MB` WebP** (`97.6%` smaller than `226.91 MB` raw kit)
+- **Unified Curated Inventory:** **`290` unique native files** (`117` kit assets including `6` certified `4×4` Wang corner autotile sheets & `6` painted NPC/Hero dialog portraits + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `48` animated actor/terrain/prop/VFX sheets)
+- **Phaser 4 (`4.3.0`) WebP Consumer SDK (`dist/phaser/`):**
+  - **Full Pack (`diorama-pack.json`):** **`451` calibrated frames** across `4` `2048×2048` MultiAtlas pages + **`17` certified seamless `TileSprite` textures** + **`105` Tiled Wang terrain tiles (`2` native `<wangsets>`, `6` sample `.tmj` maps)** + **`127` animations** in **`4.83 MB` WebP** (`98.0%` smaller than `238.83 MB` raw kit)
+  - **Core Fast-Boot Pack (`diorama-core-pack.json`):** **`297` frames** (Hero, all 5 Town NPCs, HUD & 6 Portraits, Items, VFX & core interactive props) sharing the leading `2` WebP pages (zero file duplication) + `7` Core tiles + `75` Core animations in **`2.68 MB` WebP**
 - **中文快速上手指南:** See [`README_START_HERE.md`](README_START_HERE.md) · **License & Provenance Ledger:** See [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md)
 
 ---
@@ -71,16 +73,16 @@ updateTiledNpcWander(this.room.actors, delta / 1000, { playerX: this.hero.x, pla
 
 See [`Prototypes/PhaserDungeon/sdk/starter-scene-example.js`](Prototypes/PhaserDungeon/sdk/starter-scene-example.js) for a full Arcade Physics starter scene and [`Prototypes/PhaserDungeon/README.md`](Prototypes/PhaserDungeon/README.md) for SDK module details.
 
-### 3. Run the Interactive 15-Room Showcase & Pack Inspector
+### 3. Run the Interactive 16-Room Showcase & Pack Inspector
 
 ```bash
 python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # Open http://localhost:8080
 ```
 
-- **Play Showcase (15 Rooms):** Overworld village (with enterable Cottage & Blacksmith Forge doorways), Forest Wilds, Hall, Elbow, Puzzle, Slime Arena, Abyssal Crypt, Scrolling Tiled Wilds (`20×14`, with enterable Village Inn doorway) & Tiled Sanctum (`16×12`), Beach, Deep Forest, Mountain Crag, Cottage Interior (`12×8`), Blacksmith Forge (`12×8`), and Twilight Village Inn (`12×8`, auto evening candlelight + interactive Day/Evening/Night toggle).
-- **Pack Inspector:** Toggleable live browser with category filters + `Anim Sheets` (`39` sheets), `5` backdrops, `Scale Lineup`, `3×3 Tile Wrap` seam verifier, and 4-way frame-by-frame animation scrubber.
-- **Offline Base-Pack Icon Browser:** Open [`preview.html`](preview.html) (EN) or [`Assets/NLI_SoftFantasy_ARPG/Previews/Asset_Catalog.html`](Assets/NLI_SoftFantasy_ARPG/Previews/Asset_Catalog.html) (ZH) directly from disk without a server.
+- **Play Showcase (16 Rooms):** Overworld village (with enterable Cottage & Blacksmith Forge doorways, Hero bow/jump/swim & wandering NPCs), Forest Wilds, Hall, Elbow, Puzzle (with ranged Arcane Mage & interactive dungeon braziers), Slime Arena, Abyssal Crypt, Scrolling Tiled Wilds (`20×14`, with enterable Village Inn doorway) & Tiled Sanctum (`16×12`), Beach, Deep Forest (with enterable Royal Shrine Sanctum doorway), Mountain Crag, Cottage Interior (`12×8`), Blacksmith Forge (`12×8`), Twilight Village Inn (`12×8`, auto evening candlelight), and Royal Shrine Sanctum (`12×8`, marble floor, altar/sunbeam/statue props & golden sunmotes weather FX), with live Day/Evening/Night lighting, Diorama Weather FX (`#weather-btn`), and 6 speaker-matched painted dialog portraits.
+- **Pack Inspector:** Toggleable live browser with category filters + `Anim Sheets` (`48` sheets), `5` backdrops, `Scale Lineup`, `3×3 Tile Wrap` seam verifier, `4×4` Wang previews, and 4-way frame-by-frame animation scrubber.
+- **Unified Offline Asset Catalog:** Open [`preview.html`](preview.html) (`128.8 KB`, covers all `290` curated files + canvas animation player) or [`Assets/NLI_SoftFantasy_ARPG/Previews/Asset_Catalog.html`](Assets/NLI_SoftFantasy_ARPG/Previews/Asset_Catalog.html) (ZH base pack) directly from disk without a server.
 
 ---
 
@@ -93,7 +95,7 @@ soft-fantasy-arpg-assets/
 ├─ README_START_HERE.md             # Chinese quick-start guide (Phaser 4 SDK + Unity base pack)
 ├─ ASSETS_ROADMAP.md                # Link's Awakening visual spec, inventory baseline, and P0–P3 slices
 ├─ GLOSSARY.md                      # Canonical domain vocabulary
-├─ preview.html                     # Offline icon browser for the 224-sprite Unity base pack (English)
+├─ preview.html                     # Unified offline catalog for all 290 curated files + canvas anim player (npm run build:catalog-html)
 ├─ package.json                     # Build, sync & QA scripts
 ├─ docs/
 │  ├─ LICENSE_AND_PROVENANCE.md     # License terms, style lock & full SHA-256 provenance ledger
@@ -117,11 +119,13 @@ All asset builds are non-destructive: source PNG/JPG files under `Assets/` remai
 
 ```bash
 npm run build:wang                    # Deterministically regenerate the 6 certified 4×4 Wang corner autotile sheets
-npm run build:phaser                  # Rebuild sprite-catalog.json, MultiAtlas, WebP SDK & Tiled <wangsets> bundle
+npm run build:phaser                  # Rebuild sprite-catalog.json, MultiAtlas, Core/Full WebP SDK & Tiled <wangsets> bundle
 npm run build:overview                # Regenerate root overview.png storefront banner
-python3 Tools/kit-tests/native_art.py # Provenance (161/161), edge alpha, foot anchors, 15 tiles + 6 Wang sheets & Unity .meta
-npm run test:sim                      # Zero-Phaser sim.js, wall-baker.js, tiled-loader.js & fx-kit.js tests (25/25)
-npm run test:phaser                   # Full build + headless Chromium Phaser 4.3 WebGL runtime & Inspector suite
+npm run build:catalog-html            # Regenerate unified offline preview.html catalog (< 200 KB)
+npm run build:release                 # Package storefront release archive dist/soft-fantasy-diorama-arpg-v1.0.0.zip
+python3 Tools/kit-tests/native_art.py # Provenance (183/183 across 22 files), edge alpha, foot anchors, 17 tiles + 6 Wang sheets & Unity .meta
+npm run test:sim                      # Zero-Phaser sim.js, wall-baker.js, tiled-loader.js & fx-kit.js tests (28/28)
+npm run test:phaser                   # Full build + headless Chromium Phaser 4.3 WebGL runtime, Core tier & Inspector suite
 ```
 
 ---

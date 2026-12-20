@@ -162,11 +162,54 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const distPkg = JSON.parse(await readFile(resolve(distPhaserDir, 'package.json'), 'utf8'));
   assert.equal(distPkg.name, '@nli/diorama-phaser-sdk');
   assert.equal(distPkg.type, 'module');
-  for (const sub of ['.', './wall-baker', './hud-kit', './tiled-loader', './fx-kit', './pack.json']) {
+  for (const sub of ['.', './wall-baker', './hud-kit', './tiled-loader', './fx-kit', './pack.json', './core-pack.json']) {
     assert(distPkg.exports?.[sub], `dist/phaser/package.json missing export "${sub}"`);
   }
   const distReadme = await readFile(resolve(distPhaserDir, 'README.md'), 'utf8');
   assert(distReadme.includes('pyquest'), 'dist/phaser/README.md should document pyquest setup');
+  assert(distReadme.includes('diorama-core-pack.json'), 'dist/phaser/README.md should document Core tier loading');
+
+  // Verify zero-duplication Core WebP tier (< 3.5 MB, shares leading pages of diorama-atlas.json)
+  const corePack = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-pack.json'), 'utf8'));
+  const coreAtlas = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-atlas.json'), 'utf8'));
+  assert.equal(corePack.version, '1.0.0-curated-diorama-pack', 'Core pack must match v1.0.0-curated-diorama-pack');
+  assert.equal(corePack.tier, 'core', 'Core pack tier field must equal "core"');
+  assert.equal(corePack.textures?.atlas, 'diorama-core-atlas.json');
+  assert(
+    corePack.stats.packed_webp_bytes < 3.5 * 1024 * 1024,
+    `Core WebP payload exceeds 3.5 MB budget: ${corePack.stats.packed_webp_bytes}`
+  );
+  assert(
+    Array.isArray(coreAtlas.textures) && coreAtlas.textures.length >= 1 && coreAtlas.textures.length < distAtlas.textures.length,
+    `Core atlas page count (${coreAtlas.textures?.length}) must be strictly smaller than Full (${distAtlas.textures.length})`
+  );
+  const coreFrames = new Set();
+  for (let i = 0; i < coreAtlas.textures.length; i++) {
+    assert.equal(
+      coreAtlas.textures[i].image,
+      distAtlas.textures[i].image,
+      `Core atlas page ${i} must share leading WebP image ${distAtlas.textures[i].image} with zero duplication`
+    );
+    for (const fr of coreAtlas.textures[i].frames) coreFrames.add(fr.filename);
+  }
+  assert.equal(coreFrames.size, corePack.stats.total_frames, 'Core atlas frame count must match corePack.stats.total_frames');
+  for (const reqFrame of ['hero_idle_south_0', 'hud_heart_full', 'ui_portrait_hero', 'item_sword_01']) {
+    assert(coreFrames.has(reqFrame), `Core WebP atlas missing essential frame: ${reqFrame}`);
+  }
+  assert(Array.isArray(corePack.anims) && corePack.anims.length >= 60, 'Core pack must expose >= 60 animations');
+  for (const anim of corePack.anims) {
+    for (const f of anim.frames) {
+      assert(coreFrames.has(f), `Core animation "${anim.key}" references non-core frame "${f}"`);
+    }
+  }
+
+  // Verify unified offline root preview.html catalog (< 250 KB, zero base64 blobs)
+  const previewPath = resolve(rootDir, 'preview.html');
+  const previewStat = await stat(previewPath);
+  assert(previewStat.size > 5_000 && previewStat.size < 250 * 1024, `Root preview.html size out of bounds: ${previewStat.size}`);
+  const previewHtml = await readFile(previewPath, 'utf8');
+  assert(previewHtml.includes('1.0.0-curated-diorama-pack'), 'Root preview.html missing 1.0.0-curated-diorama-pack version');
+  assert(!previewHtml.includes('data:image/png;base64') && !previewHtml.includes('data:image/jpeg;base64'), 'preview.html must not embed base64 image blobs');
 
   // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
