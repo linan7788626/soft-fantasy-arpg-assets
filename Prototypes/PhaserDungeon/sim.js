@@ -143,6 +143,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         glow: Boolean(p.glow),
         flip: Boolean(p.flip),
         layer: p.layer || null,
+        bridge: Boolean(p.bridge),
+        bridgeBounds: p.bridgeBounds ? deepClone(p.bridgeBounds) : null,
+        oneWayJump: Boolean(p.oneWayJump),
+        jumpDirection: p.jumpDirection || 'south',
+        dropTiles: p.dropTiles ?? 1.65,
+        ledgeBounds: p.ledgeBounds ? deepClone(p.ledgeBounds) : null,
         revealsSecret: Boolean(p.revealsSecret),
         collisionBox: p.collisionBox ? deepClone(p.collisionBox) : null,
         broken: false,
@@ -425,7 +431,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
 
     for (const prop of roomState.props) {
-      if (prop.broken || !prop.solid) continue;
+      if (prop.broken) continue;
+      if (prop.oneWayJump && !state.hero.jump?.ledgeHop) {
+        const lb = prop.ledgeBounds || {cx: prop.x, cy: prop.y - 0.3, rx: 0.95, ry: 0.34};
+        if (Math.abs(x - lb.cx) < lb.rx && Math.abs(y - lb.cy) < lb.ry) return true;
+      }
+      if (!prop.solid) continue;
       if (prop.collisionBox) {
         const box = prop.collisionBox;
         if (Math.abs(x - box.cx) < box.rx && Math.abs(y - box.cy) < box.ry) return true;
@@ -470,7 +481,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     return false;
   }
 
+  function isOnBridge(roomState, x, y) {
+    for (const prop of roomState.props || []) {
+      if (prop.broken || !prop.bridge) continue;
+      const bb = prop.bridgeBounds || {cx: prop.x, cy: prop.y, rx: 1.5, ry: 0.72};
+      if (Math.abs(x - bb.cx) <= bb.rx && Math.abs(y - bb.cy) <= bb.ry) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function isInWaterZone(roomState, x, y) {
+    if (isOnBridge(roomState, x, y)) return false;
     for (const wz of roomState.waterZones || []) {
       if (x >= wz.x && x <= wz.x + wz.width && y >= wz.y && y <= wz.y + wz.height) {
         return true;
@@ -1796,6 +1819,39 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     const oldX = state.hero.x;
     const oldY = state.hero.y;
     if (!isSolid(roomState, state.hero.x + dx, state.hero.y)) state.hero.x += dx;
+
+    // 1-way south jumpable cliff ledge hop: moving south into uphill ledge lip launches parabolic hop down
+    if (dy > 0 && !state.hero.jump && !state.hero.carrying) {
+      for (const prop of roomState.props || []) {
+        if (prop.broken || !prop.oneWayJump || prop.jumpDirection !== 'south') continue;
+        const lb = prop.ledgeBounds || {cx: prop.x, cy: prop.y - 0.3, rx: 0.95, ry: 0.34};
+        const topLip = lb.cy - lb.ry;
+        const nextY = state.hero.y + dy;
+        if (
+          Math.abs(state.hero.x - lb.cx) < lb.rx &&
+          state.hero.y <= topLip + 0.08 &&
+          nextY >= topLip - 0.06
+        ) {
+          const drop = Number(prop.dropTiles) > 0 ? Number(prop.dropTiles) : 1.65;
+          const endY = clamp(lb.cy + lb.ry + Math.max(0.95, drop - lb.ry), 0.75, spec.grid.height - 0.55);
+          state.hero.facing = 'south';
+          state.hero.jump = {
+            elapsed: 0,
+            duration: 0.36,
+            ledgeHop: true,
+            startX: state.hero.x,
+            startY: state.hero.y,
+            endX: state.hero.x,
+            endY,
+          };
+          state.hero.dash = null;
+          state.hero.shielding = false;
+          emitSfx(events, 'jump');
+          return true;
+        }
+      }
+    }
+
     if (!isSolid(roomState, state.hero.x, state.hero.y + dy)) state.hero.y += dy;
 
     const northExitY = heroRules.northExitY ?? -0.8;
@@ -2594,6 +2650,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
   function stepPits(roomState, events) {
     if (state.hero.hp <= 0 || state.hero.dash || state.hero.jump || roomState.pushing) return;
+    if (isOnBridge(roomState, state.hero.x, state.hero.y)) return;
     const spec = worldSpec.rooms[roomState.id];
     for (const pit of roomState.pits || []) {
       if (
@@ -2651,8 +2708,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     if (state.hero.bowTimer > 0) state.hero.bowTimer = Math.max(0, state.hero.bowTimer - dt);
     if (state.hero.blockCooldown > 0) state.hero.blockCooldown = Math.max(0, state.hero.blockCooldown - dt);
     if (state.hero.jump) {
-      state.hero.jump.elapsed += dt;
-      if (state.hero.jump.elapsed >= state.hero.jump.duration) {
+      const jp = state.hero.jump;
+      jp.elapsed += dt;
+      if (jp.ledgeHop) {
+        const u = clamp(jp.elapsed / jp.duration, 0, 1);
+        state.hero.x = jp.startX + (jp.endX - jp.startX) * u;
+        state.hero.y = jp.startY + (jp.endY - jp.startY) * u;
+      }
+      if (jp.elapsed >= jp.duration) {
+        if (jp.ledgeHop) {
+          state.hero.x = jp.endX;
+          state.hero.y = jp.endY;
+          emitVfx(events, 'vfx_dust', state.hero.x, state.hero.y - 0.04, 54, 0.3, 4);
+        }
         state.hero.jump = null;
       }
     }
@@ -2715,7 +2783,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     const speed = heroRules.moveSpeed ?? 2.2;
     let moving = pushed;
 
-    if (state.hero.dash) {
+    if (state.hero.jump?.ledgeHop) {
+      state.run.runStarted = true;
+      moving = true;
+    } else if (state.hero.dash) {
       state.run.runStarted = true;
       const d = state.hero.dash;
       d.elapsed += dt;
@@ -2870,11 +2941,16 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       };
     }
 
-    if (rid === 'tiled_overworld' || rid === 'tiled_dungeon') {
+    if (rid === 'tiled_overworld' || rid === 'tiled_dungeon' || rid === 'highlands') {
       const roomSpec = activeSpec();
       const remaining = roomState.enemies.filter(e => e.alive).length;
       return {
-        key: rid === 'tiled_overworld' ? 'objective.tiled_overworld' : 'objective.tiled_dungeon',
+        key:
+          rid === 'tiled_overworld'
+            ? 'objective.tiled_overworld'
+            : rid === 'tiled_dungeon'
+              ? 'objective.tiled_dungeon'
+              : 'objective.highlands',
         params: {
           width: roomSpec.grid.width,
           height: roomSpec.grid.height,

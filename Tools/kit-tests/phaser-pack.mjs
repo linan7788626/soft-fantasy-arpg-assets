@@ -44,7 +44,7 @@ function deriveExpectedPackFromCatalog(catalog) {
         width: Number(asset.tileExport.width),
         height: Number(asset.tileExport.height),
       });
-    } else if (asset.role === 'sprite' || asset.role === 'static_enemy_ref') {
+    } else if (asset.role === 'sprite') {
       addFrame(asset.id);
     }
   }
@@ -148,6 +148,10 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('export function createDioramaAmbientOverlay('), 'diorama-phaser.d.ts missing createDioramaAmbientOverlay');
   assert(dtsText.includes('export function extractTiledTerrainGrid('), 'diorama-phaser.d.ts missing extractTiledTerrainGrid');
   assert(dtsText.includes('export function autoTileWangCornerGrid('), 'diorama-phaser.d.ts missing autoTileWangCornerGrid');
+  assert(dtsText.includes('export function tryTiledLedgeHop('), 'diorama-phaser.d.ts missing tryTiledLedgeHop');
+  assert(dtsText.includes('export function stepTiledLedgeHop('), 'diorama-phaser.d.ts missing stepTiledLedgeHop');
+  assert(dtsText.includes('elevationGrid: number[][];'), 'diorama-phaser.d.ts missing elevationGrid');
+  assert(dtsText.includes('bridgeGrid: boolean[][];'), 'diorama-phaser.d.ts missing bridgeGrid');
   assert(dtsText.includes('export function createDioramaWeatherFX('), 'diorama-phaser.d.ts missing createDioramaWeatherFX');
   for (const distJs of [
     'diorama-phaser.js',
@@ -172,7 +176,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   // Verify zero-duplication Core WebP tier (< 3.5 MB, shares leading pages of diorama-atlas.json)
   const corePack = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-pack.json'), 'utf8'));
   const coreAtlas = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-atlas.json'), 'utf8'));
-  assert.equal(corePack.version, '1.0.0-curated-diorama-pack', 'Core pack must match v1.0.0-curated-diorama-pack');
+  assert.equal(corePack.version, '1.1.0-curated-diorama-pack', 'Core pack must match v1.1.0-curated-diorama-pack');
   assert.equal(corePack.tier, 'core', 'Core pack tier field must equal "core"');
   assert.equal(corePack.textures?.atlas, 'diorama-core-atlas.json');
   assert(
@@ -208,28 +212,50 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const previewStat = await stat(previewPath);
   assert(previewStat.size > 5_000 && previewStat.size < 250 * 1024, `Root preview.html size out of bounds: ${previewStat.size}`);
   const previewHtml = await readFile(previewPath, 'utf8');
-  assert(previewHtml.includes('1.0.0-curated-diorama-pack'), 'Root preview.html missing 1.0.0-curated-diorama-pack version');
+  assert(previewHtml.includes('1.1.0-curated-diorama-pack'), 'Root preview.html missing 1.1.0-curated-diorama-pack version');
   assert(!previewHtml.includes('data:image/png;base64') && !previewHtml.includes('data:image/jpeg;base64'), 'preview.html must not embed base64 image blobs');
 
-  // Verify Tiled .tsx / .tmj bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
+  // Verify Tiled .tsx / .tmj / .tiled-project bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
   for (const tiledRoot of [resolve(assetsDir, 'tiled'), resolve(distPhaserDir, 'tiled')]) {
-    for (const f of ['diorama-terrain.png', 'diorama-terrain.tsx', 'diorama-objects.tsx', 'sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj', 'sample-sanctum.tmj']) {
+    for (const f of [
+      'diorama-terrain.png',
+      'diorama-terrain.tsx',
+      'diorama-objects.tsx',
+      'diorama.tiled-project',
+      'sample-overworld.tmj',
+      'sample-dungeon.tmj',
+      'sample-interior.tmj',
+      'sample-forge.tmj',
+      'sample-inn.tmj',
+      'sample-sanctum.tmj',
+      'sample-highlands.tmj',
+    ]) {
       const st = await stat(resolve(tiledRoot, f));
       assert(st.size > 100, `Missing or empty Tiled artifact: ${tiledRoot}/${f}`);
     }
+    const tiledProj = JSON.parse(await readFile(resolve(tiledRoot, 'diorama.tiled-project'), 'utf8'));
+    assert(Array.isArray(tiledProj.propertyTypes) && tiledProj.propertyTypes.length >= 9, `Invalid diorama.tiled-project in ${tiledRoot}`);
     const owMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-overworld.tmj'), 'utf8'));
     const terrainTsx = await readFile(resolve(tiledRoot, 'diorama-terrain.tsx'), 'utf8');
-    assert(terrainTsx.includes('tilecount="105"'), `Expected 105 tiles in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('tilecount="161"'), `Expected 161 tiles in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('<wangsets>'), `Missing <wangsets> in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Overworld Terrains"'), `Missing Overworld Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Dungeon Terrains"'), `Missing Dungeon Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('name="Interior Terrains"'), `Missing Interior Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert.equal(owMap.width, 20);
     assert.equal(owMap.height, 14);
     assert.equal(owMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-overworld.tmj must embed diorama-terrain tileset');
-    assert.equal(owMap.tilesets?.[0]?.tilecount, 105);
-    assert.equal(owMap.tilesets?.[0]?.wangsets?.length, 2);
+    assert.equal(owMap.tilesets?.[0]?.tilecount, 161);
+    assert.equal(owMap.tilesets?.[0]?.wangsets?.length, 3);
     assert.equal(owMap.tilesets?.[0]?.margin, 2);
     assert.equal(owMap.tilesets?.[0]?.spacing, 4);
+    const hlMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-highlands.tmj'), 'utf8'));
+    assert.equal(hlMap.width, 20);
+    assert.equal(hlMap.height, 14);
+    const hlLayerNames = hlMap.layers.map(l => l.name);
+    for (const req of ['Ground', 'Plateau', 'Paths', 'Props', 'Entities', 'Triggers']) {
+      assert(hlLayerNames.includes(req), `sample-highlands.tmj missing layer "${req}"`);
+    }
     const owLayerNames = owMap.layers.map(l => l.name);
     for (const req of ['Ground', 'Paths', 'Props', 'Entities', 'Triggers']) {
       assert(owLayerNames.includes(req), `sample-overworld.tmj missing layer "${req}"`);
@@ -319,6 +345,30 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const extraFrames = [...frameNames].filter(f => !expectedFrames.has(f));
   assert.deepEqual(missingFrames, [], `Missing catalog frames in MultiAtlas: ${missingFrames.join(', ')}`);
   assert.deepEqual(extraFrames, [], `Unexpected extra frames in MultiAtlas: ${extraFrames.join(', ')}`);
+  for (const retiredRef of [
+    'npc_elder',
+    'enemy_bat',
+    'boss_golem',
+    'ref_enemy_boar',
+    'ref_enemy_goblin',
+    'ref_enemy_mushroom',
+    'ref_enemy_skeleton',
+    'ref_boss_crimson_knight',
+  ]) {
+    assert(!frameNames.has(retiredRef), `Static stand-in ref "${retiredRef}" must be excluded from PNG MultiAtlas`);
+    assert(!distFrames.has(retiredRef), `Static stand-in ref "${retiredRef}" must be excluded from WebP MultiAtlas`);
+  }
+  for (const newProp of [
+    'prop_cliff_ledge_south',
+    'prop_cliff_corner_sw',
+    'prop_cliff_face_segment',
+    'prop_cliff_waterfall_mouth',
+    'prop_bridge_rope_h',
+    'prop_bridge_rope_v',
+  ]) {
+    assert(frameNames.has(newProp), `Missing v1.1 elevation prop in PNG MultiAtlas: ${newProp}`);
+    assert(distFrames.has(newProp), `Missing v1.1 elevation prop in WebP MultiAtlas: ${newProp}`);
+  }
   assert.equal(
     config.stats.total_frames,
     frameNames.size,
@@ -656,6 +706,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'forge',
     'inn',
     'sanctum',
+    'highlands',
   ]);
 
   const renderedRoomBtns = await page.evaluate(() =>
@@ -689,6 +740,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     'forge',
     'inn',
     'sanctum',
+    'highlands',
     'hall',
     'overworld',
   ]) {
@@ -816,6 +868,45 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert(tiledLoaderSmoke.triggerCount >= 3, `Expected >= 3 spawned Tiled triggers, got ${tiledLoaderSmoke.triggerCount}`);
   assert.equal(tiledLoaderSmoke.gateCell, 7);
   assert(tiledLoaderSmoke.lightCount >= 3, `Expected >= 3 auto-attached PointLights on Tiled map, got ${tiledLoaderSmoke.lightCount}`);
+
+  // v1.1: Live Phaser 4 verification of highlands (3 tilemap layers, elevationGrid, bridgeGrid, ledges)
+  await page.locator('#room-buttons button[data-room="highlands"]').click({timeout: 20000});
+  await page.waitForFunction(() => window.__PHASER_PACK__.roomId === 'highlands', {timeout: 20000});
+  const highlandsSmoke = await page.evaluate(async () => {
+    const mod = await import('./sdk/tiled-loader.js');
+    const packHandle = window.__PHASER_PACK__;
+    const scene = packHandle.game.scene.getScene('DungeonScene');
+    const scState = packHandle.getSceneState();
+    const hlMap = scene.make.tilemap({key: 'sample-highlands'});
+    const hlTerrain = mod.extractTiledTerrainGrid(hlMap);
+    const tmpLayer = scene.add.layer().setVisible(false);
+    const spawned = mod.spawnTiledObjects(scene, scene.cfg, hlMap, {
+      atlasKey: 'dungeon',
+      layer: tmpLayer,
+      createColliders: false,
+    });
+    const out = {
+      tilemapLayerCount: scState.tilemapLayerCount,
+      plateauElev: hlTerrain.elevationGrid[2]?.[7] ?? -1,
+      valleyElev: hlTerrain.elevationGrid[8]?.[7] ?? -1,
+      bridgeHWalkable: hlTerrain.bridgeGrid[8]?.[14] === true && hlTerrain.walkableGrid[8]?.[14] === true && hlTerrain.hazardGrid[8]?.[14] === false,
+      bridgeVWalkable: hlTerrain.bridgeGrid[10]?.[3] === true && hlTerrain.walkableGrid[10]?.[3] === true && hlTerrain.hazardGrid[10]?.[3] === false,
+      ledgeCount: spawned.ledges.length,
+      ledgeDir: spawned.ledges[0]?.direction || null,
+      bridgePropDepth: spawned.props.find(p => p.assetId === 'prop_bridge_rope_h')?.sprite?.depth ?? null,
+    };
+    tmpLayer.removeAll(true);
+    tmpLayer.destroy();
+    hlMap.destroy();
+    return out;
+  });
+  assert(highlandsSmoke.tilemapLayerCount >= 3, `Expected >= 3 TilemapLayers (Ground/Plateau/Paths) in highlands, got ${highlandsSmoke.tilemapLayerCount}`);
+  assert.equal(highlandsSmoke.plateauElev, 1, 'Live Phaser Tilemap sample-highlands plateau cell (7,2) must have elevation 1');
+  assert.equal(highlandsSmoke.valleyElev, 0, 'Live Phaser Tilemap sample-highlands valley cell (7,8) must have elevation 0');
+  assert.equal(highlandsSmoke.bridgeHWalkable, true, 'Live Phaser Tilemap horizontal rope bridge must override river hazard');
+  assert.equal(highlandsSmoke.bridgeVWalkable, true, 'Live Phaser Tilemap vertical rope bridge must override creek hazard');
+  assert(highlandsSmoke.ledgeCount >= 1 && highlandsSmoke.ledgeDir === 'south', 'Live spawnTiledObjects must extract south 1-way ledge');
+  assert.equal(highlandsSmoke.bridgePropDepth, 4.5, 'Bridge prop must render at floor depth 4.5');
 
   // P2.3: Verify walkable cottage interior room, custom wood/plaster wall baking, hearth lights, Town NPC talk animation & buildDioramaTiledRoom('sample-interior')
   await page.locator('#room-buttons button[data-room="interior"]').click({timeout: 20000});
@@ -1521,12 +1612,16 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       `Inspector category "${category}" filteredIds mismatch`
     );
     if (category === 'tiles') {
-      assert.equal(inspState.filteredIds.length, 25, 'Expected 19 base/9-slice + 6 Wang autotile sheets in tiles category');
+      assert.equal(inspState.filteredIds.length, 29, 'Expected 19 base/9-slice + 10 Wang autotile sheets in tiles category');
       assert(inspState.filteredIds.includes('autotile_wang_grass_water'), 'Missing autotile_wang_grass_water in tiles inspector');
-      const hasWangTex = await page.evaluate(() =>
-        window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_water')
+      assert(inspState.filteredIds.includes('autotile_wang_grass_slate'), 'Missing autotile_wang_grass_slate in tiles inspector');
+      assert(inspState.filteredIds.includes('autotile_wang_wood_stone'), 'Missing autotile_wang_wood_stone in tiles inspector');
+      const hasWangTex = await page.evaluate(
+        () =>
+          window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_water') &&
+          window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_slate')
       );
-      assert.equal(hasWangTex, true, 'Expected pre-baked wang-preview-autotile_wang_grass_water canvas texture');
+      assert.equal(hasWangTex, true, 'Expected pre-baked Wang preview canvas textures');
     }
     await page.waitForTimeout(40);
   }

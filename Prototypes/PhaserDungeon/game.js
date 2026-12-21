@@ -66,6 +66,17 @@ const COMBAT_SHEET_PREVIEW_FRAME = {
   combat_north: 'hero_attack_north_1',
 };
 
+const STATIC_REF_PREVIEW_FRAME = {
+  npc_elder: 'npc_elder_anim_0',
+  enemy_bat: 'enemy_bat_flap_0',
+  boss_golem: 'boss_golem_idle_0',
+  ref_enemy_boar: 'enemy_boar_anim_0',
+  ref_enemy_goblin: 'enemy_goblin_anim_0',
+  ref_enemy_mushroom: 'enemy_mushroom_anim_0',
+  ref_enemy_skeleton: 'enemy_skeleton_anim_0',
+  ref_boss_crimson_knight: 'boss_crimson_knight_idle_0',
+};
+
 const DIRECTIONAL_ANIM_PREFIXES = new Set([
   'hero-walk',
   'hero-push',
@@ -472,6 +483,10 @@ function resolvePreviewMedia(cfg, assetId) {
       const mapped = COMBAT_SHEET_PREVIEW_FRAME[assetId] || 'hero_attack_south_1';
       return {type: 'atlas', frame: mapped, meta, mappedFrame: mapped};
     }
+    if (meta.role === 'static_enemy_ref') {
+      const mapped = STATIC_REF_PREVIEW_FRAME[assetId] || 'npc_elder_anim_0';
+      return {type: 'atlas', frame: mapped, meta, mappedFrame: mapped};
+    }
     return {type: 'atlas', frame: assetId, meta};
   }
   const sheet = cfg.catalogMeta.animSheets?.[assetId];
@@ -522,6 +537,7 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('sample-forge', 'assets/tiled/sample-forge.tmj');
     this.load.tilemapTiledJSON('sample-inn', 'assets/tiled/sample-inn.tmj');
     this.load.tilemapTiledJSON('sample-sanctum', 'assets/tiled/sample-sanctum.tmj');
+    this.load.tilemapTiledJSON('sample-highlands', 'assets/tiled/sample-highlands.tmj');
   }
 
   create() {
@@ -813,6 +829,12 @@ class DungeonScene extends Phaser.Scene {
             groundLayer.setDepth(0.6);
             this.roomLayer.add(groundLayer);
             this.tilemapLayers.push(groundLayer);
+          }
+          const plateauLayer = map.createLayer('Plateau', tileset, OX, OY);
+          if (plateauLayer) {
+            plateauLayer.setDepth(0.8);
+            this.roomLayer.add(plateauLayer);
+            this.tilemapLayers.push(plateauLayer);
           }
           const pathsLayer = map.createLayer('Paths', tileset, OX, OY);
           if (pathsLayer) {
@@ -1258,9 +1280,11 @@ class DungeonScene extends Phaser.Scene {
         this.roomLayer.add(breach);
       }
       if (prop.broken) continue;
+      const isBridge = Boolean(prop.bridge);
+      const isLedge = Boolean(prop.oneWayJump);
       const isFloor = prop.layer === 'floor';
       let shadow = null;
-      if (!isFloor) {
+      if (!isFloor && !isBridge && !isLedge) {
         const sw = Math.max(26, prop.width * 0.5);
         shadow = this.add.ellipse(pos.x, pos.y - 3, sw, Math.max(10, sw * 0.34), 0x000000, 0.3).setDepth(5);
         this.roomLayer.add(shadow);
@@ -1287,7 +1311,7 @@ class DungeonScene extends Phaser.Scene {
       const sp = this.add.sprite(pos.x, pos.y, 'dungeon', prop.assetId).setOriginFromFrame();
       sp.setScale(prop.width / sp.width);
       if (prop.flip) sp.setFlipX(true);
-      sp.setDepth(isFloor ? 4 : 10 + pos.y * 0.01);
+      sp.setDepth(isBridge ? 4.5 : isFloor ? 4 : isLedge ? 4.8 : 10 + pos.y * 0.01);
       this.roomLayer.add(sp);
       this.entityViews.props.set(prop.id, {sprite: sp, shadow, glow, pointLight});
     }
@@ -2287,8 +2311,8 @@ class InspectorScene extends Phaser.Scene {
     const lineupSpecs = [
       {label: 'Hero', kind: 'hero', frame: 'hero_idle_south_0', footprint: [1, 1], x: 64},
       {label: 'Slime', kind: 'atlas', id: 'slime_1', width: 68, x: 148},
-      {label: 'Elder', kind: 'atlas', id: 'npc_elder', width: 58, x: 232},
-      {label: 'Boss Golem', kind: 'atlas', id: 'boss_golem', width: 116, x: 344},
+      {label: 'Elder', kind: 'hero', frame: 'npc_elder_anim_0', footprint: [1, 1], x: 232},
+      {label: 'Boss Golem', kind: 'hero', frame: 'boss_golem_idle_0', footprint: [2, 2], x: 344},
       {label: 'Tree', kind: 'atlas', id: 'prop_tree', width: 104, x: 478},
       {label: 'Cottage', kind: 'atlas', id: 'prop_cottage', width: 182, x: 642},
       {label: 'House Blue', kind: 'atlas', id: 'building_house_blue', width: 196, x: 846},
@@ -2301,8 +2325,9 @@ class InspectorScene extends Phaser.Scene {
         const sp = this.add.sprite(item.x, baselineY, 'dungeon', item.frame).setOriginFromFrame().setScale(actorScale);
         this.stageLayer.add(sp);
         this.drawCrosshair(this.stageLayer, item.x, baselineY, 0x58e8d8);
+        const fp = item.footprint || [1, 1];
         this.stageLayer.add(
-          this.add.text(item.x, baselineY + 14, `${item.label}\n~${Math.round(sp.displayHeight)}px · 1×1`, {
+          this.add.text(item.x, baselineY + 14, `${item.label}\n~${Math.round(sp.displayHeight)}px · ${fp[0]}×${fp[1]}`, {
             fontSize: '11px',
             color: textColor,
             align: 'center',

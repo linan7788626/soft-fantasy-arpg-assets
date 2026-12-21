@@ -1,5 +1,5 @@
 {
-  "phase": "P2.6 — Tiled Wang Corner Autotiles & Organic Terrain Transitions",
+  "phase": "P2.6 + v1.1 — Tiled Wang Corner Autotiles & Organic Biome Transitions",
   "style_code": "NL-ARPG-SOFT-766DF2B7",
   "generator": "Tools/build_wang_autotiles.py",
   "records": [
@@ -38,6 +38,30 @@
       "delivered_file": "Sprites/Autotile_Wang_Floor_AbyssPit.png",
       "sha256": "bbc18174a726826eeee6e8f0bd63aa100efa1bc62045de1c89293f48f0f85a36",
       "notes": "4x4 Wang corner autotile sheet (Dungeon Stone <-> Abyss Pit): beveled travertine stone brink with oblique 50-deg recessed chasm wall"
+    },
+    {
+      "id": "autotile_wang_grass_slate",
+      "delivered_file": "Sprites/Autotile_Wang_Grass_MountainSlate.png",
+      "sha256": "60746d5c0bf66c28788c70c0b2c91763533373e01b5d866ecc9bea70528fdf6f",
+      "notes": "4x4 Wang corner autotile sheet (Grass <-> Mountain Slate): highland turf overhang curb with sunlit grass lip & crisp slate contact shadow"
+    },
+    {
+      "id": "autotile_wang_dirt_slate",
+      "delivered_file": "Sprites/Autotile_Wang_DirtPath_MountainSlate.png",
+      "sha256": "56307d6974f030902a5ee50a9370c352ff789bf18391d34c14dd4bbdcd6b25d9",
+      "notes": "4x4 Wang corner autotile sheet (Dirt Path <-> Mountain Slate): dusty highland gravel verge blending worn clay trail into mountain slate"
+    },
+    {
+      "id": "autotile_wang_floor_marble",
+      "delivered_file": "Sprites/Autotile_Wang_Floor_SanctumMarble.png",
+      "sha256": "5f4467f13d9b93b1ffda7c0f5d35548ac2583ff886d16fcc9f6f430221ceb988",
+      "notes": "4x4 Wang corner autotile sheet (Dungeon Stone <-> Sanctum Marble): beveled travertine-to-ivory-marble sanctuary border with inlaid antique gold trim"
+    },
+    {
+      "id": "autotile_wang_wood_stone",
+      "delivered_file": "Sprites/Autotile_Wang_Interior_Wood_Stone.png",
+      "sha256": "ddd4e44536b663aaff9840967304f42d05bc2daff029a508855ef95b2ceea5fd",
+      "notes": "4x4 Wang corner autotile sheet (Interior Wood <-> Interior Stone): beveled honey-oak hearth threshold molding and crisp mortar seam into indoor flagstone"
     }
   ]
 }

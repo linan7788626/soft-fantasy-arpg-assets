@@ -1,0 +1,66 @@
+{
+  "pack_phase": "v1.1",
+  "title": "6 Modular Multi-Tier Cliff, 1-Way Jumpable South Ledge & Rope Bridge Props",
+  "records": [
+    {
+      "delivered_file": "Sprites/Prop_Cliff_Ledge_South.png",
+      "sha256": "59df9d057150823810ef1951aed527c6bf613bd3f486a7d319663800dbcdd39d",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "2-tile-wide 1-way jumpable south grassy cliff step-down ledge with beveled ochre rim & 3 pale cobble notches"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Cliff_Corner_Outer_SW.png",
+      "sha256": "2bd2c3652428d18c36a116d8557bc5312ab91dd75e41a60de2d0007defcac515",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Modular 2x2 outer southwest rounded plateau cliff corner matching Tile_Overworld_Cliff_Wall.jpg (flippable for SE)"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Cliff_Face_Segment.png",
+      "sha256": "4bd6675b3c71d01d9fdc4d9c5a3eac248b83164f02957557e9846a45e32f1575",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Modular 2x2 straight south plateau cliff face segment with scalloped meadow grass overhang & faceted golden-ochre rock"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Cliff_Waterfall_Mouth.png",
+      "sha256": "6dadfffaceaf3611b450ca51ae845c9ee46a28944ca9615b4f8be2f0bfa100a8",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Modular 2x2 carved mossy cliff waterfall spillway mouth with glossy turquoise cascade & compact frothy splash mist"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Bridge_Rope_Horizontal.png",
+      "sha256": "397d49b3e668640f84460fc62daf49fc3cd66688bfd0888dae24cbe46754c8a0",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "3-tile-wide east-west honey-oak plank & braided hemp rope suspension bridge with 4 corner timber posts and open ends"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Bridge_Rope_Vertical.png",
+      "sha256": "b66adf0aa2099db5b592e9067aeb44e99db002fe3428a4d74788d6d449acaff5",
+      "native_size": [
+        1024,
+        1024
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "3-tile-tall north-south honey-oak plank & braided hemp rope suspension bridge with twin rope handrails, 4 posts & open ends"
+    }
+  ]
+}

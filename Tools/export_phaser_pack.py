@@ -124,7 +124,7 @@ def compute_anim_sheet_pack_scale(sheet: dict) -> float:
 
 
 def collect_frames_to_pack(catalog: dict) -> list[dict]:
-    """Collect all sprite, static_enemy_ref, hero clip, combat, and animSheet frames with uniform actor scale."""
+    """Collect all runtime sprite, hero clip, combat, and animSheet frames (excluding static_enemy_ref stand-ins)."""
     frames: list[dict] = []
     seen_names: set[str] = set()
 
@@ -142,7 +142,7 @@ def collect_frames_to_pack(catalog: dict) -> list[dict]:
     )
 
     for asset in catalog['assets']:
-        if asset['role'] not in ('sprite', 'static_enemy_ref'):
+        if asset['role'] != 'sprite':
             continue
         frame_item = {
             'filename': asset['id'],
@@ -627,44 +627,66 @@ def write_tiled_bundle(
                     'crop': (u0, v0, 0.5, 0.5),
                 })
 
-    # Append 14 transition tiles (mask = 1..14) per certified 4x4 Wang sheet at indices 20..103
-    wang_transition_meta: list[dict] = []
-    for ws in wang_sheets:
-        wc = ws['wangConfig']
-        pair_key = wc['pairKey']
-        terrain_a = wc['terrainA']
-        terrain_b = wc['terrainB']
-        b_is_hazard = terrain_b in ('tile_water', 'tile_dungeon_pit')
-        for mask in range(1, 15):
-            col = mask % 4
-            row = mask // 4
-            b_corners = bin(mask).count('1')
-            hazard = b_is_hazard and b_corners >= 2
-            walkable = not hazard
-            tile_id = f'wang_{pair_key}_{mask:02d}'
-            idx_in_sheet = len(terrain_specs)
-            terrain_specs.append({
-                'tileId': tile_id,
-                'file': ws['file'],
-                'walkable': walkable,
-                'hazard': hazard,
-                'wangPair': pair_key,
-                'wangMask': mask,
-                'crop': (col * 0.25, row * 0.25, 0.25, 0.25),
-            })
-            wang_transition_meta.append({
-                'sheetId': ws['id'],
-                'wangSet': wc['wangSet'],
-                'pairKey': pair_key,
-                'terrainA': terrain_a,
-                'terrainB': terrain_b,
-                'mask': mask,
-                'localTileId': idx_in_sheet,
-            })
+    # Keep GIDs 1..105 (local IDs 0..104) in exact backwards-compatible order:
+    #   0..11: 12 legacy base tiles, 12..19: 8 grass/floor sub-variants,
+    #   20..103: original 6 P2.6 Wang sheets (84 tiles), 104: tile_sanctum_marble,
+    #   105..160: 4 v1.1 biome Wang sheets (56 tiles) -> 161 total terrain tiles.
+    legacy_wang_ids = {
+        'autotile_wang_grass_dirt',
+        'autotile_wang_grass_water',
+        'autotile_wang_sand_water',
+        'autotile_wang_grass_sand',
+        'autotile_wang_grass_moss',
+        'autotile_wang_floor_pit',
+    }
+    base_wang_sheets = [ws for ws in wang_sheets if ws['id'] in legacy_wang_ids]
+    extra_wang_sheets = [ws for ws in wang_sheets if ws['id'] not in legacy_wang_ids]
 
-    # Append post-P2.6 expansion terrain tiles (e.g. tile_sanctum_marble at index 104+) without shifting GIDs 1..104
+    wang_transition_meta: list[dict] = []
+
+    def append_wang_sheet_transitions(ws_list: list[dict]) -> None:
+        for ws in ws_list:
+            wc = ws['wangConfig']
+            pair_key = wc['pairKey']
+            terrain_a = wc['terrainA']
+            terrain_b = wc['terrainB']
+            b_is_hazard = terrain_b in ('tile_water', 'tile_dungeon_pit')
+            for mask in range(1, 15):
+                col = mask % 4
+                row = mask // 4
+                b_corners = bin(mask).count('1')
+                hazard = b_is_hazard and b_corners >= 2
+                walkable = not hazard
+                tile_id = f'wang_{pair_key}_{mask:02d}'
+                idx_in_sheet = len(terrain_specs)
+                terrain_specs.append({
+                    'tileId': tile_id,
+                    'file': ws['file'],
+                    'walkable': walkable,
+                    'hazard': hazard,
+                    'wangPair': pair_key,
+                    'wangMask': mask,
+                    'crop': (col * 0.25, row * 0.25, 0.25, 0.25),
+                })
+                wang_transition_meta.append({
+                    'sheetId': ws['id'],
+                    'wangSet': wc['wangSet'],
+                    'pairKey': pair_key,
+                    'terrainA': terrain_a,
+                    'terrainB': terrain_b,
+                    'mask': mask,
+                    'localTileId': idx_in_sheet,
+                })
+
+    # Indices 20..103 (GIDs 21..104): original 6 P2.6 Wang pairs
+    append_wang_sheet_transitions(base_wang_sheets)
+
+    # Index 104 (GID 105): post-P2.6 expansion terrain tiles (tile_sanctum_marble) without shifting GIDs 1..105
     for asset in extra_tile_entries:
         append_tile_spec(asset)
+
+    # Indices 105..160 (GIDs 106..161): 4 v1.1 biome Wang pairs (grass_slate, dirt_slate, floor_marble, wood_stone)
+    append_wang_sheet_transitions(extra_wang_sheets)
 
     tile_px = 64
     margin = 2
@@ -741,7 +763,7 @@ def write_tiled_bundle(
         indices.append(local_id_by_tile_id[wc['terrainB']])
         wang_indices_by_asset[ws['id']] = indices
 
-    # Build native Tiled 1.10/1.11 corner Wang sets (Overworld Terrains & Dungeon Terrains)
+    # Build native Tiled 1.10/1.11 corner Wang sets (Overworld Terrains, Dungeon Terrains, Interior Terrains)
     wangset_defs = [
         {
             'name': 'Overworld Terrains',
@@ -753,6 +775,7 @@ def write_tiled_bundle(
                 {'name': 'Water', 'color': '#2ea8c8', 'tile': local_id_by_tile_id['tile_water'], 'probability': 1, '_tileId': 'tile_water'},
                 {'name': 'Beach Sand', 'color': '#e6c98a', 'tile': local_id_by_tile_id['tile_beach_sand'], 'probability': 1, '_tileId': 'tile_beach_sand'},
                 {'name': 'Forest Moss', 'color': '#2f7a47', 'tile': local_id_by_tile_id['tile_forest_moss'], 'probability': 1, '_tileId': 'tile_forest_moss'},
+                {'name': 'Mountain Slate', 'color': '#6d7a89', 'tile': local_id_by_tile_id['tile_mountain_slate'], 'probability': 1, '_tileId': 'tile_mountain_slate'},
             ],
         },
         {
@@ -762,6 +785,16 @@ def write_tiled_bundle(
             'colors': [
                 {'name': 'Dungeon Stone', 'color': '#d8c7a8', 'tile': local_id_by_tile_id['floor'], 'probability': 1, '_tileId': 'floor'},
                 {'name': 'Abyss Pit', 'color': '#171e29', 'tile': local_id_by_tile_id['tile_dungeon_pit'], 'probability': 1, '_tileId': 'tile_dungeon_pit'},
+                {'name': 'Sanctum Marble', 'color': '#ebe2cf', 'tile': local_id_by_tile_id['tile_sanctum_marble'], 'probability': 1, '_tileId': 'tile_sanctum_marble'},
+            ],
+        },
+        {
+            'name': 'Interior Terrains',
+            'type': 'corner',
+            'tile': local_id_by_tile_id['tile_interior_wood'],
+            'colors': [
+                {'name': 'Interior Wood', 'color': '#b87c4b', 'tile': local_id_by_tile_id['tile_interior_wood'], 'probability': 1, '_tileId': 'tile_interior_wood'},
+                {'name': 'Interior Stone', 'color': '#9c8d81', 'tile': local_id_by_tile_id['tile_interior_stone'], 'probability': 1, '_tileId': 'tile_interior_stone'},
             ],
         },
     ]
@@ -1707,8 +1740,17 @@ def write_tiled_bundle(
         'width': fg_w,
     }
 
-    # Build sample-inn.tmj (12x8 cozy evening Village Inn / Tavern with 2x2 NE cellar-alcove cutout)
+    # Build sample-inn.tmj (12x8 cozy evening Village Inn / Tavern with 2x2 NE cutout + Wood <-> Stone hearth Wang transitions)
     inn_w, inn_h = 12, 8
+    # Interior Terrains Wang colors: 1=Interior Wood, 2=Interior Stone
+    inn_corners = [[1 for _ in range(inn_w + 1)] for _ in range(inn_h + 1)]
+    # Flagstone hearth apron under the inn stove & entryway threshold
+    for vy in (1, 2):
+        for vx in (7, 8):
+            inn_corners[vy][vx] = 2
+    for vx in (5, 6, 7):
+        inn_corners[7][vx] = 2
+    inn_solved = solve_wang_layer(inn_corners, 'Interior Terrains')
     inn_floor = []
     inn_walls = []
     for y in range(inn_h):
@@ -1718,7 +1760,7 @@ def write_tiled_bundle(
                 inn_floor.append(0)
                 inn_walls.append(g_interior_wall)
             else:
-                inn_floor.append(g_wood)
+                inn_floor.append(inn_solved[y * inn_w + x])
                 inn_walls.append(0)
 
     sample_inn_tmj = {
@@ -1930,8 +1972,14 @@ def write_tiled_bundle(
         'width': inn_w,
     }
 
-    # Build sample-sanctum.tmj (12x8 sunlit Royal Shrine Sanctum with NW+NE 2x2 cutouts -> 88 marble floor cells)
+    # Build sample-sanctum.tmj (12x8 sunlit Royal Shrine Sanctum with NW+NE 2x2 cutouts -> 88 floor cells, Dungeon Stone <-> Sanctum Marble Wang inlay)
     sanc_w, sanc_h = 12, 8
+    # Dungeon Terrains Wang colors: 1=Dungeon Stone, 3=Sanctum Marble
+    sanc_corners = [[1 for _ in range(sanc_w + 1)] for _ in range(sanc_h + 1)]
+    for vy in range(1, 7):
+        for vx in range(2, 11):
+            sanc_corners[vy][vx] = 3
+    sanc_solved = solve_wang_layer(sanc_corners, 'Dungeon Terrains')
     sanc_floor = []
     sanc_walls = []
     for y in range(sanc_h):
@@ -1941,7 +1989,7 @@ def write_tiled_bundle(
                 sanc_floor.append(0)
                 sanc_walls.append(g_interior_wall)
             else:
-                sanc_floor.append(g_sanctum_marble)
+                sanc_floor.append(sanc_solved[y * sanc_w + x])
                 sanc_walls.append(0)
 
     sample_sanctum_tmj = {
@@ -2171,10 +2219,423 @@ def write_tiled_bundle(
         'width': sanc_w,
     }
 
-    # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups)
+    # Build sample-highlands.tmj (20x14 multi-elevation plateau with Grass/Dirt <-> Mountain Slate Wang transitions,
+    # modular cliff faces, 1-way jumpable south ledge, cliff waterfall mouth, and H+V rope bridges spanning water)
+    hl_w, hl_h = 20, 14
+    # Overworld Terrains colors: 1=Grass, 2=Dirt Path, 3=Water, 4=Beach Sand, 5=Forest Moss, 6=Mountain Slate
+    hl_ground_corners = [[1 for _ in range(hl_w + 1)] for _ in range(hl_h + 1)]
+    # East river gorge flowing south from the cliff waterfall mouth
+    for vy in range(5, 14):
+        for vx in (14, 15):
+            hl_ground_corners[vy][vx] = 3
+    # Southwest meadow creek spanned by vertical rope bridge
+    for vy in (10, 11):
+        for vx in (2, 3, 4, 5):
+            hl_ground_corners[vy][vx] = 3
+    # Northwest woodland moss pocket
+    for vy in (1, 2):
+        for vx in (1, 2):
+            hl_ground_corners[vy][vx] = 5
+    hl_ground = solve_wang_layer(hl_ground_corners, 'Overworld Terrains')
+
+    # Elevated northern plateau (elevation: 1) with Grass <-> Mountain Slate crest
+    hl_plateau_corners = [[1 for _ in range(hl_w + 1)] for _ in range(hl_h + 1)]
+    for vy in (1, 2, 3):
+        for vx in range(4, 12):
+            hl_plateau_corners[vy][vx] = 6
+    for vy in (1, 2):
+        for vx in (16, 17):
+            hl_plateau_corners[vy][vx] = 6
+    hl_plateau_raw = solve_wang_layer(hl_plateau_corners, 'Overworld Terrains')
+    hl_plateau = [
+        hl_plateau_raw[y * hl_w + x] if (1 <= x <= 18 and 0 <= y <= 4) else 0
+        for y in range(hl_h)
+        for x in range(hl_w)
+    ]
+
+    # Paths overlay: upper slate highland trail (Dirt <-> Mountain Slate) + lower valley road (Grass <-> Dirt)
+    hl_upper_path_corners = [[6 for _ in range(hl_w + 1)] for _ in range(hl_h + 1)]
+    for vx in range(5, 10):
+        hl_upper_path_corners[2][vx] = 2
+    hl_upper_paths = solve_wang_layer(hl_upper_path_corners, 'Overworld Terrains', omit_pure_color=6)
+
+    hl_lower_path_corners = [[1 for _ in range(hl_w + 1)] for _ in range(hl_h + 1)]
+    for vx in range(5, 13):
+        hl_lower_path_corners[8][vx] = 2
+    for vy in (6, 7, 8):
+        hl_lower_path_corners[vy][5] = 2
+    for vx in (16, 17, 18):
+        hl_lower_path_corners[8][vx] = 2
+    hl_lower_paths = solve_wang_layer(hl_lower_path_corners, 'Overworld Terrains', omit_pure_color=1)
+
+    hl_paths = []
+    for y in range(hl_h):
+        for x in range(hl_w):
+            idx = y * hl_w + x
+            if 4 <= x <= 9 and 1 <= y <= 2:
+                hl_paths.append(hl_upper_paths[idx])
+            elif y >= 5:
+                hl_paths.append(hl_lower_paths[idx])
+            else:
+                hl_paths.append(0)
+
+    sample_highlands_tmj = {
+        'compressionlevel': -1,
+        'height': hl_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'open_overworld'},
+            {'name': 'ambientPreset', 'type': 'string', 'value': 'day'},
+            {'name': 'weatherPreset', 'type': 'string', 'value': 'leaves'},
+        ],
+        'layers': [
+            {
+                'data': hl_ground,
+                'height': hl_h,
+                'id': 1,
+                'name': 'Ground',
+                'opacity': 1,
+                'properties': [{'name': 'elevation', 'type': 'int', 'value': 0}],
+                'type': 'tilelayer',
+                'visible': True,
+                'width': hl_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': hl_plateau,
+                'height': hl_h,
+                'id': 2,
+                'name': 'Plateau',
+                'opacity': 1,
+                'properties': [{'name': 'elevation', 'type': 'int', 'value': 1}],
+                'type': 'tilelayer',
+                'visible': True,
+                'width': hl_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': hl_paths,
+                'height': hl_h,
+                'id': 3,
+                'name': 'Paths',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': hl_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Props',
+                'objects': [
+                    {'id': 1, 'name': 'cliff_sw_corner', 'type': 'prop_cliff_corner_sw', 'x': 64, 'y': 288, 'width': 128, 'height': 102},
+                    {'id': 2, 'name': 'cliff_face_w', 'type': 'prop_cliff_face_segment', 'x': 192, 'y': 288, 'width': 128, 'height': 102},
+                    {
+                        'id': 3,
+                        'name': 'cliff_stairs_w',
+                        'type': 'prop_cliff_stairs',
+                        'x': 320,
+                        'y': 304,
+                        'width': 76,
+                        'height': 84,
+                        'properties': [{'name': 'collidable', 'type': 'bool', 'value': False}],
+                    },
+                    {
+                        'id': 4,
+                        'name': 'cliff_ledge_south_mid',
+                        'type': 'prop_cliff_ledge_south',
+                        'x': 448,
+                        'y': 296,
+                        'width': 128,
+                        'height': 64,
+                        'properties': [
+                            {'name': 'oneWayJump', 'type': 'bool', 'value': True},
+                            {'name': 'jumpDirection', 'type': 'string', 'value': 'south'},
+                            {'name': 'dropTiles', 'type': 'float', 'value': 2.0},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {'id': 5, 'name': 'cliff_face_e1', 'type': 'prop_cliff_face_segment', 'x': 576, 'y': 288, 'width': 128, 'height': 102},
+                    {'id': 6, 'name': 'cliff_face_e2', 'type': 'prop_cliff_face_segment', 'x': 704, 'y': 288, 'width': 128, 'height': 102},
+                    {'id': 7, 'name': 'cliff_waterfall', 'type': 'prop_cliff_waterfall_mouth', 'x': 864, 'y': 284, 'width': 128, 'height': 108},
+                    {
+                        'id': 8,
+                        'name': 'cliff_se_corner',
+                        'type': 'prop_cliff_corner_sw',
+                        'x': 1024,
+                        'y': 288,
+                        'width': 128,
+                        'height': 102,
+                        'properties': [{'name': 'flip', 'type': 'bool', 'value': True}],
+                    },
+                    {
+                        'id': 9,
+                        'name': 'gorge_rope_bridge_h',
+                        'type': 'prop_bridge_rope_h',
+                        'x': 832,
+                        'y': 512,
+                        'width': 192,
+                        'height': 68,
+                        'properties': [
+                            {'name': 'bridge', 'type': 'bool', 'value': True},
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {
+                        'id': 10,
+                        'name': 'creek_rope_bridge_v',
+                        'type': 'prop_bridge_rope_v',
+                        'x': 192,
+                        'y': 576,
+                        'width': 68,
+                        'height': 192,
+                        'properties': [
+                            {'name': 'bridge', 'type': 'bool', 'value': True},
+                            {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                            {'name': 'collidable', 'type': 'bool', 'value': False},
+                        ],
+                    },
+                    {'id': 11, 'name': 'highlands_tree_nw', 'type': 'prop_tree', 'x': 96, 'y': 64, 'width': 104, 'height': 104},
+                    {
+                        'id': 12,
+                        'name': 'highlands_lantern',
+                        'type': 'prop_lantern',
+                        'x': 408,
+                        'y': 248,
+                        'width': 44,
+                        'height': 68,
+                        'properties': [{'name': 'glow', 'type': 'bool', 'value': True}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 13,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 512,
+                        'y': 224,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'south'}],
+                    },
+                    {
+                        'id': 14,
+                        'name': 'highlands_guard',
+                        'type': 'npc_guard',
+                        'x': 352,
+                        'y': 176,
+                        'width': 37,
+                        'height': 70,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.guard.welcome'},
+                            {'name': 'patrolDx', 'type': 'float', 'value': 128},
+                            {'name': 'patrolDy', 'type': 'float', 'value': 0},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 50},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.2},
+                        ],
+                    },
+                    {'id': 15, 'name': 'valley_goblin', 'type': 'goblin_patrol', 'x': 640, 'y': 560, 'width': 62, 'height': 74},
+                    {'id': 16, 'name': 'east_boar', 'type': 'boar_charge', 'x': 1088, 'y': 496, 'width': 74, 'height': 64},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 6,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 17,
+                        'name': 'highlands_ledge_drop',
+                        'type': 'ledge',
+                        'x': 448,
+                        'y': 296,
+                        'width': 128,
+                        'height': 64,
+                        'properties': [
+                            {'name': 'oneWayJump', 'type': 'bool', 'value': True},
+                            {'name': 'jumpDirection', 'type': 'string', 'value': 'south'},
+                            {'name': 'dropTiles', 'type': 'float', 'value': 2.0},
+                        ],
+                    },
+                    {
+                        'id': 18,
+                        'name': 'highlands_exit_stairs',
+                        'type': 'stairs_down',
+                        'x': 1088,
+                        'y': 640,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-overworld'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 7,
+        'nextobjectid': 19,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': hl_w,
+    }
+
+    # Turnkey Tiled 1.10/1.11 project definition with custom enums & classes for diorama authoring
+    diorama_tiled_project = {
+        'automappingRulesFile': '',
+        'commands': [],
+        'compatibilityVersion': 1100,
+        'extensionsPath': 'extensions',
+        'folders': ['.'],
+        'objectTypesFile': '',
+        'propertyTypes': [
+            {
+                'id': 1,
+                'name': 'DioramaEnclosure',
+                'storageType': 'string',
+                'type': 'enum',
+                'values': ['open_overworld', 'dungeon_walls'],
+                'valuesAsFlags': False,
+            },
+            {
+                'id': 2,
+                'name': 'DioramaAmbientPreset',
+                'storageType': 'string',
+                'type': 'enum',
+                'values': ['day', 'evening', 'night'],
+                'valuesAsFlags': False,
+            },
+            {
+                'id': 3,
+                'name': 'DioramaWeatherPreset',
+                'storageType': 'string',
+                'type': 'enum',
+                'values': ['none', 'fireflies', 'embers', 'leaves', 'rain', 'snow', 'sunmotes'],
+                'valuesAsFlags': False,
+            },
+            {
+                'id': 4,
+                'name': 'DioramaJumpDirection',
+                'storageType': 'string',
+                'type': 'enum',
+                'values': ['south', 'east', 'west'],
+                'valuesAsFlags': False,
+            },
+            {
+                'id': 5,
+                'name': 'DioramaActorProfile',
+                'storageType': 'string',
+                'type': 'enum',
+                'values': [
+                    'player_spawn',
+                    'npc_elder',
+                    'npc_shopkeeper',
+                    'npc_blacksmith',
+                    'npc_villager',
+                    'npc_guard',
+                    'goblin_patrol',
+                    'boar_charge',
+                    'skeleton_guard',
+                    'arcane_mage',
+                    'mushroom_hopper',
+                    'bat_orbit',
+                    'slime_boss',
+                    'golem_boss',
+                    'crimson_knight_boss',
+                ],
+                'valuesAsFlags': False,
+            },
+            {
+                'id': 6,
+                'name': 'DioramaLedge',
+                'type': 'class',
+                'color': '#5ab552',
+                'drawFill': True,
+                'useAs': ['object'],
+                'members': [
+                    {'name': 'oneWayJump', 'type': 'bool', 'value': True},
+                    {'name': 'jumpDirection', 'type': 'string', 'propertyType': 'DioramaJumpDirection', 'value': 'south'},
+                    {'name': 'dropTiles', 'type': 'float', 'value': 2.0},
+                ],
+            },
+            {
+                'id': 7,
+                'name': 'DioramaBridge',
+                'type': 'class',
+                'color': '#c8935a',
+                'drawFill': True,
+                'useAs': ['object'],
+                'members': [
+                    {'name': 'bridge', 'type': 'bool', 'value': True},
+                    {'name': 'layer', 'type': 'string', 'value': 'floor'},
+                    {'name': 'collidable', 'type': 'bool', 'value': False},
+                ],
+            },
+            {
+                'id': 8,
+                'name': 'DioramaTrigger',
+                'type': 'class',
+                'color': '#4da6ff',
+                'drawFill': True,
+                'useAs': ['object'],
+                'members': [
+                    {'name': 'targetRoom', 'type': 'string', 'value': ''},
+                    {'name': 'targetSpawn', 'type': 'string', 'value': ''},
+                    {'name': 'passageCell', 'type': 'int', 'value': -1},
+                    {'name': 'reward', 'type': 'string', 'value': ''},
+                ],
+            },
+            {
+                'id': 9,
+                'name': 'DioramaNpc',
+                'type': 'class',
+                'color': '#f0b84c',
+                'drawFill': True,
+                'useAs': ['object'],
+                'members': [
+                    {'name': 'dialogId', 'type': 'string', 'value': ''},
+                    {'name': 'shopType', 'type': 'string', 'value': ''},
+                    {'name': 'waypoints', 'type': 'string', 'value': ''},
+                    {'name': 'patrolSpeed', 'type': 'float', 'value': 54.0},
+                    {'name': 'pauseDuration', 'type': 'float', 'value': 1.2},
+                ],
+            },
+        ],
+    }
+
+    # Build diorama-objects.tsx (collection-of-images with embedded collision objectgroups; excludes static_enemy_ref)
     obj_entries = [
         asset for asset in catalog['assets']
-        if asset['role'] in ('sprite', 'static_enemy_ref')
+        if asset['role'] == 'sprite'
     ]
     max_w = max((int(a['nativeSize'][0]) for a in obj_entries), default=512)
     max_h = max((int(a['nativeSize'][1]) for a in obj_entries), default=512)
@@ -2262,13 +2723,28 @@ def write_tiled_bundle(
         (tdir / 'sample-sanctum.tmj').write_text(
             json.dumps(sample_sanctum_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
+        (tdir / 'sample-highlands.tmj').write_text(
+            json.dumps(sample_highlands_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
+        (tdir / 'diorama.tiled-project').write_text(
+            json.dumps(diorama_tiled_project, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
 
     return {
         'terrainTiles': len(terrain_specs),
         'wangSets': len(wangsets_json),
         'wangTerrainIndicesByAsset': wang_indices_by_asset,
         'objectEntries': len(obj_entries),
-        'maps': ['sample-overworld.tmj', 'sample-dungeon.tmj', 'sample-interior.tmj', 'sample-forge.tmj', 'sample-inn.tmj', 'sample-sanctum.tmj'],
+        'projectFile': 'diorama.tiled-project',
+        'maps': [
+            'sample-overworld.tmj',
+            'sample-dungeon.tmj',
+            'sample-interior.tmj',
+            'sample-forge.tmj',
+            'sample-inn.tmj',
+            'sample-sanctum.tmj',
+            'sample-highlands.tmj',
+        ],
     }
 
 
@@ -2283,7 +2759,7 @@ def generate_typescript_defs(
         quoted = '\n'.join(f'  | {json.dumps(v)}' for v in sorted(set(values)))
         return f'export type {name} =\n{quoted};\n'
 
-    asset_ids = [a['id'] for a in catalog['assets'] if a['role'] in ('sprite', 'static_enemy_ref')]
+    asset_ids = [a['id'] for a in catalog['assets'] if a['role'] == 'sprite']
     anim_keys = [a['key'] for a in anims]
 
     parts = [
@@ -2693,9 +3169,12 @@ export interface TiledTerrainGridResult {
   height: number;
   walkableGrid: boolean[][];
   hazardGrid: boolean[][];
+  elevationGrid: number[][];
+  bridgeGrid: boolean[][];
   tileIds: Array<Array<string | null>>;
   walkableCount: number;
   hazardCount: number;
+  bridgeCount: number;
 }
 
 export interface TiledWangCornerGridResult {
@@ -2769,11 +3248,41 @@ export interface SpawnedTiledTrigger {
   raw: Record<string, unknown>;
 }
 
+export interface SpawnedTiledLedge {
+  id: string | number;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  direction: 'south' | 'east' | 'west' | 'north' | string;
+  dropTiles: number;
+  elevationDelta: number;
+  oneWayJump: boolean;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface TiledLedgeHopPlan {
+  ledgeId: string | number;
+  direction: 'south' | 'east' | 'west' | 'north' | string;
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  duration: number;
+  elapsed: number;
+  arcHeightPx: number;
+  elevationDelta: number;
+  done: boolean;
+}
+
 export interface SpawnedTiledObjectsResult {
   playerSpawn: { x: number; y: number; facing: string; properties: Record<string, unknown>; raw: Record<string, unknown> } | null;
   props: SpawnedTiledProp[];
   actors: SpawnedTiledActor[];
   triggers: SpawnedTiledTrigger[];
+  ledges: SpawnedTiledLedge[];
   propColliders: Phaser.Physics.Arcade.StaticGroup | null;
   triggerZones: Phaser.Physics.Arcade.StaticGroup | null;
   lights: DioramaPointLightHandle[];
@@ -2821,8 +3330,28 @@ export function extractTiledTerrainGrid(
   options?: {
     layerNames?: string[];
     wallLayerName?: string | null;
+    bridgeLayers?: string[];
+    applyBridgeOverrides?: boolean;
+    cellPx?: number | null;
   }
 ): TiledTerrainGridResult;
+
+export function tryTiledLedgeHop(
+  actorPos: { x: number; y: number },
+  moveDir: 'south' | 'east' | 'west' | 'north' | { x?: number; y?: number },
+  ledges: SpawnedTiledLedge[],
+  options?: {
+    cellPx?: number;
+    triggerMarginPx?: number;
+    duration?: number;
+    arcHeightPx?: number;
+  }
+): TiledLedgeHopPlan | null;
+
+export function stepTiledLedgeHop(
+  plan: TiledLedgeHopPlan,
+  dtSec?: number
+): { x: number; y: number; z: number; progress: number; done: boolean };
 
 export function autoTileWangCornerGrid(
   cornerGrid: number[][],

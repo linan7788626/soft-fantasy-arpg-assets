@@ -1536,3 +1536,61 @@ test('P2.8 Royal Shrine Sanctum interior, weatherPreset propagation, patrolling 
   assert.equal(sim.room.id, 'forest');
   assert(exitRes.events.some(e => e.type === 'room_changed' && e.toRoomId === 'forest'));
 });
+
+test('v1.1 Highlands: 1-way south cliff ledge hop, uphill block, and dry rope bridge crossings over river & creek', () => {
+  const sim = makeSim('highlands');
+  assert.equal(sim.room.id, 'highlands');
+  assert.equal(sim.room.grid.width, 20);
+  assert.equal(sim.room.grid.height, 14);
+  assert.equal(sim.room.weatherPreset, 'leaves');
+  assert.equal(formatRoomLabel('highlands', worldSpec), '高地断崖 Highlands');
+  assert(formatObjective(sim.run.objective).includes('高地断崖'));
+
+  // 1) Walk south from spawn [8.0, 3.6] onto prop_cliff_ledge_south -> triggers parabolic 1-way ledge hop
+  const hopRes = stepUntil(sim, r => r.hero.jumping === true, 3, () => ({move: {x: 0, y: 1}}));
+  assert.equal(hopRes.met, true, 'Walking south onto prop_cliff_ledge_south must initiate 1-way ledge hop');
+  assert(hopRes.events.some(e => e.type === 'sfx' && e.cue === 'jump'), 'Ledge hop must emit jump SFX');
+  const landEvents = stepFor(sim, 0.5);
+  assert.equal(sim.room.hero.jumping, false, 'Ledge hop must land within 0.5s');
+  assert(sim.room.hero.y > 6.2, `Hero should land south of cliff ledge (> 6.2), got y=${sim.room.hero.y}`);
+  assert(landEvents.some(e => e.type === 'vfx' && e.assetId === 'vfx_dust'), 'Landing must emit dust VFX');
+
+  // 2) Walking north back into the 1-way south ledge must be blocked (cannot climb south ledge uphill)
+  stepFor(sim, 1.5, {move: {x: 0, y: -1}});
+  assert(sim.room.hero.y > 5.3, `1-way south ledge must block climbing north, got y=${sim.room.hero.y}`);
+
+  // 3) Crossing prop_bridge_rope_h over highlands_river keeps hero completely dry (swimming === false)
+  const bSnap = sim.snapshot();
+  bSnap.hero.x = 12.6;
+  bSnap.hero.y = 8.5;
+  bSnap.hero.jump = null;
+  sim.restore(bSnap);
+  let everSwamOnBridge = false;
+  for (let i = 0; i < 120 && sim.room.hero.x < 16.0; i++) {
+    sim.step(1 / 60, {move: {x: 1, y: 0}});
+    if (sim.room.hero.swimming) everSwamOnBridge = true;
+  }
+  assert(sim.room.hero.x >= 15.8, `Hero should walk cleanly across horizontal rope bridge, got x=${sim.room.hero.x}`);
+  assert.equal(everSwamOnBridge, false, 'Hero walking across prop_bridge_rope_h over river must stay dry');
+
+  // Stepping into unbridged river water at [14.5, 6.5] enters swimming state
+  const wSnap = sim.snapshot();
+  wSnap.hero.x = 14.5;
+  wSnap.hero.y = 6.5;
+  sim.restore(wSnap);
+  sim.step(1 / 60, {move: {x: 0, y: 1}});
+  assert.equal(sim.room.hero.swimming, true, 'Unbridged highlands_river must trigger swimming');
+
+  // 4) Crossing prop_bridge_rope_v over highlands_creek keeps hero completely dry
+  const vSnap = sim.snapshot();
+  vSnap.hero.x = 3.5;
+  vSnap.hero.y = 9.1;
+  sim.restore(vSnap);
+  let everSwamOnVBridge = false;
+  for (let i = 0; i < 120 && sim.room.hero.y < 11.8; i++) {
+    sim.step(1 / 60, {move: {x: 0, y: 1}});
+    if (sim.room.hero.swimming) everSwamOnVBridge = true;
+  }
+  assert(sim.room.hero.y >= 11.6, `Hero should walk cleanly across vertical rope bridge, got y=${sim.room.hero.y}`);
+  assert.equal(everSwamOnVBridge, false, 'Hero walking across prop_bridge_rope_v over creek must stay dry');
+});

@@ -20,6 +20,7 @@ const ROOM_LABELS = {
   forge: '铁匠工坊 Forge',
   inn: '暮光旅店 Inn',
   sanctum: '圣域神殿 Sanctum',
+  highlands: '高地断崖 Highlands',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -258,6 +259,8 @@ export function formatObjective(keyOrObj, maybeParams) {
       return '暮光旅店室内 (黄昏烛光) · 靠近旅店老板享用热汤补给，或与下班巡步的铁匠按 E 闲聊 · 南侧门垫按 E 返回草原';
     case 'objective.sanctum':
       return '圣域神殿室内 (彩窗微尘) · 靠近巡步的长老与神殿卫兵按 E 对话，瞻仰女神祝福雕像 · 南侧门垫按 E 返回密林';
+    case 'objective.highlands':
+      return `高地断崖 (${params.width ?? 20}×${params.height ?? 14} 多层高程) · 从草坡单向跃下断崖、走石梯登顶或跨越绳桥过河 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

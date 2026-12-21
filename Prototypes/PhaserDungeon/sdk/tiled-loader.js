@@ -8,6 +8,8 @@
  *  - extractTiledFloorMask(tilemapOrJson, options)
  *  - extractTiledTerrainGrid(tilemapOrJson, options)
  *  - autoTileWangCornerGrid(cornerGrid, wangSetOrTmj, options)
+ *  - tryTiledLedgeHop(actorPos, moveDir, ledges, options)
+ *  - stepTiledLedgeHop(plan, dtSec)
  *  - spawnTiledObjects(scene, pack, tilemap, options)
  *  - updateTiledNpcWander(actors, dtSec, options)
  *  - buildDioramaTiledRoom(scene, pack, options)
@@ -283,14 +285,17 @@ function resolveLiveTileProps(tilemap, tile) {
 }
 
 /**
- * Extract per-cell walkability, hazard, and resolved tileId grids across stacked Tiled terrain layers
- * (supports both live Phaser.Tilemaps.Tilemap instances and raw parsed .tmj JSON maps).
+ * Extract per-cell walkability, hazard, elevation, bridge-override, and resolved tileId grids across
+ * stacked Tiled terrain layers (supports both live Phaser.Tilemaps.Tilemap instances and raw parsed .tmj JSON maps).
  */
 export function extractTiledTerrainGrid(
   tilemapOrJson,
   {
-    layerNames = ['Ground', 'Floor', 'Paths'],
+    layerNames = ['Ground', 'Floor', 'Plateau', 'Paths'],
     wallLayerName = 'Walls',
+    bridgeLayers = ['Props'],
+    applyBridgeOverrides = true,
+    cellPx = null,
   } = {}
 ) {
   const isLive = Boolean(tilemapOrJson && typeof tilemapOrJson.getLayer === 'function');
@@ -298,9 +303,9 @@ export function extractTiledTerrainGrid(
   let height = 0;
   const walkableGrid = [];
   const hazardGrid = [];
+  const elevationGrid = [];
+  const bridgeGrid = [];
   const tileIds = [];
-  let walkableCount = 0;
-  let hazardCount = 0;
 
   if (isLive) {
     const activeLayers = [];
@@ -311,6 +316,10 @@ export function extractTiledTerrainGrid(
     if (activeLayers.length === 0 && Array.isArray(tilemapOrJson.layers) && tilemapOrJson.layers.length > 0) {
       activeLayers.push(tilemapOrJson.layers[0]);
     }
+    const layerElevations = activeLayers.map(layer => {
+      const props = parseTiledProperties(layer?.properties);
+      return props.elevation !== undefined ? Number(props.elevation) : null;
+    });
     const wallLayer = wallLayerName ? tilemapOrJson.getLayer(wallLayerName) : null;
     width = Number(activeLayers[0]?.width ?? tilemapOrJson.width) || 0;
     height = Number(activeLayers[0]?.height ?? tilemapOrJson.height) || 0;
@@ -318,20 +327,32 @@ export function extractTiledTerrainGrid(
     for (let y = 0; y < height; y++) {
       const wRow = [];
       const hRow = [];
+      const eRow = [];
+      const bRow = [];
       const idRow = [];
       for (let x = 0; x < width; x++) {
         const wTile = wallLayer?.data?.[y]?.[x] || null;
         const blockedByWall = Boolean(wTile && wTile.index > 0);
         let topTile = null;
-        for (const layer of activeLayers) {
-          const candidate = layer?.data?.[y]?.[x] || null;
+        let elev = 0;
+        for (let li = 0; li < activeLayers.length; li++) {
+          const candidate = activeLayers[li]?.data?.[y]?.[x] || null;
           if (candidate && candidate.index > 0) {
             topTile = candidate;
+            if (layerElevations[li] !== null && Number.isFinite(layerElevations[li])) {
+              elev = layerElevations[li];
+            }
+            const cProps = resolveLiveTileProps(tilemapOrJson, candidate);
+            if (cProps && cProps.elevation !== undefined && Number.isFinite(Number(cProps.elevation))) {
+              elev = Number(cProps.elevation);
+            }
           }
         }
         if (!topTile || blockedByWall) {
           wRow.push(false);
           hRow.push(false);
+          eRow.push(elev);
+          bRow.push(false);
           idRow.push(null);
           continue;
         }
@@ -341,70 +362,148 @@ export function extractTiledTerrainGrid(
         const tid = props.tileId ? String(props.tileId) : null;
         wRow.push(walkable);
         hRow.push(hazard);
+        eRow.push(elev);
+        bRow.push(false);
         idRow.push(tid);
-        if (walkable) walkableCount++;
-        if (hazard) hazardCount++;
       }
       walkableGrid.push(wRow);
       hazardGrid.push(hRow);
+      elevationGrid.push(eRow);
+      bridgeGrid.push(bRow);
       tileIds.push(idRow);
     }
-    return {width, height, walkableGrid, hazardGrid, tileIds, walkableCount, hazardCount};
-  }
-
-  // Raw Tiled .tmj JSON path
-  const tmj = tilemapOrJson || {};
-  const layers = Array.isArray(tmj.layers) ? tmj.layers : [];
-  const findTileLayer = name => layers.find(l => l.type === 'tilelayer' && l.name === name) || null;
-  const activeLayers = [];
-  for (const name of layerNames || []) {
-    const l = findTileLayer(name);
-    if (l) activeLayers.push(l);
-  }
-  if (activeLayers.length === 0) {
-    const first = layers.find(l => l.type === 'tilelayer');
-    if (first) activeLayers.push(first);
-  }
-  const wallLayer = wallLayerName ? findTileLayer(wallLayerName) : null;
-  const wallData = Array.isArray(wallLayer?.data) ? wallLayer.data : [];
-  width = Number(activeLayers[0]?.width ?? tmj.width) || 0;
-  height = Number(activeLayers[0]?.height ?? tmj.height) || 0;
-  const propsByGid = buildTilesetPropsMap(tmj);
-
-  for (let y = 0; y < height; y++) {
-    const wRow = [];
-    const hRow = [];
-    const idRow = [];
-    for (let x = 0; x < width; x++) {
-      const idx = y * width + x;
-      const wallGid = (Number(wallData[idx]) || 0) & 0x1fffffff;
-      let topGid = 0;
-      for (const layer of activeLayers) {
-        const g = (Number(layer?.data?.[idx]) || 0) & 0x1fffffff;
-        if (g > 0) topGid = g;
-      }
-      if (topGid === 0 || wallGid > 0) {
-        wRow.push(false);
-        hRow.push(false);
-        idRow.push(null);
-        continue;
-      }
-      const props = propsByGid.get(topGid) || {};
-      const hazard = Boolean(props.hazard === true);
-      const walkable = props.walkable !== undefined ? Boolean(props.walkable) : !hazard;
-      const tid = props.tileId ? String(props.tileId) : null;
-      wRow.push(walkable);
-      hRow.push(hazard);
-      idRow.push(tid);
-      if (walkable) walkableCount++;
-      if (hazard) hazardCount++;
+  } else {
+    // Raw Tiled .tmj JSON path
+    const tmj = tilemapOrJson || {};
+    const layers = Array.isArray(tmj.layers) ? tmj.layers : [];
+    const findTileLayer = name => layers.find(l => l.type === 'tilelayer' && l.name === name) || null;
+    const activeLayers = [];
+    for (const name of layerNames || []) {
+      const l = findTileLayer(name);
+      if (l) activeLayers.push(l);
     }
-    walkableGrid.push(wRow);
-    hazardGrid.push(hRow);
-    tileIds.push(idRow);
+    if (activeLayers.length === 0) {
+      const first = layers.find(l => l.type === 'tilelayer');
+      if (first) activeLayers.push(first);
+    }
+    const layerElevations = activeLayers.map(layer => {
+      const props = parseTiledProperties(layer?.properties);
+      return props.elevation !== undefined ? Number(props.elevation) : null;
+    });
+    const wallLayer = wallLayerName ? findTileLayer(wallLayerName) : null;
+    const wallData = Array.isArray(wallLayer?.data) ? wallLayer.data : [];
+    width = Number(activeLayers[0]?.width ?? tmj.width) || 0;
+    height = Number(activeLayers[0]?.height ?? tmj.height) || 0;
+    const propsByGid = buildTilesetPropsMap(tmj);
+
+    for (let y = 0; y < height; y++) {
+      const wRow = [];
+      const hRow = [];
+      const eRow = [];
+      const bRow = [];
+      const idRow = [];
+      for (let x = 0; x < width; x++) {
+        const idx = y * width + x;
+        const wallGid = (Number(wallData[idx]) || 0) & 0x1fffffff;
+        let topGid = 0;
+        let elev = 0;
+        for (let li = 0; li < activeLayers.length; li++) {
+          const g = (Number(activeLayers[li]?.data?.[idx]) || 0) & 0x1fffffff;
+          if (g > 0) {
+            topGid = g;
+            if (layerElevations[li] !== null && Number.isFinite(layerElevations[li])) {
+              elev = layerElevations[li];
+            }
+            const gProps = propsByGid.get(g);
+            if (gProps && gProps.elevation !== undefined && Number.isFinite(Number(gProps.elevation))) {
+              elev = Number(gProps.elevation);
+            }
+          }
+        }
+        if (topGid === 0 || wallGid > 0) {
+          wRow.push(false);
+          hRow.push(false);
+          eRow.push(elev);
+          bRow.push(false);
+          idRow.push(null);
+          continue;
+        }
+        const props = propsByGid.get(topGid) || {};
+        const hazard = Boolean(props.hazard === true);
+        const walkable = props.walkable !== undefined ? Boolean(props.walkable) : !hazard;
+        const tid = props.tileId ? String(props.tileId) : null;
+        wRow.push(walkable);
+        hRow.push(hazard);
+        eRow.push(elev);
+        bRow.push(false);
+        idRow.push(tid);
+      }
+      walkableGrid.push(wRow);
+      hazardGrid.push(hRow);
+      elevationGrid.push(eRow);
+      bridgeGrid.push(bRow);
+      tileIds.push(idRow);
+    }
   }
 
-  return {width, height, walkableGrid, hazardGrid, tileIds, walkableCount, hazardCount};
+  // Apply dry walkable overrides for rope/wooden bridges spanning water or chasm cells
+  if (applyBridgeOverrides && width > 0 && height > 0) {
+    const tileW = Number(cellPx || tilemapOrJson?.tileWidth || tilemapOrJson?.tilewidth) || 64;
+    const tileH = Number(cellPx || tilemapOrJson?.tileHeight || tilemapOrJson?.tileheight) || 64;
+    const insetX = Math.min(tileW * 0.16, 10);
+    const insetY = Math.min(tileH * 0.16, 10);
+    for (const {objects} of readObjectLayers(tilemapOrJson, bridgeLayers)) {
+      for (const obj of objects) {
+        if (obj.visible === false) continue;
+        const custom = parseTiledProperties(obj.properties);
+        const kind = resolveObjType(obj, custom) || String(obj.name || '').trim();
+        const assetId = String(custom.assetId || kind);
+        const isBridge =
+          custom.bridge === true ||
+          assetId.startsWith('prop_bridge_') ||
+          kind.startsWith('prop_bridge_');
+        if (!isBridge) continue;
+        const anchor = resolveTiledObjectAnchor(obj, {pivot: [0.5, 0.5]});
+        const bw = anchor.width || tileW;
+        const bh = anchor.height || tileH;
+        const cx0 = Math.max(0, Math.floor((anchor.topLeftX + insetX) / tileW));
+        const cx1 = Math.min(width - 1, Math.floor((anchor.topLeftX + bw - insetX) / tileW));
+        const cy0 = Math.max(0, Math.floor((anchor.topLeftY + insetY) / tileH));
+        const cy1 = Math.min(height - 1, Math.floor((anchor.topLeftY + bh - insetY) / tileH));
+        for (let cy = cy0; cy <= cy1; cy++) {
+          for (let cx = cx0; cx <= cx1; cx++) {
+            bridgeGrid[cy][cx] = true;
+            walkableGrid[cy][cx] = true;
+            hazardGrid[cy][cx] = false;
+          }
+        }
+      }
+    }
+  }
+
+  let walkableCount = 0;
+  let hazardCount = 0;
+  let bridgeCount = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (walkableGrid[y][x]) walkableCount++;
+      if (hazardGrid[y][x]) hazardCount++;
+      if (bridgeGrid[y][x]) bridgeCount++;
+    }
+  }
+
+  return {
+    width,
+    height,
+    walkableGrid,
+    hazardGrid,
+    elevationGrid,
+    bridgeGrid,
+    tileIds,
+    walkableCount,
+    hazardCount,
+    bridgeCount,
+  };
 }
 
 function resolveWangSetObject(wangSetOrTmj, wangSetName = null) {
@@ -602,7 +701,17 @@ export function spawnTiledObjects(
   const props = [];
   const actors = [];
   const triggers = [];
+  const ledges = [];
   const lights = [];
+
+  const pushLedgeUnique = rec => {
+    const dup = ledges.some(
+      existing =>
+        existing.direction === rec.direction &&
+        Math.hypot(existing.x - rec.x, existing.y - rec.y) < cellPx * 0.5
+    );
+    if (!dup) ledges.push(rec);
+  };
 
   const addToLayer = obj => {
     if (layer && obj) layer.add(obj);
@@ -635,25 +744,45 @@ export function spawnTiledObjects(
         sprite.play(propAnimKey);
       }
       if (custom.flip || obj.flippedHorizontal) sprite.setFlipX(true);
+      const isBridge = custom.bridge === true || rawAssetId.startsWith('prop_bridge_');
+      const isLedge = custom.oneWayJump === true || rawAssetId === 'prop_cliff_ledge_south';
       const isFloor = custom.layer === 'floor';
-      sprite.setDepth(isFloor ? 4 : 10 + wy * 0.01);
+      sprite.setDepth(isBridge ? 4.5 : isFloor ? 4 : isLedge ? 4.8 : 10 + wy * 0.01);
       addToLayer(sprite);
 
       let shadow = null;
-      if (createShadows && !isFloor) {
+      if (createShadows && !isFloor && !isBridge && !isLedge) {
         const sw = Math.max(24, (displayWidth || sprite.displayWidth || 48) * 0.52);
         shadow = scene.add.ellipse(wx, wy - 3, sw, Math.max(10, sw * 0.34), 0x000000, 0.3).setDepth(5);
         addToLayer(shadow);
       }
 
       let collider = null;
-      if (propColliders && !isFloor && custom.collidable !== false) {
+      if (propColliders && !isFloor && !isBridge && !isLedge && custom.collidable !== false) {
         const fp = Array.isArray(meta?.tileFootprint) ? meta.tileFootprint : [1, 1];
         const cw = Math.max(18, Math.round(fp[0] * cellPx * 0.72));
         const ch = Math.max(14, Math.round(fp[1] * cellPx * 0.48));
         collider = scene.add.zone(wx, wy - ch * 0.5, cw, ch);
         scene.physics.add.existing(collider, true);
         propColliders.add(collider);
+      }
+
+      if (isLedge) {
+        const center = resolveTiledObjectAnchor(obj, {pivot: [0.5, 0.5]});
+        pushLedgeUnique({
+          id: obj.id ?? `ledge_${ledges.length}`,
+          name: obj.name || rawAssetId,
+          x: offsetX + center.x,
+          y: offsetY + center.y,
+          width: Math.max(cellPx, center.width || displayWidth || cellPx * 2),
+          height: Math.max(24, center.height || cellPx * 0.8),
+          direction: String(custom.jumpDirection || 'south'),
+          dropTiles: Number(custom.dropTiles) > 0 ? Number(custom.dropTiles) : 2,
+          elevationDelta: custom.elevationDelta !== undefined ? Number(custom.elevationDelta) : -1,
+          oneWayJump: true,
+          properties: custom,
+          raw: obj,
+        });
       }
 
       let light = null;
@@ -860,6 +989,22 @@ export function spawnTiledObjects(
       }
 
       triggers.push(rec);
+      if (kind === 'ledge' || custom.oneWayJump === true) {
+        pushLedgeUnique({
+          id: rec.id,
+          name: rec.name,
+          x: wx,
+          y: wy,
+          width: zw,
+          height: zh,
+          direction: String(custom.jumpDirection || 'south'),
+          dropTiles: Number(custom.dropTiles) > 0 ? Number(custom.dropTiles) : 2,
+          elevationDelta: custom.elevationDelta !== undefined ? Number(custom.elevationDelta) : -1,
+          oneWayJump: true,
+          properties: custom,
+          raw: obj,
+        });
+      }
       if (typeof onSpawnTrigger === 'function') onSpawnTrigger(rec);
     }
   }
@@ -869,10 +1014,115 @@ export function spawnTiledObjects(
     props,
     actors,
     triggers,
+    ledges,
     propColliders,
     triggerZones,
     lights,
   };
+}
+
+function normalizeHopDirection(moveDir) {
+  if (typeof moveDir === 'string') return moveDir.toLowerCase();
+  if (moveDir && typeof moveDir === 'object') {
+    const dx = Number(moveDir.x) || 0;
+    const dy = Number(moveDir.y) || 0;
+    if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) return null;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'east' : 'west';
+    return dy > 0 ? 'south' : 'north';
+  }
+  return null;
+}
+
+/**
+ * Check whether an actor moving in `moveDir` triggers a 1-way jumpable cliff ledge hop.
+ * Pure ESM (zero Phaser/DOM dependencies). Returns a parabolic TiledLedgeHopPlan or null.
+ */
+export function tryTiledLedgeHop(
+  actorPos,
+  moveDir,
+  ledges,
+  {
+    cellPx = 64,
+    triggerMarginPx = 24,
+    duration = 0.36,
+    arcHeightPx = 38,
+  } = {}
+) {
+  if (!actorPos || !Array.isArray(ledges) || ledges.length === 0) return null;
+  const dir = normalizeHopDirection(moveDir);
+  if (!dir) return null;
+  const ax = Number(actorPos.x);
+  const ay = Number(actorPos.y);
+  if (!Number.isFinite(ax) || !Number.isFinite(ay)) return null;
+
+  for (const ledge of ledges) {
+    if (!ledge || ledge.oneWayJump === false) continue;
+    const lDir = String(ledge.direction || 'south').toLowerCase();
+    if (lDir !== dir) continue;
+    const hw = Math.max(16, (Number(ledge.width) || cellPx * 2) * 0.5);
+    const hh = Math.max(12, (Number(ledge.height) || cellPx * 0.8) * 0.5);
+    const dropPx = (Number(ledge.dropTiles) > 0 ? Number(ledge.dropTiles) : 2) * cellPx;
+
+    if (lDir === 'south') {
+      const withinX = ax >= ledge.x - hw - 6 && ax <= ledge.x + hw + 6;
+      const topLip = ledge.y - hh;
+      const withinLip = ay >= topLip - triggerMarginPx && ay <= ledge.y + 8;
+      if (withinX && withinLip) {
+        return {
+          ledgeId: ledge.id,
+          direction: lDir,
+          startX: ax,
+          startY: ay,
+          endX: ax,
+          endY: ledge.y + hh + Math.max(cellPx * 0.65, dropPx - hh),
+          duration,
+          elapsed: 0,
+          arcHeightPx,
+          elevationDelta: ledge.elevationDelta ?? -1,
+          done: false,
+        };
+      }
+    } else if (lDir === 'east' || lDir === 'west') {
+      const withinY = ay >= ledge.y - hh - 6 && ay <= ledge.y + hh + 6;
+      const lipX = lDir === 'east' ? ledge.x - hw : ledge.x + hw;
+      const withinLip = Math.abs(ax - lipX) <= triggerMarginPx;
+      if (withinY && withinLip) {
+        const sign = lDir === 'east' ? 1 : -1;
+        return {
+          ledgeId: ledge.id,
+          direction: lDir,
+          startX: ax,
+          startY: ay,
+          endX: ledge.x + sign * (hw + Math.max(cellPx * 0.65, dropPx - hw)),
+          endY: ay,
+          duration,
+          elapsed: 0,
+          arcHeightPx,
+          elevationDelta: ledge.elevationDelta ?? -1,
+          done: false,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Advance a TiledLedgeHopPlan by `dtSec` and return the interpolated world (x, y) + parabolic hop height `z`.
+ */
+export function stepTiledLedgeHop(plan, dtSec = 0) {
+  if (!plan) {
+    return {x: 0, y: 0, z: 0, progress: 1, done: true};
+  }
+  const dt = Math.max(0, Number(dtSec) || 0);
+  const dur = Math.max(1e-4, Number(plan.duration) || 0.36);
+  plan.elapsed = Math.min(dur, (Number(plan.elapsed) || 0) + dt);
+  const progress = Math.min(1, plan.elapsed / dur);
+  const x = plan.startX + (plan.endX - plan.startX) * progress;
+  const y = plan.startY + (plan.endY - plan.startY) * progress;
+  const z = Math.sin(Math.PI * progress) * (Number(plan.arcHeightPx) || 38);
+  plan.done = progress >= 1;
+  return {x, y, z, progress, done: plan.done};
 }
 
 function directionFromDelta(dx, dy, fallback = 'south') {

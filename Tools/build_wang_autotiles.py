@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically synthesize 6 certified 4x4 (1024x1024) toy-diorama Wang corner autotile sheets.
+"""Deterministically synthesize 10 certified 4x4 (1024x1024) toy-diorama Wang corner autotile sheets.
 
 Reads the pack's certified seamless base tiles under Assets/NLI_Prototype_Kit/Sprites/ read-only
 (never modifying source JPG/PNG bytes) and composes Link's Awakening-inspired painterly terrain
@@ -37,8 +37,12 @@ BASE_TILE_FILES = {
     'tile_water': SPRITES_DIR / 'Tile_Overworld_Water.jpg',
     'tile_beach_sand': SPRITES_DIR / 'Tile_Beach_Sand.jpg',
     'tile_forest_moss': SPRITES_DIR / 'Tile_Forest_MossFloor.jpg',
+    'tile_mountain_slate': SPRITES_DIR / 'Tile_Mountain_SlateFloor.jpg',
     'floor': SPRITES_DIR / 'Floor_Diorama_v6.jpg',
     'tile_dungeon_pit': SPRITES_DIR / 'Tile_Dungeon_Abyss_Pit.jpg',
+    'tile_sanctum_marble': SPRITES_DIR / 'Tile_Sanctum_MarbleFloor.jpg',
+    'tile_interior_wood': SPRITES_DIR / 'Tile_Interior_WoodFloor.jpg',
+    'tile_interior_stone': SPRITES_DIR / 'Tile_Interior_StoneFloor.jpg',
 }
 
 WANG_SHEETS = [
@@ -107,6 +111,50 @@ WANG_SHEETS = [
         'preset': 'chasm_floor_pit',
         'seed': 606,
         'notes': '4x4 Wang corner autotile sheet (Dungeon Stone <-> Abyss Pit): beveled travertine stone brink with oblique 50-deg recessed chasm wall',
+    },
+    {
+        'id': 'autotile_wang_grass_slate',
+        'file': 'Autotile_Wang_Grass_MountainSlate.png',
+        'pairKey': 'grass_slate',
+        'terrainA': 'floor_grass',
+        'terrainB': 'tile_mountain_slate',
+        'wangSet': 'Overworld Terrains',
+        'preset': 'curb_grass_slate',
+        'seed': 707,
+        'notes': '4x4 Wang corner autotile sheet (Grass <-> Mountain Slate): highland turf overhang curb with sunlit grass lip & crisp slate contact shadow',
+    },
+    {
+        'id': 'autotile_wang_dirt_slate',
+        'file': 'Autotile_Wang_DirtPath_MountainSlate.png',
+        'pairKey': 'dirt_slate',
+        'terrainA': 'tile_path_dirt',
+        'terrainB': 'tile_mountain_slate',
+        'wangSet': 'Overworld Terrains',
+        'preset': 'blend_dirt_slate',
+        'seed': 808,
+        'notes': '4x4 Wang corner autotile sheet (Dirt Path <-> Mountain Slate): dusty highland gravel verge blending worn clay trail into mountain slate',
+    },
+    {
+        'id': 'autotile_wang_floor_marble',
+        'file': 'Autotile_Wang_Floor_SanctumMarble.png',
+        'pairKey': 'floor_marble',
+        'terrainA': 'floor',
+        'terrainB': 'tile_sanctum_marble',
+        'wangSet': 'Dungeon Terrains',
+        'preset': 'inlay_floor_marble',
+        'seed': 909,
+        'notes': '4x4 Wang corner autotile sheet (Dungeon Stone <-> Sanctum Marble): beveled travertine-to-ivory-marble sanctuary border with inlaid antique gold trim',
+    },
+    {
+        'id': 'autotile_wang_wood_stone',
+        'file': 'Autotile_Wang_Interior_Wood_Stone.png',
+        'pairKey': 'wood_stone',
+        'terrainA': 'tile_interior_wood',
+        'terrainB': 'tile_interior_stone',
+        'wangSet': 'Interior Terrains',
+        'preset': 'threshold_wood_stone',
+        'seed': 1010,
+        'notes': '4x4 Wang corner autotile sheet (Interior Wood <-> Interior Stone): beveled honey-oak hearth threshold molding and crisp mortar seam into indoor flagstone',
     },
 ]
 
@@ -239,6 +287,14 @@ def render_wang_cell(
         amp, gamma = 0.085, 0.22
     elif preset == 'chasm_floor_pit':
         amp, gamma = 0.032, 0.06
+    elif preset == 'curb_grass_slate':
+        amp, gamma = 0.064, 0.14
+    elif preset == 'blend_dirt_slate':
+        amp, gamma = 0.072, 0.16
+    elif preset == 'inlay_floor_marble':
+        amp, gamma = 0.022, 0.04
+    elif preset == 'threshold_wood_stone':
+        amp, gamma = 0.024, 0.05
     else:
         amp, gamma = 0.06, 0.10
 
@@ -370,6 +426,75 @@ def render_wang_cell(
         # Crisp dark carved brink crease right at phi == 0
         crease = bump(0.0, 0.016, phi)
         out = out * (1.0 - 0.42 * crease[:, :, None])
+
+    elif preset == 'curb_grass_slate':
+        # Highland turf overhang curb over cool mountain slate rock
+        mix_b = smoothstep(-0.028, 0.020, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Sunlit highland turf lip along the grass overhang edge
+        lip_band = bump(-0.044, 0.052, phi) * (0.45 + 0.55 * np.clip(sun, 0.0, 1.0))
+        lip_tint = np.array([222.0, 234.0, 140.0], dtype=np.float32)
+        out = out * (1.0 - 0.20 * lip_band[:, :, None]) + lip_tint * (0.20 * lip_band[:, :, None])
+
+        # Crisp ceramic contact shadow tucked onto the slate ledge
+        shadow_band = bump(0.046, 0.062, phi) * (0.55 + 0.45 * np.clip(ny, -0.4, 1.0))
+        out = out * (1.0 - 0.28 * shadow_band[:, :, None])
+
+        # Subtle highland slate rim highlight beyond contact shadow
+        outer_hi = bump(0.105, 0.050, phi) * np.clip(-sun, 0.0, 1.0)
+        out = out + np.array([18.0, 18.0, 22.0], dtype=np.float32) * (0.45 * outer_hi[:, :, None])
+
+    elif preset == 'blend_dirt_slate':
+        # Dusty highland gravel transition between warm clay dirt path and cool mountain slate
+        mix_b = smoothstep(-0.052, 0.048, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        gravel_band = bump(0.0, 0.072, phi)
+        gravel_col = np.array([166.0, 152.0, 134.0], dtype=np.float32)
+        out = out * (1.0 - 0.14 * gravel_band[:, :, None]) + gravel_col * (0.14 * gravel_band[:, :, None])
+
+        edge_sh = bump(0.042, 0.055, phi) * (0.50 + 0.50 * np.clip(ny, -0.3, 1.0))
+        out = out * (1.0 - 0.16 * edge_sh[:, :, None])
+
+        pebble_hi = bump(-0.045, 0.048, phi) * np.clip(sun, 0.0, 1.0)
+        out = out + np.array([16.0, 14.0, 10.0], dtype=np.float32) * (0.45 * pebble_hi[:, :, None])
+
+    elif preset == 'inlay_floor_marble':
+        # Architectural travertine-to-sanctum-marble border with antique gold inlay strip
+        mix_b = smoothstep(-0.016, 0.016, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Recessed mortar grooves flanking the gilded trim
+        groove = np.clip(bump(-0.030, 0.012, phi) + bump(0.030, 0.012, phi), 0.0, 1.0)
+        out = out * (1.0 - 0.26 * groove[:, :, None])
+
+        # Warm gilded antique-gold sanctuary inlay band right at phi == 0
+        trim_band = bump(0.0, 0.024, phi)
+        gold_col = np.array([222.0, 190.0, 118.0], dtype=np.float32) * (0.84 + 0.24 * np.clip(sun, -0.5, 1.0))[:, :, None]
+        out = out * (1.0 - 0.62 * trim_band[:, :, None]) + gold_col * (0.62 * trim_band[:, :, None])
+
+        # Sunlit cream marble step bevel highlight
+        marble_hi = bump(0.056, 0.038, phi) * (0.50 + 0.50 * np.clip(sun, 0.0, 1.0))
+        out = out + np.array([20.0, 18.0, 14.0], dtype=np.float32) * (0.45 * marble_hi[:, :, None])
+
+    elif preset == 'threshold_wood_stone':
+        # Interior honey-oak wood plank to warm hearth flagstone threshold molding
+        mix_b = smoothstep(-0.018, 0.018, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Warm beveled oak threshold molding on the wood edge
+        molding = bump(-0.018, 0.028, phi)
+        oak_col = np.array([154.0, 104.0, 62.0], dtype=np.float32) * (0.85 + 0.22 * np.clip(sun, -0.5, 1.0))[:, :, None]
+        out = out * (1.0 - 0.45 * molding[:, :, None]) + oak_col * (0.45 * molding[:, :, None])
+
+        # Crisp recessed dark threshold joint between wood trim and indoor flagstone
+        seam = bump(0.014, 0.014, phi)
+        out = out * (1.0 - 0.34 * seam[:, :, None])
+
+        # Subtle warm hearthstone chamfer highlight
+        stone_hi = bump(0.048, 0.036, phi) * (0.50 + 0.50 * np.clip(-sun, 0.0, 1.0))
+        out = out + np.array([14.0, 12.0, 10.0], dtype=np.float32) * (0.40 * stone_hi[:, :, None])
     else:
         mix_b = smoothstep(-0.04, 0.04, phi)
         out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
@@ -429,87 +554,92 @@ def solve_binary_corner_patch(sheet_img: Image.Image, corner_bits: list[list[int
 
 
 def build_qa_contact_sheet(sheets: dict[str, Image.Image], qa_out: Path) -> None:
-    """Render visual QA contact sheet: 6 4x4 sheets (top) + 4 assembled organic multi-tile demos (bottom)."""
+    """Render visual QA contact sheet: all 10 4x4 sheets (top) + assembled organic multi-tile demos (bottom)."""
     qa_out.parent.mkdir(parents=True, exist_ok=True)
-    board_w, board_h = 1920, 1240
+    board_w, board_h = 1920, 1440
     board = Image.new('RGB', (board_w, board_h), (20, 28, 34))
     draw = ImageDraw.Draw(board)
-    draw.text((24, 16), 'P2.6 Wang Corner Autotiles Visual QA — 6x (4x4) Sheets + Assembled Multi-Tile Organic Maps', fill=(246, 211, 101))
+    draw.text(
+        (24, 16),
+        f'v1.1 Wang Corner Autotiles Visual QA — {len(WANG_SHEETS)}x (4x4) Sheets + Assembled Multi-Tile Organic Maps',
+        fill=(246, 211, 101),
+    )
 
-    # Top row: 6 sheets scaled to 288x288
-    thumb = 288
-    gap = 24
+    # Top 2 rows of 5: all 10 sheets scaled to 220x220
+    thumb = 220
+    gap_x = 148
+    gap_y = 42
     for i, spec in enumerate(WANG_SHEETS):
-        x0 = 24 + i * (thumb + gap)
-        y0 = 54
+        row_i = i // 5
+        col_i = i % 5
+        x0 = 40 + col_i * (thumb + gap_x)
+        y0 = 50 + row_i * (thumb + gap_y)
         im = sheets[spec['pairKey']].resize((thumb, thumb), Image.Resampling.LANCZOS)
         board.paste(im, (x0, y0))
-        draw.rectangle([x0 - 1, y0 - 1, x0 + thumb, y0 + thumb], outline=(110, 150, 170), width=1)
-        draw.text((x0, y0 + thumb + 8), f"{spec['pairKey']} (4x4)", fill=(224, 238, 245))
+        border_col = (246, 211, 101) if i >= 6 else (110, 150, 170)
+        draw.rectangle([x0 - 1, y0 - 1, x0 + thumb, y0 + thumb], outline=border_col, width=2 if i >= 6 else 1)
+        tag = ' [NEW v1.1]' if i >= 6 else ''
+        draw.text((x0, y0 + thumb + 6), f"{spec['pairKey']} (4x4){tag}", fill=(246, 211, 101) if i >= 6 else (224, 238, 245))
 
-    # Bottom row: 4 assembled organic 7x7 multi-tile demos at 64px/tile (448x448 each)
-    # 1. Winding S-curve dirt road on grass
-    road_corners = [
+    # Middle row: 4 NEW v1.1 assembled organic 7x7 multi-tile demos at 64px/tile (448x448 each)
+    highland_corners = [
         [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 1, 1, 1, 0, 0, 0],
         [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 1, 1, 1, 1, 1, 0, 0],
+        [0, 1, 1, 0, 1, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 1, 0],
         [0, 0, 0, 1, 1, 1, 0, 0],
-        [0, 1, 1, 1, 1, 0, 0, 0],
-        [0, 1, 1, 1, 0, 0, 0, 0],
-        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 0, 0, 0, 1, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0],
     ]
-    # 2. Organic island lake on grass
-    lake_corners = [
+    trail_corners = [
         [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 1, 1, 0, 0],
         [0, 0, 1, 1, 1, 1, 0, 0],
-        [0, 1, 1, 1, 1, 1, 1, 0],
-        [0, 1, 1, 0, 0, 1, 1, 0],
-        [0, 1, 1, 0, 1, 1, 1, 0],
+        [0, 1, 1, 1, 0, 0, 0, 0],
+        [0, 1, 1, 1, 1, 0, 0, 0],
         [0, 0, 1, 1, 1, 1, 0, 0],
         [0, 0, 0, 1, 1, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0],
     ]
-    # 3. Sandy beach lagoon cove
-    cove_corners = [
+    sanctum_corners = [
         [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 1, 1, 0],
-        [0, 0, 0, 1, 1, 1, 1, 0],
-        [0, 0, 1, 1, 1, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
         [0, 1, 1, 1, 1, 1, 1, 0],
-        [0, 1, 1, 1, 1, 1, 0, 0],
-        [0, 0, 1, 1, 1, 0, 0, 0],
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [0, 1, 1, 1, 1, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [0, 0, 0, 1, 1, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0],
     ]
-    # 4. Dungeon stone floor with L-shaped chasm pit
-    pit_corners = [
+    hearth_corners = [
         [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 1, 1, 0, 0, 0, 0],
-        [0, 0, 1, 1, 0, 0, 0, 0],
         [0, 0, 1, 1, 1, 1, 0, 0],
         [0, 0, 1, 1, 1, 1, 0, 0],
-        [0, 0, 0, 0, 1, 1, 0, 0],
+        [0, 0, 0, 1, 1, 0, 0, 0],
+        [0, 1, 1, 1, 1, 1, 0, 0],
+        [0, 1, 1, 1, 1, 1, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0],
         [0, 0, 0, 0, 0, 0, 0, 0],
     ]
 
     demos = [
-        ('grass_dirt', road_corners, 'Assembled: Grass <-> Dirt Winding Road (7x7 @ 64px)'),
-        ('grass_water', lake_corners, 'Assembled: Grass <-> Water Lake + Island (7x7 @ 64px)'),
-        ('sand_water', cove_corners, 'Assembled: Beach Sand <-> Water Cove (7x7 @ 64px)'),
-        ('floor_pit', pit_corners, 'Assembled: Dungeon Stone <-> Abyss Chasm (7x7 @ 64px)'),
+        ('grass_slate', highland_corners, 'NEW: Grass <-> Mountain Slate (7x7 @ 64px)'),
+        ('dirt_slate', trail_corners, 'NEW: Dirt Path <-> Mountain Slate (7x7 @ 64px)'),
+        ('floor_marble', sanctum_corners, 'NEW: Dungeon Stone <-> Sanctum Marble (7x7 @ 64px)'),
+        ('wood_stone', hearth_corners, 'NEW: Interior Wood <-> Interior Stone (7x7 @ 64px)'),
     ]
     demo_sz = 448
     demo_gap = 26
     for i, (pair_key, grid, label) in enumerate(demos):
         x0 = 24 + i * (demo_sz + demo_gap)
-        y0 = 420
+        y0 = 590
         patch = solve_binary_corner_patch(sheets[pair_key], grid, tile_px=64)
         board.paste(patch, (x0, y0))
         draw.rectangle([x0 - 1, y0 - 1, x0 + demo_sz, y0 + demo_sz], outline=(246, 211, 101), width=2)
         draw.text((x0, y0 + demo_sz + 10), label, fill=(238, 244, 247))
 
-    # Extra row strip: grass_sand & grass_moss assembled 12x4 patches
+    # Bottom strip: original shore + chasm regression demos
     verge_corners = [
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         [0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0],
@@ -518,11 +648,11 @@ def build_qa_contact_sheet(sheets: dict[str, Image.Image], qa_out: Path) -> None
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     ]
     for i, (pair_key, title) in enumerate([
-        ('grass_sand', 'Assembled: Grass <-> Beach Sand Verge (12x4 @ 64px)'),
-        ('grass_moss', 'Assembled: Grass <-> Forest Moss Glade (12x4 @ 64px)'),
+        ('grass_water', 'Regression: Grass <-> Water Shore (12x4 @ 64px)'),
+        ('floor_pit', 'Regression: Dungeon Stone <-> Abyss Chasm (12x4 @ 64px)'),
     ]):
         x0 = 24 + i * (768 + 64)
-        y0 = 930
+        y0 = 1100
         patch = solve_binary_corner_patch(sheets[pair_key], verge_corners, tile_px=64)
         board.paste(patch, (x0, y0))
         draw.rectangle([x0 - 1, y0 - 1, x0 + patch.width, y0 + patch.height], outline=(140, 245, 168), width=2)
@@ -532,7 +662,7 @@ def build_qa_contact_sheet(sheets: dict[str, Image.Image], qa_out: Path) -> None
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description='Synthesize 6 certified 4x4 Wang corner autotile sheets.')
+    parser = argparse.ArgumentParser(description='Synthesize 10 certified 4x4 Wang corner autotile sheets.')
     parser.add_argument(
         '--qa-out',
         type=str,
@@ -589,7 +719,7 @@ def main() -> None:
         )
 
     provenance = {
-        'phase': 'P2.6 — Tiled Wang Corner Autotiles & Organic Terrain Transitions',
+        'phase': 'P2.6 + v1.1 — Tiled Wang Corner Autotiles & Organic Biome Transitions',
         'style_code': 'NL-ARPG-SOFT-766DF2B7',
         'generator': 'Tools/build_wang_autotiles.py',
         'records': records,

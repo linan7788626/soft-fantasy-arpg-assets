@@ -254,7 +254,9 @@ export function createDioramaHud(
   // 5) Painted NPC / Hero Dialog Box (ui_panel_parchment_01 + dynamic painted bust portrait)
   const dialogBox = scene.add.container(stageWidth / 2, stageHeight - 74).setVisible(false).setDepth(42);
   const dlgBg = makePaintedPanel(scene, 0, 0, atlasKey, 'ui_panel_parchment_01', 736, 108, [28, 28, 24, 24], 0.5);
-  const initialPortraitFrame = scene.textures.get(atlasKey).has('ui_portrait_elder') ? 'ui_portrait_elder' : 'npc_elder';
+  const initialPortraitFrame = scene.textures.get(atlasKey).has('ui_portrait_elder')
+    ? 'ui_portrait_elder'
+    : 'npc_elder_anim_0';
   const dlgPortrait = makePaintedIcon(scene, -310, 0, atlasKey, initialPortraitFrame, 62);
   let activePortraitFrame = initialPortraitFrame;
   const dlgSpeaker = scene.add.text(-260, -34, '地牢长老', {
@@ -376,7 +378,8 @@ export function createDioramaHud(
   const subBtnW = subCols === 4 ? 79 : subCols === 3 ? 96 : 138;
   const subColStep = subCols === 4 ? 84 : subCols === 3 ? 102 : 146;
   const subBaseX = subCols === 4 ? 45 : subCols === 3 ? 52 : 86;
-  const subRowStep = subCols === 4 ? 24 : 22;
+  const subRowStep = roomList.length > 16 ? 22 : subCols === 4 ? 24 : 22;
+  const subBaseY = roomList.length > 16 ? 90 : 94;
   const subCharLimit = subCols === 4 ? 8 : subCols === 3 ? 10 : 14;
   const subFontSize = subCols === 4 ? '9px' : subCols === 3 ? '9.5px' : '10.5px';
   for (let i = 0; i < roomList.length; i++) {
@@ -384,7 +387,7 @@ export function createDioramaHud(
     const col = i % subCols;
     const row = Math.floor(i / subCols);
     const rx = subBaseX + col * subColStep;
-    const ry = 94 + row * subRowStep;
+    const ry = subBaseY + row * subRowStep;
     const btnBg = scene.add
       .rectangle(rx, ry, subBtnW, 19, 0x2a3d49, 0.9)
       .setStrokeStyle(1, 0xd4b270, 0.8)
@@ -439,7 +442,7 @@ export function createDioramaHud(
       ? desiredPortrait
       : tex.has('ui_portrait_elder')
         ? 'ui_portrait_elder'
-        : 'npc_elder';
+        : 'npc_elder_anim_0';
     if (dlgPortrait && dlgPortrait.frame?.name !== resolvedPortrait) {
       dlgPortrait.setFrame(resolvedPortrait);
       dlgPortrait.setScale(62 / Math.max(1, dlgPortrait.width, dlgPortrait.height));

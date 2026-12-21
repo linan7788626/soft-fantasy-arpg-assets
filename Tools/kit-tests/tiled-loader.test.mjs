@@ -10,6 +10,8 @@ import {
   extractTiledTerrainGrid,
   parseTiledProperties,
   resolveTiledObjectAnchor,
+  stepTiledLedgeHop,
+  tryTiledLedgeHop,
   updateTiledNpcWander,
 } from '../../Prototypes/PhaserDungeon/sdk/tiled-loader.js';
 import {compileDioramaWallLayout} from '../../Prototypes/PhaserDungeon/sdk/wall-baker.js';
@@ -345,19 +347,20 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
   rig.destroy();
 });
 
-test('P2.6 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
+test('P2.6 + v1.1 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
   const terrainTsx = await readFile(resolve(tiledDir, 'diorama-terrain.tsx'), 'utf8');
-  assert(terrainTsx.includes('tilecount="105"'), 'diorama-terrain.tsx must export 105 terrain tiles');
+  assert(terrainTsx.includes('tilecount="161"'), 'diorama-terrain.tsx must export 161 terrain tiles');
   assert(terrainTsx.includes('<wangsets>'), 'diorama-terrain.tsx missing <wangsets>');
   assert(terrainTsx.includes('name="Overworld Terrains" type="corner"'), 'Missing Overworld Terrains corner wangset');
   assert(terrainTsx.includes('name="Dungeon Terrains" type="corner"'), 'Missing Dungeon Terrains corner wangset');
+  assert(terrainTsx.includes('name="Interior Terrains" type="corner"'), 'Missing Interior Terrains corner wangset');
 
   const owTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-overworld.tmj'), 'utf8'));
   const ts = owTmj.tilesets[0];
-  assert.equal(ts.tilecount, 105);
-  assert.equal(ts.wangsets.length, 2);
+  assert.equal(ts.tilecount, 161);
+  assert.equal(ts.wangsets.length, 3);
 
-  // Verify GIDs 1..20 (local IDs 0..19) stay backwards-compatible
+  // Verify GIDs 1..105 (local IDs 0..104) stay 100% backwards-compatible and v1.1 transitions append at 105..160
   const tileIdAt = id => parseTiledProperties(ts.tiles.find(t => t.id === id)?.properties).tileId;
   assert.equal(tileIdAt(0), 'floor');
   assert.equal(tileIdAt(1), 'floor_grass');
@@ -366,13 +369,22 @@ test('P2.6 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid'
   assert.equal(tileIdAt(5), 'tile_dungeon_pit');
   assert.equal(tileIdAt(6), 'tile_beach_sand');
   assert.equal(tileIdAt(7), 'tile_forest_moss');
+  assert.equal(tileIdAt(8), 'tile_mountain_slate');
+  assert.equal(tileIdAt(9), 'tile_interior_wood');
+  assert.equal(tileIdAt(11), 'tile_interior_stone');
+  assert.equal(tileIdAt(104), 'tile_sanctum_marble', 'GID 105 (local ID 104) must remain tile_sanctum_marble');
+  assert.equal(tileIdAt(105), 'wang_grass_slate_01', 'v1.1 Wang transitions must append starting at local ID 105');
+  assert.equal(tileIdAt(160), 'wang_wood_stone_14', 'Final v1.1 Wang transition must sit at local ID 160');
 
   const owSet = ts.wangsets.find(w => w.name === 'Overworld Terrains');
   const dgSet = ts.wangsets.find(w => w.name === 'Dungeon Terrains');
-  assert.equal(owSet.colors.length, 5);
-  assert.equal(owSet.wangtiles.length, 75, '5 pure + 5*14 transition wangtiles in Overworld Terrains');
-  assert.equal(dgSet.colors.length, 2);
-  assert.equal(dgSet.wangtiles.length, 16, '2 pure + 14 transition wangtiles in Dungeon Terrains');
+  const inSet = ts.wangsets.find(w => w.name === 'Interior Terrains');
+  assert.equal(owSet.colors.length, 6);
+  assert.equal(owSet.wangtiles.length, 104, '6 pure + 7*14 transition wangtiles in Overworld Terrains');
+  assert.equal(dgSet.colors.length, 3);
+  assert.equal(dgSet.wangtiles.length, 31, '3 pure + 2*14 transition wangtiles in Dungeon Terrains');
+  assert.equal(inSet.colors.length, 2);
+  assert.equal(inSet.wangtiles.length, 16, '2 pure + 14 transition wangtiles in Interior Terrains');
 
   // Verify extractTiledTerrainGrid on sample-overworld.tmj (stacked Ground + Paths)
   const owTerrain = extractTiledTerrainGrid(owTmj);
@@ -457,4 +469,122 @@ test('P2.8 sample-sanctum.tmj floor mask (88 marble cells), weatherPreset, WEATH
   wx.setPreset('none');
   assert.equal(wx.getState().activeCount, 0);
   wx.destroy();
+});
+
+test('v1.1 diorama.tiled-project, sample-highlands elevation/bridges, new biome Wang sets, and 1-way ledge hop helpers', async () => {
+  // 1) Turnkey diorama.tiled-project schema
+  const proj = JSON.parse(await readFile(resolve(tiledDir, 'diorama.tiled-project'), 'utf8'));
+  assert.equal(proj.compatibilityVersion, 1100);
+  assert(Array.isArray(proj.propertyTypes) && proj.propertyTypes.length >= 9);
+  const typeNames = new Set(proj.propertyTypes.map(p => p.name));
+  for (const req of ['DioramaEnclosure', 'DioramaAmbientPreset', 'DioramaWeatherPreset', 'DioramaJumpDirection', 'DioramaLedge', 'DioramaBridge']) {
+    assert(typeNames.has(req), `diorama.tiled-project missing propertyType ${req}`);
+  }
+
+  // 2) sample-highlands.tmj elevationGrid + bridgeGrid walkability overrides
+  const hlTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-highlands.tmj'), 'utf8'));
+  assert.equal(hlTmj.width, 20);
+  assert.equal(hlTmj.height, 14);
+  const hlTerrain = extractTiledTerrainGrid(hlTmj);
+  assert.equal(hlTerrain.width, 20);
+  assert.equal(hlTerrain.height, 14);
+  assert.equal(hlTerrain.elevationGrid[2][7], 1, 'Upper plateau path cell (7,2) must inherit Plateau elevation 1');
+  assert.equal(hlTerrain.elevationGrid[8][7], 0, 'Lower valley road cell (7,8) must be elevation 0');
+  assert(
+    hlTerrain.tileIds[2][7]?.startsWith('wang_dirt_slate_') || hlTerrain.tileIds[2][7] === 'tile_path_dirt',
+    `Expected upper plateau trail to use Dirt<->Slate Wang tiles, got ${hlTerrain.tileIds[2][7]}`
+  );
+  // Unbridged river gorge cell (14, 6) stays water hazard
+  assert.equal(hlTerrain.bridgeGrid[6][14], false);
+  assert.equal(hlTerrain.walkableGrid[6][14], false);
+  assert.equal(hlTerrain.hazardGrid[6][14], true);
+  // Horizontal rope bridge over river gorge at (14, 8) flips water to dry walkable
+  assert.equal(hlTerrain.bridgeGrid[8][14], true, 'Horizontal rope bridge must mark (14,8) as bridge');
+  assert.equal(hlTerrain.walkableGrid[8][14], true, 'Horizontal rope bridge must make (14,8) walkable');
+  assert.equal(hlTerrain.hazardGrid[8][14], false, 'Horizontal rope bridge must clear water hazard at (14,8)');
+  // Vertical rope bridge over SW creek at (3, 10) flips water to dry walkable
+  assert.equal(hlTerrain.bridgeGrid[10][3], true, 'Vertical rope bridge must mark (3,10) as bridge');
+  assert.equal(hlTerrain.walkableGrid[10][3], true, 'Vertical rope bridge must make (3,10) walkable');
+  assert.equal(hlTerrain.hazardGrid[10][3], false, 'Vertical rope bridge must clear water hazard at (3,10)');
+  assert(hlTerrain.bridgeCount >= 6, `Expected >= 6 bridge cells (H + V bridges), got ${hlTerrain.bridgeCount}`);
+
+  const hlRawNoBridges = extractTiledTerrainGrid(hlTmj, {applyBridgeOverrides: false});
+  assert.equal(hlRawNoBridges.bridgeCount, 0);
+  assert.equal(hlRawNoBridges.hazardGrid[8][14], true, 'Without bridge overrides (14,8) is water hazard');
+  assert.equal(hlRawNoBridges.hazardGrid[10][3], true, 'Without bridge overrides (3,10) is water hazard');
+
+  // 3) All 4 new v1.1 biome Wang pairs solve with 0 unmatched, and sample-sanctum / sample-inn use them
+  const pairCorners = [
+    [1, 1, 1, 1],
+    [1, 6, 6, 1],
+    [1, 6, 1, 1],
+    [1, 1, 1, 1],
+  ];
+  assert.equal(autoTileWangCornerGrid(pairCorners, hlTmj, {wangSetName: 'Overworld Terrains'}).unmatchedCount, 0);
+  const dirtSlateCorners = [
+    [6, 6, 6, 6],
+    [6, 2, 2, 6],
+    [6, 2, 6, 6],
+    [6, 6, 6, 6],
+  ];
+  assert.equal(autoTileWangCornerGrid(dirtSlateCorners, hlTmj, {wangSetName: 'Overworld Terrains'}).unmatchedCount, 0);
+  const marbleCorners = [
+    [1, 1, 1, 1],
+    [1, 3, 3, 1],
+    [1, 3, 3, 1],
+    [1, 1, 1, 1],
+  ];
+  assert.equal(autoTileWangCornerGrid(marbleCorners, hlTmj, {wangSetName: 'Dungeon Terrains'}).unmatchedCount, 0);
+  const interiorCorners = [
+    [1, 1, 1, 1],
+    [1, 2, 2, 1],
+    [1, 2, 1, 1],
+    [1, 1, 1, 1],
+  ];
+  assert.equal(autoTileWangCornerGrid(interiorCorners, hlTmj, {wangSetName: 'Interior Terrains'}).unmatchedCount, 0);
+
+  const sancTerrain = extractTiledTerrainGrid(JSON.parse(await readFile(resolve(tiledDir, 'sample-sanctum.tmj'), 'utf8')));
+  assert(
+    sancTerrain.tileIds.flat().some(id => id?.startsWith('wang_floor_marble_')),
+    'sample-sanctum.tmj should showcase Dungeon Stone <-> Sanctum Marble Wang transitions'
+  );
+  const innTerrain = extractTiledTerrainGrid(JSON.parse(await readFile(resolve(tiledDir, 'sample-inn.tmj'), 'utf8')));
+  assert(
+    innTerrain.tileIds.flat().some(id => id?.startsWith('wang_wood_stone_')),
+    'sample-inn.tmj should showcase Interior Wood <-> Interior Stone Wang transitions'
+  );
+
+  // 4) Pure-ESM 1-way ledge hop planner & stepper
+  const ledges = [
+    {
+      id: 'ledge_mid',
+      name: 'cliff_ledge_south_mid',
+      x: 512,
+      y: 328,
+      width: 128,
+      height: 64,
+      direction: 'south',
+      dropTiles: 2,
+      elevationDelta: -1,
+      oneWayJump: true,
+    },
+  ];
+  // Walking north against a south ledge must return null (1-way!)
+  assert.equal(tryTiledLedgeHop({x: 512, y: 296}, 'north', ledges), null);
+  // Walking south onto uphill lip initiates parabolic hop
+  const plan = tryTiledLedgeHop({x: 512, y: 296}, 'south', ledges, {cellPx: 64, duration: 0.4, arcHeightPx: 40});
+  assert(plan !== null, 'Walking south onto south ledge must return a ledge hop plan');
+  assert.equal(plan.direction, 'south');
+  assert.equal(plan.elevationDelta, -1);
+  assert(plan.endY > plan.startY + 90, `Expected hop endY > startY + 90, got ${plan.endY} vs ${plan.startY}`);
+
+  const mid = stepTiledLedgeHop(plan, 0.2);
+  assert.equal(mid.done, false);
+  assert(mid.z > 35, `Expected parabolic peak arc height > 35px at midpoint, got ${mid.z}`);
+  assert(mid.y > plan.startY && mid.y < plan.endY);
+
+  const end = stepTiledLedgeHop(plan, 0.25);
+  assert.equal(end.done, true);
+  assert.equal(end.y, plan.endY);
+  assert(end.z < 1e-6);
 });

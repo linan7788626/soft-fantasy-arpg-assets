@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-curated-diorama-pack",
+  "version": "1.1.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -381,6 +381,118 @@
       }
     },
     {
+      "id": "autotile_wang_grass_slate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_MountainSlate.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "grass_slate",
+        "terrainA": "floor_grass",
+        "terrainB": "tile_mountain_slate",
+        "wangSet": "Overworld Terrains"
+      }
+    },
+    {
+      "id": "autotile_wang_dirt_slate",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_DirtPath_MountainSlate.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "dirt_slate",
+        "terrainA": "tile_path_dirt",
+        "terrainB": "tile_mountain_slate",
+        "wangSet": "Overworld Terrains"
+      }
+    },
+    {
+      "id": "autotile_wang_floor_marble",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Floor_SanctumMarble.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "floor_marble",
+        "terrainA": "floor",
+        "terrainB": "tile_sanctum_marble",
+        "wangSet": "Dungeon Terrains"
+      }
+    },
+    {
+      "id": "autotile_wang_wood_stone",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Interior_Wood_Stone.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "wood_stone",
+        "terrainA": "tile_interior_wood",
+        "terrainB": "tile_interior_stone",
+        "wangSet": "Interior Terrains"
+      }
+    },
+    {
       "id": "prop_cliff_stairs",
       "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Stairs_Stone.png",
       "sourcePack": "prototype_kit",
@@ -396,6 +508,108 @@
         1
       ],
       "packMaxDim": 224
+    },
+    {
+      "id": "prop_cliff_ledge_south",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Ledge_South.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.86
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        0.8
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_cliff_corner_sw",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Corner_Outer_SW.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        1.6
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_cliff_face_segment",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Face_Segment.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        1.6
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_cliff_waterfall_mouth",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Waterfall_Mouth.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 128,
+      "tileFootprint": [
+        2,
+        1.6
+      ],
+      "packMaxDim": 256
+    },
+    {
+      "id": "prop_bridge_rope_h",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Bridge_Rope_Horizontal.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.72
+      ],
+      "displayWidth": 192,
+      "tileFootprint": [
+        3,
+        1.2
+      ],
+      "packMaxDim": 320
+    },
+    {
+      "id": "prop_bridge_rope_v",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Bridge_Rope_Vertical.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 96,
+      "tileFootprint": [
+        1.4,
+        3
+      ],
+      "packMaxDim": 320
     },
     {
       "id": "prop_cottage",
@@ -818,7 +1032,7 @@
       "file": "Assets/NLI_Prototype_Kit/Sprites/NPC_Elder.png",
       "sourcePack": "prototype_kit",
       "category": "characters",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92
@@ -971,7 +1185,7 @@
       "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Bat.png",
       "sourcePack": "prototype_kit",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.5
@@ -988,7 +1202,7 @@
       "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Boss_Golem.png",
       "sourcePack": "prototype_kit",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92
@@ -3198,7 +3412,7 @@
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Boars/Boar_Pose01.png",
       "sourcePack": "curated_legacy",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92
@@ -3215,7 +3429,7 @@
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Goblins/Goblin_Pose01.png",
       "sourcePack": "curated_legacy",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92
@@ -3232,7 +3446,7 @@
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Mushrooms/Mushroom_Pose01.png",
       "sourcePack": "curated_legacy",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92
@@ -3249,7 +3463,7 @@
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Enemies/Skeletons/Skeleton_Pose01.png",
       "sourcePack": "curated_legacy",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92
@@ -3266,7 +3480,7 @@
       "file": "Assets/NLI_SoftFantasy_ARPG/Sprites/Boss/Crimson_Knight_Large_Pose.png",
       "sourcePack": "curated_legacy",
       "category": "enemies",
-      "role": "sprite",
+      "role": "static_enemy_ref",
       "pivot": [
         0.5,
         0.92

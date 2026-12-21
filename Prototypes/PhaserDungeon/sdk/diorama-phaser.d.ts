@@ -5,7 +5,6 @@ export type DioramaAssetId =
   | "arena_portal"
   | "autotile_cliff_9slice"
   | "autotile_path_9slice"
-  | "boss_golem"
   | "building_castle_large"
   | "building_castle_medium"
   | "building_castle_small"
@@ -21,7 +20,6 @@ export type DioramaAssetId =
   | "crate"
   | "crystal_switch"
   | "door_closed"
-  | "enemy_bat"
   | "floor_grate"
   | "floor_rug"
   | "floor_spikes"
@@ -84,7 +82,6 @@ export type DioramaAssetId =
   | "nature_wall_ruins_01"
   | "nature_wall_ruins_02"
   | "nature_wood_bridge"
-  | "npc_elder"
   | "pillar"
   | "plate"
   | "plate_pressed"
@@ -93,8 +90,14 @@ export type DioramaAssetId =
   | "prop_barrel"
   | "prop_beach_driftwood"
   | "prop_brazier_unlit"
+  | "prop_bridge_rope_h"
+  | "prop_bridge_rope_v"
   | "prop_bush"
+  | "prop_cliff_corner_sw"
+  | "prop_cliff_face_segment"
+  | "prop_cliff_ledge_south"
   | "prop_cliff_stairs"
+  | "prop_cliff_waterfall_mouth"
   | "prop_cottage"
   | "prop_door_boss"
   | "prop_door_locked"
@@ -138,11 +141,6 @@ export type DioramaAssetId =
   | "prop_wooden_bench"
   | "prop_wooden_fence"
   | "quest_key"
-  | "ref_boss_crimson_knight"
-  | "ref_enemy_boar"
-  | "ref_enemy_goblin"
-  | "ref_enemy_mushroom"
-  | "ref_enemy_skeleton"
   | "sidewall"
   | "slime_1"
   | "slime_2"
@@ -224,7 +222,6 @@ export type DioramaFrameName =
   | "boss_crimson_knight_ns_1"
   | "boss_crimson_knight_ns_2"
   | "boss_crimson_knight_ns_3"
-  | "boss_golem"
   | "boss_golem_attack_0"
   | "boss_golem_attack_1"
   | "boss_golem_attack_2"
@@ -251,7 +248,6 @@ export type DioramaFrameName =
   | "crate"
   | "crystal_switch"
   | "door_closed"
-  | "enemy_bat"
   | "enemy_bat_flap_0"
   | "enemy_bat_flap_1"
   | "enemy_bat_flap_2"
@@ -457,7 +453,6 @@ export type DioramaFrameName =
   | "npc_blacksmith_walk_side_1"
   | "npc_blacksmith_walk_side_2"
   | "npc_blacksmith_walk_side_3"
-  | "npc_elder"
   | "npc_elder_anim_0"
   | "npc_elder_anim_1"
   | "npc_elder_anim_2"
@@ -517,8 +512,14 @@ export type DioramaFrameName =
   | "prop_brazier_lit_1"
   | "prop_brazier_lit_2"
   | "prop_brazier_unlit"
+  | "prop_bridge_rope_h"
+  | "prop_bridge_rope_v"
   | "prop_bush"
+  | "prop_cliff_corner_sw"
+  | "prop_cliff_face_segment"
+  | "prop_cliff_ledge_south"
   | "prop_cliff_stairs"
+  | "prop_cliff_waterfall_mouth"
   | "prop_cottage"
   | "prop_door_boss"
   | "prop_door_locked"
@@ -562,11 +563,6 @@ export type DioramaFrameName =
   | "prop_wooden_bench"
   | "prop_wooden_fence"
   | "quest_key"
-  | "ref_boss_crimson_knight"
-  | "ref_enemy_boar"
-  | "ref_enemy_goblin"
-  | "ref_enemy_mushroom"
-  | "ref_enemy_skeleton"
   | "sidewall"
   | "slime_1"
   | "slime_2"
@@ -1205,9 +1201,12 @@ export interface TiledTerrainGridResult {
   height: number;
   walkableGrid: boolean[][];
   hazardGrid: boolean[][];
+  elevationGrid: number[][];
+  bridgeGrid: boolean[][];
   tileIds: Array<Array<string | null>>;
   walkableCount: number;
   hazardCount: number;
+  bridgeCount: number;
 }
 
 export interface TiledWangCornerGridResult {
@@ -1281,11 +1280,41 @@ export interface SpawnedTiledTrigger {
   raw: Record<string, unknown>;
 }
 
+export interface SpawnedTiledLedge {
+  id: string | number;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  direction: 'south' | 'east' | 'west' | 'north' | string;
+  dropTiles: number;
+  elevationDelta: number;
+  oneWayJump: boolean;
+  properties: Record<string, unknown>;
+  raw: Record<string, unknown>;
+}
+
+export interface TiledLedgeHopPlan {
+  ledgeId: string | number;
+  direction: 'south' | 'east' | 'west' | 'north' | string;
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  duration: number;
+  elapsed: number;
+  arcHeightPx: number;
+  elevationDelta: number;
+  done: boolean;
+}
+
 export interface SpawnedTiledObjectsResult {
   playerSpawn: { x: number; y: number; facing: string; properties: Record<string, unknown>; raw: Record<string, unknown> } | null;
   props: SpawnedTiledProp[];
   actors: SpawnedTiledActor[];
   triggers: SpawnedTiledTrigger[];
+  ledges: SpawnedTiledLedge[];
   propColliders: Phaser.Physics.Arcade.StaticGroup | null;
   triggerZones: Phaser.Physics.Arcade.StaticGroup | null;
   lights: DioramaPointLightHandle[];
@@ -1333,8 +1362,28 @@ export function extractTiledTerrainGrid(
   options?: {
     layerNames?: string[];
     wallLayerName?: string | null;
+    bridgeLayers?: string[];
+    applyBridgeOverrides?: boolean;
+    cellPx?: number | null;
   }
 ): TiledTerrainGridResult;
+
+export function tryTiledLedgeHop(
+  actorPos: { x: number; y: number },
+  moveDir: 'south' | 'east' | 'west' | 'north' | { x?: number; y?: number },
+  ledges: SpawnedTiledLedge[],
+  options?: {
+    cellPx?: number;
+    triggerMarginPx?: number;
+    duration?: number;
+    arcHeightPx?: number;
+  }
+): TiledLedgeHopPlan | null;
+
+export function stepTiledLedgeHop(
+  plan: TiledLedgeHopPlan,
+  dtSec?: number
+): { x: number; y: number; z: number; progress: number; done: boolean };
 
 export function autoTileWangCornerGrid(
   cornerGrid: number[][],

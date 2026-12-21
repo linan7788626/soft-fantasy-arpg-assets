@@ -1,5 +1,5 @@
 {
-  "version": "0.19.0-curated-diorama-pack",
+  "version": "1.1.0-curated-diorama-pack",
   "startRoomId": "hall",
   "rules": {
     "hero": {
@@ -149,7 +149,7 @@
         "gridX": 0,
         "gridY": 3,
         "color": "#6ac882",
-        "links": ["overworld", "inn"]
+        "links": ["overworld", "inn", "highlands"]
       },
       "tiled_dungeon": {
         "id": "tiled_dungeon",
@@ -185,7 +185,7 @@
         "gridX": -1,
         "gridY": 0,
         "color": "#7b93a8",
-        "links": ["forest", "crypt"]
+        "links": ["forest", "crypt", "highlands"]
       },
       "interior": {
         "id": "interior",
@@ -222,6 +222,15 @@
         "gridY": 1,
         "color": "#f2df9e",
         "links": ["forest"]
+      },
+      "highlands": {
+        "id": "highlands",
+        "label": "高地断崖",
+        "shortLabel": "高地",
+        "gridX": -2,
+        "gridY": 0,
+        "color": "#76b86c",
+        "links": ["crag", "tiled_overworld"]
       }
     }
   },
@@ -461,7 +470,7 @@
       "enemies": [
         {
           "id": "overworld_golem",
-          "assetId": "boss_golem",
+          "assetId": "boss_golem_idle_0",
           "profile": "golem_boss",
           "x": 9.2,
           "y": 5.05,
@@ -616,7 +625,7 @@
       "enemies": [
         {
           "id": "wilds_boar",
-          "assetId": "ref_enemy_boar",
+          "assetId": "enemy_boar_anim_0",
           "profile": "boar_charge",
           "x": 5.8,
           "y": 2.8,
@@ -633,7 +642,7 @@
         },
         {
           "id": "wilds_goblin",
-          "assetId": "ref_enemy_goblin",
+          "assetId": "enemy_goblin_anim_0",
           "profile": "goblin_patrol",
           "x": 4.2,
           "y": 5.6,
@@ -649,7 +658,7 @@
         },
         {
           "id": "wilds_mushroom",
-          "assetId": "ref_enemy_mushroom",
+          "assetId": "enemy_mushroom_anim_0",
           "profile": "mushroom_hopper",
           "x": 7.4,
           "y": 5.9,
@@ -736,7 +745,7 @@
       ],
       "stairs": [],
       "elder": {
-        "assetId": "npc_elder",
+        "assetId": "npc_elder_anim_0",
         "x": 3.65,
         "y": 1.55,
         "width": 58,
@@ -964,7 +973,7 @@
       "enemies": [
         {
           "id": "elbow_bat_0",
-          "assetId": "enemy_bat",
+          "assetId": "enemy_bat_flap_0",
           "profile": "bat_orbit",
           "x": 7.8,
           "y": 2.2,
@@ -1176,7 +1185,7 @@
       "enemies": [
         {
           "id": "puzzle_bat_0",
-          "assetId": "enemy_bat",
+          "assetId": "enemy_bat_flap_0",
           "profile": "bat_orbit",
           "x": 10.0,
           "y": 2.5,
@@ -1465,7 +1474,7 @@
       "enemies": [
         {
           "id": "crypt_skeleton",
-          "assetId": "ref_enemy_skeleton",
+          "assetId": "enemy_skeleton_anim_0",
           "profile": "skeleton_guard",
           "x": 4.4,
           "y": 3.1,
@@ -1481,7 +1490,7 @@
         },
         {
           "id": "crypt_crimson_knight",
-          "assetId": "ref_boss_crimson_knight",
+          "assetId": "boss_crimson_knight_idle_0",
           "profile": "crimson_knight_boss",
           "x": 7.4,
           "y": 3.4,
@@ -1678,7 +1687,7 @@
       "enemies": [
         {
           "id": "tiled_ow_goblin",
-          "assetId": "ref_enemy_goblin",
+          "assetId": "enemy_goblin_anim_0",
           "profile": "goblin_patrol",
           "x": 11.8,
           "y": 5.8,
@@ -1694,7 +1703,7 @@
         },
         {
           "id": "tiled_ow_boar",
-          "assetId": "ref_enemy_boar",
+          "assetId": "enemy_boar_anim_0",
           "profile": "boar_charge",
           "x": 12.5,
           "y": 10.6,
@@ -1839,7 +1848,7 @@
       "enemies": [
         {
           "id": "tiled_dg_skeleton",
-          "assetId": "ref_enemy_skeleton",
+          "assetId": "enemy_skeleton_anim_0",
           "profile": "skeleton_guard",
           "x": 12.2,
           "y": 4.2,
@@ -1986,7 +1995,7 @@
       "enemies": [
         {
           "id": "beach_goblin",
-          "assetId": "ref_enemy_goblin",
+          "assetId": "enemy_goblin_anim_0",
           "profile": "goblin_patrol",
           "x": 6.8,
           "y": 4.0,
@@ -2002,7 +2011,7 @@
         },
         {
           "id": "beach_boar",
-          "assetId": "ref_enemy_boar",
+          "assetId": "enemy_boar_anim_0",
           "profile": "boar_charge",
           "x": 9.2,
           "y": 3.8,
@@ -2152,7 +2161,7 @@
       "enemies": [
         {
           "id": "forest_mushroom",
-          "assetId": "ref_enemy_mushroom",
+          "assetId": "enemy_mushroom_anim_0",
           "profile": "mushroom_hopper",
           "x": 6.4,
           "y": 5.0,
@@ -2169,7 +2178,7 @@
         },
         {
           "id": "forest_goblin",
-          "assetId": "ref_enemy_goblin",
+          "assetId": "enemy_goblin_anim_0",
           "profile": "goblin_patrol",
           "x": 8.6,
           "y": 3.4,
@@ -2281,7 +2290,7 @@
       "enemies": [
         {
           "id": "crag_skeleton",
-          "assetId": "ref_enemy_skeleton",
+          "assetId": "enemy_skeleton_anim_0",
           "profile": "skeleton_guard",
           "x": 8.0,
           "y": 3.8,
@@ -2297,7 +2306,7 @@
         },
         {
           "id": "crag_bat",
-          "assetId": "enemy_bat",
+          "assetId": "enemy_bat_flap_0",
           "profile": "bat_orbit",
           "x": 6.4,
           "y": 5.5,
@@ -2977,6 +2986,217 @@
         "floor": [
           { "assetId": "floor_rug", "x": 6.0, "y": 4.6, "width": 138 }
         ]
+      }
+    },
+    "highlands": {
+      "id": "highlands",
+      "label": "高地断崖 Highlands",
+      "enclosure": "open_overworld",
+      "tiledMap": "sample-highlands",
+      "floorTile": "floor_grass",
+      "groundTile": "floor_grass",
+      "backgroundColor": "#2e5932",
+      "ambientPreset": "day",
+      "weatherPreset": "leaves",
+      "palette": null,
+      "grid": {
+        "width": 20,
+        "height": 14,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [8.0, 3.6],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [],
+      "stairs": [
+        {
+          "id": "highlands_exit_stairs",
+          "assetId": "stairs_down",
+          "x": 17.5,
+          "y": 10.5,
+          "width": 64,
+          "radius": 0.95,
+          "targetRoomId": "overworld",
+          "targetSpawn": [6.0, 4.5],
+          "label": "返回阳光村口",
+          "cueLabel": "[E] 返回村口"
+        }
+      ],
+      "elder": null,
+      "npcs": [
+        {
+          "id": "highlands_guard",
+          "role": "guard",
+          "speakerKey": "npc.guard",
+          "lineKey": "dialog.guard.welcome",
+          "animSheet": "npc_guard_anim",
+          "idleAnim": "guard-idle",
+          "talkAnim": "guard-talk",
+          "walkAnimPrefix": "guard-walk",
+          "x": 5.5,
+          "y": 2.9,
+          "width": 37,
+          "talkRadius": 1.4,
+          "waypoints": [[5.5, 2.9], [7.5, 2.9]],
+          "speed": 1.15,
+          "pauseDuration": 1.2
+        }
+      ],
+      "questKey": null,
+      "questChest": null,
+      "waterZones": [
+        { "id": "highlands_river", "x": 13.4, "y": 4.5, "width": 2.2, "height": 9.2 },
+        { "id": "highlands_creek", "x": 1.8, "y": 9.5, "width": 3.4, "height": 2.0 }
+      ],
+      "props": [
+        {
+          "assetId": "prop_cliff_corner_sw",
+          "x": 2.0,
+          "y": 5.55,
+          "width": 128,
+          "solid": true,
+          "collisionBox": { "cx": 2.0, "cy": 5.05, "rx": 1.0, "ry": 0.48 }
+        },
+        {
+          "assetId": "prop_cliff_face_segment",
+          "x": 4.0,
+          "y": 5.55,
+          "width": 128,
+          "solid": true,
+          "collisionBox": { "cx": 4.0, "cy": 5.05, "rx": 1.0, "ry": 0.48 }
+        },
+        {
+          "assetId": "prop_cliff_stairs",
+          "x": 5.55,
+          "y": 5.65,
+          "width": 76,
+          "solid": false
+        },
+        {
+          "assetId": "prop_cliff_ledge_south",
+          "x": 8.0,
+          "y": 5.35,
+          "width": 128,
+          "solid": false,
+          "oneWayJump": true,
+          "jumpDirection": "south",
+          "dropTiles": 1.65,
+          "ledgeBounds": { "cx": 8.0, "cy": 5.05, "rx": 1.0, "ry": 0.36 }
+        },
+        {
+          "assetId": "prop_cliff_face_segment",
+          "x": 10.0,
+          "y": 5.55,
+          "width": 128,
+          "solid": true,
+          "collisionBox": { "cx": 10.0, "cy": 5.05, "rx": 1.0, "ry": 0.48 }
+        },
+        {
+          "assetId": "prop_cliff_face_segment",
+          "x": 12.0,
+          "y": 5.55,
+          "width": 128,
+          "solid": true,
+          "collisionBox": { "cx": 12.0, "cy": 5.05, "rx": 1.0, "ry": 0.48 }
+        },
+        {
+          "assetId": "prop_cliff_waterfall_mouth",
+          "x": 14.5,
+          "y": 5.6,
+          "width": 128,
+          "solid": true,
+          "collisionBox": { "cx": 14.5, "cy": 5.05, "rx": 1.1, "ry": 0.52 }
+        },
+        {
+          "assetId": "prop_cliff_corner_sw",
+          "x": 17.0,
+          "y": 5.55,
+          "width": 128,
+          "flip": true,
+          "solid": true,
+          "collisionBox": { "cx": 17.0, "cy": 5.05, "rx": 1.0, "ry": 0.48 }
+        },
+        {
+          "assetId": "prop_bridge_rope_h",
+          "x": 14.5,
+          "y": 8.75,
+          "width": 192,
+          "solid": false,
+          "layer": "floor",
+          "bridge": true,
+          "bridgeBounds": { "cx": 14.5, "cy": 8.5, "rx": 1.65, "ry": 0.65 }
+        },
+        {
+          "assetId": "prop_bridge_rope_v",
+          "x": 3.5,
+          "y": 10.5,
+          "width": 96,
+          "solid": false,
+          "layer": "floor",
+          "bridge": true,
+          "bridgeBounds": { "cx": 3.5, "cy": 10.5, "rx": 0.65, "ry": 1.65 }
+        },
+        {
+          "assetId": "prop_tree",
+          "x": 2.3,
+          "y": 2.1,
+          "width": 104,
+          "solid": true,
+          "collisionBox": { "cx": 2.3, "cy": 1.8, "rx": 0.52, "ry": 0.38 }
+        },
+        {
+          "assetId": "prop_lantern",
+          "x": 6.6,
+          "y": 4.45,
+          "width": 44,
+          "solid": false,
+          "glow": true
+        },
+        {
+          "assetId": "prop_bush",
+          "x": 11.4,
+          "y": 7.6,
+          "width": 44,
+          "solid": false,
+          "breakable": true,
+          "loot": "loot_gem_green"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "highlands_goblin",
+          "assetId": "enemy_goblin_anim_0",
+          "profile": "goblin_patrol",
+          "x": 10.2,
+          "y": 9.4,
+          "width": 62,
+          "speed": 1.45,
+          "hp": 2,
+          "damage": 0.5,
+          "loot": "loot_gem_green",
+          "lootCount": 1
+        },
+        {
+          "id": "highlands_boar",
+          "assetId": "enemy_boar_anim_0",
+          "profile": "boar_charge",
+          "x": 17.2,
+          "y": 7.8,
+          "width": 74,
+          "speed": 1.3,
+          "chargeSpeed": 4.4,
+          "hp": 3,
+          "damage": 0.5,
+          "loot": "loot_gem_blue",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [],
+        "floor": []
       }
     }
   }
