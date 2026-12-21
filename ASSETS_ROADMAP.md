@@ -73,13 +73,13 @@ All future asset generation and pack curation MUST adhere to these locked parame
 
 Every asset update must pass all automated checks before committing:
 
-1. **Catalog & Provenance (`python3 Tools/build_kit_catalog.py`):** Validates `kit-assets.json` paths, SHA-256 deduplication, alpha bounding boxes, and tile wrap-edge MAE/RMSE; generates `sprite-catalog.json` and missing `.meta` files.
+1. **Catalog & Provenance (`python3 Tools/build_kit_catalog.py`):** Validates `kit-assets.json` paths, SHA-256 deduplication, alpha bounding boxes, and tile wrap-edge MAE/RMSE; generates `sprite-catalog.json`.
 2. **Native Art QA (`python3 Tools/kit-tests/native_art.py`):**
    - Verifies all `174` kit provenance record SHA-256 hashes across `21` manifests (`1:1` with `Assets/NLI_Prototype_Kit/Sprites/`).
    - Enforces `canvasEdgeMaxAlpha <= 8` on all `prototype_kit` sprites and clip sheets (tracks `curated_legacy` warnings separately).
    - Verifies `< 1e-6` px foot-anchor precision across all directional clip frames, `4/4` finite `pushContactOffsets`, and `20` non-overlapping directional hero combat regions.
    - Enforces `H_MAE <= 18.0` and `V_MAE <= 18.0` for any tile marked `seamlessCertified: true`.
-   - Audits Unity `.meta` parity under `Assets/` (`0` missing, `0` orphan).
+   - Audits `Assets/` tree hygiene (`0` stray Unity `.meta`/`.prefab` clutter).
 3. **Simulation & Phaser Showcase (`npm run test:sim` & `npm run test:phaser`):** Validates deterministic `sim.js` rules and runs Playwright WebGL + Pack Inspector smoke checks against the freshly exported MultiAtlas.
 
 ---

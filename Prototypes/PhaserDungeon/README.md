@@ -66,11 +66,14 @@ import { createDioramaHud } from './assets/diorama/hud-kit.js';
 
 ## 本地运行与校验
 
+`Prototypes/PhaserDungeon/assets/` 为派生构建产物（已加入 `.gitignore`），首次克隆后请先运行 `npm run build:phaser` 再启动本地静态服务：
+
 ```bash
+npm run build:phaser
 python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # 访问 http://localhost:8080
 
-python3 Tools/kit-tests/native_art.py  # 图集目录、边界 Alpha、脚底锚点、17 张无缝 Tile + 6 套 Wang 表与 Unity .meta 校验
+python3 Tools/kit-tests/native_art.py  # 图集目录、边界 Alpha、脚底锚点、17 张无缝 Tile + 6 套 Wang 表与资源树整洁度校验
 npm run test:sim                       # sim.js + wall-baker.js + tiled-loader.js + fx-kit.js 确定性单元校验（28 项）
 npm run test:phaser                    # 重建 MultiAtlas + Core/Full WebP SDK + Tiled 并运行 Phaser 4 Playwright 校验
 ```

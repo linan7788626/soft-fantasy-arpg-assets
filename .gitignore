@@ -4,21 +4,15 @@
 # Windows
 Thumbs.db
 
-# Unity
-*.pidb.meta
-*.pdb.meta
-*.mdb.meta
-sysinfo.txt
-*.stackdump
-
 # Temporary
 *.swp
 *~
 
-# Local rejected generation drafts, agent state, and test dependency cache
+# Derived build outputs, local drafts, and test dependency cache
 .local/
 .omx/
 dist/
 graphify-out/
 node_modules/
+Prototypes/PhaserDungeon/assets/
 __pycache__/

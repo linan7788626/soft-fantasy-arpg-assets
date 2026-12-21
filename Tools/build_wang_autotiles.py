@@ -6,7 +6,7 @@ Reads the pack's certified seamless base tiles under Assets/NLI_Prototype_Kit/Sp
 transitions whose values AND analytic gradients are strictly periodic across all valid Wang edges.
 
 Outputs:
-  - Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_*.png (+ Unity TextureImporter .meta files)
+  - Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_*.png
   - Assets/NLI_Prototype_Kit/Documentation/p2-6-wang-autotiles.json (SHA-256 provenance record)
   - Optional visual QA contact sheet (--qa-out)
 """
@@ -16,8 +16,6 @@ import argparse
 import hashlib
 import json
 import math
-import re
-import uuid
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 KIT_DIR = ROOT / 'Assets/NLI_Prototype_Kit'
 SPRITES_DIR = KIT_DIR / 'Sprites'
 DOC_DIR = KIT_DIR / 'Documentation'
-META_TEMPLATE_PATH = SPRITES_DIR / 'Tile_Interior_StoneFloor.jpg.meta'
 PROVENANCE_PATH = DOC_DIR / 'p2-6-wang-autotiles.json'
 
 CELL_PX = 256
@@ -409,17 +406,6 @@ def measure_wang_sheet_seams(sheet_arr: np.ndarray) -> dict[str, float]:
     return {'maxHorizontalMae': round(max_h, 3), 'maxVerticalMae': round(max_v, 3)}
 
 
-def write_texture_meta(png_path: Path) -> None:
-    meta_path = Path(f'{png_path}.meta')
-    if meta_path.exists():
-        return
-    template = META_TEMPLATE_PATH.read_text(encoding='utf-8')
-    rel_posix = png_path.relative_to(ROOT).as_posix()
-    guid = uuid.uuid5(uuid.NAMESPACE_URL, 'nli-prototype/' + rel_posix).hex
-    updated = re.sub(r'^guid:\s*[0-9a-f]+$', f'guid: {guid}', template, count=1, flags=re.MULTILINE)
-    meta_path.write_text(updated, encoding='utf-8')
-
-
 def solve_binary_corner_patch(sheet_img: Image.Image, corner_bits: list[list[int]], tile_px: int = 64) -> Image.Image:
     """Assemble a multi-tile test patch from a 4x4 Wang sheet and an (H+1)x(W+1) corner grid."""
     h = len(corner_bits) - 1
@@ -588,7 +574,6 @@ def main() -> None:
         out_path = SPRITES_DIR / spec['file']
         sheet_img = Image.fromarray(sheet_arr, mode='RGB')
         sheet_img.save(out_path, format='PNG', optimize=True)
-        write_texture_meta(out_path)
         built_sheets[spec['pairKey']] = sheet_img
 
         digest = hashlib.sha256(out_path.read_bytes()).hexdigest()

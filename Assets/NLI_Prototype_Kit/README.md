@@ -21,7 +21,7 @@
 
 ```bash
 npm run build:phaser                  # 重建 sprite-catalog.json、MultiAtlas、Core/Full WebP SDK 与 Tiled 地图
-python3 Tools/kit-tests/native_art.py # 校验 174 条 SHA-256 溯源、边界 Alpha、脚底锚点、无缝/Wang 贴图与 Unity .meta
+python3 Tools/kit-tests/native_art.py # 校验 174 条 SHA-256 溯源、边界 Alpha、脚底锚点、无缝/Wang 贴图与资源树整洁度
 npm run test:sim                      # 核心仿真、墙体烘焙、Tiled 加载器与天气/光影单元校验（28/28）
 npm run test:phaser                   # Phaser 4.3 运行时、Core/Full WebP 分级包与 Pack Inspector 端到端验收
 ```

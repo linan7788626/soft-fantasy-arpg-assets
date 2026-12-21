@@ -1,10 +1,10 @@
 # Soft Fantasy ARPG Assets
 
-**NLI Soft Fantasy ARPG** — a warm, clay/ceramic *Link's Awakening* (Switch)–inspired **2D toy-diorama Action RPG asset pack**, paired with a standalone **Phaser 4 (`4.3.0`, WebGL) Consumer SDK** (`@nli/diorama-phaser-sdk` with Core & Full WebP tiers), **Tiled (`.tsx` / `.tmj`)** level-authoring bundle, interactive **16-room Play Showcase + Pack Inspector**, unified offline [`preview.html`](preview.html) catalog, storefront `.zip` release builder, and the curated **Unity base-pack subset** (`116` deduplicated static sprites + prefabs with preserved GUIDs).
+**NLI Soft Fantasy ARPG** — a warm, clay/ceramic *Link's Awakening* (Switch)–inspired **2D toy-diorama Action RPG asset pack**, paired with a standalone **Phaser 4 (`4.3.0`, WebGL) Consumer SDK** (`@nli/diorama-phaser-sdk` with Core & Full WebP tiers), **Tiled (`.tsx` / `.tmj`)** level-authoring bundle, interactive **16-room Play Showcase + Pack Inspector**, unified offline [`preview.html`](preview.html) catalog, and storefront `.zip` release builder.
 
 ![Pack style overview — Overworld Village & Biomes, Walkable Interiors & Blacksmith Forge, Dungeons, Bosses, VFX & Painted HUD](overview.png)
 
-- **Curated Diorama Kit Version:** `1.0.0-curated-diorama-pack` (116 curated Unity base-pack sprites + prefabs preserved with original GUIDs)
+- **Curated Diorama Kit Version:** `1.0.0-curated-diorama-pack`
 - **Visual Style Lock:** `NL-ARPG-SOFT-766DF2B7` — warm ceramic/clay toy-diorama painterly art (`64px` logical cell PPU, `pixelPostprocessing: "none"`)
 - **Unified Curated Inventory:** **`290` unique native files** (`117` kit assets including `6` certified `4×4` Wang corner autotile sheets & `6` painted NPC/Hero dialog portraits + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `48` animated actor/terrain/prop/VFX sheets)
 - **Phaser 4 (`4.3.0`) WebP Consumer SDK (`dist/phaser/`):**
@@ -76,6 +76,8 @@ See [`Prototypes/PhaserDungeon/sdk/starter-scene-example.js`](Prototypes/PhaserD
 ### 3. Run the Interactive 16-Room Showcase & Pack Inspector
 
 ```bash
+# Build derived showcase MultiAtlas & Tiled bundle first after a fresh clone
+npm run build:phaser
 python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # Open http://localhost:8080
 ```
@@ -101,10 +103,10 @@ soft-fantasy-arpg-assets/
 │  ├─ LICENSE_AND_PROVENANCE.md     # License terms, style lock & full SHA-256 provenance ledger
 │  └─ adr/                          # Architecture Decision Records (ADR-0001..0003)
 ├─ Assets/
-│  ├─ NLI_SoftFantasy_ARPG/         # Curated Unity base-pack subset (116 deduplicated sprites + prefabs, preserved GUIDs)
+│  ├─ NLI_SoftFantasy_ARPG/         # Curated legacy source sprites (116 deduplicated PNGs + style lock)
 │  └─ NLI_Prototype_Kit/            # Curated diorama kit (174 active native sprites/tiles/anim sheets, world-spec & catalog)
 ├─ Prototypes/
-│  └─ PhaserDungeon/                # ★ Active Phaser 4 (4.3.0) Showcase, Pack Inspector & Pure-ESM SDK
+│  └─ PhaserDungeon/                # ★ Active Phaser 4 (4.3.0) Showcase, Pack Inspector & Pure-ESM SDK (`assets/` built via `npm run build:phaser`, gitignored)
 ├─ dist/phaser/                     # Generated @nli/diorama-phaser-sdk WebP + Tiled bundle (gitignored)
 └─ Tools/                           # Catalog builder, Pillow MultiAtlas/Tiled exporter, overview composer & QA tests
 ```
@@ -121,20 +123,11 @@ npm run build:phaser                  # Rebuild sprite-catalog.json, MultiAtlas,
 npm run build:overview                # Regenerate root overview.png storefront banner
 npm run build:catalog-html            # Regenerate unified offline preview.html catalog (< 200 KB)
 npm run build:release                 # Package storefront release archive dist/soft-fantasy-diorama-arpg-v1.0.0.zip
-python3 Tools/kit-tests/native_art.py # Provenance (174/174 across 21 files), edge alpha, foot anchors, 17 tiles + 6 Wang sheets & Unity .meta
-npm run test:sim                      # Zero-Phaser sim.js, wall-baker.js, tiled-loader.js & fx-kit.js tests (28/28)
+python3 Tools/kit-tests/native_art.py # Provenance (174/174 across 21 files), edge alpha, foot anchors, 17 tiles + 6 Wang sheets & clean Assets tree
+npm run test:sim                      # Zero-Phaser sim.js, wall-baker.js, tiled-loader.js & fx-kit.js tests (28/28; requires build:phaser)
 npm run test:phaser                   # Full build + headless Chromium Phaser 4.3 WebGL runtime, Core tier & Inspector suite
 ```
 
 ---
-
-## Unity Base Pack Subset (`Assets/NLI_SoftFantasy_ARPG`)
-
-The `116` curated, deduplicated static sprites and matching Unity Prefabs remain intact with preserved GUIDs for Unity 2022.3 / Unity 6.0 projects:
-
-1. Copy `Assets/NLI_SoftFantasy_ARPG` together with its sibling `.meta` file into your Unity project's `Assets/` folder.
-2. Sprite and Prefab GUIDs are preserved for in-place upgrades (`100 PPU`, center pivot, Bilinear, Clamp, no compression).
-3. Optional editor browser: **Tools → NLI Soft Fantasy → Open Asset Browser**.
-4. Note that base-pack prefabs are static `SpriteRenderer` containers (no Animator/AI); for animated sheets, certified seamless tiles, and calibrated pivots, see [`Assets/NLI_Prototype_Kit/README.md`](Assets/NLI_Prototype_Kit/README.md) and [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md).
 
 See [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md), [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md), [`GLOSSARY.md`](GLOSSARY.md), and [`Tools/README.md`](Tools/README.md) for full details.

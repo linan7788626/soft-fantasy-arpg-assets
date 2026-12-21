@@ -109,20 +109,20 @@ def verify_provenance_records() -> tuple[int, int]:
     return record_files, total_records
 
 
-def verify_unity_meta_hygiene() -> tuple[int, int]:
-    """Ensure 0 missing and 0 orphan Unity .meta files across Assets/."""
+def verify_clean_assets_tree() -> int:
+    """Ensure zero Unity .meta / .prefab clutter exists under Assets/ and count active files."""
     assets_root = ROOT / 'Assets'
-    items: set[Path] = set()
-    metas: set[Path] = set()
+    files: list[Path] = []
+    clutter: list[str] = []
     for p in assets_root.rglob('*'):
-        if p.name == '.DS_Store':
+        if p.name == '.DS_Store' or p.is_dir():
             continue
-        (metas if p.name.endswith('.meta') else items).add(p)
-    missing = [str(p.relative_to(ROOT)) for p in items if Path(f'{p}.meta') not in metas]
-    orphan = [str(m.relative_to(ROOT)) for m in metas if Path(str(m)[:-5]) not in items]
-    assert not missing, f'Missing Unity .meta files: {missing[:10]}'
-    assert not orphan, f'Orphan Unity .meta files: {orphan[:10]}'
-    return len(items), len(metas)
+        if p.name.endswith('.meta') or p.name.endswith('.prefab'):
+            clutter.append(str(p.relative_to(ROOT)))
+        else:
+            files.append(p)
+    assert not clutter, f'Unexpected Unity .meta/.prefab clutter under Assets/: {clutter[:10]}'
+    return len(files)
 
 
 def verify_catalog_assets(catalog: dict) -> dict:
@@ -478,13 +478,11 @@ def verify_catalog_matches_kit_spec(catalog: dict, kit_spec: dict) -> None:
 
 
 def verify_sprite_catalog() -> dict:
-    """Validate kit-assets.json, sprite-catalog.json, .meta pairs, clips, combat, and counts."""
+    """Validate kit-assets.json, sprite-catalog.json, clips, combat, and counts."""
     kit_assets_path = DOC / 'kit-assets.json'
     catalog_path = DOC / 'sprite-catalog.json'
     assert kit_assets_path.is_file(), f'Missing {kit_assets_path}'
     assert catalog_path.is_file(), f'Missing {catalog_path}'
-    assert Path(f'{kit_assets_path}.meta').is_file(), 'Missing kit-assets.json.meta'
-    assert Path(f'{catalog_path}.meta').is_file(), 'Missing sprite-catalog.json.meta'
 
     kit_spec = json.loads(kit_assets_path.read_text(encoding='utf-8'))
     catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
@@ -525,7 +523,7 @@ def verify_sprite_catalog() -> dict:
 
 def main() -> None:
     prov_files, prov_records = verify_provenance_records()
-    meta_items, meta_files = verify_unity_meta_hygiene()
+    asset_file_count = verify_clean_assets_tree()
     cat_summary = verify_sprite_catalog()
 
     print(f'Provenance: {prov_records} records verified across {prov_files} auto-discovered JSON files.')
@@ -559,7 +557,7 @@ def main() -> None:
                 f'  - {w["id"]:26s} [{w["wangSet"]:18s}]: '
                 f'H_MAE={w["maxHorizontalMae"]:5.3f} V_MAE={w["maxVerticalMae"]:5.3f}'
             )
-    print(f'Unity .meta hygiene: {meta_items} Assets items, {meta_files} .meta files, 0 missing, 0 orphan.')
+    print(f'Assets tree hygiene: {asset_file_count} active files under Assets/, 0 .meta/.prefab clutter.')
 
 
 if __name__ == '__main__':

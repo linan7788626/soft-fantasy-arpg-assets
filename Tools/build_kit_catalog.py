@@ -1,14 +1,12 @@
 """Build Assets/NLI_Prototype_Kit/Documentation/sprite-catalog.json from kit-assets.json.
 
 Read-only with respect to image bytes: source PNG/JPG pixels are never altered.
-Also creates missing deterministic Unity .meta files under Documentation/.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import math
-import uuid
 from pathlib import Path
 
 import numpy as np
@@ -738,21 +736,6 @@ def build_combat_actions(combat_cfg: dict, asset_by_id: dict[str, dict]) -> dict
     return {'fps': combat_cfg['fps'], 'heroActions': hero_actions}
 
 
-def ensure_documentation_metas(doc_dir: Path) -> list[Path]:
-    created: list[Path] = []
-    for p in sorted(doc_dir.iterdir()):
-        if p.name.startswith('.') or p.name.endswith('.meta'):
-            continue
-        meta = Path(f'{p}.meta')
-        if meta.exists():
-            continue
-        guid = uuid.uuid5(uuid.NAMESPACE_URL, 'nli-prototype/' + p.relative_to(ROOT).as_posix()).hex
-        body = f'fileFormatVersion: 2\nguid: {guid}\nDefaultImporter:\n  externalObjects: {{}}\n'
-        meta.write_text(body, encoding='utf-8')
-        created.append(meta)
-    return created
-
-
 def build_catalog() -> dict:
     spec = json.loads(KIT_ASSETS_PATH.read_text(encoding='utf-8'))
     cell_px = int(spec['cellPx'])
@@ -823,7 +806,6 @@ def build_catalog() -> dict:
     }
 
     CATALOG_PATH.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    created_metas = ensure_documentation_metas(DOC_DIR)
 
     print(
         f'Built {CATALOG_PATH.relative_to(ROOT)}: '
@@ -832,8 +814,7 @@ def build_catalog() -> dict:
         f'{source_counts["prototype_kit_clip_sheets"]} clip sheets + '
         f'{source_counts["prototype_kit_anim_sheets"]} anim sheets = '
         f'{source_counts["total_unique_files"]} unique native files; '
-        f'{len(qa["alphaEdgeWarnings"])} edge alpha warnings; '
-        f'{len(created_metas)} .meta file(s) created.'
+        f'{len(qa["alphaEdgeWarnings"])} edge alpha warnings.'
     )
     return catalog
 
