@@ -13,13 +13,13 @@ npm run build:phaser
 管线由 [`Tools/build_kit_catalog.py`](../../Tools/build_kit_catalog.py)、[`Tools/export_phaser_pack.py`](../../Tools/export_phaser_pack.py)（`Pillow Image.Resampling.LANCZOS`，零 Chromium）与 [`Tools/build_foley_audio.py`](../../Tools/build_foley_audio.py)（`numpy`/`scipy` + `ffmpeg libopus`）组成，同时产出两套目标：
 
 1. **展厅与检视器包 (`Prototypes/PhaserDungeon/assets/`)**：
-   - 无损 PNG **Phaser 4 MultiAtlas**（`dungeon-atlas.json` + 4 页 `2048×2048` 图集，共 **`533` 个校准帧**，均匀 `atlasDensity: 2.0`，自带脚底 `anchor` 锚点；`8` 个已动画化的静态替身引用已剔除）。
-   - **`21` 张认证无缝 `TileSprite` 贴图**（含 `v1.5.0` 新增村口鹅卵石广场 `Tile_Cobble_Plaza` 与火山锻造玄武岩 `Tile_Volcanic_Basalt`，以及 `v1.4.0` 高山霜雪 `Tile_Frost_Snow` 与星界黑曜石神殿 `Tile_Astral_Obsidian`）。
-   - **`157` 组动画**（新增第 5 位分段式 **Moldorm 翡翠巨蛇 Boss** 6 组动画 `serpent-head-idle/windup/lunge/hurt` / `serpent-body-pulse` / `serpent-tail-glow` 与 **4 帧摇曳地牢壁灯火把** `dungeon-torch-flicker`，以及星界大魔导师与全套主角/NPC/敌人/Boss/生态动态环境/VFX 动画）。
-   - **Tiled 套件 (`assets/tiled/`)**：2px 边缘外扩地形图集 `diorama-terrain.png` + `diorama-terrain.tsx`（**221 地形格 + 3 套原生 Tiled `<wangsets>` 角点地形笔刷，含 `Cobble Plaza`、`Volcanic Basalt`、`Frost Snow` 与 `Astral Obsidian`，GID `1..191` 100% 向后兼容**）、带碰撞箱的 `diorama-objects.tsx`（225 物件定义）、开箱即用 `diorama.tiled-project` 与 7 张 `.tmj` 示例地图。
-   - **可选拟音与音乐短笛 `.ogg` 音频子包 (`assets/audio/`)**：`16` 个物理建模 SFX + `4` 首塞尔达风交响短笛 + `4` 首零咔哒声 3.0s 生态无缝环境循环（`127.6 KB` Opus-in-OGG）。
-2. **轻量独立消费包 (`dist/phaser/`，Full `5.75 MB` WebP / Core `2.91 MB` WebP，较 `264.51 MB` 原始包减少 `97.8%`，可直接同步至 `pyquest`)**：
-   - 零重复文件分级 WebP MultiAtlas：Full 包（`diorama-pack.json` + `diorama-atlas.json` + 4 页 `diorama-atlas-*.webp` + 21 张 `tiles/*.webp`）与极速启动 Core 包（`diorama-core-pack.json` + `diorama-core-atlas.json`，零冗余复用前 2 页 WebP 图集、`330` 帧含全部 13 张角色情绪半身像与生命容器/心之碎片/飞马靴/洛克羽毛、`7` 张核心无缝地砖、`79` 组核心动画，仅 `2.91 MB`）。
+   - 无损 PNG **Phaser 4 MultiAtlas**（`dungeon-atlas.json` + 5 页图集，共 **`557` 个校准帧**，均匀 `atlasDensity: 2.0`，自带脚底 `anchor` 锚点；`8` 个静态替身引用已剔除）。
+   - **`21` 张认证无缝 `TileSprite` 贴图**（覆盖村口草地、泥路、鹅卵石广场、海岸、密林、山岩板、高山霜雪、地牢、星界黑曜石、火山锻造玄武岩与全套室内地墙）。
+   - **`171` 组动画**（覆盖全套 **7 位独立 Boss** —— 新增 **皇家史莱姆王** 6 组动画与 **星界幻龙** 6 组动画，以及 **3 帧广场喷泉** `plaza-fountain-flow`、**4 帧户外篝火** `campfire-flame-flicker`、4 帧地牢壁灯火把与全套主角/NPC/敌人/生态动态环境/VFX 动画）。
+   - **Tiled 套件 (`assets/tiled/`)**：2px 边缘外扩地形图集 `diorama-terrain.png` + `diorama-terrain.tsx`（**221 地形格 + 3 套原生 Tiled `<wangsets>`**）、带碰撞箱的 `diorama-objects.tsx`（226 物件定义）、开箱即用 `diorama.tiled-project` 与 **9 张 `.tmj` 示例地图**（新增 `sample-town-plaza.tmj` 与 `sample-volcanic-sanctum.tmj`）。
+   - **可选拟音、音乐短笛与生态循环 `.ogg` 音频子包 (`assets/audio/`)**：`20` 个物理建模 SFX + `6` 首塞尔达风交响短笛 + `6` 首零咔哒声 3.0s 生态无缝环境循环（`180.5 KB` Opus-in-OGG）。
+2. **轻量独立消费包 (`dist/phaser/`，Full `5.95 MB` WebP / Core `2.91 MB` WebP，较 `267.50 MB` 原始包减少 `97.8%`，可直接同步至 `pyquest`)**：
+   - 零重复文件分级 WebP MultiAtlas：Full 包（`diorama-pack.json` + `diorama-atlas.json` + 5 页 `diorama-atlas-*.webp` + 21 张 `tiles/*.webp`）与极速启动 Core 包（`diorama-core-pack.json` + `diorama-core-atlas.json`，零冗余复用前 2 页 WebP 图集、`330` 帧、`7` 张核心无缝地砖、`79` 组核心动画，仅 `2.91 MB`）。
    - 消费端包清单 `package.json`（`@nli/diorama-phaser-sdk`，导出 `./pack.json`、`./core-pack.json`、`./audio-kit` 与 `./audio-manifest.json`）与接入说明 `README.md`。
    - 6 个纯 ESM Phaser 4 SDK 模块 + 完整示例场景与自动生成的严格 TypeScript 类型声明 [`sdk/diorama-phaser.d.ts`](sdk/diorama-phaser.d.ts)：
      - [`sdk/diorama-phaser.js`](sdk/diorama-phaser.js)：资源加载（支持 Core/Full 分级清单）、动画注册、等比角色/道具生成、序列帧 VFX 播放。
@@ -57,14 +57,14 @@ import { createDioramaHud } from './assets/diorama/hud-kit.js';
 
 ## 架构与功能模式
 
-- **17 个可玩房间（Play Showcase）**：
-  - 经典地牢与村口：`overworld`（村口小屋与蓝顶铁匠铺门垫均可按 `E` 直接进入室内，主角支持弓箭/跳跃/涉水）、`wilds`、`hall`、`elbow`、`puzzle`（含远程奥术法师与双互动火盆谜题）、`arena`、`crypt`
-  - 可行走建筑室内与全套 5 位 4 向巡逻城镇 NPC：`interior`（`sample-interior.tmj` 橡木地板）、`forge`（`sample-forge.tmj` 砂岩地板 + 铁匠工坊）、`inn`（`sample-inn.tmj` 暮光旅店 + 黄昏烛光氛围）、`sanctum`（`sample-sanctum.tmj` 皇家神殿圣所 + 大理石地板/祭坛/彩窗光柱/祈福雕像/光尘天气 + 巡逻长老与卫兵，由 `forest` 密林石龛门垫进入）
-  - 卷轴 Tiled 地图与多层高程断崖：`tiled_overworld`（`20×14` 相机跟随 `sample-overworld.tmj` + 暮光旅店入口与巡逻旅人/卫兵）、`tiled_dungeon`（`16×12` 运行时烘焙立体墙 `sample-dungeon.tmj`）、`highlands`（`20×14` `sample-highlands.tmj` 多层高程高地，含模块化崖壁/瀑布口、草坡单向南向跳崖与干脚横纵双绳桥）
-  - 三大区域生态：`beach`（阳光海岸）、`forest`（幽邃密林）、`crag`（霜岩山脊）
-- **Phaser 4 微缩移轴景深、昼夜光影、生态天气与动态光源 (`sdk/fx-kit.js`)**：页眉提供 `✨ 微缩景深`、`☀️/🌇/🌙 昼夜` 与 `🍃 天气` 实时切换，并为壁炉、锻造熔炉、厨灶、蜡烛吊灯、点燃火盆、圣殿祭坛/彩窗/祈福雕像、火把、灯笼、传送门、水晶开关与发光蘑菇挂载合批 WebGL `PointLight` 动态发光。
-- **手绘 Diorama HUD (`sdk/hud-kit.js`)**：手绘心形血量、回旋斩蓄力条、5 格装备槽（剑/盾/弓/炸弹/回旋镖 `[Q]`）、宝石与钥匙计数、交互式手绘小地图、Boss 专属血条（含远古苔木守护者）、6 位角色动态匹配半身像对话框与 `[I]`/`[Tab]` 背包子界面（17 房间 4 列自适应布局）。
-- **Pack Inspector（素材检视器）**：一键切换，支持全分类 + `Anim Sheets`（64 套动画表）筛选、5 种背景、Scale Lineup、`3×3 Tile Wrap` 无缝检视、`4×4 Wang`（14 套）预览与 4 向逐帧动画测试。
+- **19 个可玩房间（Play Showcase）**：
+  - 经典地牢与村口：`overworld`、`wilds`、`hall`、`elbow`、`puzzle`、`arena`、`crypt`
+  - 可行走建筑室内与全套 5 位 4 向巡逻城镇 NPC：`interior`、`forge`、`inn`、`sanctum`
+  - 卷轴 Tiled 地图、多层高程与 `v1.6.0` 新展厅：`tiled_overworld`、`tiled_dungeon`、`highlands`、**`town_plaza`（`sample-town-plaza.tmj` 中心鹅卵石广场 + 3f 喷泉/4f 篝火/星枭石像 + 皇家史莱姆王）**、**`volcanic_sanctum`（`sample-volcanic-sanctum.tmj` 熔岩玄武岩+星界黑曜石龙殿 + 摇曳壁灯火把/星枭石像 + 星界幻龙）**
+  - 三大区域生态：`beach`（阳光海岸 + 分段 Moldorm 翡翠巨蛇）、`forest`（幽邃密林 + 远古苔木守护者）、`crag`（霜岩山脊 + 星界大魔导师 + 高山风循环）
+- **Phaser 4 微缩移轴景深、昼夜光影、生态天气与动态光源 (`sdk/fx-kit.js`)**：页眉提供 `✨ 微缩景深`、`☀️/🌇/🌙 昼夜` 与 `🍃 天气` 实时切换，并为壁炉、篝火、星枭石像、锻造熔炉、厨灶、蜡烛吊灯、点燃火盆、圣殿祭坛/彩窗/祈福雕像、火把、灯笼、传送门、水晶开关与发光蘑菇挂载合批 WebGL `PointLight` 动态发光。
+- **手绘 Diorama HUD (`sdk/hud-kit.js`)**：手绘心形血量、回旋斩蓄力条、5 格装备槽（剑/盾/弓/炸弹/回旋镖 `[Q]`）、宝石与钥匙计数、交互式手绘小地图、Boss 专属血条、角色与星枭石像动态匹配半身像对话框与 `[I]`/`[Tab]` 背包子界面（19 房间 4 列自适应布局）。
+- **Pack Inspector（素材检视器）**：一键切换，支持全分类 + `Anim Sheets`（70 套动画表）筛选、5 种背景、Scale Lineup、`3×3 Tile Wrap` 无缝检视、`4×4 Wang`（14 套）预览与 4 向逐帧动画测试。
 
 ## 本地运行与校验
 
@@ -76,7 +76,7 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # 访问 http://localhost:8080
 
 python3 Tools/kit-tests/native_art.py  # 图集目录、边界 Alpha、脚底锚点、21 张无缝 Tile + 14 套 Wang 表与资源树整洁度校验
-npm run test:sim                       # sim.js + wall-baker.js + tiled-loader.js + hud-kit.js + fx-kit.js + audio-kit.js 单元校验（36 项）
+npm run test:sim                       # sim.js + wall-baker.js + tiled-loader.js + hud-kit.js + fx-kit.js + audio-kit.js 单元校验（38 项）
 npm run test:phaser                    # 重建 MultiAtlas + Core/Full WebP SDK + Tiled 并运行 Phaser 4 Playwright 校验
 ```
 

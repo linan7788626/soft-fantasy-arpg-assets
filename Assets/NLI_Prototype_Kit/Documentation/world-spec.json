@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0-curated-diorama-pack",
+  "version": "1.6.0-curated-diorama-pack",
   "startRoomId": "hall",
   "rules": {
     "hero": {
@@ -231,6 +231,24 @@
         "gridY": 0,
         "color": "#76b86c",
         "links": ["crag", "tiled_overworld"]
+      },
+      "town_plaza": {
+        "id": "town_plaza",
+        "label": "中心广场",
+        "shortLabel": "广场",
+        "gridX": 0,
+        "gridY": 4,
+        "color": "#e0c496",
+        "links": ["overworld", "tiled_overworld", "volcanic_sanctum"]
+      },
+      "volcanic_sanctum": {
+        "id": "volcanic_sanctum",
+        "label": "熔岩龙殿",
+        "shortLabel": "龙殿",
+        "gridX": 1,
+        "gridY": 4,
+        "color": "#b84a39",
+        "links": ["town_plaza", "crypt"]
       }
     }
   },
@@ -3369,6 +3387,318 @@
       ],
       "decor": {
         "wall": [],
+        "floor": []
+      }
+    },
+    "town_plaza": {
+      "id": "town_plaza",
+      "label": "中心广场 Plaza",
+      "enclosure": "open_overworld",
+      "tiledMap": "sample-town-plaza",
+      "floorTile": "tile_cobble_plaza",
+      "groundTile": "floor_grass",
+      "backgroundColor": "#325c36",
+      "ambientPreset": "day",
+      "weatherPreset": "sunmotes",
+      "palette": null,
+      "grid": {
+        "width": 20,
+        "height": 14,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [9.0, 9.6],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [
+        {
+          "id": "plaza_to_volcanic",
+          "assetId": "arena_portal",
+          "x": 17.5,
+          "y": 2.6,
+          "width": 64,
+          "radius": 0.95,
+          "targetRoomId": "volcanic_sanctum",
+          "targetSpawn": [8.0, 9.5],
+          "label": "星界传送门 → 熔岩龙殿",
+          "cueLabel": "[E] 进入龙殿"
+        }
+      ],
+      "stairs": [
+        {
+          "id": "plaza_to_overworld",
+          "assetId": "stairs_down",
+          "x": 9.0,
+          "y": 12.2,
+          "width": 64,
+          "radius": 0.95,
+          "targetRoomId": "overworld",
+          "targetSpawn": [6.0, 4.5],
+          "label": "广场大道 → 阳光村口",
+          "cueLabel": "[E] 返回村口"
+        }
+      ],
+      "elder": null,
+      "npcs": [
+        {
+          "id": "plaza_villager",
+          "role": "villager",
+          "speakerKey": "npc.villager",
+          "lineKey": "dialog.villager.welcome",
+          "animSheet": "npc_villager_anim",
+          "idleAnim": "villager-idle",
+          "talkAnim": "villager-talk",
+          "walkAnimPrefix": "villager-walk",
+          "x": 6.8,
+          "y": 5.8,
+          "width": 40,
+          "talkRadius": 1.4,
+          "waypoints": [[6.8, 5.8], [8.6, 5.8]],
+          "speed": 1.05,
+          "pauseDuration": 1.2
+        },
+        {
+          "id": "plaza_guard",
+          "role": "guard",
+          "speakerKey": "npc.guard",
+          "lineKey": "dialog.guard.welcome",
+          "animSheet": "npc_guard_anim",
+          "idleAnim": "guard-idle",
+          "talkAnim": "guard-talk",
+          "walkAnimPrefix": "guard-walk",
+          "x": 11.4,
+          "y": 5.8,
+          "width": 37,
+          "talkRadius": 1.4,
+          "waypoints": [[11.4, 5.8], [11.4, 7.8]],
+          "speed": 1.1,
+          "pauseDuration": 1.1
+        }
+      ],
+      "questKey": null,
+      "questChest": null,
+      "props": [
+        {
+          "assetId": "prop_plaza_fountain",
+          "x": 9.3,
+          "y": 6.8,
+          "width": 118,
+          "solid": true,
+          "collisionBox": { "cx": 9.3, "cy": 6.45, "rx": 0.85, "ry": 0.55 }
+        },
+        {
+          "assetId": "prop_owl_statue",
+          "x": 6.2,
+          "y": 4.9,
+          "width": 62,
+          "solid": true,
+          "glow": true,
+          "dialogKey": "dialog.owl.plaza_hint",
+          "collisionBox": { "cx": 6.2, "cy": 4.75, "rx": 0.42, "ry": 0.32 }
+        },
+        {
+          "assetId": "prop_campfire_lit",
+          "x": 12.1,
+          "y": 5.0,
+          "width": 58,
+          "solid": true,
+          "glow": true,
+          "collisionBox": { "cx": 12.1, "cy": 4.88, "rx": 0.38, "ry": 0.28 }
+        },
+        {
+          "assetId": "building_market_stall",
+          "x": 6.2,
+          "y": 8.2,
+          "width": 122,
+          "solid": true,
+          "collisionBox": { "cx": 6.2, "cy": 7.9, "rx": 0.88, "ry": 0.46 }
+        },
+        {
+          "assetId": "prop_village_well",
+          "x": 12.4,
+          "y": 8.4,
+          "width": 82,
+          "solid": true,
+          "collisionBox": { "cx": 12.4, "cy": 8.15, "rx": 0.52, "ry": 0.38 }
+        },
+        {
+          "assetId": "prop_wooden_bench",
+          "x": 7.5,
+          "y": 6.8,
+          "width": 68,
+          "solid": true,
+          "collisionBox": { "cx": 7.5, "cy": 6.68, "rx": 0.44, "ry": 0.24 }
+        },
+        {
+          "assetId": "prop_tree",
+          "x": 2.2,
+          "y": 2.4,
+          "width": 108,
+          "solid": true,
+          "collisionBox": { "cx": 2.2, "cy": 2.1, "rx": 0.52, "ry": 0.38 }
+        },
+        {
+          "assetId": "prop_tree",
+          "x": 2.6,
+          "y": 10.8,
+          "width": 104,
+          "solid": true,
+          "collisionBox": { "cx": 2.6, "cy": 10.5, "rx": 0.52, "ry": 0.38 }
+        },
+        {
+          "assetId": "nature_flowers_yellow",
+          "x": 14.3,
+          "y": 5.2,
+          "width": 44,
+          "solid": false,
+          "breakable": true,
+          "loot": "loot_gem_green"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "plaza_slime_king",
+          "assetId": "boss_slime_king_idle_0",
+          "profile": "slime_king_boss",
+          "x": 16.5,
+          "y": 10.4,
+          "width": 112,
+          "speed": 1.45,
+          "attackRange": 2.8,
+          "windup": 0.55,
+          "recovery": 0.8,
+          "slamRadius": 1.85,
+          "hp": 6,
+          "damage": 1,
+          "loot": "loot_coin",
+          "lootCount": 3
+        }
+      ],
+      "decor": {
+        "wall": [],
+        "floor": []
+      }
+    },
+    "volcanic_sanctum": {
+      "id": "volcanic_sanctum",
+      "label": "熔岩龙殿 Volcanic",
+      "enclosure": "dungeon_walls",
+      "runtimeWallBaker": true,
+      "tiledMap": "sample-volcanic-sanctum",
+      "floorTile": "tile_volcanic_basalt",
+      "backgroundColor": "#1d1012",
+      "ambientPreset": "evening",
+      "weatherPreset": "embers",
+      "palette": {
+        "floor": "#66362c",
+        "wallFace": "#573332",
+        "wallCap": "#3a2528",
+        "doorClosed": "#ff9e6b"
+      },
+      "grid": {
+        "width": 16,
+        "height": 12,
+        "cutouts": [],
+        "partitions": []
+      },
+      "spawn": [8.0, 9.5],
+      "gate": null,
+      "cratePlate": null,
+      "crystalSwitches": [],
+      "spikeTraps": [],
+      "portals": [
+        {
+          "id": "volcanic_to_plaza",
+          "assetId": "arena_portal",
+          "x": 8.0,
+          "y": 10.4,
+          "width": 64,
+          "radius": 0.95,
+          "targetRoomId": "town_plaza",
+          "targetSpawn": [16.2, 3.2],
+          "label": "传送门 → 返回中心广场",
+          "cueLabel": "[E] 返回广场"
+        }
+      ],
+      "stairs": [],
+      "elder": null,
+      "npcs": [],
+      "questKey": null,
+      "questChest": null,
+      "braziers": [
+        { "id": "volcanic_brazier_nw", "x": 4.2, "y": 3.4, "width": 54, "lit": true },
+        { "id": "volcanic_brazier_ne", "x": 11.8, "y": 3.4, "width": 54, "lit": true }
+      ],
+      "pushBlocks": [
+        { "id": "volcanic_statue_block", "assetId": "prop_movable_statue", "x": 3, "y": 7, "width": 58 }
+      ],
+      "timedSwitches": [
+        { "id": "volcanic_timed_sw", "assetId": "prop_timed_switch", "x": 4.5, "y": 7.5, "width": 52, "duration": 5.0, "rewardLoot": "loot_gem_blue" }
+      ],
+      "props": [
+        {
+          "assetId": "prop_owl_statue",
+          "x": 3.2,
+          "y": 9.2,
+          "width": 62,
+          "solid": true,
+          "glow": true,
+          "dialogKey": "dialog.owl.volcanic_hint",
+          "collisionBox": { "cx": 3.2, "cy": 9.05, "rx": 0.42, "ry": 0.32 }
+        },
+        {
+          "assetId": "prop_sanctum_pillar",
+          "x": 3.2,
+          "y": 5.6,
+          "width": 58,
+          "solid": true,
+          "collisionBox": { "cx": 3.2, "cy": 5.45, "rx": 0.36, "ry": 0.28 }
+        },
+        {
+          "assetId": "prop_sanctum_pillar",
+          "x": 12.8,
+          "y": 5.6,
+          "width": 58,
+          "solid": true,
+          "collisionBox": { "cx": 12.8, "cy": 5.45, "rx": 0.36, "ry": 0.28 }
+        },
+        {
+          "assetId": "prop_clay_pot",
+          "x": 12.6,
+          "y": 9.3,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_blue"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "volcanic_astral_dragon",
+          "assetId": "boss_astral_dragon_idle_0",
+          "profile": "astral_dragon_boss",
+          "x": 8.0,
+          "y": 4.4,
+          "width": 124,
+          "speed": 1.6,
+          "attackRange": 3.8,
+          "windup": 0.56,
+          "recovery": 0.82,
+          "projectileSpeed": 5.0,
+          "hp": 8,
+          "damage": 1,
+          "loot": "item_heart_container",
+          "lootCount": 1
+        }
+      ],
+      "decor": {
+        "wall": [
+          { "assetId": "wall_torch", "cellX": 4.5, "wallY": -62, "width": 32, "glow": true },
+          { "assetId": "wall_torch", "cellX": 11.5, "wallY": -62, "width": 32, "glow": true }
+        ],
         "floor": []
       }
     }

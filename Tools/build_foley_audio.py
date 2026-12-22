@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic physical-modeled Foley SFX & seamless ambient .ogg audio sub-pack generator.
+"""Deterministic physical-modeled Foley SFX, musical stings & seamless ambient .ogg audio sub-pack generator.
 
-Synthesizes 16 toy-diorama ARPG foley one-shots (matching keys in sfx-cues.json) and
-4 mathematically periodic zero-click 3.0s seamless ambient loops using NumPy + SciPy,
+Synthesizes 20 toy-diorama ARPG foley one-shots (matching keys in sfx-cues.json), 6 musical stings, and
+6 mathematically periodic zero-click 3.0s seamless ambient loops using NumPy + SciPy,
 encoding to compact Opus-in-OGG (`libopus`) via ffmpeg into both:
   - Prototypes/PhaserDungeon/assets/audio/
   - dist/phaser/audio/
@@ -34,12 +34,16 @@ ROOM_AMBIENCE_MAP = {
     'wilds': 'village',
     'forest': 'village',
     'highlands': 'village',
-    'crag': 'village',
+    'town_plaza': 'village',
+    'crag': 'alpine',
+    'alpine': 'alpine',
     'interior': 'interior',
     'inn': 'interior',
     'forge': 'interior',
     'beach': 'coast',
     'coast': 'coast',
+    'volcanic_sanctum': 'volcanic',
+    'volcanic': 'volcanic',
     'hall': 'dungeon',
     'elbow': 'dungeon',
     'puzzle': 'dungeon',
@@ -313,6 +317,44 @@ def synthesize_sfx(rng: np.random.Generator) -> dict[str, np.ndarray]:
     )
     cues['mimic_chomp'] = apply_fade(normalize_peak(snap + bite + growl, 0.88), 1.0, 14.0)
 
+    # 17. dash: Pegasus Boots crisp leather sprint tap + airy Doppler wind burst
+    n = int(SR * 0.22)
+    t = np.arange(n) / SR
+    boot_tap = chirp_wave(t, 280, 95) * np.exp(-t * 42.0) * 0.55
+    wind_burst = bandpass(rng.standard_normal(n), 550, 3600) * np.exp(-((t - 0.06) / 0.055) ** 2) * 0.85
+    doppler = chirp_wave(t, 640, 210) * np.exp(-t * 16.0) * 0.35
+    cues['dash'] = apply_fade(normalize_peak(boot_tap + wind_burst + doppler, 0.86), 1.5, 14.0)
+
+    # 18. jump: Roc's Feather airy upward wing-plume whoosh + buoyant lift chime
+    n = int(SR * 0.24)
+    t = np.arange(n) / SR
+    plume = bandpass(rng.standard_normal(n), 900, 4800) * np.exp(-((t - 0.065) / 0.055) ** 2) * 0.65
+    lift = (0.65 * chirp_wave(t, 340, 820) + 0.32 * chirp_wave(t, 560, 1180)) * np.exp(-t * 13.0)
+    cues['jump'] = apply_fade(normalize_peak(plume + lift, 0.85), 1.5, 16.0)
+
+    # 19. charge_ready: resonant crystal-steel spin-slash ready harmonic chime
+    n = int(SR * 0.28)
+    out = np.zeros(n)
+    for delay, freq in ((0.0, 1174.66), (0.06, 1567.98), (0.11, 2093.0)):
+        i0 = int(delay * SR)
+        m = n - i0
+        tt = np.arange(m) / SR
+        ring = (
+            0.65 * np.sin(2.0 * math.pi * freq * tt)
+            + 0.25 * np.sin(2.0 * math.pi * freq * 2.02 * tt) * np.exp(-tt * 16.0)
+        ) * np.exp(-tt * 12.0)
+        out[i0:] += ring
+    cues['charge_ready'] = apply_fade(normalize_peak(out, 0.86), 1.0, 18.0)
+
+    # 20. boss_roar: deep formant-filtered monster roar + sub-bass chest rumble
+    n = int(SR * 0.52)
+    t = np.arange(n) / SR
+    env = (1.0 - np.exp(-t * 28.0)) * np.exp(-((np.maximum(0.0, t - 0.14)) / 0.26) ** 1.4)
+    growl_base = chirp_wave(t, 155, 58) + 0.65 * chirp_wave(t, 232, 87) + 0.4 * np.sin(2.0 * math.pi * 46 * t)
+    rasp = bandpass(rng.standard_normal(n), 180, 1150) * (0.65 + 0.35 * np.sin(2.0 * math.pi * 26.0 * t))
+    roar = (0.72 * np.tanh(growl_base * 1.45) + 0.55 * rasp) * env
+    cues['boss_roar'] = apply_fade(normalize_peak(roar, 0.90), 2.0, 30.0)
+
     return cues
 
 
@@ -373,6 +415,37 @@ def synthesize_ambience(rng: np.random.Generator) -> dict[str, np.ndarray]:
     buf = 0.68 * low_surf + 0.32 * foam
     loops['ambient_ocean_surf'] = normalize_peak(buf, 0.64)
 
+    # 5. ambient_alpine_wind: high-altitude whistling mountain wind + shimmering frost chimes
+    gust_env = 0.45 + 0.40 * np.sin(2.0 * math.pi * t / dur) + 0.15 * np.sin(4.0 * math.pi * t / dur + 1.2)
+    whistle = periodic_filtered_noise(n, 380.0, 1850.0, rng, slope=-0.7) * gust_env
+    frost_air = periodic_filtered_noise(n, 2200.0, 5600.0, rng, slope=-0.5) * (0.16 + 0.12 * gust_env)
+    buf = 0.66 * whistle + 0.24 * frost_air
+    for start_s, freq in ((0.35, 1318.51), (1.45, 1567.98), (2.25, 1975.53)):
+        m = int(SR * 0.48)
+        tt = np.arange(m) / SR
+        ice_bell = (
+            np.sin(2.0 * math.pi * freq * tt)
+            + 0.3 * np.sin(2.0 * math.pi * freq * 2.0 * tt) * np.exp(-tt * 10.0)
+        ) * np.sin(math.pi * np.clip(tt / 0.025, 0.0, 1.0)) * np.exp(-tt * 8.0)
+        add_wrapped(buf, ice_bell, int(start_s * SR), gain=0.09)
+    loops['ambient_alpine_wind'] = normalize_peak(buf, 0.62)
+
+    # 6. ambient_volcanic_forge: deep caldera magma convection rumble + fiery ember pops
+    magma = periodic_filtered_noise(n, 42.0, 220.0, rng, slope=-1.15) * (
+        0.72 + 0.24 * np.sin(2.0 * math.pi * t / dur + 0.5)
+    )
+    steam = periodic_filtered_noise(n, 600.0, 2600.0, rng, slope=-0.75) * (
+        0.16 + 0.14 * (0.5 - 0.5 * np.cos(2.0 * math.pi * 2.0 * t / dur))
+    )
+    sub_pulse = 0.16 * np.sin(2.0 * math.pi * 52.0 * t) * (0.65 + 0.35 * np.sin(2.0 * math.pi * t / dur))
+    buf = 0.72 * magma + 0.22 * steam + sub_pulse
+    for idx_pos in rng.integers(0, n, size=20):
+        m = int(SR * 0.036)
+        tt = np.arange(m) / SR
+        ember = bandpass(rng.standard_normal(m), 950, 4800) * np.exp(-tt * 110.0)
+        add_wrapped(buf, normalize_peak(ember, 1.0), int(idx_pos), gain=float(rng.uniform(0.12, 0.28)))
+    loops['ambient_volcanic_forge'] = normalize_peak(buf, 0.64)
+
     return loops
 
 
@@ -423,7 +496,7 @@ def _render_note(
 
 
 def synthesize_stings(rng: np.random.Generator) -> dict[str, np.ndarray]:
-    """Synthesize 4 compact Zelda-style musical stings (~1.15s-1.55s) for key ARPG beats."""
+    """Synthesize 6 compact Zelda-style musical stings (~1.15s-1.56s) for key ARPG beats."""
     stings: dict[str, np.ndarray] = {}
 
     # 1. sting_puzzle_secret (~1.15s): iconic 8-note mysterious ascending discovery celesta/harp chime
@@ -513,6 +586,51 @@ def synthesize_stings(rng: np.random.Generator) -> dict[str, np.ndarray]:
     ):
         _render_note(buf, 0.80, freq, 0.74, gain=gain, timbre=timbre)
     stings['sting_inn_rest'] = apply_fade(normalize_peak(buf, 0.86), 2.0, 60.0)
+
+    # 5. sting_victory_clear (~1.45s): triumphant 6-note brass & celesta dungeon-clear fanfare (Cmaj9)
+    n = int(SR * 1.46)
+    buf = np.zeros(n)
+    for start_s, freq, dur_s in (
+        (0.00, 523.25, 0.22),
+        (0.13, 659.25, 0.22),
+        (0.26, 783.99, 0.22),
+        (0.39, 1046.50, 0.24),
+        (0.54, 987.77, 0.20),
+    ):
+        _render_note(buf, start_s, freq, dur_s, gain=0.40, timbre='brass')
+        _render_note(buf, start_s, freq * 2.0, dur_s * 0.85, gain=0.18, timbre='celesta')
+    for freq, gain, timbre in (
+        (261.63, 0.34, 'brass'),
+        (392.00, 0.34, 'brass'),
+        (523.25, 0.42, 'brass'),
+        (659.25, 0.36, 'celesta'),
+        (783.99, 0.36, 'celesta'),
+        (1046.50, 0.42, 'celesta'),
+        (1318.51, 0.24, 'harp'),
+    ):
+        _render_note(buf, 0.70, freq, 0.74, gain=gain, timbre=timbre)
+    stings['sting_victory_clear'] = apply_fade(normalize_peak(buf, 0.90), 2.0, 55.0)
+
+    # 6. sting_game_over (~1.38s): gentle melancholic descending harp & celesta cadence resolving to D minor
+    n = int(SR * 1.38)
+    buf = np.zeros(n)
+    for start_s, freq, dur_s in (
+        (0.00, 440.00, 0.36),
+        (0.20, 392.00, 0.36),
+        (0.40, 349.23, 0.38),
+        (0.62, 329.63, 0.40),
+    ):
+        _render_note(buf, start_s, freq, dur_s, gain=0.40, timbre='harp')
+        _render_note(buf, start_s + 0.01, freq * 2.0, dur_s * 0.65, gain=0.14, timbre='celesta')
+    for freq, gain, timbre in (
+        (146.83, 0.36, 'harp'),
+        (220.00, 0.32, 'harp'),
+        (293.66, 0.40, 'harp'),
+        (349.23, 0.28, 'celesta'),
+        (440.00, 0.24, 'celesta'),
+    ):
+        _render_note(buf, 0.84, freq, 0.52, gain=gain, timbre=timbre)
+    stings['sting_game_over'] = apply_fade(normalize_peak(buf, 0.84), 2.0, 65.0)
 
     return stings
 

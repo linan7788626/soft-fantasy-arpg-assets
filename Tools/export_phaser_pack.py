@@ -2572,6 +2572,375 @@ def write_tiled_bundle(
         'width': hl_w,
     }
 
+    # Build sample-town-plaza.tmj (20x14 Mabe-style cobblestone town square with Grass <-> Cobble Plaza,
+    # Grass <-> Dirt Path avenues, and Mountain Slate <-> Frost Snow alpine overlook)
+    tp_w, tp_h = 20, 14
+    # Overworld Terrains colors: 1=Grass, 2=Dirt Path, 6=Mountain Slate, 7=Frost Snow, 8=Cobble Plaza
+    tp_ground_corners = [[1 for _ in range(tp_w + 1)] for _ in range(tp_h + 1)]
+    # Central Mabe cobblestone plaza courtyard
+    for vy in range(4, 10):
+        for vx in range(5, 14):
+            tp_ground_corners[vy][vx] = 8
+    # Northeast highland slate outcrop
+    for vy in range(1, 5):
+        for vx in range(15, 20):
+            tp_ground_corners[vy][vx] = 6
+    tp_ground = solve_wang_layer(tp_ground_corners, 'Overworld Terrains')
+
+    # Overlay 1: Alpine Frost Snow cap over the northeast Mountain Slate ridge (Mountain Slate 6 <-> Frost Snow 7)
+    tp_snow_corners = [[6 for _ in range(tp_w + 1)] for _ in range(tp_h + 1)]
+    for vy in (1, 2, 3):
+        for vx in (16, 17, 18):
+            tp_snow_corners[vy][vx] = 7
+    tp_snow_raw = solve_wang_layer(tp_snow_corners, 'Overworld Terrains', omit_pure_color=6)
+
+    # Overlay 2: Dirt paths leading into the cobblestone square (Grass 1 <-> Dirt Path 2)
+    tp_path_corners = [[1 for _ in range(tp_w + 1)] for _ in range(tp_h + 1)]
+    for vy in (1, 2, 3):
+        tp_path_corners[vy][9] = 2
+    for vy in (10, 11, 12):
+        tp_path_corners[vy][9] = 2
+    for vx in (1, 2, 3, 4):
+        tp_path_corners[7][vx] = 2
+    for vx in (14, 15, 16, 17):
+        tp_path_corners[7][vx] = 2
+    tp_paths_raw = solve_wang_layer(tp_path_corners, 'Overworld Terrains', omit_pure_color=1)
+
+    tp_overlay = []
+    for y in range(tp_h):
+        for x in range(tp_w):
+            idx = y * tp_w + x
+            if 15 <= x <= 18 and 0 <= y <= 3 and tp_snow_raw[idx] != 0:
+                tp_overlay.append(tp_snow_raw[idx])
+            elif not (5 <= x <= 12 and 4 <= y <= 8):
+                tp_overlay.append(tp_paths_raw[idx])
+            else:
+                tp_overlay.append(0)
+
+    sample_town_plaza_tmj = {
+        'compressionlevel': -1,
+        'height': tp_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'open_overworld'},
+            {'name': 'ambientPreset', 'type': 'string', 'value': 'day'},
+            {'name': 'weatherPreset', 'type': 'string', 'value': 'sunmotes'},
+        ],
+        'layers': [
+            {
+                'data': tp_ground,
+                'height': tp_h,
+                'id': 1,
+                'name': 'Ground',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': tp_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': tp_overlay,
+                'height': tp_h,
+                'id': 2,
+                'name': 'PlazaPaths',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': tp_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {'id': 1, 'name': 'plaza_fountain', 'type': 'prop_plaza_fountain', 'x': 534, 'y': 370, 'width': 118, 'height': 118},
+                    {'id': 2, 'name': 'plaza_owl_statue', 'type': 'prop_owl_statue', 'x': 368, 'y': 264, 'width': 62, 'height': 74, 'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'dialog.owl.plaza_hint'}]},
+                    {'id': 3, 'name': 'plaza_campfire', 'type': 'prop_campfire_lit', 'x': 736, 'y': 280, 'width': 58, 'height': 62, 'properties': [{'name': 'glow', 'type': 'bool', 'value': True}]},
+                    {'id': 4, 'name': 'plaza_market', 'type': 'building_market_stall', 'x': 352, 'y': 488, 'width': 122, 'height': 112},
+                    {'id': 5, 'name': 'plaza_well', 'type': 'prop_village_well', 'x': 752, 'y': 492, 'width': 82, 'height': 84},
+                    {'id': 6, 'name': 'plaza_bench_w', 'type': 'prop_wooden_bench', 'x': 448, 'y': 392, 'width': 68, 'height': 48},
+                    {'id': 7, 'name': 'plaza_tree_nw', 'type': 'prop_tree', 'x': 96, 'y': 96, 'width': 108, 'height': 112},
+                    {'id': 8, 'name': 'plaza_tree_sw', 'type': 'prop_tree', 'x': 128, 'y': 640, 'width': 104, 'height': 108},
+                    {'id': 9, 'name': 'plaza_flowers_ne', 'type': 'nature_flowers_yellow', 'x': 896, 'y': 288, 'width': 44, 'height': 44, 'properties': [{'name': 'collidable', 'type': 'bool', 'value': False}]},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 10,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 576,
+                        'y': 608,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {
+                        'id': 11,
+                        'name': 'plaza_villager',
+                        'type': 'npc_villager',
+                        'x': 432,
+                        'y': 340,
+                        'width': 40,
+                        'height': 66,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.villager.welcome'},
+                            {'name': 'patrolDx', 'type': 'float', 'value': 120},
+                            {'name': 'patrolDy', 'type': 'float', 'value': 0},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 52},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.2},
+                        ],
+                    },
+                    {
+                        'id': 12,
+                        'name': 'plaza_guard',
+                        'type': 'npc_guard',
+                        'x': 720,
+                        'y': 352,
+                        'width': 37,
+                        'height': 70,
+                        'properties': [
+                            {'name': 'dialogId', 'type': 'string', 'value': 'dialog.guard.welcome'},
+                            {'name': 'patrolDx', 'type': 'float', 'value': 0},
+                            {'name': 'patrolDy', 'type': 'float', 'value': 128},
+                            {'name': 'patrolSpeed', 'type': 'float', 'value': 56},
+                            {'name': 'pauseDuration', 'type': 'float', 'value': 1.1},
+                        ],
+                    },
+                    {
+                        'id': 13,
+                        'name': 'east_slime_king',
+                        'type': 'slime_king_boss',
+                        'x': 1040,
+                        'y': 640,
+                        'width': 112,
+                        'height': 104,
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 14,
+                        'name': 'plaza_exit_overworld',
+                        'type': 'stairs_down',
+                        'x': 576,
+                        'y': 768,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-overworld'}],
+                    },
+                    {
+                        'id': 15,
+                        'name': 'plaza_volcanic_portal',
+                        'type': 'portal',
+                        'x': 1088,
+                        'y': 144,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-volcanic-sanctum'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 6,
+        'nextobjectid': 16,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': tp_w,
+    }
+
+    # Build sample-volcanic-sanctum.tmj (16x12 enclosed boss chamber with Dungeon Stone <-> Volcanic Basalt
+    # caldera perimeter and Dungeon Stone <-> Astral Obsidian inner dragon dais)
+    vs_w, vs_h = 16, 12
+    # Dungeon Terrains colors: 1=Dungeon Stone, 4=Astral Obsidian, 5=Volcanic Basalt
+    vs_basalt_corners = [[5 for _ in range(vs_w + 1)] for _ in range(vs_h + 1)]
+    for vy in range(3, 10):
+        for vx in range(4, 13):
+            vs_basalt_corners[vy][vx] = 1
+    vs_floor_base = solve_wang_layer(vs_basalt_corners, 'Dungeon Terrains')
+
+    vs_obsidian_corners = [[1 for _ in range(vs_w + 1)] for _ in range(vs_h + 1)]
+    for vy in range(4, 9):
+        for vx in range(6, 11):
+            vs_obsidian_corners[vy][vx] = 4
+    vs_obsidian_raw = solve_wang_layer(vs_obsidian_corners, 'Dungeon Terrains', omit_pure_color=1)
+
+    vs_floor = []
+    vs_walls = []
+    wall_cap_gid = gid_by_tile_id['wall_cap']
+    for y in range(vs_h):
+        for x in range(vs_w):
+            idx = y * vs_w + x
+            is_border = x == 0 or y == 0 or x == vs_w - 1 or y == vs_h - 1
+            if is_border:
+                vs_floor.append(0)
+                vs_walls.append(wall_cap_gid)
+            else:
+                vs_floor.append(vs_obsidian_raw[idx] if vs_obsidian_raw[idx] != 0 else vs_floor_base[idx])
+                vs_walls.append(0)
+
+    sample_volcanic_sanctum_tmj = {
+        'compressionlevel': -1,
+        'height': vs_h,
+        'infinite': False,
+        'properties': [
+            {'name': 'enclosure', 'type': 'string', 'value': 'dungeon_walls'},
+            {'name': 'ambientPreset', 'type': 'string', 'value': 'evening'},
+            {'name': 'weatherPreset', 'type': 'string', 'value': 'embers'},
+        ],
+        'layers': [
+            {
+                'data': vs_floor,
+                'height': vs_h,
+                'id': 1,
+                'name': 'Floor',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': True,
+                'width': vs_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'data': vs_walls,
+                'height': vs_h,
+                'id': 2,
+                'name': 'Walls',
+                'opacity': 1,
+                'type': 'tilelayer',
+                'visible': False,
+                'width': vs_w,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 3,
+                'name': 'Props',
+                'objects': [
+                    {'id': 1, 'name': 'sanctum_owl_statue', 'type': 'prop_owl_statue', 'x': 192, 'y': 544, 'width': 62, 'height': 74, 'properties': [{'name': 'dialogId', 'type': 'string', 'value': 'dialog.owl.volcanic_hint'}]},
+                    {'id': 2, 'name': 'volcanic_brazier_nw', 'type': 'prop_brazier_lit', 'x': 256, 'y': 192, 'width': 54, 'height': 62, 'properties': [{'name': 'glow', 'type': 'bool', 'value': True}]},
+                    {'id': 3, 'name': 'volcanic_brazier_ne', 'type': 'prop_brazier_lit', 'x': 704, 'y': 192, 'width': 54, 'height': 62, 'properties': [{'name': 'glow', 'type': 'bool', 'value': True}]},
+                    {'id': 4, 'name': 'volcanic_pillar_w', 'type': 'prop_sanctum_pillar', 'x': 192, 'y': 352, 'width': 58, 'height': 92},
+                    {'id': 5, 'name': 'volcanic_pillar_e', 'type': 'prop_sanctum_pillar', 'x': 768, 'y': 352, 'width': 58, 'height': 92},
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 4,
+                'name': 'Entities',
+                'objects': [
+                    {
+                        'id': 6,
+                        'name': 'player_spawn',
+                        'type': 'player_spawn',
+                        'point': True,
+                        'x': 512,
+                        'y': 608,
+                        'width': 0,
+                        'height': 0,
+                        'properties': [{'name': 'facing', 'type': 'string', 'value': 'north'}],
+                    },
+                    {
+                        'id': 7,
+                        'name': 'sanctum_astral_dragon',
+                        'type': 'astral_dragon_boss',
+                        'x': 448,
+                        'y': 224,
+                        'width': 124,
+                        'height': 124,
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+            {
+                'draworder': 'topdown',
+                'id': 5,
+                'name': 'Triggers',
+                'objects': [
+                    {
+                        'id': 8,
+                        'name': 'volcanic_exit_portal',
+                        'type': 'portal',
+                        'x': 480,
+                        'y': 640,
+                        'width': 64,
+                        'height': 64,
+                        'properties': [{'name': 'targetRoom', 'type': 'string', 'value': 'sample-town-plaza'}],
+                    },
+                    {
+                        'id': 9,
+                        'name': 'volcanic_reward_chest',
+                        'type': 'chest_closed',
+                        'x': 768,
+                        'y': 560,
+                        'width': 58,
+                        'height': 54,
+                        'properties': [{'name': 'reward', 'type': 'string', 'value': 'item_heart_container'}],
+                    },
+                ],
+                'opacity': 1,
+                'type': 'objectgroup',
+                'visible': True,
+                'x': 0,
+                'y': 0,
+            },
+        ],
+        'nextlayerid': 6,
+        'nextobjectid': 10,
+        'orientation': 'orthogonal',
+        'renderorder': 'right-down',
+        'tiledversion': '1.11.0',
+        'tileheight': tile_px,
+        'tilesets': [embedded_tileset],
+        'tilewidth': tile_px,
+        'type': 'map',
+        'version': '1.10',
+        'width': vs_w,
+    }
+
     # Turnkey Tiled 1.10/1.11 project definition with custom enums & classes for diorama authoring
     diorama_tiled_project = {
         'automappingRulesFile': '',
@@ -2789,6 +3158,12 @@ def write_tiled_bundle(
         (tdir / 'sample-highlands.tmj').write_text(
             json.dumps(sample_highlands_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
+        (tdir / 'sample-town-plaza.tmj').write_text(
+            json.dumps(sample_town_plaza_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
+        (tdir / 'sample-volcanic-sanctum.tmj').write_text(
+            json.dumps(sample_volcanic_sanctum_tmj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
+        )
         (tdir / 'diorama.tiled-project').write_text(
             json.dumps(diorama_tiled_project, ensure_ascii=False, indent=2) + '\n', encoding='utf-8'
         )
@@ -2807,6 +3182,8 @@ def write_tiled_bundle(
             'sample-inn.tmj',
             'sample-sanctum.tmj',
             'sample-highlands.tmj',
+            'sample-town-plaza.tmj',
+            'sample-volcanic-sanctum.tmj',
         ],
     }
 
@@ -3583,15 +3960,21 @@ export type DioramaFoleySfxKey =
   | 'door'
   | 'swim'
   | 'floor_crumble'
-  | 'mimic_chomp';
+  | 'mimic_chomp'
+  | 'dash'
+  | 'jump'
+  | 'charge_ready'
+  | 'boss_roar';
 
 export type DioramaFoleyStingKey =
   | 'sting_puzzle_secret'
   | 'sting_item_fanfare'
   | 'sting_boss_intro'
-  | 'sting_inn_rest';
+  | 'sting_inn_rest'
+  | 'sting_victory_clear'
+  | 'sting_game_over';
 
-export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast';
+export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast' | 'alpine' | 'volcanic';
 export type DioramaAudioMode = 'hybrid' | 'foley' | 'synth';
 
 export const FOLEY_SFX_KEYS: readonly DioramaFoleySfxKey[];
@@ -3703,7 +4086,7 @@ Standalone WebP MultiAtlas + pure-ESM Phaser 4 runtime SDK generated from `soft-
 - **Core Pack (`diorama-core-pack.json`):** `{core_webp_mb:.2f} MB` WebP (`{core_frames}` frames sharing the leading `{core_page_count}` atlas pages with zero file duplication, `{core_anim_count}` animations, `{core_tile_count}` core seamless tiles — Hero, Town NPCs, HUD/Portraits, Items, VFX & essential dungeon props)
 - **Target Engine:** Phaser `4.3.0+` (WebGL with automatic Canvas fallback guards)
 - **Zero DOM dependencies** across all SDK modules (`diorama-phaser.js`, `wall-baker.js`, `hud-kit.js`, `tiled-loader.js`, `fx-kit.js`, `audio-kit.js`)
-- **Opt-In Foley Audio Sub-Pack (`audio/`):** `16` physical-modeled Opus-in-OGG one-shots + `4` Zelda-style musical stings + `4` seamless biome loops (`audio/audio-manifest.json`), loaded via `preloadDioramaAudio` / `createDioramaAudioController` with seamless WebAudio synth fallback.
+- **Opt-In Foley Audio Sub-Pack (`audio/`):** `20` physical-modeled Opus-in-OGG one-shots + `6` Zelda-style musical stings + `6` seamless biome loops (`audio/audio-manifest.json`), loaded via `preloadDioramaAudio` / `createDioramaAudioController` with seamless WebAudio synth fallback.
 
 ## Quick Setup in `pyquest` (or any Vite + Phaser 4 repo)
 
@@ -3876,7 +4259,7 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
 
     packed_bytes = tile_bytes + atlas_png_bytes + atlas_path.stat().st_size
     packed_webp_bytes = webp_tile_bytes + atlas_webp_bytes + webp_atlas_path.stat().st_size
-    assert packed_webp_bytes < 6 * 1024 * 1024, f'Full dist/phaser WebP exceeds 6.0 MB budget: {packed_webp_bytes}'
+    assert packed_webp_bytes < int(7.5 * 1024 * 1024), f'Full dist/phaser WebP exceeds 7.5 MB budget: {packed_webp_bytes}'
     assert core_packed_webp_bytes < int(3.5 * 1024 * 1024), (
         f'Core dist/phaser WebP exceeds 3.5 MB budget: {core_packed_webp_bytes}'
     )

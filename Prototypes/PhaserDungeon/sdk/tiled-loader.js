@@ -98,6 +98,16 @@ export const ACTOR_PRESETS = Object.freeze({
     animKey: 'serpent-head-idle',
     displayWidth: 96,
   }),
+  slime_king_boss: Object.freeze({
+    frame: 'boss_slime_king_idle_0',
+    animKey: 'slime-king-idle',
+    displayWidth: 112,
+  }),
+  astral_dragon_boss: Object.freeze({
+    frame: 'boss_astral_dragon_idle_0',
+    animKey: 'astral-dragon-idle',
+    displayWidth: 124,
+  }),
   mimic_ambush: Object.freeze({
     frame: 'enemy_mimic_chest_0',
     animKey: 'mimic-disguise',

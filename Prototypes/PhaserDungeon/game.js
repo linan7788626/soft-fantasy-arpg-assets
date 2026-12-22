@@ -543,6 +543,8 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('sample-inn', 'assets/tiled/sample-inn.tmj');
     this.load.tilemapTiledJSON('sample-sanctum', 'assets/tiled/sample-sanctum.tmj');
     this.load.tilemapTiledJSON('sample-highlands', 'assets/tiled/sample-highlands.tmj');
+    this.load.tilemapTiledJSON('sample-town-plaza', 'assets/tiled/sample-town-plaza.tmj');
+    this.load.tilemapTiledJSON('sample-volcanic-sanctum', 'assets/tiled/sample-volcanic-sanctum.tmj');
     preloadDioramaAudio(this, {baseUrl: 'assets'});
   }
 
@@ -1395,6 +1397,20 @@ class DungeonScene extends Phaser.Scene {
       ) {
         initialPropFrame = 'nature_flowers_sway_0';
         propAmbientAnim = 'flowers-wind-sway';
+      } else if (
+        prop.assetId === 'prop_plaza_fountain' &&
+        this.anims.exists('plaza-fountain-flow') &&
+        atlas.has('prop_plaza_fountain_0')
+      ) {
+        initialPropFrame = 'prop_plaza_fountain_0';
+        propAmbientAnim = 'plaza-fountain-flow';
+      } else if (
+        prop.assetId === 'prop_campfire_lit' &&
+        this.anims.exists('campfire-flame-flicker') &&
+        atlas.has('prop_campfire_lit_0')
+      ) {
+        initialPropFrame = 'prop_campfire_lit_0';
+        propAmbientAnim = 'campfire-flame-flicker';
       }
       const sp = this.add.sprite(pos.x, pos.y, 'dungeon', initialPropFrame).setOriginFromFrame();
       sp.setScale(prop.width / Math.max(1, sp.width));
@@ -1475,10 +1491,13 @@ class DungeonScene extends Phaser.Scene {
     const shadowW =
       enemy.profile === 'crimson_knight_boss' ||
       enemy.profile === 'moss_guardian_boss' ||
-      enemy.profile === 'astral_archmage_boss'
-        ? 82
-        : enemy.profile === 'golem_boss' || enemy.profile === 'serpent_moldorm_boss'
-          ? 76
+      enemy.profile === 'astral_archmage_boss' ||
+      enemy.profile === 'astral_dragon_boss'
+        ? 86
+        : enemy.profile === 'golem_boss' ||
+            enemy.profile === 'serpent_moldorm_boss' ||
+            enemy.profile === 'slime_king_boss'
+          ? 78
           : enemy.profile === 'slime_boss' || enemy.profile === 'boar_charge'
             ? 54
             : 36;
@@ -1507,6 +1526,18 @@ class DungeonScene extends Phaser.Scene {
     } else if (enemy.profile === 'serpent_moldorm_boss') {
       telegraph = this.add.circle(pos.x, pos.y - 4, 1.25 * CELL, 0xf3a83b, 0.18)
         .setStrokeStyle(3, 0xffdd78, 0.92)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'slime_king_boss') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, (enemy.slamRadius || 1.85) * CELL, 0x38d8c8, 0.18)
+        .setStrokeStyle(3, 0xffe478, 0.92)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'astral_dragon_boss') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, 1.85 * CELL, 0x7c5cff, 0.18)
+        .setStrokeStyle(3, 0x7ef7ff, 0.92)
         .setDepth(7)
         .setVisible(false);
       this.roomLayer.add(telegraph);
@@ -1559,6 +1590,18 @@ class DungeonScene extends Phaser.Scene {
         frame: 'boss_serpent_head_0',
         anim: 'serpent-head-idle',
         defW: 96,
+      },
+      slime_king_boss: {
+        sheet: 'boss_slime_king_idle',
+        frame: 'boss_slime_king_idle_0',
+        anim: 'slime-king-idle',
+        defW: 112,
+      },
+      astral_dragon_boss: {
+        sheet: 'boss_astral_dragon_idle',
+        frame: 'boss_astral_dragon_idle_0',
+        anim: 'astral-dragon-idle',
+        defW: 124,
       },
       mimic_ambush: {
         sheet: 'enemy_mimic_chest',
@@ -2160,6 +2203,55 @@ class DungeonScene extends Phaser.Scene {
                 segSp.setFlipX(e.facing === 'west');
                 sShadow?.setPosition(sPos.x, sPos.y - 3);
               });
+            }
+          } else if (e.profile === 'slime_king_boss') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'slime-king-hurt'
+                : e.phase === 'windup'
+                  ? 'slime-king-windup'
+                  : e.phase === 'leap'
+                    ? 'slime-king-leap'
+                    : e.phase === 'slam'
+                      ? 'slime-king-slam'
+                      : e.aggroed
+                        ? 'slime-king-wobble'
+                        : 'slime-king-idle';
+            view.sprite.setFlipX(e.facing === 'west');
+            if (e.phase === 'leap') {
+              const u = 1 - Math.max(0, Math.min(1, e.timer / 0.38));
+              const liftPx = Math.sin(u * Math.PI) * 34;
+              view.sprite.setPosition(pos.x, pos.y - liftPx);
+            }
+            if (view.telegraph) {
+              const activeTele = e.phase === 'windup' || e.phase === 'leap';
+              view.telegraph.setVisible(activeTele).setPosition(pos.x, pos.y - 4);
+              if (activeTele) {
+                const p = e.phase === 'windup' ? 1 - Math.max(0, e.timer / (e.windup || 0.55)) : 1;
+                view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.32 + 0.44 * p);
+              }
+            }
+          } else if (e.profile === 'astral_dragon_boss') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'astral-dragon-hurt'
+                : e.phase === 'windup'
+                  ? 'astral-dragon-windup'
+                  : e.phase === 'breath'
+                    ? 'astral-dragon-breath'
+                    : e.phase === 'sweep'
+                      ? 'astral-dragon-sweep'
+                      : e.aggroed
+                        ? 'astral-dragon-hover'
+                        : 'astral-dragon-idle';
+            view.sprite.setFlipX(e.facing === 'west');
+            if (view.telegraph) {
+              const winding = e.phase === 'windup';
+              view.telegraph.setVisible(winding).setPosition(pos.x, pos.y - 4);
+              if (winding) {
+                const p = 1 - Math.max(0, e.timer / (e.windup || 0.56));
+                view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.32 + 0.44 * p);
+              }
             }
           } else if (e.profile === 'mimic_ambush') {
             targetAnim =

@@ -1,0 +1,38 @@
+SOFT FANTASY DIORAMA ARPG ASSET PACK — COMMERCIAL & INDIE ASSET LICENSE
+Version: 1.6.0-curated-diorama-pack
+Style Code: NL-ARPG-SOFT-766DF2B7
+
+1. GRANT OF LICENSE (ROYALTY-FREE)
+You are granted a worldwide, non-exclusive, perpetual, royalty-free license to use, modify,
+resize, recolor, pack into texture atlases, and distribute the visual sprites, tiles, Wang
+autotiles, UI elements, Tiled sample maps, Opus-in-OGG audio cues, and Phaser 4 ESM SDK
+runtime modules included in this pack inside unlimited personal, educational, open-source,
+and commercial video games, interactive prototypes, videos, and promotional screenshots.
+
+2. PERMITTED USES
+- Unlimited commercial and non-commercial game releases across Web, Desktop, Mobile, and Console.
+- Editing, re-tinting, slicing, animating, and repacking sprites/tiles/audio into your game's
+  compiled bundles (e.g., WebP MultiAtlases, Godot/Unity/Phaser builds).
+- Publishing gameplay videos, trailers, devlogs, and store screenshots featuring these assets.
+
+3. RESTRICTIONS (NO STANDALONE REDISTRIBUTION)
+- You may NOT resell, sublicense, redistribute, or host the raw, unpacked, or repackaged
+  source files as a standalone asset pack, sprite sheet collection, template kit, or stock
+  library (whether free or paid), even if modified.
+- You may NOT claim authorship or trademark ownership over the asset pack itself.
+- You may NOT use the assets to train or fine-tune commercial generative model datasets
+  redistributed to third parties.
+
+4. ATTRIBUTION
+Attribution is appreciated (e.g., "Soft Fantasy Diorama ARPG Pack — NL-ARPG-SOFT-766DF2B7")
+but not required for commercial or non-commercial games.
+
+5. CLEAN-ROOM PROVENANCE & WARRANTY
+All curated assets in this release are original clean-room works produced under style guide
+NL-ARPG-SOFT-766DF2B7 and audited via automated provenance manifests (`Assets/NLI_Prototype_Kit/
+Documentation/*.json`, verified by `Tools/kit-tests/native_art.py`). No third-party retail
+game rips, trademarks, or copyrighted character assets are included.
+
+THE ASSETS AND RUNTIME SDK ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+AND NON-INFRINGEMENT.

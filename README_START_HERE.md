@@ -2,15 +2,15 @@
 
 ![素材包总览图 — 村口与生态、可行走建筑室内与铁匠工坊、地牢 Boss 与手绘 HUD](overview.png)
 
-**NLI Soft Fantasy ARPG** 是一套《塞尔达传说：织梦岛》（Switch）风格的 **2D 暖色陶土微缩模型（Toy-Diorama）动作 RPG 素材包**，内含可直接接入的 **Phaser 4 (`4.3.0`, WebGL) 独立消费端 SDK（`@nli/diorama-phaser-sdk`，含 Core 轻量包与 Full 完整包分级）**、**Tiled（`diorama.tiled-project`/`.tsx`/`.tmj`）多层高程关卡套件**、**17 房间互动试玩展厅 + Pack Inspector 素材检视器**、统一离线图鉴 [`preview.html`](preview.html) 与一键商店发布包打包器。
+**NLI Soft Fantasy ARPG** 是一套《塞尔达传说：织梦岛》（Switch）风格的 **2D 暖色陶土微缩模型（Toy-Diorama）动作 RPG 素材包**，内含可直接接入的 **Phaser 4 (`4.3.0`, WebGL) 独立消费端 SDK（`@nli/diorama-phaser-sdk`，含 Core 轻量包与 Full 完整包分级）**、**Tiled（`diorama.tiled-project`/`.tsx`/`.tmj`）多层高程关卡套件（`9` 张开箱即用 `.tmj` 地图）**、**19 房间互动试玩展厅 + Pack Inspector 素材检视器**、统一离线图鉴 [`preview.html`](preview.html)、**itch.io 商店宣传素材生成器（`npm run build:storefront`）**、商业授权协议 [`LICENSE-ASSETS.txt`](LICENSE-ASSETS.txt) 与一键商店发布包打包器。
 
-- **当前策划版版本：** `1.5.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
-- **统一精选资源规模：** **`349` 个唯一原生文件**（`160` 件策划套件素材含 `21` 张认证无缝地砖、`14` 套认证 `4×4` Wang 角点自动平铺表、`6` 件模块化断崖/单向跳坡/绳桥物件、`6` 件经典塞尔达地牢机关/矿轨物件、回旋镖与 `4` 件经典收集圣物（生命容器/心之碎片/飞马靴/洛克羽毛）、`14` 件键帽/圣物/存档横幅/角色情绪头像 UI 与 `6` 张基础手绘半身像覆盖全部 6 位说话角色 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `64` 套角色/Boss（含第 4 位**星界大魔导师**法系 Boss 与第 5 位**分段式翡翠巨蛇 Moldorm Boss**）/生态动态环境（含 4 帧摇曳地牢壁灯火把）/城镇 NPC/怪物/岸线/火盆/VFX 动画表；`8` 个已动画化的静态替身引用已从运行时图集剔除）
+- **当前策划版版本：** `1.6.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
+- **统一精选资源规模：** **`356` 个唯一原生文件**（`161` 件策划套件素材含 `21` 张认证无缝地砖、`14` 套认证 `4×4` Wang 角点自动平铺表、`6` 件模块化断崖/单向跳坡/绳桥物件、`6` 件经典塞尔达地牢机关/矿轨物件、**星枭石像（Owl Hint Statue）**、回旋镖与 `4` 件经典收集圣物、`14` 件键帽/圣物/存档横幅/角色情绪头像 UI 与 `6` 张基础手绘半身像 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `70` 套动画表，集齐 **7 位独立 Boss** —— **皇家史莱姆王**、**星界幻龙**、**分段翡翠巨蛇 Moldorm**、**星界大魔导师**、**远古苔木守护者**、**绯红骑士**、**远古石像守卫** —— 以及 **3 帧广场喷泉**、**4 帧户外篝火** 与 **4 帧地牢壁灯火把**；`8` 个静态替身引用已剔除）
 - **Phaser 4 WebP 消费包 (`dist/phaser/`)：**
-  - **Full 完整包 (`diorama-pack.json`)：** **`533` 帧**（4 页 `2048×2048` MultiAtlas）+ **`21` 张认证无缝 `TileSprite`**（新增村口鹅卵石广场/火山锻造玄武岩/霜雪/星界黑曜石）+ **`221` 格 Tiled Wang 地形图集（3 套原生 `<wangsets>`、`diorama.tiled-project` 与 7 张 `.tmj` 示例地图，原有 GID `1..191` 100% 向后兼容）** + **`157` 组动画**，仅 **`5.75 MB` WebP**（较 `264.51 MB` 原始素材压缩 **`97.8%`**）
-  - **Core 极速启动包 (`diorama-core-pack.json`)：** **`330` 帧**（主角含多帧射箭/游泳与 2f 得宝举高、5 位城镇 NPC、手绘 HUD/键帽/圣物图标与全部 **13 张角色情绪头像**、回旋镖/生命容器/心之碎片/飞马靴/洛克羽毛等道具、陶罐碎片 VFX 与核心互动机关），零重复文件复用前 `2` 页 WebP 图集 + `7` 张核心无缝地砖 + `79` 组核心动画，仅 **`2.91 MB` WebP**
-  - **可选拟真拟音与塞尔达音乐短笛子包 (`dist/phaser/audio/` + `sdk/audio-kit.js`)：** **`16` 个物理建模 Opus-in-OGG 音效 + `4` 首塞尔达风交响短笛**（解谜秘音/宝箱得宝号角/Boss 登场号角/旅店休憩安眠曲）**+ `4` 首零咔哒声生态无缝环境循环**（村落微风/旅店炉火/地牢回响/海浪涛声），合计仅 **`127.6 KB`**，支持自动回落至 `sfx-cues.json` WebAudio 合成音效
-- **英文主页：** [`README.md`](README.md) · **授权与溯源总表：** [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md) · **完整路线图：** [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md)
+  - **Full 完整包 (`diorama-pack.json`)：** **`557` 帧**（5 页 MultiAtlas）+ **`21` 张认证无缝 `TileSprite`** + **`221` 格 Tiled Wang 地形图集（3 套原生 `<wangsets>`、`diorama.tiled-project` 与 9 张 `.tmj` 示例地图，新增 `sample-town-plaza.tmj` 与 `sample-volcanic-sanctum.tmj`）** + **`171` 组动画**，仅 **`5.95 MB` WebP**（较 `267.50 MB` 原始素材压缩 **`97.8%`**）
+  - **Core 极速启动包 (`diorama-core-pack.json`)：** **`330` 帧**零重复文件复用前 `2` 页 WebP 图集 + `7` 张核心无缝地砖 + `79` 组核心动画，仅 **`2.91 MB` WebP**
+  - **可选拟真拟音、音乐短笛与生态循环子包 (`dist/phaser/audio/` + `sdk/audio-kit.js`)：** **`20` 个物理建模 Opus-in-OGG 音效**（新增 `dash`/`jump`/`charge_ready`/`boss_roar`）**+ `6` 首塞尔达风交响短笛**（新增 `victory_clear`/`game_over`）**+ `6` 首零咔哒声 3.0s 生态无缝环境循环**（新增 `alpine_wind`/`volcanic_forge`），合计仅 **`180.5 KB`**，支持自动回落至 `sfx-cues.json` WebAudio 合成音效
+- **英文主页：** [`README.md`](README.md) · **商业授权：** [`LICENSE-ASSETS.txt`](LICENSE-ASSETS.txt) · **itch.io 商店文案：** [`docs/STOREFRONT_ITCH_IO.md`](docs/STOREFRONT_ITCH_IO.md) · **溯源总表：** [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md) · **完整路线图：** [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md)
 
 ---
 
@@ -58,7 +58,7 @@ import { createDioramaHud } from './assets/diorama/hud-kit.js';
 
 ---
 
-## 二、本地启动 17 房间试玩展厅与 Pack Inspector
+## 二、本地启动 19 房间试玩展厅与 Pack Inspector
 
 ```bash
 # 首次克隆后先构建被 gitignore 的展厅图集与 Tiled 套件
@@ -67,9 +67,9 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # 浏览器打开 http://localhost:8080
 ```
 
-- **Play Showcase（17 个可玩房间）：** 阳光村口（可从门垫按 `E` 走入杂货小屋与铁匠工坊，主角支持弓箭 `[F]`、跳跃 `[V]`/`[J]`、涉水游泳）、森林猎场、战斗大厅、L 形回廊、机关房（含远程奥术法师与可点燃火盆谜题）、史莱姆竞技场、深渊圣殿、卷轴草原（可走入暮光旅店）/ 卷轴地牢（Tiled 相机跟随）、阳光海岸、幽邃密林（可从石龛门垫进入圣殿室内）、霜岩山脊、小屋室内、铁匠工坊、暮光旅店、皇家神殿圣所（大理石地板、祭坛/彩窗光柱/祈福雕像与光尘天气）与高地断崖（`20×14` 多层高程高原，可体验草坡单向跃下断崖、石梯登顶、瀑布崖口与干脚跨越横/纵双绳桥），页眉支持实时切换微缩景深、白昼/黄昏/夜晚与 7 种生态天气。
-- **Pack Inspector（素材检视器）：** 页眉一键切换，支持全分类 + `Anim Sheets`（64 套动画表）筛选、5 种背景、Scale Lineup 比例对照、`3×3 Tile Wrap` 无缝检视、`4×4 Wang`（14 套）预览与 4 向逐帧动画测试。
-- **统一离线资产图鉴：** 无需本地服务器，直接双击打开 [`preview.html`](preview.html)（`152.1 KB`，覆盖全部 `349` 个精选文件并内置 `<canvas>` 动画播放器）。
+- **Play Showcase（19 个可玩房间）：** 包含前 17 间展厅（村口/猎场/大厅/回廊/机关房/竞技场/深渊圣殿/卷轴草原与地牢/海岸/密林/霜岩山脊/小屋/铁匠铺/旅店/圣域/高地断崖），以及 `v1.6.0` 新增的 **中心广场 (`town_plaza`, `sample-town-plaza.tmj`, 3f 喷泉/4f 篝火/可互动星枭石像与皇家史莱姆王 Boss)** 与 **熔岩龙殿 (`volcanic_sanctum`, `sample-volcanic-sanctum.tmj`, 火山玄武岩+星界黑曜石 Wang 祭坛/摇曳壁灯火把/星枭石像与星界幻龙 Boss)**。
+- **Pack Inspector（素材检视器）：** 页眉一键切换，支持全分类 + `Anim Sheets`（70 套动画表）筛选、5 种背景、Scale Lineup 比例对照、`3×3 Tile Wrap` 无缝检视、`4×4 Wang`（14 套）预览与 4 向逐帧动画测试。
+- **统一离线资产图鉴：** 无需本地服务器，直接双击打开 [`preview.html`](preview.html)（`155.9 KB`，覆盖全部 `356` 个精选文件并内置 `<canvas>` 动画播放器）。
 
 ---
 
@@ -79,12 +79,13 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 
 ```bash
 npm run build:wang                    # 确定性重建 14 套认证 4×4 Wang 角点自动平铺表
-npm run build:phaser                  # 重建统一目录、Phaser 4 MultiAtlas、Core/Full WebP SDK、Tiled <wangsets> 与拟音/音乐短笛 .ogg 音频
-npm run build:audio                   # 单独重建 16 个拟音 SFX + 4 首音乐短笛 + 4 首生态无缝环境循环 .ogg（127.6 KB）
+npm run build:phaser                  # 重建统一目录、Phaser 4 MultiAtlas、Core/Full WebP SDK、Tiled <wangsets>（9 张 .tmj）与 32 曲 Opus 音频
+npm run build:audio                   # 单独重建 20 个拟音 SFX + 6 首音乐短笛 + 6 首生态无缝环境循环 .ogg（180.5 KB）
 npm run build:overview                # 重新生成仓库根目录 overview.png 展示总图
+npm run build:storefront              # 生成 dist/itch-io/ 封面图、5 张 1920×1080 特性展板与动态 GIF 演示
 npm run build:catalog-html            # 生成根目录统一离线图鉴 preview.html（< 200 KB）
-npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.5.0.zip
-python3 Tools/kit-tests/native_art.py # 校验 233 条 SHA-256 溯源（26 份清单）、边界 Alpha、脚底锚点、21 张无缝贴图 + 14 套 Wang 表与资源树整洁度
-npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled/HUD/Audio 单元校验（36 项，需先 build:phaser）
-npm run test:phaser                   # 全量打包 + 无头 Chromium Phaser 4.3 运行时（17 房间）、音频解码、Core 分级包与检视器端到端验收
+npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.6.0.zip
+python3 Tools/kit-tests/native_art.py # 校验 240 条 SHA-256 溯源（27 份清单）、边界 Alpha、脚底锚点、21 张无缝贴图 + 14 套 Wang 表与资源树整洁度
+npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled/HUD/Audio 单元校验（38 项，需先 build:phaser）
+npm run test:phaser                   # 全量打包 + 无头 Chromium Phaser 4.3 运行时（19 房间）、音频解码、Core 分级包与检视器端到端验收
 ```

@@ -7,6 +7,7 @@
     "build:catalog-html": "python3 Tools/build_offline_catalog.py",
     "build:wang": "python3 Tools/build_wang_autotiles.py",
     "build:overview": "python3 Tools/build_overview_banner.py",
+    "build:storefront": "python3 Tools/build_storefront_media.py",
     "build:audio": "python3 Tools/build_foley_audio.py",
     "build:phaser": "python3 Tools/build_kit_catalog.py && python3 Tools/export_phaser_pack.py && python3 Tools/build_foley_audio.py",
     "build:release": "python3 Tools/build_release_zip.py",

@@ -1,19 +1,19 @@
 {
-  "version": "1.5.0-curated-diorama-pack",
+  "version": "1.6.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 160,
+    "prototype_kit_assets": 161,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 64,
+    "prototype_kit_anim_sheets": 70,
     "curated_legacy_assets": 116,
-    "total_assets": 276,
-    "total_unique_files": 349
+    "total_assets": 277,
+    "total_unique_files": 356
   },
   "categoryCounts": {
     "tiles": 37,
-    "props": 59,
+    "props": 60,
     "ui": 48,
     "buildings": 21,
     "nature": 27,
@@ -74,6 +74,7 @@
       "prop_cracked_floor",
       "prop_timed_switch",
       "prop_movable_statue",
+      "prop_owl_statue",
       "prop_minecart_track_h",
       "prop_minecart_track_curve",
       "wall",
@@ -675,7 +676,7 @@
         3,
         3
       ],
-      "packMaxDim": 384,
+      "packMaxDim": 256,
       "rect": [
         95,
         87,
@@ -1684,6 +1685,39 @@
       "bytes": 187602,
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9832272854870403,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "prop_owl_statue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Owl_Statue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 62,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "rect": [
+        122,
+        34,
+        268,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "a077cc9da23093d209d346d395356d503b24196a790bd594fd3fc5fcf3329472",
+      "bytes": 187940,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9649981820385408,
       "coreMedianAlpha": 255.0
     },
     {
@@ -4217,7 +4251,7 @@
         2,
         2
       ],
-      "packMaxDim": 224,
+      "packMaxDim": 192,
       "rect": [
         145,
         240,
@@ -4382,7 +4416,7 @@
         2,
         2
       ],
-      "packMaxDim": 224,
+      "packMaxDim": 192,
       "rect": [
         71,
         43,
@@ -4415,7 +4449,7 @@
         3,
         3
       ],
-      "packMaxDim": 256,
+      "packMaxDim": 208,
       "rect": [
         49,
         12,
@@ -4448,7 +4482,7 @@
         3,
         3
       ],
-      "packMaxDim": 256,
+      "packMaxDim": 208,
       "rect": [
         68,
         10,
@@ -4481,7 +4515,7 @@
         2,
         2
       ],
-      "packMaxDim": 256,
+      "packMaxDim": 208,
       "rect": [
         171,
         63,
@@ -4514,7 +4548,7 @@
         1,
         2
       ],
-      "packMaxDim": 224,
+      "packMaxDim": 192,
       "rect": [
         357,
         60,
@@ -5207,7 +5241,7 @@
         2,
         1
       ],
-      "packMaxDim": 224,
+      "packMaxDim": 192,
       "rect": [
         134,
         241,
@@ -19496,6 +19530,819 @@
       "anims": [
         {
           "key": "dungeon-torch-flicker",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "boss_slime_king_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Slime_King_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 112,
+      "pixelScale": 0.3,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 216,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "9a505af1bf6e94ed8e0c2af55c4a5f6885d9df2f16c07dbf2df1c404793869db",
+      "bytes": 490882,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_slime_king_idle_0",
+          "rect": [
+            52,
+            180,
+            295,
+            308
+          ],
+          "pivot": [
+            0.5,
+            0.987012987012987
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            56,
+            184,
+            343,
+            484
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_slime_king_idle_1",
+          "rect": [
+            458,
+            143,
+            284,
+            344
+          ],
+          "pivot": [
+            0.5,
+            0.9883720930232558
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            462,
+            147,
+            738,
+            483
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_slime_king_idle_2",
+          "rect": [
+            822,
+            184,
+            356,
+            304
+          ],
+          "pivot": [
+            0.5,
+            0.9868421052631579
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            826,
+            188,
+            1174,
+            484
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_slime_king_idle_3",
+          "rect": [
+            1244,
+            179,
+            312,
+            308
+          ],
+          "pivot": [
+            0.5,
+            0.987012987012987
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            1248,
+            183,
+            1552,
+            483
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "slime-king-idle",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        },
+        {
+          "key": "slime-king-wobble",
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "boss_slime_king_jump",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Slime_King_Jump_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 116,
+      "pixelScale": 0.3,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 216,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "a372be3299d6a1c0d297fd85bb32a4c95cdbba329c342c816854e6a12009eaf0",
+      "bytes": 375832,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_slime_king_jump_0",
+          "rect": [
+            79,
+            255,
+            242,
+            211
+          ],
+          "pivot": [
+            0.5,
+            0.981042654028436
+          ],
+          "footY": 462.0,
+          "coreBbox": [
+            83,
+            259,
+            317,
+            462
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_slime_king_jump_1",
+          "rect": [
+            511,
+            62,
+            178,
+            366
+          ],
+          "pivot": [
+            0.5,
+            0.9890710382513661
+          ],
+          "footY": 424.0,
+          "coreBbox": [
+            515,
+            66,
+            685,
+            424
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_slime_king_jump_2",
+          "rect": [
+            822,
+            228,
+            355,
+            260
+          ],
+          "pivot": [
+            0.5,
+            0.9846153846153847
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            826,
+            232,
+            1173,
+            484
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_slime_king_jump_3",
+          "rect": [
+            1281,
+            191,
+            238,
+            274
+          ],
+          "pivot": [
+            0.5,
+            0.9854014598540146
+          ],
+          "footY": 461.0,
+          "coreBbox": [
+            1285,
+            195,
+            1515,
+            461
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "slime-king-windup",
+          "frames": [
+            0
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "slime-king-leap",
+          "frames": [
+            1
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "slime-king-slam",
+          "frames": [
+            2,
+            1
+          ],
+          "frameRate": 9,
+          "repeat": 0
+        },
+        {
+          "key": "slime-king-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "boss_astral_dragon_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Astral_Dragon_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 124,
+      "pixelScale": 0.32,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "64e32f1c5ad61e102ac1709b500c1372d22671b663caa82fb14739246eb434de",
+      "bytes": 487263,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_astral_dragon_idle_0",
+          "rect": [
+            23,
+            133,
+            355,
+            354
+          ],
+          "pivot": [
+            0.5,
+            0.9887005649717514
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            27,
+            137,
+            374,
+            483
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_astral_dragon_idle_1",
+          "rect": [
+            438,
+            128,
+            324,
+            360
+          ],
+          "pivot": [
+            0.5,
+            0.9888888888888889
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            442,
+            132,
+            758,
+            484
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_astral_dragon_idle_2",
+          "rect": [
+            844,
+            134,
+            312,
+            354
+          ],
+          "pivot": [
+            0.5,
+            0.9887005649717514
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            848,
+            138,
+            1152,
+            484
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_astral_dragon_idle_3",
+          "rect": [
+            1246,
+            132,
+            308,
+            355
+          ],
+          "pivot": [
+            0.5,
+            0.9887323943661972
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            1250,
+            136,
+            1550,
+            483
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "astral-dragon-idle",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        },
+        {
+          "key": "astral-dragon-hover",
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "boss_astral_dragon_attack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Astral_Dragon_Attack_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 126,
+      "pixelScale": 0.32,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "d0875b037dc822220f86938c9361cb01759a0cf476f9c7caa7e65eff65a7bbe0",
+      "bytes": 491327,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_astral_dragon_attack_0",
+          "rect": [
+            41,
+            187,
+            317,
+            301
+          ],
+          "pivot": [
+            0.5,
+            0.9867109634551495
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            45,
+            191,
+            354,
+            484
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_astral_dragon_attack_1",
+          "rect": [
+            422,
+            194,
+            356,
+            294
+          ],
+          "pivot": [
+            0.5,
+            0.9863945578231292
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            426,
+            198,
+            774,
+            484
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_astral_dragon_attack_2",
+          "rect": [
+            832,
+            181,
+            337,
+            306
+          ],
+          "pivot": [
+            0.5,
+            0.9869281045751634
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            836,
+            185,
+            1165,
+            483
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_astral_dragon_attack_3",
+          "rect": [
+            1249,
+            182,
+            303,
+            305
+          ],
+          "pivot": [
+            0.5,
+            0.9868852459016394
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            1253,
+            186,
+            1548,
+            483
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "astral-dragon-windup",
+          "frames": [
+            0
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "astral-dragon-breath",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 9,
+          "repeat": 0
+        },
+        {
+          "key": "astral-dragon-sweep",
+          "frames": [
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "astral-dragon-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "prop_plaza_fountain",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Plaza_Fountain_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.84
+      ],
+      "displayWidth": 116,
+      "pixelScale": 0.24,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "nativeSize": [
+        1200,
+        512
+      ],
+      "alpha": true,
+      "sha256": "82edc7aa461678a387c354f8e432578d19333ca425717dce28e4f3594dbf2b8a",
+      "bytes": 528133,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "prop_plaza_fountain_0",
+          "rect": [
+            23,
+            164,
+            355,
+            324
+          ],
+          "pivot": [
+            0.5,
+            0.9876543209876543
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            27,
+            168,
+            374,
+            484
+          ]
+        },
+        {
+          "index": 1,
+          "name": "prop_plaza_fountain_1",
+          "rect": [
+            423,
+            163,
+            355,
+            324
+          ],
+          "pivot": [
+            0.5,
+            0.9876543209876543
+          ],
+          "footY": 483.0,
+          "coreBbox": [
+            427,
+            167,
+            774,
+            483
+          ]
+        },
+        {
+          "index": 2,
+          "name": "prop_plaza_fountain_2",
+          "rect": [
+            823,
+            154,
+            355,
+            334
+          ],
+          "pivot": [
+            0.5,
+            0.9880239520958084
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            827,
+            158,
+            1174,
+            484
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "plaza-fountain-flow",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "prop_campfire_lit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Campfire_Lit_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "displayWidth": 56,
+      "pixelScale": 0.18,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "21078ce3efa8a17a9521a63d5cb67c8fc157d335c49c91cf1ec7a0a097045e56",
+      "bytes": 575746,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "prop_campfire_lit_0",
+          "rect": [
+            23,
+            94,
+            355,
+            394
+          ],
+          "pivot": [
+            0.5,
+            0.9898477157360406
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            27,
+            98,
+            374,
+            484
+          ]
+        },
+        {
+          "index": 1,
+          "name": "prop_campfire_lit_1",
+          "rect": [
+            422,
+            89,
+            355,
+            399
+          ],
+          "pivot": [
+            0.5,
+            0.9899749373433584
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            426,
+            93,
+            773,
+            484
+          ]
+        },
+        {
+          "index": 2,
+          "name": "prop_campfire_lit_2",
+          "rect": [
+            822,
+            98,
+            355,
+            390
+          ],
+          "pivot": [
+            0.5,
+            0.9897435897435898
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            826,
+            102,
+            1173,
+            484
+          ]
+        },
+        {
+          "index": 3,
+          "name": "prop_campfire_lit_3",
+          "rect": [
+            1222,
+            124,
+            355,
+            364
+          ],
+          "pivot": [
+            0.5,
+            0.989010989010989
+          ],
+          "footY": 484.0,
+          "coreBbox": [
+            1226,
+            128,
+            1573,
+            484
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "campfire-flame-flicker",
           "frames": [
             0,
             1,

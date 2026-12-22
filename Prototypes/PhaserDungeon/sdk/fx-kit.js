@@ -243,7 +243,7 @@ export function inferLightPreset(assetId) {
     return 'campfire';
   }
   if (id.includes('glow_mushroom') || id.includes('biolum')) return 'mushroom_glow';
-  if (id.includes('shrine') || id.includes('sanctum_statue') || id.includes('save_statue')) return 'shrine';
+  if (id.includes('shrine') || id.includes('sanctum_statue') || id.includes('save_statue') || id.includes('owl_statue')) return 'shrine';
   if (id.includes('portal')) return 'portal';
   if (id.includes('crystal_switch') || id.includes('switch_crystal')) return 'crystal_blue';
   return null;

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Storefront release archive builder (`dist/soft-fantasy-diorama-arpg-v1.3.0.zip`).
+"""Storefront release archive builder (`dist/soft-fantasy-diorama-arpg-v1.6.0.zip`).
 
 Packages curated native source art (read-only from `sprite-catalog.json`, excluding Unity `.meta`
 and excluded legacy duplicates), the standalone `dist/phaser/` WebP SDK + Tiled bundle,
 kit documentation JSONs, storefront collateral (`README.md`, `README_START_HERE.md`,
-`ASSETS_ROADMAP.md`, `GLOSSARY.md`, `LICENSE_AND_PROVENANCE.md`, `overview.png`), and a
-zip-local offline `preview.html` pointing directly into `./source-assets/...`.
+`ASSETS_ROADMAP.md`, `GLOSSARY.md`, `LICENSE-ASSETS.txt`, `LICENSE_AND_PROVENANCE.md`,
+`STOREFRONT_ITCH_IO.md`, `overview.png`), and a zip-local offline `preview.html`
+pointing directly into `./source-assets/...`.
 """
 from __future__ import annotations
 
@@ -81,7 +82,9 @@ def build_release_zip(out_zip: Path | None = None) -> Path:
         (ROOT / 'README_START_HERE.md', f'{archive_root}/README_START_HERE.md'),
         (ROOT / 'ASSETS_ROADMAP.md', f'{archive_root}/ASSETS_ROADMAP.md'),
         (ROOT / 'GLOSSARY.md', f'{archive_root}/GLOSSARY.md'),
+        (ROOT / 'LICENSE-ASSETS.txt', f'{archive_root}/LICENSE-ASSETS.txt'),
         (ROOT / 'docs/LICENSE_AND_PROVENANCE.md', f'{archive_root}/LICENSE_AND_PROVENANCE.md'),
+        (ROOT / 'docs/STOREFRONT_ITCH_IO.md', f'{archive_root}/STOREFRONT_ITCH_IO.md'),
         (ROOT / 'overview.png', f'{archive_root}/overview.png'),
     ]
 

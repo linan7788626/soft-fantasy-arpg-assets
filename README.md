@@ -1,17 +1,17 @@
 # Soft Fantasy ARPG Assets
 
-**NLI Soft Fantasy ARPG** — a warm, clay/ceramic *Link's Awakening* (Switch)–inspired **2D toy-diorama Action RPG asset pack**, paired with a standalone **Phaser 4 (`4.3.0`, WebGL) Consumer SDK** (`@nli/diorama-phaser-sdk` with Core & Full WebP tiers), **Tiled (`diorama.tiled-project` / `.tsx` / `.tmj`)** multi-elevation level-authoring bundle, interactive **17-room Play Showcase + Pack Inspector**, unified offline [`preview.html`](preview.html) catalog, and storefront `.zip` release builder.
+**NLI Soft Fantasy ARPG** — a warm, clay/ceramic *Link's Awakening* (Switch)–inspired **2D toy-diorama Action RPG asset pack**, paired with a standalone **Phaser 4 (`4.3.0`, WebGL) Consumer SDK** (`@nli/diorama-phaser-sdk` with Core & Full WebP tiers), **Tiled (`diorama.tiled-project` / `.tsx` / `.tmj`)** multi-elevation level-authoring bundle (`9` turnkey `.tmj` maps), interactive **19-room Play Showcase + Pack Inspector**, unified offline [`preview.html`](preview.html) catalog, deterministic **itch.io storefront media generator** (`npm run build:storefront`), explicit commercial asset license ([`LICENSE-ASSETS.txt`](LICENSE-ASSETS.txt)), and storefront `.zip` release builder.
 
 ![Pack style overview — Overworld Village & Biomes, Walkable Interiors & Blacksmith Forge, Dungeons, Bosses, VFX & Painted HUD](overview.png)
 
-- **Curated Diorama Kit Version:** `1.5.0-curated-diorama-pack`
+- **Curated Diorama Kit Version:** `1.6.0-curated-diorama-pack`
 - **Visual Style Lock:** `NL-ARPG-SOFT-766DF2B7` — warm ceramic/clay toy-diorama painterly art (`64px` logical cell PPU, `pixelPostprocessing: "none"`)
-- **Unified Curated Inventory:** **`349` unique native files** (`160` kit assets including `21` certified seamless tiles, `14` certified `4×4` Wang corner autotile sheets, `6` modular cliff/ledge/bridge props, `6` classic Zelda dungeon gadget/rail props, Boomerang, `4` classic Zelda collectibles & relics — Heart Container, Piece of Heart, Pegasus Boots, Roc's Feather — `14` menu/keycap/relic/emotion-portrait UI assets & `6` base painted dialog portraits completing emotion expressions for all 6 speakers + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `64` animated actor/boss/living-world/terrain/prop/VFX sheets including the dedicated **Astral Archmage** 4th caster boss, **Segmented Moldorm Serpent** 5th boss, and **4f flickering Dungeon Wall Torch**; `8` graduated static stand-in actor refs are excluded from runtime MultiAtlas packing)
+- **Unified Curated Inventory:** **`356` unique native files** (`161` kit assets including `21` certified seamless tiles, `14` certified `4×4` Wang corner autotile sheets, `6` modular cliff/ledge/bridge props, `6` classic Zelda dungeon gadget/rail props, **Koholint Owl Hint Statue**, Boomerang, `4` classic Zelda collectibles & relics — Heart Container, Piece of Heart, Pegasus Boots, Roc's Feather — `14` menu/keycap/relic/emotion-portrait UI assets & `6` base painted dialog portraits completing emotion expressions for all 6 speakers + `116` SHA-256 deduplicated curated legacy assets + `9` hero clip sheets + `70` animated actor/boss/living-world/terrain/prop/VFX sheets featuring **all 7 distinct boss archetypes** — **Royal Crowned Slime King**, **Celestial Astral Dragon**, **Segmented Moldorm Serpent**, **Astral Archmage**, **Ancient Moss Guardian**, **Crimson Knight**, and **Stone Golem** — plus **3f Village Plaza Fountain**, **4f Animated Campfire**, and **4f flickering Dungeon Wall Torch**; `8` graduated static stand-in actor refs are excluded from runtime MultiAtlas packing)
 - **Phaser 4 (`4.3.0`) WebP Consumer SDK (`dist/phaser/`):**
-  - **Full Pack (`diorama-pack.json`):** **`533` calibrated frames** across `4` `2048×2048` MultiAtlas pages + **`21` certified seamless `TileSprite` textures** (`+Cobble Plaza`, `+Volcanic Basalt`, `+Frost Snow`, `+Astral Obsidian`) + **`221` Tiled Wang terrain tiles (`3` native `<wangsets>`, `diorama.tiled-project`, `7` sample `.tmj` maps; GIDs `1..191` 100% backwards-compatible)** + **`157` animations** in **`5.75 MB` WebP** (`97.8%` smaller than `264.51 MB` raw kit)
+  - **Full Pack (`diorama-pack.json`):** **`557` calibrated frames** across `5` MultiAtlas pages + **`21` certified seamless `TileSprite` textures** (`+Cobble Plaza`, `+Volcanic Basalt`, `+Frost Snow`, `+Astral Obsidian`) + **`221` Tiled Wang terrain tiles (`3` native `<wangsets>`, `diorama.tiled-project`, `9` turnkey `.tmj` sample maps including `sample-town-plaza.tmj` & `sample-volcanic-sanctum.tmj`; GIDs `1..221` 100% backwards-compatible)** + **`171` animations** in **`5.95 MB` WebP** (`97.8%` smaller than `267.50 MB` raw kit)
   - **Core Fast-Boot Pack (`diorama-core-pack.json`):** **`330` frames** (Hero with multi-frame bow/swim & 2f Item-Get, all 5 Town NPCs, HUD, Keycaps, Relic icons & all **13 Portraits/Emotions**, Items including Boomerang, Heart Container, Piece of Heart, Pegasus Boots & Roc's Feather, VFX including pot shards & core interactive props) sharing the leading `2` WebP pages (zero file duplication) + `7` Core tiles + `79` Core animations in **`2.91 MB` WebP**
-  - **Opt-In Foley & Musical Stings Sub-Pack (`dist/phaser/audio/` + `sdk/audio-kit.js`):** **`16` physical-modeled Opus-in-OGG SFX one-shots + `4` Zelda-style orchestrated musical stings** (`puzzle_secret`, `item_fanfare`, `boss_intro`, `inn_rest`) **+ `4` zero-click seamless biome ambient loops** (`village_breeze`, `inn_hearth`, `dungeon_echo`, `ocean_surf`) in **`127.6 KB` total**, with automatic WebAudio synth fallback (`sfx-cues.json`)
-- **中文快速上手指南:** See [`README_START_HERE.md`](README_START_HERE.md) · **License & Provenance Ledger:** See [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md)
+  - **Opt-In Foley, Musical Stings & Biome Ambience Sub-Pack (`dist/phaser/audio/` + `sdk/audio-kit.js`):** **`20` physical-modeled Opus-in-OGG SFX one-shots** (`+dash`, `+jump`, `+charge_ready`, `+boss_roar`) **+ `6` Zelda-style orchestrated musical stings** (`puzzle_secret`, `item_fanfare`, `boss_intro`, `inn_rest`, `victory_clear`, `game_over`) **+ `6` zero-click seamless `3.0s` biome ambient loops** (`village_breeze`, `inn_hearth`, `dungeon_echo`, `ocean_surf`, `alpine_wind`, `volcanic_forge`) in **`180.5 KB` total**, with automatic WebAudio synth fallback (`sfx-cues.json`)
+- **中文快速上手指南:** See [`README_START_HERE.md`](README_START_HERE.md) · **Commercial License:** [`LICENSE-ASSETS.txt`](LICENSE-ASSETS.txt) · **Storefront Copy:** [`docs/STOREFRONT_ITCH_IO.md`](docs/STOREFRONT_ITCH_IO.md) · **Provenance Ledger:** [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md)
 
 ---
 
@@ -74,7 +74,7 @@ updateTiledNpcWander(this.room.actors, delta / 1000, { playerX: this.hero.x, pla
 
 See [`Prototypes/PhaserDungeon/sdk/starter-scene-example.js`](Prototypes/PhaserDungeon/sdk/starter-scene-example.js) for a full Arcade Physics starter scene and [`Prototypes/PhaserDungeon/README.md`](Prototypes/PhaserDungeon/README.md) for SDK module details.
 
-### 3. Run the Interactive 17-Room Showcase & Pack Inspector
+### 3. Run the Interactive 19-Room Showcase & Pack Inspector
 
 ```bash
 # Build derived showcase MultiAtlas & Tiled bundle first after a fresh clone
@@ -83,9 +83,9 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 # Open http://localhost:8080
 ```
 
-- **Play Showcase (17 Rooms):** Overworld village (with enterable Cottage & Blacksmith Forge doorways, Hero bow/jump/swim & wandering NPCs), Forest Wilds, Hall, Elbow, Puzzle (with ranged Arcane Mage & interactive dungeon braziers), Slime Arena, Abyssal Crypt, Scrolling Tiled Wilds (`20×14`, with enterable Village Inn doorway) & Tiled Sanctum (`16×12`), Beach, Deep Forest (with enterable Royal Shrine Sanctum doorway), Mountain Crag, Cottage Interior (`12×8`), Blacksmith Forge (`12×8`), Twilight Village Inn (`12×8`, auto evening candlelight), Royal Shrine Sanctum (`12×8`, marble floor, altar/sunbeam/statue props & golden sunmotes weather FX), and Multi-Elevation Highlands (`20×14`, `sample-highlands.tmj` plateau with `Grass/Dirt↔Mountain Slate` Wang transitions, modular cliffs, 1-way jumpable south ledge & dry H/V rope bridges), with live Day/Evening/Night lighting, Diorama Weather FX (`#weather-btn`), and 6 speaker-matched painted dialog portraits.
-- **Pack Inspector:** Toggleable live browser with category filters + `Anim Sheets` (`64` sheets), `5` backdrops, `Scale Lineup`, `3×3 Tile Wrap` seam verifier, `4×4` Wang previews (`14` sheets), and 4-way frame-by-frame animation scrubber.
-- **Unified Offline Asset Catalog:** Open [`preview.html`](preview.html) (`152.1 KB`, covers all `349` curated files + canvas animation player) directly from disk without a server.
+- **Play Showcase (19 Rooms):** Overworld village, Forest Wilds, Hall, Elbow, Puzzle, Slime Arena, Abyssal Crypt, Scrolling Tiled Wilds (`20×14`) & Tiled Sanctum (`16×12`), Beach (Moldorm Serpent), Deep Forest (Moss Guardian), Mountain Crag (Astral Archmage, `alpine` ambience), Cottage Interior, Blacksmith Forge, Twilight Village Inn, Royal Shrine Sanctum, Multi-Elevation Highlands (`20×14`, `sample-highlands.tmj`), **Town Cobblestone Plaza (`20×14`, `sample-town-plaza.tmj`, 3f Fountain, 4f Campfire, interactive Owl Hint Statue & Royal Crowned Slime King boss)**, and **Volcanic Dragon Sanctum (`16×12`, `sample-volcanic-sanctum.tmj`, `volcanic` ambience, flickering wall torches, Owl Hint Statue & Celestial Astral Dragon boss)**.
+- **Pack Inspector:** Toggleable live browser with category filters + `Anim Sheets` (`70` sheets), `5` backdrops, `Scale Lineup`, `3×3 Tile Wrap` seam verifier, `4×4` Wang previews (`14` sheets), and 4-way frame-by-frame animation scrubber.
+- **Unified Offline Asset Catalog:** Open [`preview.html`](preview.html) (`155.9 KB`, covers all `356` curated files + canvas animation player) directly from disk without a server.
 
 ---
 
@@ -93,22 +93,25 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 
 ```text
 soft-fantasy-arpg-assets/
+├─ LICENSE-ASSETS.txt               # Commercial & indie game-dev royalty-free asset license
 ├─ overview.png                     # Auto-composed 1920×960 storefront showcase banner (npm run build:overview)
 ├─ README.md                        # English storefront & quick-start guide (this file)
 ├─ README_START_HERE.md             # Chinese quick-start guide (Phaser 4 SDK + Unity base pack)
 ├─ ASSETS_ROADMAP.md                # Link's Awakening visual spec, inventory baseline, and P0–P3 slices
 ├─ GLOSSARY.md                      # Canonical domain vocabulary
-├─ preview.html                     # Unified offline catalog for all 349 curated files + canvas anim player (npm run build:catalog-html)
-├─ package.json                     # Build, sync & QA scripts
+├─ preview.html                     # Unified offline catalog for all 356 curated files + canvas anim player (npm run build:catalog-html)
+├─ package.json                     # Build, storefront media, sync & QA scripts
 ├─ docs/
 │  ├─ LICENSE_AND_PROVENANCE.md     # License terms, style lock & full SHA-256 provenance ledger
+│  ├─ STOREFRONT_ITCH_IO.md         # Copy-ready itch.io storefront page copy & feature matrix
 │  └─ adr/                          # Architecture Decision Records (ADR-0001..0003)
 ├─ Assets/
 │  ├─ NLI_SoftFantasy_ARPG/         # Curated legacy source sprites (116 deduplicated PNGs + style lock)
-│  └─ NLI_Prototype_Kit/            # Curated diorama kit (233 active native sprites/tiles/anim sheets, world-spec & catalog)
+│  └─ NLI_Prototype_Kit/            # Curated diorama kit (240 active native sprites/tiles/anim sheets, world-spec & catalog)
 ├─ Prototypes/
 │  └─ PhaserDungeon/                # ★ Active Phaser 4 (4.3.0) Showcase, Pack Inspector & Pure-ESM SDK (`assets/` built via `npm run build:phaser`, gitignored)
 ├─ dist/phaser/                     # Generated @nli/diorama-phaser-sdk WebP + Tiled bundle (gitignored)
+├─ dist/itch-io/                    # Generated itch.io cover, 5 1920x1080 showcase boards & animated reel (npm run build:storefront, gitignored)
 └─ Tools/                           # Catalog builder, Pillow MultiAtlas/Tiled exporter, overview composer & QA tests
 ```
 

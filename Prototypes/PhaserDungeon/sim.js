@@ -150,6 +150,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         dropTiles: p.dropTiles ?? 1.65,
         ledgeBounds: p.ledgeBounds ? deepClone(p.ledgeBounds) : null,
         revealsSecret: Boolean(p.revealsSecret),
+        dialogKey: p.dialogKey || null,
         collisionBox: p.collisionBox ? deepClone(p.collisionBox) : null,
         broken: false,
       })),
@@ -936,13 +937,17 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         enemy.profile === 'crimson_knight_boss' ||
         enemy.profile === 'moss_guardian_boss' ||
         enemy.profile === 'astral_archmage_boss' ||
-        enemy.profile === 'serpent_moldorm_boss'
+        enemy.profile === 'serpent_moldorm_boss' ||
+        enemy.profile === 'slime_king_boss' ||
+        enemy.profile === 'astral_dragon_boss'
       ) {
         emitVfx(
           events,
           enemy.profile === 'moss_guardian_boss'
             ? 'vfx_leaves'
-            : enemy.profile === 'astral_archmage_boss' || enemy.profile === 'serpent_moldorm_boss'
+            : enemy.profile === 'astral_archmage_boss' ||
+                enemy.profile === 'serpent_moldorm_boss' ||
+                enemy.profile === 'astral_dragon_boss'
               ? 'vfx_star_sparks_01'
               : 'vfx_rock_impact_01',
           enemy.x,
@@ -989,6 +994,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         emitToast(events, 'toast.astral_archmage_defeated');
       } else if (enemy.profile === 'serpent_moldorm_boss') {
         emitToast(events, 'toast.serpent_moldorm_defeated');
+      } else if (enemy.profile === 'slime_king_boss') {
+        emitToast(events, 'toast.slime_king_defeated');
+      } else if (enemy.profile === 'astral_dragon_boss') {
+        emitToast(events, 'toast.astral_dragon_defeated');
       }
     }
     return true;
@@ -1196,7 +1205,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         enemy.profile === 'crimson_knight_boss' ||
         enemy.profile === 'moss_guardian_boss' ||
         enemy.profile === 'astral_archmage_boss' ||
-        enemy.profile === 'serpent_moldorm_boss'
+        enemy.profile === 'serpent_moldorm_boss' ||
+        enemy.profile === 'slime_king_boss' ||
+        enemy.profile === 'astral_dragon_boss'
           ? 0.45
           : 0;
       if (Math.hypot(enemy.x - cx, enemy.y - cy) <= radius + extra) {
@@ -1481,6 +1492,33 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           shopCost: nearest.shopCost ?? null,
           shopBombs: nearest.shopBombs ?? null,
           shopArrows: nearest.shopArrows ?? null,
+        };
+        state.run.dialog = dialog;
+        emitSfx(events, 'talk');
+        events.push({type: 'dialog', dialog: deepClone(dialog)});
+        return true;
+      }
+    }
+
+    if (roomState.props && roomState.props.length > 0) {
+      let nearProp = null;
+      let nearDist = Infinity;
+      for (const prop of roomState.props) {
+        if (prop.broken || !prop.dialogKey) continue;
+        const d = Math.hypot(state.hero.x - prop.x, state.hero.y - prop.y);
+        if (d <= 1.5 && d < nearDist) {
+          nearProp = prop;
+          nearDist = d;
+        }
+      }
+      if (nearProp) {
+        const dialog = {
+          speakerKey: 'npc.owl_statue',
+          lineKey: nearProp.dialogKey,
+          emotion: 'alert',
+          params: {},
+          shopType: null,
+          shopCost: null,
         };
         state.run.dialog = dialog;
         emitSfx(events, 'talk');
@@ -2227,7 +2265,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           enemy.profile === 'crimson_knight_boss' ||
           enemy.profile === 'moss_guardian_boss' ||
           enemy.profile === 'astral_archmage_boss' ||
-          enemy.profile === 'serpent_moldorm_boss';
+          enemy.profile === 'serpent_moldorm_boss' ||
+          enemy.profile === 'slime_king_boss' ||
+          enemy.profile === 'astral_dragon_boss';
         const maxRange = (combatRules.attackRange ?? 1.45) + (isLargeBoss ? 0.45 : 0);
         if (aimed && dist <= maxRange) {
           if (enemy.profile === 'astral_archmage_boss' && enemy.phase === 'ward') {
@@ -2396,7 +2436,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           e.profile === 'crimson_knight_boss' ||
           e.profile === 'moss_guardian_boss' ||
           e.profile === 'astral_archmage_boss' ||
-          e.profile === 'serpent_moldorm_boss'
+          e.profile === 'serpent_moldorm_boss' ||
+          e.profile === 'slime_king_boss' ||
+          e.profile === 'astral_dragon_boss'
             ? 1.15
             : 0.78;
         return Math.hypot(e.x - tp.x, e.y - tp.y) <= rad;
@@ -2480,7 +2522,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           enemy.profile === 'crimson_knight_boss' ||
           enemy.profile === 'moss_guardian_boss' ||
           enemy.profile === 'astral_archmage_boss' ||
-          enemy.profile === 'serpent_moldorm_boss';
+          enemy.profile === 'serpent_moldorm_boss' ||
+          enemy.profile === 'slime_king_boss' ||
+          enemy.profile === 'astral_dragon_boss';
         if (Math.hypot(enemy.x - b.x, enemy.y - b.y) <= (isLargeBoss ? 1.05 : 0.72)) {
           b.hitIds.push(enemy.id);
           damageBoss(roomState, enemy, 0.5, b.x, b.y, 0.1, events);
@@ -3130,6 +3174,163 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         continue;
       }
 
+      if (enemy.profile === 'slime_king_boss') {
+        if (!enemy.aggroed && dist <= 4.0) {
+          enemy.aggroed = true;
+          emitSfx(events, 'sting_boss_intro');
+        }
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          if (dist <= (enemy.attackRange || 2.8)) {
+            const norm = dist > 0.0001 ? dist : 1;
+            enemy.lungeDir = [dx / norm, dy / norm];
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
+            enemy.slamTarget = {x: state.hero.x, y: state.hero.y};
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup || 0.55;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * (enemy.speed || 1.45), dist);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            enemy.vy = sy;
+            enemy.facing = dirFromVector(sx, sy, enemy.facing);
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.28)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.28)) enemy.y += sy;
+          }
+        } else if (enemy.phase === 'windup') {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            enemy.phase = 'leap';
+            enemy.timer = 0.38;
+            emitSfx(events, 'jump');
+          }
+        } else if (enemy.phase === 'leap') {
+          enemy.timer -= dt;
+          const [ldx, ldy] = enemy.lungeDir || [1, 0];
+          const leapStep = dt * 4.2;
+          const nx = enemy.x + ldx * leapStep;
+          const ny = enemy.y + ldy * leapStep;
+          if (!isSolidForEnemy(roomState, nx, enemy.y, 0.28)) enemy.x = nx;
+          if (!isSolidForEnemy(roomState, enemy.x, ny, 0.28)) enemy.y = ny;
+          if (enemy.timer <= 0) {
+            const slamRad = enemy.slamRadius || 1.85;
+            emitSfx(events, 'boss_roar');
+            emitSfx(events, 'slam');
+            emitVfx(events, 'vfx_water_splash', enemy.x, enemy.y - 0.1, 134, 0.44, 8);
+            emitShake(events, 5.8, 0.2);
+            const hitDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
+            if (!state.hero.dash && !state.hero.jump && hitDist <= slamRad) {
+              if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                damageHero(enemy.damage ?? 1, state.hero.x - enemy.x, state.hero.y - enemy.y, hitDist, events);
+              }
+            }
+            if (enemy.hp <= Math.ceil((enemy.maxHp || 6) / 2)) {
+              for (const ang of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) {
+                const ox = Math.cos(ang);
+                const oy = Math.sin(ang);
+                roomState.enemyProjectiles.push({
+                  id: `${roomState.id}:slime_drop:${state.nextSeq++}`,
+                  assetId: 'vfx_arcane_orb',
+                  x: enemy.x + ox * 0.5,
+                  y: enemy.y + oy * 0.5,
+                  dx: ox,
+                  dy: oy,
+                  speed: 3.8,
+                  damage: 0.5,
+                  age: 0,
+                  maxAge: 1.8,
+                });
+              }
+            }
+            enemy.slamTarget = null;
+            enemy.phase = 'slam';
+            enemy.timer = enemy.recovery || 0.8;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            enemy.phase = 'chase';
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'astral_dragon_boss') {
+        if (!enemy.aggroed && dist <= 4.4) {
+          enemy.aggroed = true;
+          emitSfx(events, 'sting_boss_intro');
+        }
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          const desiredRange = enemy.attackRange || 3.8;
+          if (dist <= desiredRange) {
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
+            enemy.cycleCount = (enemy.cycleCount || 0) + 1;
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup || 0.56;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * (enemy.speed || 1.6), dist - desiredRange * 0.65);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            enemy.vy = sy;
+            enemy.facing = dirFromVector(sx, sy, enemy.facing);
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.28)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.28)) enemy.y += sy;
+          }
+        } else if (enemy.phase === 'windup') {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            const closeSweep = dist <= 2.15 || (enemy.cycleCount || 1) % 3 === 0;
+            if (closeSweep) {
+              emitSfx(events, 'boss_roar');
+              emitSfx(events, 'slash');
+              emitVfx(events, 'vfx_star_sparks_01', enemy.x, enemy.y - 0.2, 136, 0.42, 10);
+              emitShake(events, 5.2, 0.18);
+              if (!state.hero.dash && dist <= 2.25) {
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 1, dx, dy, dist, events);
+                }
+              }
+              enemy.phase = 'sweep';
+              enemy.timer = enemy.recovery || 0.82;
+            } else {
+              const baseAngle = Math.atan2(dy, dx);
+              for (const offset of [-0.3, 0, 0.3]) {
+                const ang = baseAngle + offset;
+                const ox = Math.cos(ang);
+                const oy = Math.sin(ang);
+                roomState.enemyProjectiles.push({
+                  id: `${roomState.id}:dragon_starfire:${state.nextSeq++}`,
+                  assetId: 'vfx_arcane_orb',
+                  x: enemy.x + ox * 0.6,
+                  y: enemy.y + oy * 0.6,
+                  dx: ox,
+                  dy: oy,
+                  speed: enemy.projectileSpeed || 5.0,
+                  damage: 0.5,
+                  age: 0,
+                  maxAge: 2.6,
+                });
+              }
+              emitSfx(events, 'boss_roar');
+              emitSfx(events, 'mage_cast');
+              emitVfx(events, 'vfx_star_sparks_01', enemy.x, enemy.y - 0.3, 124, 0.44, 12);
+              emitShake(events, 4.8, 0.16);
+              enemy.phase = 'breath';
+              enemy.timer = enemy.recovery || 0.82;
+            }
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            enemy.phase = 'chase';
+          }
+        }
+        continue;
+      }
+
       if (enemy.profile === 'mimic_ambush') {
         if (!enemy.aggroed) {
           if (dist <= 2.1) {
@@ -3670,6 +3871,30 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         params: {
           remaining,
           total: roomState.enemies.length,
+        },
+      };
+    }
+
+    if (rid === 'town_plaza') {
+      const king = roomState.enemies.find(e => e.profile === 'slime_king_boss');
+      return {
+        key: 'objective.town_plaza',
+        params: {
+          hp: king?.alive ? king.hp : 0,
+          maxHp: king?.maxHp ?? 6,
+          cleared: !king || !king.alive,
+        },
+      };
+    }
+
+    if (rid === 'volcanic_sanctum') {
+      const dragon = roomState.enemies.find(e => e.profile === 'astral_dragon_boss');
+      return {
+        key: 'objective.volcanic_sanctum',
+        params: {
+          hp: dragon?.alive ? dragon.hp : 0,
+          maxHp: dragon?.maxHp ?? 8,
+          cleared: !dragon || !dragon.alive,
         },
       };
     }

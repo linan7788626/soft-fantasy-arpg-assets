@@ -837,7 +837,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     'portal', 'push', 'dash', 'talk', 'charge_ready', 'spin', 'fuse', 'boom',
     'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam', 'pit',
     'block', 'lift', 'throw', 'jump', 'swim', 'brazier_light', 'mage_cast',
-    'boomerang', 'pot_smash', 'floor_crumble', 'switch_tick', 'mimic_chomp',
+    'boomerang', 'pot_smash', 'floor_crumble', 'switch_tick', 'mimic_chomp', 'boss_roar',
   ];
   assert.deepEqual(Object.keys(sfxCues).sort(), [...expectedSfx].sort());
   for (const cue of expectedSfx) {
@@ -1921,4 +1921,115 @@ test('v1.5 Boss & Collectibles: Beach Moldorm Serpent (aggro sting, 4-segment sl
   assert.equal(bSim.run.maxHp, 4, 'Heart Container pickup must raise hero maxHp from 3 to 4');
   assert.equal(bSim.run.hp, 4, 'Heart Container pickup must restore hero to full maxHp');
   assert(pickupEv.some(e => e.type === 'sfx' && e.cue === 'sting_item_fanfare'), 'Heart Container pickup must emit sting_item_fanfare');
+});
+
+test('v1.6 Town Plaza: Owl Statue E lore dialog, Royal Crowned Slime King leap-slam & defeat loot', () => {
+  const sim = makeSim('town_plaza');
+  assert.equal(sim.room.id, 'town_plaza');
+  const owlProp = sim.room.props.find(p => p.assetId === 'prop_owl_statue');
+  assert(owlProp && owlProp.dialogKey === 'dialog.owl.plaza_hint', 'town_plaza must contain interactive Owl Statue');
+
+  // 1) Interact with Owl Statue from west side (clear of villager) -> opens non-shop hint dialog
+  const snap0 = sim.snapshot();
+  snap0.hero.x = owlProp.x - 0.85;
+  snap0.hero.y = owlProp.y;
+  sim.restore(snap0);
+  const dlgRes = sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog?.speakerKey, 'npc.owl_statue');
+  assert.equal(sim.run.dialog?.lineKey, 'dialog.owl.plaza_hint');
+  assert(dlgRes.events.some(e => e.type === 'sfx' && e.cue === 'talk'));
+  const formatted = formatDialog(sim.run.dialog);
+  assert.equal(formatted.speaker, '星枭石像');
+  assert.equal(formatted.shopHint, '[E] 关闭对话');
+  sim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(sim.run.dialog, null);
+
+  // 2) Royal Crowned Slime King aggro -> windup -> leap -> slam (emits boss_roar + slam + radial droplets at <= 50% HP)
+  const snap1 = sim.snapshot();
+  const king = snap1.rooms.town_plaza.enemies.find(e => e.id === 'plaza_slime_king');
+  assert(king && king.profile === 'slime_king_boss');
+  king.aggroed = true;
+  king.phase = 'windup';
+  king.timer = 0.05;
+  king.hp = 3;
+  king.lungeDir = [-1, 0];
+  snap1.hero.x = king.x - 3.2;
+  snap1.hero.y = king.y;
+  sim.restore(snap1);
+  const leapEv = stepFor(sim, 0.46);
+  assert(leapEv.some(e => e.type === 'sfx' && e.cue === 'jump'), 'Slime King windup->leap must emit jump cue');
+  assert(leapEv.some(e => e.type === 'sfx' && e.cue === 'boss_roar'), 'Slime King slam must emit boss_roar cue');
+  assert(leapEv.some(e => e.type === 'sfx' && e.cue === 'slam'), 'Slime King slam must emit slam cue');
+  assert(sim.room.enemyProjectiles.length >= 4, 'Enraged Slime King slam (<= 50% HP) must spawn radial gel droplets');
+
+  // 3) Defeat Slime King -> toast.slime_king_defeated + 3 coins
+  const snap2 = sim.snapshot();
+  const king2 = snap2.rooms.town_plaza.enemies.find(e => e.id === 'plaza_slime_king');
+  king2.hp = 1;
+  king2.phase = 'slam';
+  king2.timer = 0.8;
+  snap2.hero.x = king2.x - 1.0;
+  snap2.hero.y = king2.y;
+  snap2.hero.facing = 'east';
+  snap2.hero.attack = null;
+  snap2.hero.hurtTimer = 0;
+  sim.restore(snap2);
+  sim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const killEv = stepFor(sim, 0.22);
+  assert.equal(sim.room.enemies.find(e => e.id === 'plaza_slime_king').alive, false);
+  assert(killEv.some(e => e.type === 'toast' && e.key === 'toast.slime_king_defeated'));
+  assert.equal(sim.room.loots.filter(l => l.assetId === 'loot_coin').length, 3);
+});
+
+test('v1.6 Volcanic Sanctum: Celestial Astral Dragon starfire breath fan, sweep & Heart Container drop', () => {
+  const sim = makeSim('volcanic_sanctum');
+  assert.equal(sim.room.id, 'volcanic_sanctum');
+
+  // 1) Long-range windup -> 3-orb starfire breath fan + boss_roar + mage_cast
+  const snap0 = sim.snapshot();
+  const dragon = snap0.rooms.volcanic_sanctum.enemies.find(e => e.id === 'volcanic_astral_dragon');
+  assert(dragon && dragon.profile === 'astral_dragon_boss' && dragon.hp === 8);
+  dragon.aggroed = true;
+  dragon.phase = 'windup';
+  dragon.timer = 0.05;
+  dragon.cycleCount = 1;
+  snap0.hero.x = dragon.x;
+  snap0.hero.y = dragon.y + 3.2;
+  sim.restore(snap0);
+  const breathEv = stepFor(sim, 0.14);
+  assert(breathEv.some(e => e.type === 'sfx' && e.cue === 'boss_roar'), 'Astral Dragon breath must emit boss_roar');
+  assert(breathEv.some(e => e.type === 'sfx' && e.cue === 'mage_cast'), 'Astral Dragon breath must emit mage_cast');
+  assert.equal(sim.room.enemyProjectiles.length, 3, 'Astral Dragon breath must fire a 3-orb starfire fan');
+  assert.equal(sim.room.enemies.find(e => e.id === 'volcanic_astral_dragon').phase, 'breath');
+
+  // 2) Close-range windup -> sweep arc
+  const snap1 = sim.snapshot();
+  const dragon1 = snap1.rooms.volcanic_sanctum.enemies.find(e => e.id === 'volcanic_astral_dragon');
+  dragon1.phase = 'windup';
+  dragon1.timer = 0.05;
+  snap1.hero.x = dragon1.x;
+  snap1.hero.y = dragon1.y + 1.5;
+  snap1.hero.invulnTimer = 0;
+  sim.restore(snap1);
+  const sweepEv = stepFor(sim, 0.14);
+  assert(sweepEv.some(e => e.type === 'sfx' && e.cue === 'slash'), 'Close-range Astral Dragon must execute claw sweep');
+  assert.equal(sim.room.enemies.find(e => e.id === 'volcanic_astral_dragon').phase, 'sweep');
+
+  // 3) Defeat Astral Dragon -> toast.astral_dragon_defeated + item_heart_container drop
+  const snap2 = sim.snapshot();
+  const dragon2 = snap2.rooms.volcanic_sanctum.enemies.find(e => e.id === 'volcanic_astral_dragon');
+  dragon2.hp = 1;
+  dragon2.phase = 'breath';
+  dragon2.timer = 0.8;
+  snap2.hero.x = dragon2.x;
+  snap2.hero.y = dragon2.y + 1.1;
+  snap2.hero.facing = 'north';
+  snap2.hero.attack = null;
+  snap2.hero.hurtTimer = 0;
+  sim.restore(snap2);
+  sim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const killEv = stepFor(sim, 0.35);
+  assert.equal(sim.room.enemies.find(e => e.id === 'volcanic_astral_dragon').alive, false);
+  assert(killEv.some(e => e.type === 'toast' && e.key === 'toast.astral_dragon_defeated'));
+  assert(sim.room.loots.some(l => l.assetId === 'item_heart_container'));
 });

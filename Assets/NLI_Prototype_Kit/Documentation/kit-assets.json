@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0-curated-diorama-pack",
+  "version": "1.6.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -210,7 +210,7 @@
         3,
         3
       ],
-      "packMaxDim": 384
+      "packMaxDim": 256
     },
     {
       "id": "autotile_wang_grass_dirt",
@@ -785,6 +785,23 @@
         0.92
       ],
       "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_owl_statue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Owl_Statue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 62,
       "tileFootprint": [
         1,
         1
@@ -2106,7 +2123,7 @@
         2,
         2
       ],
-      "packMaxDim": 224
+      "packMaxDim": 192
     },
     {
       "id": "building_market_stall",
@@ -2191,7 +2208,7 @@
         2,
         2
       ],
-      "packMaxDim": 224
+      "packMaxDim": 192
     },
     {
       "id": "building_castle_medium",
@@ -2208,7 +2225,7 @@
         3,
         3
       ],
-      "packMaxDim": 256
+      "packMaxDim": 208
     },
     {
       "id": "building_castle_large",
@@ -2225,7 +2242,7 @@
         3,
         3
       ],
-      "packMaxDim": 256
+      "packMaxDim": 208
     },
     {
       "id": "building_castle_tower",
@@ -2242,7 +2259,7 @@
         2,
         2
       ],
-      "packMaxDim": 256
+      "packMaxDim": 208
     },
     {
       "id": "building_tower_small",
@@ -2259,7 +2276,7 @@
         1,
         2
       ],
-      "packMaxDim": 224
+      "packMaxDim": 192
     },
     {
       "id": "prop_banner_tower",
@@ -2616,7 +2633,7 @@
         2,
         1
       ],
-      "packMaxDim": 224
+      "packMaxDim": 192
     },
     {
       "id": "nature_wall_ruins_01",
@@ -8086,6 +8103,309 @@
       "anims": [
         {
           "key": "dungeon-torch-flicker",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_slime_king_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Slime_King_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 112,
+      "pixelScale": 0.3,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 216,
+      "frameNames": [
+        "boss_slime_king_idle_0",
+        "boss_slime_king_idle_1",
+        "boss_slime_king_idle_2",
+        "boss_slime_king_idle_3"
+      ],
+      "anims": [
+        {
+          "key": "slime-king-idle",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        },
+        {
+          "key": "slime-king-wobble",
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_slime_king_jump",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Slime_King_Jump_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "includeSmallComponents": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 116,
+      "pixelScale": 0.3,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 216,
+      "frameNames": [
+        "boss_slime_king_jump_0",
+        "boss_slime_king_jump_1",
+        "boss_slime_king_jump_2",
+        "boss_slime_king_jump_3"
+      ],
+      "anims": [
+        {
+          "key": "slime-king-windup",
+          "frames": [
+            0
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "slime-king-leap",
+          "frames": [
+            1
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "slime-king-slam",
+          "frames": [
+            2,
+            1
+          ],
+          "frameRate": 9,
+          "repeat": 0
+        },
+        {
+          "key": "slime-king-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_astral_dragon_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Astral_Dragon_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 124,
+      "pixelScale": 0.32,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "frameNames": [
+        "boss_astral_dragon_idle_0",
+        "boss_astral_dragon_idle_1",
+        "boss_astral_dragon_idle_2",
+        "boss_astral_dragon_idle_3"
+      ],
+      "anims": [
+        {
+          "key": "astral-dragon-idle",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        },
+        {
+          "key": "astral-dragon-hover",
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_astral_dragon_attack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Astral_Dragon_Attack_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "includeSmallComponents": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "displayWidth": 126,
+      "pixelScale": 0.32,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "frameNames": [
+        "boss_astral_dragon_attack_0",
+        "boss_astral_dragon_attack_1",
+        "boss_astral_dragon_attack_2",
+        "boss_astral_dragon_attack_3"
+      ],
+      "anims": [
+        {
+          "key": "astral-dragon-windup",
+          "frames": [
+            0
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "astral-dragon-breath",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 9,
+          "repeat": 0
+        },
+        {
+          "key": "astral-dragon-sweep",
+          "frames": [
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "astral-dragon-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "prop_plaza_fountain",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Plaza_Fountain_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 3,
+      "equalColumns": true,
+      "includeSmallComponents": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.84
+      ],
+      "displayWidth": 116,
+      "pixelScale": 0.24,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "frameNames": [
+        "prop_plaza_fountain_0",
+        "prop_plaza_fountain_1",
+        "prop_plaza_fountain_2"
+      ],
+      "anims": [
+        {
+          "key": "plaza-fountain-flow",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "prop_campfire_lit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Campfire_Lit_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 4,
+      "equalColumns": true,
+      "includeSmallComponents": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "displayWidth": 56,
+      "pixelScale": 0.18,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "frameNames": [
+        "prop_campfire_lit_0",
+        "prop_campfire_lit_1",
+        "prop_campfire_lit_2",
+        "prop_campfire_lit_3"
+      ],
+      "anims": [
+        {
+          "key": "campfire-flame-flicker",
           "frames": [
             0,
             1,

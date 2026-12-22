@@ -1,0 +1,90 @@
+{
+  "release": "v1.6.0-curated-diorama-pack",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "notes": "v1.6.0 Royal Crowned Slime King Boss (Idle + Jump/Slam/Hurt 4f Sheets), Celestial Astral Dragon Boss (Idle/Hover + Attack/Breath/Sweep/Hurt 4f Sheets), Koholint Owl Hint Statue Prop, Animated Village Plaza Fountain (3f), and Animated Adventure Campfire (4f)",
+  "records": [
+    {
+      "id": "boss_slime_king_idle",
+      "delivered_file": "Sprites/Boss_Slime_King_Idle_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "9a505af1bf6e94ed8e0c2af55c4a5f6885d9df2f16c07dbf2df1c404793869db"
+    },
+    {
+      "id": "boss_slime_king_jump",
+      "delivered_file": "Sprites/Boss_Slime_King_Jump_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "a372be3299d6a1c0d297fd85bb32a4c95cdbba329c342c816854e6a12009eaf0"
+    },
+    {
+      "id": "boss_astral_dragon_idle",
+      "delivered_file": "Sprites/Boss_Astral_Dragon_Idle_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "64e32f1c5ad61e102ac1709b500c1372d22671b663caa82fb14739246eb434de"
+    },
+    {
+      "id": "boss_astral_dragon_attack",
+      "delivered_file": "Sprites/Boss_Astral_Dragon_Attack_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "d0875b037dc822220f86938c9361cb01759a0cf476f9c7caa7e65eff65a7bbe0"
+    },
+    {
+      "id": "prop_owl_statue",
+      "delivered_file": "Sprites/Prop_Owl_Statue.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "a077cc9da23093d209d346d395356d503b24196a790bd594fd3fc5fcf3329472"
+    },
+    {
+      "id": "prop_plaza_fountain",
+      "delivered_file": "Sprites/Prop_Plaza_Fountain_3f.png",
+      "size": [
+        1200,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 3,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "82edc7aa461678a387c354f8e432578d19333ca425717dce28e4f3594dbf2b8a"
+    },
+    {
+      "id": "prop_campfire_lit",
+      "delivered_file": "Sprites/Prop_Campfire_Lit_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "21078ce3efa8a17a9521a63d5cb67c8fc157d335c49c91cf1ec7a0a097045e56"
+    }
+  ]
+}

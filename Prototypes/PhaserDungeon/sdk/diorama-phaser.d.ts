@@ -132,6 +132,7 @@ export type DioramaAssetId =
   | "prop_mountain_cave_arch"
   | "prop_mountain_minecart"
   | "prop_movable_statue"
+  | "prop_owl_statue"
   | "prop_palm_tree"
   | "prop_pennant"
   | "prop_potted_plant"
@@ -243,6 +244,14 @@ export type DioramaFrameName =
   | "boss_astral_archmage_idle_1"
   | "boss_astral_archmage_idle_2"
   | "boss_astral_archmage_idle_3"
+  | "boss_astral_dragon_attack_0"
+  | "boss_astral_dragon_attack_1"
+  | "boss_astral_dragon_attack_2"
+  | "boss_astral_dragon_attack_3"
+  | "boss_astral_dragon_idle_0"
+  | "boss_astral_dragon_idle_1"
+  | "boss_astral_dragon_idle_2"
+  | "boss_astral_dragon_idle_3"
   | "boss_crimson_knight_attack_0"
   | "boss_crimson_knight_attack_1"
   | "boss_crimson_knight_attack_2"
@@ -282,6 +291,14 @@ export type DioramaFrameName =
   | "boss_serpent_seg_1"
   | "boss_serpent_seg_2"
   | "boss_serpent_seg_3"
+  | "boss_slime_king_idle_0"
+  | "boss_slime_king_idle_1"
+  | "boss_slime_king_idle_2"
+  | "boss_slime_king_idle_3"
+  | "boss_slime_king_jump_0"
+  | "boss_slime_king_jump_1"
+  | "boss_slime_king_jump_2"
+  | "boss_slime_king_jump_3"
   | "building_castle_large"
   | "building_castle_medium"
   | "building_castle_small"
@@ -589,6 +606,10 @@ export type DioramaFrameName =
   | "prop_bridge_rope_h"
   | "prop_bridge_rope_v"
   | "prop_bush"
+  | "prop_campfire_lit_0"
+  | "prop_campfire_lit_1"
+  | "prop_campfire_lit_2"
+  | "prop_campfire_lit_3"
   | "prop_chest_open_seq_0"
   | "prop_chest_open_seq_1"
   | "prop_chest_open_seq_2"
@@ -634,8 +655,12 @@ export type DioramaFrameName =
   | "prop_mountain_cave_arch"
   | "prop_mountain_minecart"
   | "prop_movable_statue"
+  | "prop_owl_statue"
   | "prop_palm_tree"
   | "prop_pennant"
+  | "prop_plaza_fountain_0"
+  | "prop_plaza_fountain_1"
+  | "prop_plaza_fountain_2"
   | "prop_potted_plant"
   | "prop_rock"
   | "prop_sanctum_altar"
@@ -794,6 +819,12 @@ export type DioramaAnimKey =
   | "astral-archmage-idle"
   | "astral-archmage-ward"
   | "astral-archmage-windup"
+  | "astral-dragon-breath"
+  | "astral-dragon-hover"
+  | "astral-dragon-hurt"
+  | "astral-dragon-idle"
+  | "astral-dragon-sweep"
+  | "astral-dragon-windup"
   | "bat-flap"
   | "beach-wet-shore"
   | "blacksmith-idle"
@@ -817,6 +848,7 @@ export type DioramaAnimKey =
   | "boss-golem-walk"
   | "boss-golem-windup"
   | "brazier-flame"
+  | "campfire-flame-flicker"
   | "chest-open-seq"
   | "chimney-smoke-puff"
   | "crimson-knight-cleave"
@@ -911,6 +943,7 @@ export type DioramaAnimKey =
   | "mushroom-hop"
   | "mushroom-hurt"
   | "mushroom-puff"
+  | "plaza-fountain-flow"
   | "serpent-body-pulse"
   | "serpent-head-hurt"
   | "serpent-head-idle"
@@ -930,6 +963,12 @@ export type DioramaAnimKey =
   | "skeleton-walk-north"
   | "skeleton-walk-south"
   | "slime-idle"
+  | "slime-king-hurt"
+  | "slime-king-idle"
+  | "slime-king-leap"
+  | "slime-king-slam"
+  | "slime-king-windup"
+  | "slime-king-wobble"
   | "tree-wind-sway"
   | "vfx-bomb-explosion"
   | "vfx-bush-leaves"
@@ -1695,15 +1734,21 @@ export type DioramaFoleySfxKey =
   | 'door'
   | 'swim'
   | 'floor_crumble'
-  | 'mimic_chomp';
+  | 'mimic_chomp'
+  | 'dash'
+  | 'jump'
+  | 'charge_ready'
+  | 'boss_roar';
 
 export type DioramaFoleyStingKey =
   | 'sting_puzzle_secret'
   | 'sting_item_fanfare'
   | 'sting_boss_intro'
-  | 'sting_inn_rest';
+  | 'sting_inn_rest'
+  | 'sting_victory_clear'
+  | 'sting_game_over';
 
-export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast';
+export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast' | 'alpine' | 'volcanic';
 export type DioramaAudioMode = 'hybrid' | 'foley' | 'synth';
 
 export const FOLEY_SFX_KEYS: readonly DioramaFoleySfxKey[];

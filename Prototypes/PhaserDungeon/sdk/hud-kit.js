@@ -13,6 +13,7 @@ export const PORTRAIT_BY_SPEAKER = Object.freeze({
   'npc.blacksmith': 'ui_portrait_blacksmith',
   'npc.villager': 'ui_portrait_villager',
   'npc.guard': 'ui_portrait_townguard',
+  'npc.owl_statue': 'prop_owl_statue',
   hero: 'ui_portrait_hero',
 });
 

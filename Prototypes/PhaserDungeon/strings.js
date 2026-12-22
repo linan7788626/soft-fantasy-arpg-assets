@@ -21,6 +21,8 @@ const ROOM_LABELS = {
   inn: '暮光旅店 Inn',
   sanctum: '圣域神殿 Sanctum',
   highlands: '高地断崖 Highlands',
+  town_plaza: '中心广场 Plaza',
+  volcanic_sanctum: '熔岩龙殿 Volcanic',
 };
 
 function unpack(keyOrObj, maybeParams) {
@@ -62,6 +64,7 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     'npc.villager': '村口旅人',
     'npc.guard': '城镇卫兵',
     'npc.innkeeper': '旅店老板',
+    'npc.owl_statue': '星枭石像',
   };
 
   let text = '';
@@ -144,6 +147,12 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
     case 'dialog.guard.sanctum_welcome':
       text = '圣域神殿秩序井然！我将守望圣坛与女神祝福雕像，愿光辉庇佑你的冒险旅途！';
       break;
+    case 'dialog.owl.plaza_hint':
+      text = '咕咕——旅人呀，东侧草坪盘踞着皇家史莱姆王！待它蓄力跃起时按 Shift 冲刺或用飞羽跃开震波，趁其落地硬直挥剑吧！';
+      break;
+    case 'dialog.owl.volcanic_hint':
+      text = '咕咕——熔岩龙殿深处沉睡着星界幻龙！举盾可格挡三向星火吐息，避开龙爪横扫并善用蓄力回旋斩击破其鳞甲！';
+      break;
     default:
       text = String(lineKey || '');
   }
@@ -223,6 +232,10 @@ export function formatToast(keyOrObj, maybeParams) {
       return '星界大魔导师击败！星辰秘宝掉落！';
     case 'toast.serpent_moldorm_defeated':
       return '翡翠巨蛇首领击败！掉落生命容器！';
+    case 'toast.slime_king_defeated':
+      return '皇家史莱姆王击败！王冠秘宝掉落！';
+    case 'toast.astral_dragon_defeated':
+      return '星界幻龙击败！掉落生命容器！';
     case 'toast.braziers_lit':
       return '圣火盆全部点燃！掉落神秘蓝宝石！';
     case 'toast.victory':
@@ -279,6 +292,14 @@ export function formatObjective(keyOrObj, maybeParams) {
       return '圣域神殿室内 (彩窗微尘) · 靠近巡步的长老与神殿卫兵按 E 对话，瞻仰女神祝福雕像 · 南侧门垫按 E 返回密林';
     case 'objective.highlands':
       return `高地断崖 (${params.width ?? 20}×${params.height ?? 14} 多层高程) · 从草坡单向跃下断崖、走石梯登顶或跨越绳桥过河 · 剩余敌人 ${params.remaining ?? 0}`;
+    case 'objective.town_plaza':
+      return params.cleared
+        ? '中心广场已守护 · 皇家史莱姆王已击败 · 可从东北传送门前往熔岩龙殿'
+        : `中心广场 (Cobble Plaza Wang) · 靠近星枭石像按 E 读铭文 · 挑战皇家史莱姆王 (${params.hp ?? 0}/${params.maxHp ?? 6})`;
+    case 'objective.volcanic_sanctum':
+      return params.cleared
+        ? '熔岩龙殿已通关 · 星界幻龙已击败 · 拾取生命容器并沿南侧传送门返回'
+        : `熔岩龙殿 (Volcanic Basalt + Astral Obsidian) · 挑战星界幻龙 (${params.hp ?? 0}/${params.maxHp ?? 8}) · 按 E 阅读星枭石像提示`;
     case 'objective.tiled_overworld':
       return `卷轴草原 (${params.width ?? 20}×${params.height ?? 14} Tiled .tmj) · 自由移动体验相机跟随 · 剩余敌人 ${params.remaining ?? 0}`;
     case 'objective.tiled_dungeon':

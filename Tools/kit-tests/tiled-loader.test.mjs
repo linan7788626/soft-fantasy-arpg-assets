@@ -662,30 +662,41 @@ test('v1.3 hud-kit portrait emotion resolver, input prompt badge & openTiledChes
   assert.equal(currentFrame, 'chest_open');
 });
 
-test('v1.3 + v1.4 audio-kit room ambience inference, stings, preload queue & headless hybrid fallback', () => {
-  assert.equal(FOLEY_SFX_KEYS.length, 16);
-  assert.equal(FOLEY_STING_KEYS.length, 4);
-  assert.equal(Object.keys(AMBIENT_LOOP_PRESETS).length, 4);
+test('v1.3–v1.6 audio-kit room ambience inference, stings, preload queue & headless hybrid fallback', () => {
+  assert.equal(FOLEY_SFX_KEYS.length, 20);
+  assert.equal(FOLEY_STING_KEYS.length, 6);
+  assert.equal(Object.keys(AMBIENT_LOOP_PRESETS).length, 6);
   assert.equal(inferRoomAmbience('overworld'), 'village');
   assert.equal(inferRoomAmbience('village'), 'village');
+  assert.equal(inferRoomAmbience('town_plaza'), 'village');
   assert.equal(inferRoomAmbience('interior'), 'interior');
   assert.equal(inferRoomAmbience('inn'), 'interior');
   assert.equal(inferRoomAmbience('beach'), 'coast');
   assert.equal(inferRoomAmbience('coast'), 'coast');
+  assert.equal(inferRoomAmbience('crag'), 'alpine');
+  assert.equal(inferRoomAmbience('alpine'), 'alpine');
+  assert.equal(inferRoomAmbience('volcanic_sanctum'), 'volcanic');
+  assert.equal(inferRoomAmbience('volcanic'), 'volcanic');
   assert.equal(inferRoomAmbience('hall'), 'dungeon');
   assert.equal(inferRoomAmbience('sanctum'), 'dungeon');
 
-  // Verify preloadDioramaAudio queues all 16 foley + 4 stings + 4 ambient .ogg URLs
+  // Verify preloadDioramaAudio queues all 20 foley + 6 stings + 6 ambient .ogg URLs
   const loaded = [];
   const mockLoadScene = {
     load: {audio: (k, url) => loaded.push([k, url])},
     cache: {audio: {exists: () => false}},
   };
   const queued = preloadDioramaAudio(mockLoadScene, {baseUrl: 'assets/diorama'});
-  assert.equal(queued.length, 24);
+  assert.equal(queued.length, 32);
   assert(queued.some(([k, u]) => k === 'diorama-sfx-slash' && u === 'assets/diorama/audio/slash.ogg'));
+  assert(queued.some(([k, u]) => k === 'diorama-sfx-boss_roar' && u === 'assets/diorama/audio/boss_roar.ogg'));
   assert(queued.some(([k, u]) => k === 'diorama-sfx-sting_item_fanfare' && u === 'assets/diorama/audio/sting_item_fanfare.ogg'));
+  assert(queued.some(([k, u]) => k === 'diorama-sfx-sting_victory_clear' && u === 'assets/diorama/audio/sting_victory_clear.ogg'));
   assert(queued.some(([k, u]) => k === 'diorama-amb-village' && u === 'assets/diorama/audio/ambient_village_breeze.ogg'));
+  assert(queued.some(([k, u]) => k === 'diorama-amb-alpine' && u === 'assets/diorama/audio/ambient_alpine_wind.ogg'));
+  assert(queued.some(([k, u]) => k === 'diorama-amb-volcanic' && u === 'assets/diorama/audio/ambient_volcanic_forge.ogg'));
+  assert.equal(ACTOR_PRESETS.slime_king_boss?.animKey, 'slime-king-idle');
+  assert.equal(ACTOR_PRESETS.astral_dragon_boss?.animKey, 'astral-dragon-idle');
 
   // Verify controller uses loaded foley & stings when unlocked and tracks ambience cleanly
   const playedKeys = [];

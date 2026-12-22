@@ -23,6 +23,10 @@ export const FOLEY_SFX_KEYS = Object.freeze([
   'swim',
   'floor_crumble',
   'mimic_chomp',
+  'dash',
+  'jump',
+  'charge_ready',
+  'boss_roar',
 ]);
 
 export const FOLEY_STING_KEYS = Object.freeze([
@@ -30,6 +34,8 @@ export const FOLEY_STING_KEYS = Object.freeze([
   'sting_item_fanfare',
   'sting_boss_intro',
   'sting_inn_rest',
+  'sting_victory_clear',
+  'sting_game_over',
 ]);
 
 const DEFAULT_STING_SYNTH_CUES = Object.freeze({
@@ -63,6 +69,21 @@ const DEFAULT_STING_SYNTH_CUES = Object.freeze({
     [659, 659, 0.26, 'sine', 0.11, 0.45],
     [698, 698, 0.48, 'triangle', 0.12, 0.62],
   ],
+  sting_victory_clear: [
+    [523, 523, 0.14, 'triangle', 0.12, 0.0],
+    [659, 659, 0.14, 'triangle', 0.12, 0.13],
+    [784, 784, 0.14, 'triangle', 0.12, 0.26],
+    [1047, 1047, 0.18, 'triangle', 0.13, 0.4],
+    [988, 988, 0.16, 'triangle', 0.12, 0.56],
+    [1319, 1319, 0.48, 'sine', 0.14, 0.72],
+  ],
+  sting_game_over: [
+    [440, 440, 0.24, 'sine', 0.11, 0.0],
+    [392, 392, 0.24, 'sine', 0.11, 0.22],
+    [349, 349, 0.26, 'sine', 0.11, 0.44],
+    [330, 330, 0.3, 'triangle', 0.1, 0.68],
+    [294, 294, 0.52, 'sine', 0.11, 0.94],
+  ],
 });
 
 export const AMBIENT_LOOP_PRESETS = Object.freeze({
@@ -70,6 +91,8 @@ export const AMBIENT_LOOP_PRESETS = Object.freeze({
   interior: 'ambient_inn_hearth',
   dungeon: 'ambient_dungeon_echo',
   coast: 'ambient_ocean_surf',
+  alpine: 'ambient_alpine_wind',
+  volcanic: 'ambient_volcanic_forge',
 });
 
 const ROOM_AMBIENCE_DEFAULTS = Object.freeze({
@@ -78,12 +101,16 @@ const ROOM_AMBIENCE_DEFAULTS = Object.freeze({
   wilds: 'village',
   forest: 'village',
   highlands: 'village',
-  crag: 'village',
+  town_plaza: 'village',
+  crag: 'alpine',
+  alpine: 'alpine',
   interior: 'interior',
   inn: 'interior',
   forge: 'interior',
   beach: 'coast',
   coast: 'coast',
+  volcanic_sanctum: 'volcanic',
+  volcanic: 'volcanic',
   hall: 'dungeon',
   elbow: 'dungeon',
   puzzle: 'dungeon',
@@ -94,18 +121,24 @@ const ROOM_AMBIENCE_DEFAULTS = Object.freeze({
 });
 
 /**
- * Infer a default ambient loop preset ('village' | 'interior' | 'dungeon' | 'coast') from a room ID or biome tag.
+ * Infer a default ambient loop preset ('village' | 'interior' | 'dungeon' | 'coast' | 'alpine' | 'volcanic') from a room ID or biome tag.
  */
 export function inferRoomAmbience(roomIdOrTheme) {
   const key = String(roomIdOrTheme || '').trim().toLowerCase();
   if (!key) return 'dungeon';
   if (AMBIENT_LOOP_PRESETS[key]) return key;
   if (ROOM_AMBIENCE_DEFAULTS[key]) return ROOM_AMBIENCE_DEFAULTS[key];
+  if (key.includes('volcanic') || key.includes('lava') || key.includes('caldera') || key.includes('basalt')) {
+    return 'volcanic';
+  }
+  if (key.includes('alpine') || key.includes('crag') || key.includes('snow') || key.includes('peak') || key.includes('frost')) {
+    return 'alpine';
+  }
   if (key.includes('coast') || key.includes('beach') || key.includes('ocean') || key.includes('shore')) return 'coast';
   if (key.includes('inn') || key.includes('interior') || key.includes('hearth') || key.includes('forge') || key.includes('house') || key.includes('cottage')) {
     return 'interior';
   }
-  if (key.includes('village') || key.includes('overworld') || key.includes('wild') || key.includes('forest') || key.includes('highland') || key.includes('meadow') || key.includes('crag')) {
+  if (key.includes('village') || key.includes('overworld') || key.includes('wild') || key.includes('forest') || key.includes('highland') || key.includes('meadow') || key.includes('plaza')) {
     return 'village';
   }
   return 'dungeon';
