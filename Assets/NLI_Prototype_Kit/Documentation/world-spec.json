@@ -2446,6 +2446,23 @@
           "damage": 0.5,
           "loot": "loot_gem_green",
           "lootCount": 1
+        },
+        {
+          "id": "crag_astral_archmage",
+          "assetId": "boss_astral_archmage_idle_0",
+          "profile": "astral_archmage_boss",
+          "x": 9.8,
+          "y": 4.8,
+          "width": 118,
+          "hp": 7,
+          "speed": 1.25,
+          "attackRange": 3.6,
+          "windup": 0.58,
+          "recovery": 0.85,
+          "projectileSpeed": 4.4,
+          "damage": 1,
+          "loot": "loot_coin",
+          "lootCount": 2
         }
       ],
       "decor": {

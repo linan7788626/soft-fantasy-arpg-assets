@@ -25,6 +25,46 @@ export const FOLEY_SFX_KEYS = Object.freeze([
   'mimic_chomp',
 ]);
 
+export const FOLEY_STING_KEYS = Object.freeze([
+  'sting_puzzle_secret',
+  'sting_item_fanfare',
+  'sting_boss_intro',
+  'sting_inn_rest',
+]);
+
+const DEFAULT_STING_SYNTH_CUES = Object.freeze({
+  sting_puzzle_secret: [
+    [784, 784, 0.12, 'triangle', 0.11, 0.0],
+    [740, 740, 0.12, 'triangle', 0.11, 0.1],
+    [622, 622, 0.12, 'triangle', 0.11, 0.2],
+    [440, 440, 0.13, 'triangle', 0.11, 0.3],
+    [415, 415, 0.13, 'triangle', 0.11, 0.4],
+    [659, 659, 0.14, 'triangle', 0.12, 0.5],
+    [831, 831, 0.15, 'triangle', 0.12, 0.6],
+    [1047, 1047, 0.32, 'sine', 0.13, 0.7],
+  ],
+  sting_item_fanfare: [
+    [440, 440, 0.12, 'triangle', 0.12, 0.0],
+    [494, 494, 0.12, 'triangle', 0.12, 0.12],
+    [554, 554, 0.12, 'triangle', 0.12, 0.24],
+    [587, 587, 0.14, 'triangle', 0.12, 0.36],
+    [880, 880, 0.46, 'sine', 0.14, 0.5],
+  ],
+  sting_boss_intro: [
+    [147, 147, 0.32, 'sawtooth', 0.09, 0.0],
+    [220, 220, 0.32, 'triangle', 0.09, 0.04],
+    [117, 117, 0.55, 'sawtooth', 0.11, 0.38],
+    [277, 277, 0.55, 'triangle', 0.1, 0.4],
+  ],
+  sting_inn_rest: [
+    [349, 349, 0.22, 'sine', 0.11, 0.0],
+    [440, 440, 0.22, 'sine', 0.11, 0.15],
+    [523, 523, 0.24, 'sine', 0.11, 0.3],
+    [659, 659, 0.26, 'sine', 0.11, 0.45],
+    [698, 698, 0.48, 'triangle', 0.12, 0.62],
+  ],
+});
+
 export const AMBIENT_LOOP_PRESETS = Object.freeze({
   village: 'ambient_village_breeze',
   interior: 'ambient_inn_hearth',
@@ -80,6 +120,7 @@ export function preloadDioramaAudio(
     baseUrl = 'assets/diorama',
     audioDir = 'audio',
     sfxKeys = FOLEY_SFX_KEYS,
+    stingKeys = FOLEY_STING_KEYS,
     ambientPresets = Object.keys(AMBIENT_LOOP_PRESETS),
     keyPrefix = 'diorama-sfx-',
     ambientPrefix = 'diorama-amb-',
@@ -92,7 +133,7 @@ export function preloadDioramaAudio(
   const joinUrl = filename => (prefixUrl ? `${prefixUrl}/${filename}` : filename);
 
   const queued = [];
-  for (const cueKey of sfxKeys || []) {
+  for (const cueKey of [...(sfxKeys || []), ...(stingKeys || [])]) {
     const soundKey = `${keyPrefix}${cueKey}`;
     if (!scene.cache?.audio?.exists?.(soundKey)) {
       const url = joinUrl(`${cueKey}.ogg`);
@@ -184,7 +225,8 @@ export function createDioramaAudioController(
   let activeAmbience = null;
   let activeAmbienceSound = null;
   let lastSource = null;
-  const playSynth = createProceduralFallback(sfxCues);
+  const mergedCues = {...DEFAULT_STING_SYNTH_CUES, ...(sfxCues || {})};
+  const playSynth = createProceduralFallback(mergedCues);
 
   function countLoaded(prefix, keys) {
     const cache = scene?.cache?.audio;
@@ -249,9 +291,10 @@ export function createDioramaAudioController(
     return false;
   }
 
-  function play(key) {
+  function play(key, {volume: overrideVolume} = {}) {
     if (!isAudioEnabled || !key) return false;
     const soundKey = `${keyPrefix}${key}`;
+    const playVol = typeof overrideVolume === 'number' && Number.isFinite(overrideVolume) ? overrideVolume : volume;
     const hasFoley = Boolean(
       audioMode !== 'synth' &&
         scene?.sound &&
@@ -260,7 +303,7 @@ export function createDioramaAudioController(
     );
     if (hasFoley && !scene.sound.locked) {
       try {
-        const played = Boolean(scene.sound.play(soundKey, {volume}));
+        const played = Boolean(scene.sound.play(soundKey, {volume: playVol}));
         if (played) {
           lastSource = 'foley';
           return true;
@@ -276,6 +319,12 @@ export function createDioramaAudioController(
     const ok = playSynth(key);
     lastSource = ok ? 'synth' : null;
     return ok;
+  }
+
+  function playSting(key, options = {}) {
+    if (!key) return false;
+    const normalized = FOLEY_STING_KEYS.includes(key) ? key : `sting_${String(key).replace(/^sting_/, '')}`;
+    return play(normalized, options);
   }
 
   function setAmbience(presetOrNull) {
@@ -328,6 +377,7 @@ export function createDioramaAudioController(
       activeAmbience,
       lastSource,
       loadedFoleyCount: countLoaded(keyPrefix, FOLEY_SFX_KEYS),
+      loadedStingCount: countLoaded(keyPrefix, FOLEY_STING_KEYS),
       loadedAmbientCount: countLoaded(ambientPrefix, Object.keys(AMBIENT_LOOP_PRESETS)),
     };
   }
@@ -339,6 +389,7 @@ export function createDioramaAudioController(
 
   return {
     play,
+    playSting,
     setAmbience,
     getAmbience,
     setMode,

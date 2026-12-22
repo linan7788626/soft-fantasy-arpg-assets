@@ -376,6 +376,147 @@ def synthesize_ambience(rng: np.random.Generator) -> dict[str, np.ndarray]:
     return loops
 
 
+def _render_note(
+    buf: np.ndarray,
+    start_s: float,
+    freq: float,
+    dur_s: float,
+    gain: float = 0.4,
+    timbre: str = 'celesta',
+) -> None:
+    i0 = int(start_s * SR)
+    m = min(len(buf) - i0, int(dur_s * SR))
+    if i0 < 0 or m <= 8:
+        return
+    tt = np.arange(m) / SR
+    if timbre == 'celesta':
+        tone = (
+            0.70 * np.sin(2.0 * math.pi * freq * tt)
+            + 0.24 * np.sin(2.0 * math.pi * freq * 2.0 * tt) * np.exp(-tt * 7.0)
+            + 0.12 * np.sin(2.0 * math.pi * freq * 3.0 * tt) * np.exp(-tt * 14.0)
+            + 0.06 * np.sin(2.0 * math.pi * freq * 4.0 * tt) * np.exp(-tt * 20.0)
+        )
+        env = (1.0 - np.exp(-tt * 260.0)) * np.exp(-tt * (4.2 / max(0.18, dur_s)))
+    elif timbre == 'harp':
+        tone = (
+            0.66 * np.sin(2.0 * math.pi * freq * tt)
+            + 0.28 * np.sin(2.0 * math.pi * freq * 2.0 * tt) * np.exp(-tt * 5.0)
+            + 0.14 * np.sin(2.0 * math.pi * freq * 3.0 * tt) * np.exp(-tt * 10.0)
+            + 0.07 * np.sin(2.0 * math.pi * freq * 5.0 * tt) * np.exp(-tt * 18.0)
+        )
+        env = (1.0 - np.exp(-tt * 340.0)) * np.exp(-tt * (3.4 / max(0.22, dur_s)))
+    elif timbre == 'brass':
+        # Warm mellow horn/brass swell with odd+even filtered harmonics
+        vib = 1.0 + 0.004 * np.sin(2.0 * math.pi * 5.2 * tt)
+        phase = 2.0 * math.pi * np.cumsum(freq * vib) / SR
+        tone = (
+            0.62 * np.sin(phase)
+            + 0.34 * np.sin(2.0 * phase)
+            + 0.18 * np.sin(3.0 * phase) * np.exp(-tt * 2.5)
+            + 0.09 * np.sin(4.0 * phase) * np.exp(-tt * 4.5)
+        )
+        env = (1.0 - np.exp(-tt * 45.0)) * np.exp(-tt * (2.6 / max(0.25, dur_s)))
+    else:
+        tone = np.sin(2.0 * math.pi * freq * tt)
+        env = (1.0 - np.exp(-tt * 180.0)) * np.exp(-tt * (3.5 / max(0.2, dur_s)))
+    buf[i0 : i0 + m] += tone * env * gain
+
+
+def synthesize_stings(rng: np.random.Generator) -> dict[str, np.ndarray]:
+    """Synthesize 4 compact Zelda-style musical stings (~1.15s-1.55s) for key ARPG beats."""
+    stings: dict[str, np.ndarray] = {}
+
+    # 1. sting_puzzle_secret (~1.15s): iconic 8-note mysterious ascending discovery celesta/harp chime
+    # G5 -> F#5 -> D#5 -> A4 -> G#4 -> E5 -> G#5 -> C6
+    n = int(SR * 1.18)
+    buf = np.zeros(n)
+    notes = (
+        (0.00, 783.99, 0.24, 0.42),
+        (0.11, 739.99, 0.24, 0.42),
+        (0.22, 622.25, 0.24, 0.42),
+        (0.33, 440.00, 0.26, 0.44),
+        (0.44, 415.30, 0.26, 0.44),
+        (0.55, 659.25, 0.28, 0.46),
+        (0.66, 830.61, 0.30, 0.48),
+        (0.77, 1046.50, 0.41, 0.56),
+    )
+    for start_s, freq, dur_s, gain in notes:
+        _render_note(buf, start_s, freq, dur_s, gain=gain, timbre='celesta')
+        _render_note(buf, start_s + 0.008, freq * 0.5, dur_s * 0.9, gain=gain * 0.26, timbre='harp')
+    stings['sting_puzzle_secret'] = apply_fade(normalize_peak(buf, 0.88), 2.0, 40.0)
+
+    # 2. sting_item_fanfare (~1.45s): triumphant rising brass + celesta treasure item-get cadence
+    # A4 -> B4 -> C#5 -> D5 -> A5 shimmering major9 resolution chord
+    n = int(SR * 1.48)
+    buf = np.zeros(n)
+    for start_s, freq in ((0.00, 440.00), (0.14, 493.88), (0.28, 554.37), (0.42, 587.33)):
+        _render_note(buf, start_s, freq, 0.24, gain=0.40, timbre='brass')
+        _render_note(buf, start_s, freq * 2.0, 0.22, gain=0.22, timbre='celesta')
+    # Triumphant final chord at 0.56s: D4 + A4 + D5 + F#5 + A5 + C#6
+    for freq, gain, timbre in (
+        (293.66, 0.34, 'brass'),
+        (440.00, 0.36, 'brass'),
+        (587.33, 0.42, 'brass'),
+        (739.99, 0.34, 'celesta'),
+        (880.00, 0.44, 'celesta'),
+        (1108.73, 0.24, 'harp'),
+    ):
+        _render_note(buf, 0.56, freq, 0.90, gain=gain, timbre=timbre)
+    stings['sting_item_fanfare'] = apply_fade(normalize_peak(buf, 0.90), 2.0, 55.0)
+
+    # 3. sting_boss_intro (~1.40s): dramatic ominous low timpani roll + brass fifth + astral tension chord
+    n = int(SR * 1.42)
+    t = np.arange(n) / SR
+    buf = np.zeros(n)
+    # Timpani rumble swell + two low strikes (0.04s, 0.42s)
+    rumble = lowpass(rng.standard_normal(n), 180.0) * np.sin(math.pi * np.clip(t / 0.85, 0.0, 1.0)) * 0.28
+    buf += rumble
+    for strike_s, f0, f1, amp in ((0.03, 118.0, 73.42, 0.65), (0.44, 110.0, 58.27, 0.78)):
+        i0 = int(strike_s * SR)
+        m = min(n - i0, int(0.52 * SR))
+        tt = np.arange(m) / SR
+        buf[i0 : i0 + m] += chirp_wave(tt, f0, f1) * np.exp(-tt * 5.2) * amp
+    # Dark brass fifth D2/A2 -> sinister Bb2/F3/C#4/E4 chord + crystalline high harmonic glint
+    for freq, gain in ((146.83, 0.38), (220.00, 0.32)):
+        _render_note(buf, 0.04, freq, 0.44, gain=gain, timbre='brass')
+    for freq, gain, timbre in (
+        (116.54, 0.46, 'brass'),
+        (174.61, 0.38, 'brass'),
+        (277.18, 0.36, 'brass'),
+        (329.63, 0.26, 'brass'),
+        (1108.73, 0.22, 'celesta'),
+    ):
+        _render_note(buf, 0.44, freq, 0.96, gain=gain, timbre=timbre)
+    stings['sting_boss_intro'] = apply_fade(normalize_peak(buf, 0.90), 2.0, 55.0)
+
+    # 4. sting_inn_rest (~1.55s): cozy warm lullaby music-box & harp cadence resolving to Fmaj9
+    # F4 -> A4 -> C5 -> E5 -> G5 -> F5 warm resolution
+    n = int(SR * 1.56)
+    buf = np.zeros(n)
+    for start_s, freq, dur_s in (
+        (0.00, 349.23, 0.50),
+        (0.16, 440.00, 0.50),
+        (0.32, 523.25, 0.52),
+        (0.48, 659.25, 0.54),
+        (0.64, 783.99, 0.52),
+    ):
+        _render_note(buf, start_s, freq, dur_s, gain=0.38, timbre='harp')
+        _render_note(buf, start_s + 0.01, freq * 2.0, dur_s * 0.7, gain=0.14, timbre='celesta')
+    # Warm Fmaj9 resolution chord at 0.80s
+    for freq, gain, timbre in (
+        (174.61, 0.34, 'harp'),
+        (349.23, 0.36, 'harp'),
+        (440.00, 0.32, 'harp'),
+        (523.25, 0.32, 'celesta'),
+        (659.25, 0.26, 'celesta'),
+        (698.46, 0.36, 'celesta'),
+    ):
+        _render_note(buf, 0.80, freq, 0.74, gain=gain, timbre=timbre)
+    stings['sting_inn_rest'] = apply_fade(normalize_peak(buf, 0.86), 2.0, 60.0)
+
+    return stings
+
+
 def encode_opus_ogg(ffmpeg_bin: str, samples: np.ndarray, out_path: Path, bitrate: str = '48k') -> int:
     pcm = np.clip(samples * 32767.0, -32768.0, 32767.0).astype('<i2').tobytes()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -419,6 +560,7 @@ def build_foley_audio() -> dict:
 
     rng = np.random.default_rng(42)
     sfx_waves = synthesize_sfx(rng)
+    sting_waves = synthesize_stings(rng)
     amb_waves = synthesize_ambience(rng)
 
     primary_dir = OUT_DIRS[0]
@@ -427,6 +569,7 @@ def build_foley_audio() -> dict:
         stale.unlink()
 
     sfx_entries: dict[str, dict] = {}
+    sting_entries: dict[str, dict] = {}
     amb_entries: dict[str, dict] = {}
     total_bytes = 0
 
@@ -438,6 +581,17 @@ def build_foley_audio() -> dict:
             'file': f'audio/{fname}',
             'bytes': size,
             'durationSec': round(len(wave) / SR, 3),
+        }
+
+    for key, wave in sting_waves.items():
+        fname = f'{key}.ogg'
+        size = encode_opus_ogg(ffmpeg_bin, wave, primary_dir / fname, bitrate='28k')
+        total_bytes += size
+        sting_entries[key] = {
+            'file': f'audio/{fname}',
+            'bytes': size,
+            'durationSec': round(len(wave) / SR, 3),
+            'sting': True,
         }
 
     for key, wave in amb_waves.items():
@@ -456,9 +610,11 @@ def build_foley_audio() -> dict:
         'codec': 'opus-ogg',
         'sampleRate': SR,
         'sfxCount': len(sfx_entries),
+        'stingCount': len(sting_entries),
         'ambienceCount': len(amb_entries),
         'totalBytes': total_bytes,
         'sfx': sfx_entries,
+        'stings': sting_entries,
         'ambience': amb_entries,
         'roomAmbienceMap': ROOM_AMBIENCE_MAP,
     }
@@ -481,7 +637,7 @@ def build_foley_audio() -> dict:
                 shutil.copy2(src, mirror_dir / src.name)
 
     print(
-        f'Foley audio sub-pack built: {len(sfx_entries)} SFX + {len(amb_entries)} seamless loops '
+        f'Foley audio sub-pack built: {len(sfx_entries)} SFX + {len(sting_entries)} stings + {len(amb_entries)} seamless loops '
         f'({manifest["totalBytes"] / 1024:.1f} KB Opus-in-OGG) -> assets/audio/ & dist/phaser/audio/.'
     )
     return manifest

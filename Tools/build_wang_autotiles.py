@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically synthesize 10 certified 4x4 (1024x1024) toy-diorama Wang corner autotile sheets.
+"""Deterministically synthesize 12 certified 4x4 (1024x1024) toy-diorama Wang corner autotile sheets.
 
 Reads the pack's certified seamless base tiles under Assets/NLI_Prototype_Kit/Sprites/ read-only
 (never modifying source JPG/PNG bytes) and composes Link's Awakening-inspired painterly terrain
@@ -43,6 +43,8 @@ BASE_TILE_FILES = {
     'tile_sanctum_marble': SPRITES_DIR / 'Tile_Sanctum_MarbleFloor.jpg',
     'tile_interior_wood': SPRITES_DIR / 'Tile_Interior_WoodFloor.jpg',
     'tile_interior_stone': SPRITES_DIR / 'Tile_Interior_StoneFloor.jpg',
+    'tile_frost_snow': SPRITES_DIR / 'Tile_Frost_Snow.jpg',
+    'tile_astral_obsidian': SPRITES_DIR / 'Tile_Astral_Obsidian.jpg',
 }
 
 WANG_SHEETS = [
@@ -155,6 +157,28 @@ WANG_SHEETS = [
         'preset': 'threshold_wood_stone',
         'seed': 1010,
         'notes': '4x4 Wang corner autotile sheet (Interior Wood <-> Interior Stone): beveled honey-oak hearth threshold molding and crisp mortar seam into indoor flagstone',
+    },
+    {
+        'id': 'autotile_wang_slate_snow',
+        'file': 'Autotile_Wang_MountainSlate_FrostSnow.png',
+        'pairKey': 'slate_snow',
+        'terrainA': 'tile_mountain_slate',
+        'terrainB': 'tile_frost_snow',
+        'wangSet': 'Overworld Terrains',
+        'preset': 'snowdrift_slate_snow',
+        'seed': 1111,
+        'notes': '4x4 Wang corner autotile sheet (Mountain Slate <-> Frost Snow): sculpted wind-drifted alpine powder snow crest with sunlit frost rim & cool periwinkle slate contact shadow',
+    },
+    {
+        'id': 'autotile_wang_floor_obsidian',
+        'file': 'Autotile_Wang_Floor_AstralObsidian.png',
+        'pairKey': 'floor_obsidian',
+        'terrainA': 'floor',
+        'terrainB': 'tile_astral_obsidian',
+        'wangSet': 'Dungeon Terrains',
+        'preset': 'inlay_floor_obsidian',
+        'seed': 1212,
+        'notes': '4x4 Wang corner autotile sheet (Dungeon Stone <-> Astral Obsidian): carved travertine-to-starlit-obsidian sanctuary threshold with gilded astral trim & deep indigo bevel',
     },
 ]
 
@@ -295,6 +319,10 @@ def render_wang_cell(
         amp, gamma = 0.022, 0.04
     elif preset == 'threshold_wood_stone':
         amp, gamma = 0.024, 0.05
+    elif preset == 'snowdrift_slate_snow':
+        amp, gamma = 0.068, 0.14
+    elif preset == 'inlay_floor_obsidian':
+        amp, gamma = 0.022, 0.04
     else:
         amp, gamma = 0.06, 0.10
 
@@ -495,6 +523,43 @@ def render_wang_cell(
         # Subtle warm hearthstone chamfer highlight
         stone_hi = bump(0.048, 0.036, phi) * (0.50 + 0.50 * np.clip(-sun, 0.0, 1.0))
         out = out + np.array([14.0, 12.0, 10.0], dtype=np.float32) * (0.40 * stone_hi[:, :, None])
+
+    elif preset == 'snowdrift_slate_snow':
+        # Sculpted alpine powder snowdrift sitting physically on mountain slate
+        mix_b = smoothstep(-0.030, 0.026, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Cool periwinkle cast shadow tucked onto exposed alpine slate right outside snowdrift lip
+        rock_sh = bump(-0.042, 0.056, phi) * (0.52 + 0.48 * np.clip(-ny, -0.3, 1.0))
+        sh_tint = np.array([62.0, 76.0, 102.0], dtype=np.float32)
+        out = out * (1.0 - 0.24 * rock_sh[:, :, None]) + sh_tint * (0.10 * rock_sh[:, :, None])
+
+        # Soft sunlit powder crest lip along upper-left snowdrift rim
+        crest = bump(0.038, 0.052, phi) * (0.55 + 0.45 * np.clip(-sun, -0.2, 1.0))
+        snow_hi = np.array([248.0, 252.0, 255.0], dtype=np.float32)
+        out = out * (1.0 - 0.34 * crest[:, :, None]) + snow_hi * (0.34 * crest[:, :, None])
+
+        # Delicate frost-blue hollow contour just inside the snow crest
+        frost_trough = bump(0.092, 0.046, phi) * (0.45 + 0.55 * np.clip(sun, 0.0, 1.0))
+        out = out * (1.0 - 0.12 * frost_trough[:, :, None]) + np.array([154.0, 186.0, 224.0], dtype=np.float32) * (0.12 * frost_trough[:, :, None])
+
+    elif preset == 'inlay_floor_obsidian':
+        # Architectural travertine-to-astral-obsidian sanctuary border with star-gold inlay & indigo groove
+        mix_b = smoothstep(-0.016, 0.016, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Recessed deep astral-violet mortar grooves flanking the gilded trim
+        groove = np.clip(bump(-0.030, 0.012, phi) + bump(0.030, 0.012, phi), 0.0, 1.0)
+        out = out * (1.0 - 0.34 * groove[:, :, None])
+
+        # Warm antique star-gold sanctuary inlay band right at phi == 0
+        trim_band = bump(0.0, 0.023, phi)
+        gold_col = np.array([236.0, 198.0, 122.0], dtype=np.float32) * (0.82 + 0.26 * np.clip(sun, -0.5, 1.0))[:, :, None]
+        out = out * (1.0 - 0.68 * trim_band[:, :, None]) + gold_col * (0.68 * trim_band[:, :, None])
+
+        # Subtle starlit violet-indigo sheen along obsidian inner bevel
+        obs_hi = bump(0.056, 0.038, phi) * (0.48 + 0.52 * np.clip(-sun, 0.0, 1.0))
+        out = out + np.array([24.0, 20.0, 44.0], dtype=np.float32) * (0.55 * obs_hi[:, :, None])
     else:
         mix_b = smoothstep(-0.04, 0.04, phi)
         out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]

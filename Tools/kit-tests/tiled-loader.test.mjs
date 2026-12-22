@@ -24,6 +24,7 @@ import {
 import {
   AMBIENT_LOOP_PRESETS,
   FOLEY_SFX_KEYS,
+  FOLEY_STING_KEYS,
   createDioramaAudioController,
   inferRoomAmbience,
   preloadDioramaAudio,
@@ -360,9 +361,9 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
   rig.destroy();
 });
 
-test('P2.6 + v1.1 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
+test('P2.6 + v1.1 + v1.4 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
   const terrainTsx = await readFile(resolve(tiledDir, 'diorama-terrain.tsx'), 'utf8');
-  assert(terrainTsx.includes('tilecount="161"'), 'diorama-terrain.tsx must export 161 terrain tiles');
+  assert(terrainTsx.includes('tilecount="191"'), 'diorama-terrain.tsx must export 191 terrain tiles');
   assert(terrainTsx.includes('<wangsets>'), 'diorama-terrain.tsx missing <wangsets>');
   assert(terrainTsx.includes('name="Overworld Terrains" type="corner"'), 'Missing Overworld Terrains corner wangset');
   assert(terrainTsx.includes('name="Dungeon Terrains" type="corner"'), 'Missing Dungeon Terrains corner wangset');
@@ -370,10 +371,10 @@ test('P2.6 + v1.1 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCorn
 
   const owTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-overworld.tmj'), 'utf8'));
   const ts = owTmj.tilesets[0];
-  assert.equal(ts.tilecount, 161);
+  assert.equal(ts.tilecount, 191);
   assert.equal(ts.wangsets.length, 3);
 
-  // Verify GIDs 1..105 (local IDs 0..104) stay 100% backwards-compatible and v1.1 transitions append at 105..160
+  // Verify GIDs 1..161 (local IDs 0..160) stay 100% backwards-compatible and v1.4 tiles/transitions append at 161..190
   const tileIdAt = id => parseTiledProperties(ts.tiles.find(t => t.id === id)?.properties).tileId;
   assert.equal(tileIdAt(0), 'floor');
   assert.equal(tileIdAt(1), 'floor_grass');
@@ -388,14 +389,18 @@ test('P2.6 + v1.1 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCorn
   assert.equal(tileIdAt(104), 'tile_sanctum_marble', 'GID 105 (local ID 104) must remain tile_sanctum_marble');
   assert.equal(tileIdAt(105), 'wang_grass_slate_01', 'v1.1 Wang transitions must append starting at local ID 105');
   assert.equal(tileIdAt(160), 'wang_wood_stone_14', 'Final v1.1 Wang transition must sit at local ID 160');
+  assert.equal(tileIdAt(161), 'tile_frost_snow', 'v1.4 tile_frost_snow must append at local ID 161 (GID 162)');
+  assert.equal(tileIdAt(162), 'tile_astral_obsidian', 'v1.4 tile_astral_obsidian must append at local ID 162 (GID 163)');
+  assert.equal(tileIdAt(163), 'wang_slate_snow_01', 'v1.4 slate_snow Wang transitions must append starting at local ID 163');
+  assert.equal(tileIdAt(190), 'wang_floor_obsidian_14', 'Final v1.4 Wang transition must sit at local ID 190');
 
   const owSet = ts.wangsets.find(w => w.name === 'Overworld Terrains');
   const dgSet = ts.wangsets.find(w => w.name === 'Dungeon Terrains');
   const inSet = ts.wangsets.find(w => w.name === 'Interior Terrains');
-  assert.equal(owSet.colors.length, 6);
-  assert.equal(owSet.wangtiles.length, 104, '6 pure + 7*14 transition wangtiles in Overworld Terrains');
-  assert.equal(dgSet.colors.length, 3);
-  assert.equal(dgSet.wangtiles.length, 31, '3 pure + 2*14 transition wangtiles in Dungeon Terrains');
+  assert.equal(owSet.colors.length, 7);
+  assert.equal(owSet.wangtiles.length, 119, '7 pure + 8*14 transition wangtiles in Overworld Terrains');
+  assert.equal(dgSet.colors.length, 4);
+  assert.equal(dgSet.wangtiles.length, 46, '4 pure + 3*14 transition wangtiles in Dungeon Terrains');
   assert.equal(inSet.colors.length, 2);
   assert.equal(inSet.wangtiles.length, 16, '2 pure + 14 transition wangtiles in Interior Terrains');
 
@@ -651,8 +656,9 @@ test('v1.3 hud-kit portrait emotion resolver, input prompt badge & openTiledChes
   assert.equal(currentFrame, 'chest_open');
 });
 
-test('v1.3 audio-kit room ambience inference, preload queue & headless hybrid fallback', () => {
+test('v1.3 + v1.4 audio-kit room ambience inference, stings, preload queue & headless hybrid fallback', () => {
   assert.equal(FOLEY_SFX_KEYS.length, 16);
+  assert.equal(FOLEY_STING_KEYS.length, 4);
   assert.equal(Object.keys(AMBIENT_LOOP_PRESETS).length, 4);
   assert.equal(inferRoomAmbience('overworld'), 'village');
   assert.equal(inferRoomAmbience('village'), 'village');
@@ -663,22 +669,30 @@ test('v1.3 audio-kit room ambience inference, preload queue & headless hybrid fa
   assert.equal(inferRoomAmbience('hall'), 'dungeon');
   assert.equal(inferRoomAmbience('sanctum'), 'dungeon');
 
-  // Verify preloadDioramaAudio queues all 16 foley + 4 ambient .ogg URLs
+  // Verify preloadDioramaAudio queues all 16 foley + 4 stings + 4 ambient .ogg URLs
   const loaded = [];
   const mockLoadScene = {
     load: {audio: (k, url) => loaded.push([k, url])},
     cache: {audio: {exists: () => false}},
   };
   const queued = preloadDioramaAudio(mockLoadScene, {baseUrl: 'assets/diorama'});
-  assert.equal(queued.length, 20);
+  assert.equal(queued.length, 24);
   assert(queued.some(([k, u]) => k === 'diorama-sfx-slash' && u === 'assets/diorama/audio/slash.ogg'));
+  assert(queued.some(([k, u]) => k === 'diorama-sfx-sting_item_fanfare' && u === 'assets/diorama/audio/sting_item_fanfare.ogg'));
   assert(queued.some(([k, u]) => k === 'diorama-amb-village' && u === 'assets/diorama/audio/ambient_village_breeze.ogg'));
 
-  // Verify controller uses loaded foley when unlocked and tracks ambience cleanly
+  // Verify controller uses loaded foley & stings when unlocked and tracks ambience cleanly
   const playedKeys = [];
   const startedLoops = [];
   const mockPlayScene = {
-    cache: {audio: {exists: k => k === 'diorama-sfx-slash' || k === 'diorama-amb-village'}},
+    cache: {
+      audio: {
+        exists: k =>
+          k === 'diorama-sfx-slash' ||
+          k === 'diorama-sfx-sting_item_fanfare' ||
+          k === 'diorama-amb-village',
+      },
+    },
     sound: {
       locked: false,
       play: k => {
@@ -700,7 +714,9 @@ test('v1.3 audio-kit room ambience inference, preload queue & headless hybrid fa
   };
   const ctrl = createDioramaAudioController(mockPlayScene, {sfxCues: {slash: [[440, 220, 0.1]]}});
   assert.equal(ctrl.play('slash'), true);
-  assert.deepEqual(playedKeys, ['diorama-sfx-slash']);
+  assert.equal(ctrl.playSting('sting_item_fanfare'), true);
+  assert.deepEqual(playedKeys, ['diorama-sfx-slash', 'diorama-sfx-sting_item_fanfare']);
+  assert.equal(ctrl.getState().loadedStingCount, 1);
   assert.equal(ctrl.setAmbience('overworld'), 'village');
   assert.deepEqual(startedLoops, ['diorama-amb-village']);
   assert.equal(ctrl.getState().activeAmbience, 'village');

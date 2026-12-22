@@ -872,6 +872,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     } else if (enemy.profile === 'crimson_knight_boss' && enemy.phase === 'guard') {
       enemy.phase = 'recover';
       enemy.timer = 0.35;
+    } else if (enemy.profile === 'astral_archmage_boss' && enemy.phase === 'ward') {
+      enemy.phase = 'recover';
+      enemy.timer = 0.35;
     } else if (enemy.profile === 'mimic_ambush' && enemy.phase === 'disguise') {
       enemy.phase = 'chase';
       emitSfx(events, 'mimic_chomp');
@@ -921,9 +924,22 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (
         enemy.profile === 'golem_boss' ||
         enemy.profile === 'crimson_knight_boss' ||
-        enemy.profile === 'moss_guardian_boss'
+        enemy.profile === 'moss_guardian_boss' ||
+        enemy.profile === 'astral_archmage_boss'
       ) {
-        emitVfx(events, enemy.profile === 'moss_guardian_boss' ? 'vfx_leaves' : 'vfx_rock_impact_01', enemy.x, enemy.y - 0.15, 118, 0.48, 6);
+        emitVfx(
+          events,
+          enemy.profile === 'moss_guardian_boss'
+            ? 'vfx_leaves'
+            : enemy.profile === 'astral_archmage_boss'
+              ? 'vfx_star_sparks_01'
+              : 'vfx_rock_impact_01',
+          enemy.x,
+          enemy.y - 0.15,
+          118,
+          0.48,
+          6
+        );
         emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.08, 104, 0.48, 8);
         emitSfx(events, 'boom');
         emitShake(events, 6.2, 0.22);
@@ -958,6 +974,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         emitToast(events, 'toast.crimson_knight_defeated');
       } else if (enemy.profile === 'moss_guardian_boss') {
         emitToast(events, 'toast.moss_guardian_defeated');
+      } else if (enemy.profile === 'astral_archmage_boss') {
+        emitToast(events, 'toast.astral_archmage_defeated');
       }
     }
     return true;
@@ -1102,6 +1120,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         roomState.door = true;
         emitSfx(events, 'door');
       }
+      emitSfx(events, 'sting_puzzle_secret');
       emitToast(events, 'toast.braziers_lit');
     }
     return litCount;
@@ -1134,7 +1153,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       const extra =
         enemy.profile === 'golem_boss' ||
         enemy.profile === 'crimson_knight_boss' ||
-        enemy.profile === 'moss_guardian_boss'
+        enemy.profile === 'moss_guardian_boss' ||
+        enemy.profile === 'astral_archmage_boss'
           ? 0.45
           : 0;
       if (Math.hypot(enemy.x - cx, enemy.y - cy) <= radius + extra) {
@@ -1484,6 +1504,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           assetId: roomState.questChest.rewardLoot || 'loot_coin',
         };
         emitSfx(events, 'chest');
+        emitSfx(events, 'sting_item_fanfare');
       } else if (state.run.questStage !== 'complete') {
         state.run.questNotice = {key: 'notice.chest_locked', params: {}};
         emitToast(events, 'notice.chest_locked');
@@ -1786,6 +1807,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           lineKey: 'dialog.innkeeper.bought_stew',
           params: {hp: state.hero.hp, bombs: addBombs},
         };
+        emitSfx(events, 'sting_inn_rest');
       } else {
         const addArrows = vendor.shopArrows ?? 5;
         const addBombs = vendor.shopBombs ?? 1;
@@ -2148,9 +2170,17 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         const isLargeBoss =
           enemy.profile === 'golem_boss' ||
           enemy.profile === 'crimson_knight_boss' ||
-          enemy.profile === 'moss_guardian_boss';
+          enemy.profile === 'moss_guardian_boss' ||
+          enemy.profile === 'astral_archmage_boss';
         const maxRange = (combatRules.attackRange ?? 1.45) + (isLargeBoss ? 0.45 : 0);
         if (aimed && dist <= maxRange) {
+          if (enemy.profile === 'astral_archmage_boss' && enemy.phase === 'ward') {
+            emitSfx(events, 'block');
+            emitVfx(events, 'vfx_star_sparks_01', enemy.x, enemy.y - 0.35, 76, 0.3, 8);
+            emitPopup(events, 'popup.blocked', enemy.x, enemy.y - 0.6, {}, '#9ee8ff');
+            emitShake(events, 2.2, 0.08);
+            continue;
+          }
           if (enemy.profile === 'crimson_knight_boss' && enemy.phase === 'guard') {
             const [efx, efy] = FACING_VECTORS[enemy.facing];
             const toHeroDot = dist < 0.00001 ? 1 : (efx * -dx + efy * -dy) / dist;
@@ -2308,7 +2338,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         const rad =
           e.profile === 'golem_boss' ||
           e.profile === 'crimson_knight_boss' ||
-          e.profile === 'moss_guardian_boss'
+          e.profile === 'moss_guardian_boss' ||
+          e.profile === 'astral_archmage_boss'
             ? 1.15
             : 0.78;
         return Math.hypot(e.x - tp.x, e.y - tp.y) <= rad;
@@ -2390,7 +2421,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         const isLargeBoss =
           enemy.profile === 'golem_boss' ||
           enemy.profile === 'crimson_knight_boss' ||
-          enemy.profile === 'moss_guardian_boss';
+          enemy.profile === 'moss_guardian_boss' ||
+          enemy.profile === 'astral_archmage_boss';
         if (Math.hypot(enemy.x - b.x, enemy.y - b.y) <= (isLargeBoss ? 1.05 : 0.72)) {
           b.hitIds.push(enemy.id);
           damageBoss(roomState, enemy, 0.5, b.x, b.y, 0.1, events);
@@ -2894,6 +2926,70 @@ export function createDungeonSimulation(worldSpec, options = {}) {
                 emitShake(events, 4.2, 0.16);
               }
               enemy.slamTarget = null;
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery || 0.85;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'astral_archmage_boss') {
+        if (!enemy.aggroed && dist <= 4.2) {
+          enemy.aggroed = true;
+          emitSfx(events, 'sting_boss_intro');
+        }
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          const desiredRange = enemy.attackRange || 3.6;
+          if (dist <= desiredRange + 0.25) {
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
+            enemy.cycleCount = (enemy.cycleCount || 0) + 1;
+            if (enemy.cycleCount % 3 === 0) {
+              enemy.phase = 'ward';
+              enemy.timer = 0.85;
+              emitSfx(events, 'block');
+            } else {
+              enemy.phase = 'windup';
+              enemy.timer = enemy.windup || 0.58;
+            }
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - desiredRange * 0.75);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            enemy.vy = sy;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.24)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.24)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              const baseAngle = Math.atan2(dy, dx);
+              const offsets = (enemy.cycleCount || 1) % 2 === 1 ? [-0.42, -0.21, 0, 0.21, 0.42] : [-0.28, 0, 0.28];
+              for (const offset of offsets) {
+                const ang = baseAngle + offset;
+                const ox = Math.cos(ang);
+                const oy = Math.sin(ang);
+                roomState.enemyProjectiles.push({
+                  id: `${roomState.id}:astral_orb:${state.nextSeq++}`,
+                  assetId: 'vfx_arcane_orb',
+                  x: enemy.x + ox * 0.55,
+                  y: enemy.y + oy * 0.55,
+                  dx: ox,
+                  dy: oy,
+                  speed: enemy.projectileSpeed || 4.4,
+                  damage: 0.5,
+                  age: 0,
+                  maxAge: 2.5,
+                });
+              }
+              emitSfx(events, 'mage_cast');
+              emitVfx(events, 'vfx_star_sparks_01', enemy.x, enemy.y - 0.35, 112, 0.42, 10);
+              emitShake(events, 4.4, 0.16);
               enemy.phase = 'recover';
               enemy.timer = enemy.recovery || 0.85;
             } else {

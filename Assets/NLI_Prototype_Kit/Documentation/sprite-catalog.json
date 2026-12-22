@@ -1,20 +1,20 @@
 {
-  "version": "1.3.0-curated-diorama-pack",
+  "version": "1.4.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 144,
+    "prototype_kit_assets": 152,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 59,
+    "prototype_kit_anim_sheets": 61,
     "curated_legacy_assets": 116,
-    "total_assets": 260,
-    "total_unique_files": 328
+    "total_assets": 268,
+    "total_unique_files": 338
   },
   "categoryCounts": {
-    "tiles": 29,
+    "tiles": 33,
     "props": 59,
-    "ui": 44,
+    "ui": 48,
     "buildings": 21,
     "nature": 27,
     "characters": 9,
@@ -43,6 +43,8 @@
       "autotile_wang_dirt_slate",
       "autotile_wang_floor_marble",
       "autotile_wang_wood_stone",
+      "autotile_wang_slate_snow",
+      "autotile_wang_floor_obsidian",
       "tile_dungeon_pit",
       "tile_beach_sand",
       "tile_forest_moss",
@@ -52,6 +54,8 @@
       "tile_interior_wall_cap",
       "tile_interior_stone",
       "tile_sanctum_marble",
+      "tile_frost_snow",
+      "tile_astral_obsidian",
       "tile_sanctum_wall_face"
     ],
     "props": [
@@ -126,6 +130,10 @@
       "ui_portrait_hero_determined",
       "ui_portrait_hero_surprised",
       "ui_portrait_elder_happy",
+      "ui_portrait_shopkeeper_happy",
+      "ui_portrait_blacksmith_proud",
+      "ui_portrait_villager_excited",
+      "ui_portrait_townguard_alert",
       "hud_heart_full",
       "hud_heart_half",
       "hud_heart_empty",
@@ -1128,6 +1136,96 @@
       }
     },
     {
+      "id": "autotile_wang_slate_snow",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_MountainSlate_FrostSnow.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "74ab06ffb789f5bde797d17d8024d18be23c46aa2c711c7324cf4965797de120",
+      "bytes": 919754,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "slate_snow",
+        "terrainA": "tile_mountain_slate",
+        "terrainB": "tile_frost_snow",
+        "wangSet": "Overworld Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
+      "id": "autotile_wang_floor_obsidian",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Floor_AstralObsidian.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "be113c4874c5696131607c40cb18bf41225a0a722056e4b3a5f6c68e5d8b6e9b",
+      "bytes": 789560,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "floor_obsidian",
+        "terrainA": "floor",
+        "terrainB": "tile_astral_obsidian",
+        "wangSet": "Dungeon Terrains"
+      },
+      "wangSeamScore": {
+        "maxHorizontalMae": 0.0,
+        "maxVerticalMae": 0.0
+      }
+    },
+    {
       "id": "prop_cliff_stairs",
       "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Cliff_Stairs_Stone.png",
       "sourcePack": "prototype_kit",
@@ -1884,6 +1982,138 @@
       "bytes": 294705,
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.9749157844080847,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_shopkeeper_happy",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Shopkeeper_Happy.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        73,
+        29,
+        367,
+        454
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "37eb44171ed0ec3e0af6fd1557908f4ee0a954c6f5df80797ae41729c2c412e0",
+      "bytes": 232813,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9784156553669786,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_blacksmith_proud",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Blacksmith_Proud.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        28,
+        51,
+        456,
+        409
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "87b811244a58c623d964f2bc3498a49c952c3270524ba3afd2dc0ed70bce8619",
+      "bytes": 226238,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9752109802466846,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_villager_excited",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Villager_Excited.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        103,
+        28,
+        306,
+        456
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "c6eade13dfe39020bb34f2e58ca1ab3704a6dd0c78fe6a3a4c3da7a6e7241255",
+      "bytes": 213706,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.972855288125437,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_townguard_alert",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_TownGuard_Alert.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        69,
+        29,
+        373,
+        454
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "671ba45b88fff4ca05a07bd2a0dbf7000490b514509d2fcaeb805d99c5cdc32b",
+      "bytes": 218846,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9678760126805213,
       "coreMedianAlpha": 255.0
     },
     {
@@ -9020,6 +9250,94 @@
         "verticalMae": 1.964,
         "horizontalRmse": 2.973,
         "verticalRmse": 2.942
+      }
+    },
+    {
+      "id": "tile_frost_snow",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Frost_Snow.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "c1a65824c62de5319fa69b0c974722b79797ef61128621ef9c9815a5924c1629",
+      "bytes": 193118,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "frost_snow.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 0.783,
+        "verticalMae": 0.798,
+        "horizontalRmse": 1.118,
+        "verticalRmse": 1.116
+      }
+    },
+    {
+      "id": "tile_astral_obsidian",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Astral_Obsidian.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "rect": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "nativeSize": [
+        1024,
+        1024
+      ],
+      "alpha": false,
+      "sha256": "7a949b84c382455e26f071b7bcb600a4cfb7fc82c66072a54929272524ee7c58",
+      "bytes": 266233,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "astral_obsidian.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      },
+      "tileSeamScore": {
+        "horizontalMae": 0.793,
+        "verticalMae": 0.836,
+        "horizontalRmse": 1.157,
+        "verticalRmse": 1.201
       }
     },
     {
@@ -18169,6 +18487,293 @@
         }
       ],
       "equalColumns": true
+    },
+    {
+      "id": "boss_astral_archmage_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Astral_Archmage_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 118,
+      "pixelScale": 0.34,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "f6dc1ba36940fbd0b8118cb8c67c4d0f226570bda0e84657fd33ecfa08e93bf0",
+      "bytes": 609932,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_astral_archmage_idle_0",
+          "rect": [
+            55,
+            70,
+            290,
+            397
+          ],
+          "pivot": [
+            0.5,
+            0.9899244332493703
+          ],
+          "footY": 463.0,
+          "coreBbox": [
+            59,
+            74,
+            341,
+            463
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_astral_archmage_idle_1",
+          "rect": [
+            448,
+            70,
+            302,
+            396
+          ],
+          "pivot": [
+            0.5,
+            0.98989898989899
+          ],
+          "footY": 462.0,
+          "coreBbox": [
+            452,
+            74,
+            746,
+            462
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_astral_archmage_idle_2",
+          "rect": [
+            831,
+            70,
+            338,
+            395
+          ],
+          "pivot": [
+            0.5,
+            0.9898734177215189
+          ],
+          "footY": 461.0,
+          "coreBbox": [
+            835,
+            74,
+            1165,
+            461
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_astral_archmage_idle_3",
+          "rect": [
+            1248,
+            68,
+            303,
+            400
+          ],
+          "pivot": [
+            0.5,
+            0.99
+          ],
+          "footY": 464.0,
+          "coreBbox": [
+            1252,
+            72,
+            1547,
+            464
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "astral-archmage-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        },
+        {
+          "key": "astral-archmage-float",
+          "frames": [
+            2,
+            3,
+            0,
+            1
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "boss_astral_archmage_cast",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Astral_Archmage_Cast_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 122,
+      "pixelScale": 0.34,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 224,
+      "nativeSize": [
+        1600,
+        512
+      ],
+      "alpha": true,
+      "sha256": "7c999099efc44cf808c011020b47d2089fea730487c4adcd98818789f6c7bdae",
+      "bytes": 604854,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "boss_astral_archmage_cast_0",
+          "rect": [
+            38,
+            79,
+            324,
+            378
+          ],
+          "pivot": [
+            0.5,
+            0.9894179894179894
+          ],
+          "footY": 453.0,
+          "coreBbox": [
+            42,
+            83,
+            358,
+            453
+          ]
+        },
+        {
+          "index": 1,
+          "name": "boss_astral_archmage_cast_1",
+          "rect": [
+            447,
+            58,
+            306,
+            420
+          ],
+          "pivot": [
+            0.5,
+            0.9904761904761905
+          ],
+          "footY": 474.0,
+          "coreBbox": [
+            451,
+            62,
+            749,
+            474
+          ]
+        },
+        {
+          "index": 2,
+          "name": "boss_astral_archmage_cast_2",
+          "rect": [
+            815,
+            112,
+            371,
+            351
+          ],
+          "pivot": [
+            0.5,
+            0.9886039886039886
+          ],
+          "footY": 459.0,
+          "coreBbox": [
+            819,
+            116,
+            1182,
+            459
+          ]
+        },
+        {
+          "index": 3,
+          "name": "boss_astral_archmage_cast_3",
+          "rect": [
+            1245,
+            84,
+            309,
+            368
+          ],
+          "pivot": [
+            0.5,
+            0.9891304347826086
+          ],
+          "footY": 448.0,
+          "coreBbox": [
+            1249,
+            88,
+            1550,
+            448
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "astral-archmage-ward",
+          "frames": [
+            0
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        },
+        {
+          "key": "astral-archmage-windup",
+          "frames": [
+            1
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        },
+        {
+          "key": "astral-archmage-cast",
+          "frames": [
+            1,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "astral-archmage-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
     }
   ],
   "pushContactOffsets": {
@@ -18797,6 +19402,30 @@
         }
       },
       {
+        "id": "tile_frost_snow",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Frost_Snow.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 0.783,
+          "verticalMae": 0.798,
+          "horizontalRmse": 1.118,
+          "verticalRmse": 1.116
+        }
+      },
+      {
+        "id": "tile_astral_obsidian",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Astral_Obsidian.jpg",
+        "seamlessAxis": "both",
+        "seamlessCertified": true,
+        "tileSeamScore": {
+          "horizontalMae": 0.793,
+          "verticalMae": 0.836,
+          "horizontalRmse": 1.157,
+          "verticalRmse": 1.201
+        }
+      },
+      {
         "id": "tile_sanctum_wall_face",
         "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Sanctum_Wall_Face.jpg",
         "seamlessAxis": "horizontal",
@@ -18905,6 +19534,26 @@
         "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Interior_Wood_Stone.png",
         "pairKey": "wood_stone",
         "wangSet": "Interior Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_slate_snow",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_MountainSlate_FrostSnow.png",
+        "pairKey": "slate_snow",
+        "wangSet": "Overworld Terrains",
+        "wangSeamScore": {
+          "maxHorizontalMae": 0.0,
+          "maxVerticalMae": 0.0
+        }
+      },
+      {
+        "id": "autotile_wang_floor_obsidian",
+        "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Floor_AstralObsidian.png",
+        "pairKey": "floor_obsidian",
+        "wangSet": "Dungeon Terrains",
         "wangSeamScore": {
           "maxHorizontalMae": 0.0,
           "maxVerticalMae": 0.0

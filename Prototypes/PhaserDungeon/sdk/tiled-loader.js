@@ -88,6 +88,11 @@ export const ACTOR_PRESETS = Object.freeze({
     animKey: 'moss-guardian-idle',
     displayWidth: 122,
   }),
+  astral_archmage_boss: Object.freeze({
+    frame: 'boss_astral_archmage_idle_0',
+    animKey: 'astral-archmage-idle',
+    displayWidth: 118,
+  }),
   mimic_ambush: Object.freeze({
     frame: 'enemy_mimic_chest_0',
     animKey: 'mimic-disguise',

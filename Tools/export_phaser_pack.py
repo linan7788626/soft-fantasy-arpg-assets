@@ -599,7 +599,9 @@ def write_tiled_bundle(
         'tile_interior_stone',
     }
     base_tile_entries = [a for a in tile_entries if a['id'] in legacy_base_ids]
-    extra_tile_entries = [a for a in tile_entries if a['id'] not in legacy_base_ids]
+    v11_tile_ids = {'tile_sanctum_marble'}
+    v11_tile_entries = [a for a in tile_entries if a['id'] in v11_tile_ids]
+    v14_tile_entries = [a for a in tile_entries if a['id'] not in legacy_base_ids and a['id'] not in v11_tile_ids]
 
     def append_tile_spec(asset: dict) -> None:
         aid = asset['id']
@@ -629,10 +631,12 @@ def write_tiled_bundle(
                     'crop': (u0, v0, 0.5, 0.5),
                 })
 
-    # Keep GIDs 1..105 (local IDs 0..104) in exact backwards-compatible order:
+    # Keep GIDs 1..161 (local IDs 0..160) in exact backwards-compatible order:
     #   0..11: 12 legacy base tiles, 12..19: 8 grass/floor sub-variants,
     #   20..103: original 6 P2.6 Wang sheets (84 tiles), 104: tile_sanctum_marble,
-    #   105..160: 4 v1.1 biome Wang sheets (56 tiles) -> 161 total terrain tiles.
+    #   105..160: 4 v1.1 biome Wang sheets (56 tiles),
+    #   161..162: 2 v1.4 base tiles (tile_frost_snow, tile_astral_obsidian),
+    #   163..190: 2 v1.4 biome Wang sheets (28 tiles) -> 191 total terrain tiles.
     legacy_wang_ids = {
         'autotile_wang_grass_dirt',
         'autotile_wang_grass_water',
@@ -641,8 +645,15 @@ def write_tiled_bundle(
         'autotile_wang_grass_moss',
         'autotile_wang_floor_pit',
     }
+    v11_wang_ids = {
+        'autotile_wang_grass_slate',
+        'autotile_wang_dirt_slate',
+        'autotile_wang_floor_marble',
+        'autotile_wang_wood_stone',
+    }
     base_wang_sheets = [ws for ws in wang_sheets if ws['id'] in legacy_wang_ids]
-    extra_wang_sheets = [ws for ws in wang_sheets if ws['id'] not in legacy_wang_ids]
+    v11_wang_sheets = [ws for ws in wang_sheets if ws['id'] in v11_wang_ids]
+    v14_wang_sheets = [ws for ws in wang_sheets if ws['id'] not in legacy_wang_ids and ws['id'] not in v11_wang_ids]
 
     wang_transition_meta: list[dict] = []
 
@@ -683,12 +694,19 @@ def write_tiled_bundle(
     # Indices 20..103 (GIDs 21..104): original 6 P2.6 Wang pairs
     append_wang_sheet_transitions(base_wang_sheets)
 
-    # Index 104 (GID 105): post-P2.6 expansion terrain tiles (tile_sanctum_marble) without shifting GIDs 1..105
-    for asset in extra_tile_entries:
+    # Index 104 (GID 105): post-P2.6 v1.1 expansion terrain tiles (tile_sanctum_marble) without shifting GIDs 1..105
+    for asset in v11_tile_entries:
         append_tile_spec(asset)
 
     # Indices 105..160 (GIDs 106..161): 4 v1.1 biome Wang pairs (grass_slate, dirt_slate, floor_marble, wood_stone)
-    append_wang_sheet_transitions(extra_wang_sheets)
+    append_wang_sheet_transitions(v11_wang_sheets)
+
+    # Indices 161..162 (GIDs 162..163): v1.4 late-game base tiles (tile_frost_snow, tile_astral_obsidian)
+    for asset in v14_tile_entries:
+        append_tile_spec(asset)
+
+    # Indices 163..190 (GIDs 164..191): 2 v1.4 biome Wang pairs (slate_snow, floor_obsidian)
+    append_wang_sheet_transitions(v14_wang_sheets)
 
     tile_px = 64
     margin = 2
@@ -778,6 +796,7 @@ def write_tiled_bundle(
                 {'name': 'Beach Sand', 'color': '#e6c98a', 'tile': local_id_by_tile_id['tile_beach_sand'], 'probability': 1, '_tileId': 'tile_beach_sand'},
                 {'name': 'Forest Moss', 'color': '#2f7a47', 'tile': local_id_by_tile_id['tile_forest_moss'], 'probability': 1, '_tileId': 'tile_forest_moss'},
                 {'name': 'Mountain Slate', 'color': '#6d7a89', 'tile': local_id_by_tile_id['tile_mountain_slate'], 'probability': 1, '_tileId': 'tile_mountain_slate'},
+                {'name': 'Frost Snow', 'color': '#e8f4ff', 'tile': local_id_by_tile_id['tile_frost_snow'], 'probability': 1, '_tileId': 'tile_frost_snow'},
             ],
         },
         {
@@ -788,6 +807,7 @@ def write_tiled_bundle(
                 {'name': 'Dungeon Stone', 'color': '#d8c7a8', 'tile': local_id_by_tile_id['floor'], 'probability': 1, '_tileId': 'floor'},
                 {'name': 'Abyss Pit', 'color': '#171e29', 'tile': local_id_by_tile_id['tile_dungeon_pit'], 'probability': 1, '_tileId': 'tile_dungeon_pit'},
                 {'name': 'Sanctum Marble', 'color': '#ebe2cf', 'tile': local_id_by_tile_id['tile_sanctum_marble'], 'probability': 1, '_tileId': 'tile_sanctum_marble'},
+                {'name': 'Astral Obsidian', 'color': '#3a2e68', 'tile': local_id_by_tile_id['tile_astral_obsidian'], 'probability': 1, '_tileId': 'tile_astral_obsidian'},
             ],
         },
         {
@@ -3535,10 +3555,17 @@ export type DioramaFoleySfxKey =
   | 'floor_crumble'
   | 'mimic_chomp';
 
+export type DioramaFoleyStingKey =
+  | 'sting_puzzle_secret'
+  | 'sting_item_fanfare'
+  | 'sting_boss_intro'
+  | 'sting_inn_rest';
+
 export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast';
 export type DioramaAudioMode = 'hybrid' | 'foley' | 'synth';
 
 export const FOLEY_SFX_KEYS: readonly DioramaFoleySfxKey[];
+export const FOLEY_STING_KEYS: readonly DioramaFoleyStingKey[];
 export const AMBIENT_LOOP_PRESETS: Readonly<Record<DioramaAmbientPreset, string>>;
 
 export function inferRoomAmbience(roomIdOrTheme: string): DioramaAmbientPreset;
@@ -3549,6 +3576,7 @@ export function preloadDioramaAudio(
     baseUrl?: string;
     audioDir?: string;
     sfxKeys?: readonly string[];
+    stingKeys?: readonly string[];
     ambientPresets?: readonly string[];
     keyPrefix?: string;
     ambientPrefix?: string;
@@ -3557,6 +3585,7 @@ export function preloadDioramaAudio(
 
 export interface DioramaAudioController {
   play(key: string): boolean;
+  playSting(key: DioramaFoleyStingKey | string, options?: { volume?: number }): boolean;
   setAmbience(presetOrNull: DioramaAmbientPreset | string | null): DioramaAmbientPreset | null;
   getAmbience(): DioramaAmbientPreset | null;
   setMode(nextMode: DioramaAudioMode): DioramaAudioMode;
@@ -3570,6 +3599,7 @@ export interface DioramaAudioController {
     activeAmbience: DioramaAmbientPreset | null;
     lastSource: 'foley' | 'synth' | null;
     loadedFoleyCount: number;
+    loadedStingCount: number;
     loadedAmbientCount: number;
   };
   destroy(): void;
@@ -3643,7 +3673,7 @@ Standalone WebP MultiAtlas + pure-ESM Phaser 4 runtime SDK generated from `soft-
 - **Core Pack (`diorama-core-pack.json`):** `{core_webp_mb:.2f} MB` WebP (`{core_frames}` frames sharing the leading `{core_page_count}` atlas pages with zero file duplication, `{core_anim_count}` animations, `{core_tile_count}` core seamless tiles — Hero, Town NPCs, HUD/Portraits, Items, VFX & essential dungeon props)
 - **Target Engine:** Phaser `4.3.0+` (WebGL with automatic Canvas fallback guards)
 - **Zero DOM dependencies** across all SDK modules (`diorama-phaser.js`, `wall-baker.js`, `hud-kit.js`, `tiled-loader.js`, `fx-kit.js`, `audio-kit.js`)
-- **Opt-In Foley Audio Sub-Pack (`audio/`):** `16` physical-modeled Opus-in-OGG one-shots + `4` seamless biome loops (`audio/audio-manifest.json`), loaded via `preloadDioramaAudio` / `createDioramaAudioController` with seamless WebAudio synth fallback.
+- **Opt-In Foley Audio Sub-Pack (`audio/`):** `16` physical-modeled Opus-in-OGG one-shots + `4` Zelda-style musical stings + `4` seamless biome loops (`audio/audio-manifest.json`), loaded via `preloadDioramaAudio` / `createDioramaAudioController` with seamless WebAudio synth fallback.
 
 ## Quick Setup in `pyquest` (or any Vite + Phaser 4 repo)
 

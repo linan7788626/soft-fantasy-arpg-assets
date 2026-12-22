@@ -184,14 +184,18 @@ export type DioramaAssetId =
   | "ui_panel_stone"
   | "ui_panel_stone_purple"
   | "ui_portrait_blacksmith"
+  | "ui_portrait_blacksmith_proud"
   | "ui_portrait_elder"
   | "ui_portrait_elder_happy"
   | "ui_portrait_hero"
   | "ui_portrait_hero_determined"
   | "ui_portrait_hero_surprised"
   | "ui_portrait_shopkeeper"
+  | "ui_portrait_shopkeeper_happy"
   | "ui_portrait_townguard"
+  | "ui_portrait_townguard_alert"
   | "ui_portrait_villager"
+  | "ui_portrait_villager_excited"
   | "ui_slot_bow"
   | "ui_slot_swords"
   | "vfx_blue_arc_01"
@@ -227,6 +231,14 @@ export type DioramaFrameName =
   | "beach_wet_shore_0"
   | "beach_wet_shore_1"
   | "beach_wet_shore_2"
+  | "boss_astral_archmage_cast_0"
+  | "boss_astral_archmage_cast_1"
+  | "boss_astral_archmage_cast_2"
+  | "boss_astral_archmage_cast_3"
+  | "boss_astral_archmage_idle_0"
+  | "boss_astral_archmage_idle_1"
+  | "boss_astral_archmage_idle_2"
+  | "boss_astral_archmage_idle_3"
   | "boss_crimson_knight_attack_0"
   | "boss_crimson_knight_attack_1"
   | "boss_crimson_knight_attack_2"
@@ -658,14 +670,18 @@ export type DioramaFrameName =
   | "ui_panel_stone"
   | "ui_panel_stone_purple"
   | "ui_portrait_blacksmith"
+  | "ui_portrait_blacksmith_proud"
   | "ui_portrait_elder"
   | "ui_portrait_elder_happy"
   | "ui_portrait_hero"
   | "ui_portrait_hero_determined"
   | "ui_portrait_hero_surprised"
   | "ui_portrait_shopkeeper"
+  | "ui_portrait_shopkeeper_happy"
   | "ui_portrait_townguard"
+  | "ui_portrait_townguard_alert"
   | "ui_portrait_villager"
+  | "ui_portrait_villager_excited"
   | "ui_slot_bow"
   | "ui_slot_swords"
   | "vfx_arcane_orb_0"
@@ -730,10 +746,12 @@ export type DioramaFrameName =
 export type DioramaTileId =
   | "floor"
   | "floor_grass"
+  | "tile_astral_obsidian"
   | "tile_beach_sand"
   | "tile_cliff_wall"
   | "tile_dungeon_pit"
   | "tile_forest_moss"
+  | "tile_frost_snow"
   | "tile_interior_stone"
   | "tile_interior_wall_cap"
   | "tile_interior_wall_face"
@@ -748,6 +766,12 @@ export type DioramaTileId =
 
 export type DioramaAnimKey =
   | "arcane-orb-pulse"
+  | "astral-archmage-cast"
+  | "astral-archmage-float"
+  | "astral-archmage-hurt"
+  | "astral-archmage-idle"
+  | "astral-archmage-ward"
+  | "astral-archmage-windup"
   | "bat-flap"
   | "beach-wet-shore"
   | "blacksmith-idle"
@@ -1644,10 +1668,17 @@ export type DioramaFoleySfxKey =
   | 'floor_crumble'
   | 'mimic_chomp';
 
+export type DioramaFoleyStingKey =
+  | 'sting_puzzle_secret'
+  | 'sting_item_fanfare'
+  | 'sting_boss_intro'
+  | 'sting_inn_rest';
+
 export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast';
 export type DioramaAudioMode = 'hybrid' | 'foley' | 'synth';
 
 export const FOLEY_SFX_KEYS: readonly DioramaFoleySfxKey[];
+export const FOLEY_STING_KEYS: readonly DioramaFoleyStingKey[];
 export const AMBIENT_LOOP_PRESETS: Readonly<Record<DioramaAmbientPreset, string>>;
 
 export function inferRoomAmbience(roomIdOrTheme: string): DioramaAmbientPreset;
@@ -1658,6 +1689,7 @@ export function preloadDioramaAudio(
     baseUrl?: string;
     audioDir?: string;
     sfxKeys?: readonly string[];
+    stingKeys?: readonly string[];
     ambientPresets?: readonly string[];
     keyPrefix?: string;
     ambientPrefix?: string;
@@ -1666,6 +1698,7 @@ export function preloadDioramaAudio(
 
 export interface DioramaAudioController {
   play(key: string): boolean;
+  playSting(key: DioramaFoleyStingKey | string, options?: { volume?: number }): boolean;
   setAmbience(presetOrNull: DioramaAmbientPreset | string | null): DioramaAmbientPreset | null;
   getAmbience(): DioramaAmbientPreset | null;
   setMode(nextMode: DioramaAudioMode): DioramaAudioMode;
@@ -1679,6 +1712,7 @@ export interface DioramaAudioController {
     activeAmbience: DioramaAmbientPreset | null;
     lastSource: 'foley' | 'synth' | null;
     loadedFoleyCount: number;
+    loadedStingCount: number;
     loadedAmbientCount: number;
   };
   destroy(): void;

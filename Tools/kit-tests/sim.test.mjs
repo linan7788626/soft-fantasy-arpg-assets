@@ -1762,3 +1762,75 @@ test('v1.2 Bosses & Miniboss: Forest Moss Guardian (slam + 3-way burst + double 
   assert.equal(dSim.room.enemies.find(e => e.id === 'tiled_dg_mimic').alive, false);
   assert(dSim.room.loots.some(l => l.assetId === 'loot_gem_gold'), 'Defeated Mimic Chest must drop loot_gem_gold');
 });
+
+test('v1.4 Boss & Musical Stings: Crag Astral Archmage (boss_intro sting, 5-way cast, ward block, double coins) + chest item_fanfare sting', () => {
+  const cSim = makeSim('crag');
+  const am0 = cSim.room.enemies.find(e => e.id === 'crag_astral_archmage');
+  assert(am0 && am0.profile === 'astral_archmage_boss' && am0.hp === 7);
+
+  // Approach within 4.2 cells -> aggro emits sting_boss_intro
+  const s0 = cSim.snapshot();
+  const boss0 = s0.rooms.crag.enemies.find(e => e.id === 'crag_astral_archmage');
+  s0.hero.x = boss0.x - 3.4;
+  s0.hero.y = boss0.y;
+  s0.hero.facing = 'east';
+  cSim.restore(s0);
+  const introEv = stepFor(cSim, 0.08);
+  assert(introEv.some(e => e.type === 'sfx' && e.cue === 'sting_boss_intro'), 'Aggroing Astral Archmage must emit sting_boss_intro');
+
+  // Cycle 1 windup -> 5-way astral projectile volley
+  const s1 = cSim.snapshot();
+  const boss1 = s1.rooms.crag.enemies.find(e => e.id === 'crag_astral_archmage');
+  boss1.aggroed = true;
+  boss1.phase = 'windup';
+  boss1.cycleCount = 1;
+  boss1.timer = 0.05;
+  cSim.restore(s1);
+  const castEv = stepFor(cSim, 0.12);
+  assert(castEv.some(e => e.type === 'sfx' && e.cue === 'mage_cast'), 'Astral Archmage cycle 1 must cast astral volley');
+  assert(cSim.room.enemyProjectiles.length >= 5, 'Astral Archmage cycle 1 must spawn 5 astral orbs');
+
+  // Ward phase deflects frontal melee sword slash
+  const s2 = cSim.snapshot();
+  const boss2 = s2.rooms.crag.enemies.find(e => e.id === 'crag_astral_archmage');
+  boss2.aggroed = true;
+  boss2.phase = 'ward';
+  boss2.timer = 0.6;
+  boss2.hp = 7;
+  s2.hero.x = boss2.x - 1.1;
+  s2.hero.y = boss2.y;
+  s2.hero.facing = 'east';
+  cSim.restore(s2);
+  cSim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const wardEv = stepFor(cSim, 0.25);
+  assert(wardEv.some(e => e.type === 'sfx' && e.cue === 'block'), 'Astral Archmage ward phase must block basic sword slash');
+  assert.equal(cSim.room.enemies.find(e => e.id === 'crag_astral_archmage').hp, 7);
+
+  // Defeat Astral Archmage -> 2 loot_coin + toast.astral_archmage_defeated
+  const s3 = cSim.snapshot();
+  const boss3 = s3.rooms.crag.enemies.find(e => e.id === 'crag_astral_archmage');
+  boss3.hp = 1;
+  boss3.phase = 'recover';
+  boss3.timer = 0.8;
+  s3.hero.x = boss3.x - 1.55;
+  s3.hero.y = boss3.y;
+  s3.hero.facing = 'east';
+  s3.hero.hurtTimer = 0;
+  s3.hero.attack = null;
+  cSim.restore(s3);
+  cSim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const killEv = stepFor(cSim, 0.35);
+  assert.equal(cSim.room.enemies.find(e => e.id === 'crag_astral_archmage').alive, false);
+  assert(killEv.some(e => e.type === 'toast' && e.key === 'toast.astral_archmage_defeated'));
+  assert.equal(cSim.room.loots.filter(l => l.assetId === 'loot_coin').length, 2);
+
+  // Opening Hall Quest Chest emits sting_item_fanfare
+  const hallSim = makeSim('hall');
+  const hSnap = hallSim.snapshot();
+  hSnap.run.questStage = 'chest';
+  hSnap.hero.x = 9.5;
+  hSnap.hero.y = 3.0;
+  hallSim.restore(hSnap);
+  const chestRes = hallSim.step(0, {intents: [{type: 'interact'}]});
+  assert(chestRes.events.some(e => e.type === 'sfx' && e.cue === 'sting_item_fanfare'), 'Opening Quest Chest must emit sting_item_fanfare');
+});

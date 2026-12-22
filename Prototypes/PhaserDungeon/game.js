@@ -1465,7 +1465,9 @@ class DungeonScene extends Phaser.Scene {
   createEnemyView(enemy) {
     const pos = this.cellToWorld(enemy.x, enemy.y);
     const shadowW =
-      enemy.profile === 'crimson_knight_boss' || enemy.profile === 'moss_guardian_boss'
+      enemy.profile === 'crimson_knight_boss' ||
+      enemy.profile === 'moss_guardian_boss' ||
+      enemy.profile === 'astral_archmage_boss'
         ? 82
         : enemy.profile === 'golem_boss'
           ? 76
@@ -1485,6 +1487,12 @@ class DungeonScene extends Phaser.Scene {
     } else if (enemy.profile === 'moss_guardian_boss') {
       telegraph = this.add.circle(pos.x, pos.y - 4, (enemy.slamRadius || 1.65) * CELL, 0x38d8b0, 0.18)
         .setStrokeStyle(3, 0x7effd4, 0.9)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'astral_archmage_boss') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, 1.45 * CELL, 0x9b6bff, 0.18)
+        .setStrokeStyle(3, 0x9ee8ff, 0.92)
         .setDepth(7)
         .setVisible(false);
       this.roomLayer.add(telegraph);
@@ -1525,6 +1533,12 @@ class DungeonScene extends Phaser.Scene {
         frame: 'boss_moss_guardian_idle_0',
         anim: 'moss-guardian-idle',
         defW: 122,
+      },
+      astral_archmage_boss: {
+        sheet: 'boss_astral_archmage_idle',
+        frame: 'boss_astral_archmage_idle_0',
+        anim: 'astral-archmage-idle',
+        defW: 118,
       },
       mimic_ambush: {
         sheet: 'enemy_mimic_chest',
@@ -1868,6 +1882,19 @@ class DungeonScene extends Phaser.Scene {
             duration: 600,
             onComplete: () => fall.destroy(),
           });
+        } else if (view.profile === 'astral_archmage_boss' && this.textures.get('dungeon').has('boss_astral_archmage_cast_3')) {
+          const stagger = this.add.sprite(view.sprite.x, view.sprite.y, 'dungeon', 'boss_astral_archmage_cast_3')
+            .setOriginFromFrame()
+            .setScale(view.baseScale)
+            .setDepth(view.sprite.depth);
+          this.vfxLayer.add(stagger);
+          this.tweens.add({
+            targets: stagger,
+            alpha: 0,
+            delay: 550,
+            duration: 600,
+            onComplete: () => stagger.destroy(),
+          });
         } else if (view.profile === 'skeleton_guard' && this.textures.get('dungeon').has('enemy_skeleton_anim_3')) {
           const collapse = this.add.sprite(view.sprite.x, view.sprite.y, 'dungeon', 'enemy_skeleton_anim_3')
             .setOriginFromFrame()
@@ -2030,6 +2057,29 @@ class DungeonScene extends Phaser.Scene {
               if (winding) {
                 const p = 1 - Math.max(0, e.timer / (e.windup || 0.6));
                 view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.35 + 0.42 * p);
+              }
+            }
+          } else if (e.profile === 'astral_archmage_boss') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'astral-archmage-hurt'
+                : e.phase === 'ward'
+                  ? 'astral-archmage-ward'
+                  : e.phase === 'windup'
+                    ? 'astral-archmage-windup'
+                    : e.phase === 'recover'
+                      ? 'astral-archmage-cast'
+                      : e.aggroed
+                        ? 'astral-archmage-float'
+                        : 'astral-archmage-idle';
+            view.sprite.setFlipX(e.facing === 'west');
+            if (view.telegraph) {
+              const activeTele = e.phase === 'windup' || e.phase === 'ward';
+              view.telegraph.setVisible(activeTele).setPosition(pos.x, pos.y - 4);
+              if (activeTele) {
+                const denom = e.phase === 'ward' ? 0.85 : (e.windup || 0.58);
+                const p = 1 - Math.max(0, e.timer / denom);
+                view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.32 + 0.44 * p);
               }
             }
           } else if (e.profile === 'mimic_ambush') {

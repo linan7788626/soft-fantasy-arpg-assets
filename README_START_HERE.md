@@ -4,12 +4,12 @@
 
 **NLI Soft Fantasy ARPG** 是一套《塞尔达传说：织梦岛》（Switch）风格的 **2D 暖色陶土微缩模型（Toy-Diorama）动作 RPG 素材包**，内含可直接接入的 **Phaser 4 (`4.3.0`, WebGL) 独立消费端 SDK（`@nli/diorama-phaser-sdk`，含 Core 轻量包与 Full 完整包分级）**、**Tiled（`diorama.tiled-project`/`.tsx`/`.tmj`）多层高程关卡套件**、**17 房间互动试玩展厅 + Pack Inspector 素材检视器**、统一离线图鉴 [`preview.html`](preview.html) 与一键商店发布包打包器。
 
-- **当前策划版版本：** `1.3.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
-- **统一精选资源规模：** **`328` 个唯一原生文件**（`144` 件策划套件素材含 `10` 套认证 `4×4` Wang 角点自动平铺表、`6` 件模块化断崖/单向跳坡/绳桥物件、`6` 件经典塞尔达地牢机关/矿轨物件、回旋镖、`10` 件键帽/圣物/存档横幅/角色情绪头像 UI 与 `6` 张基础手绘半身像 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `59` 套角色/Boss/生态动态环境/城镇 NPC/怪物/岸线/火盆/VFX 动画表；`8` 个已动画化的静态替身引用已从运行时图集剔除）
+- **当前策划版版本：** `1.4.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
+- **统一精选资源规模：** **`338` 个唯一原生文件**（`152` 件策划套件素材含 `19` 张认证无缝地砖、`12` 套认证 `4×4` Wang 角点自动平铺表、`6` 件模块化断崖/单向跳坡/绳桥物件、`6` 件经典塞尔达地牢机关/矿轨物件、回旋镖、`14` 件键帽/圣物/存档横幅/角色情绪头像 UI 与 `6` 张基础手绘半身像覆盖全部 6 位说话角色 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `61` 套角色/Boss（含第 4 位**星界大魔导师**法系 Boss）/生态动态环境/城镇 NPC/怪物/岸线/火盆/VFX 动画表；`8` 个已动画化的静态替身引用已从运行时图集剔除）
 - **Phaser 4 WebP 消费包 (`dist/phaser/`)：**
-  - **Full 完整包 (`diorama-pack.json`)：** **`505` 帧**（4 页 `2048×2048` MultiAtlas）+ **`17` 张认证无缝 `TileSprite`** + **`161` 格 Tiled Wang 地形图集（3 套原生 `<wangsets>`、`diorama.tiled-project` 与 7 张 `.tmj` 示例地图）** + **`144` 组动画**，仅 **`5.37 MB` WebP**（较 `256.09 MB` 原始素材压缩 **`97.9%`**）
-  - **Core 极速启动包 (`diorama-core-pack.json`)：** **`322` 帧**（主角含多帧射箭/游泳与 2f 得宝举高、5 位城镇 NPC、手绘 HUD/键帽/圣物图标与 9 张角色情绪头像、回旋镖与道具、陶罐碎片 VFX 与核心互动机关），零重复文件复用前 `2` 页 WebP 图集 + `7` 张核心无缝地砖 + `79` 组核心动画，仅 **`2.87 MB` WebP**
-  - **可选拟真拟音音频子包 (`dist/phaser/audio/` + `sdk/audio-kit.js`)：** **`16` 个物理建模 Opus-in-OGG 音效 + `4` 首零咔哒声生态无缝环境循环**（村落微风/旅店炉火/地牢回响/海浪涛声），合计仅 **`100.0 KB`**，支持自动回落至 `sfx-cues.json` WebAudio 合成音效
+  - **Full 完整包 (`diorama-pack.json`)：** **`517` 帧**（4 页 `2048×2048` MultiAtlas）+ **`19` 张认证无缝 `TileSprite`**（新增霜雪/星界黑曜石）+ **`191` 格 Tiled Wang 地形图集（3 套原生 `<wangsets>`、`diorama.tiled-project` 与 7 张 `.tmj` 示例地图，原有 GID `1..161` 100% 向后兼容）** + **`150` 组动画**，仅 **`5.58 MB` WebP**（较 `260.16 MB` 原始素材压缩 **`97.9%`**）
+  - **Core 极速启动包 (`diorama-core-pack.json`)：** **`326` 帧**（主角含多帧射箭/游泳与 2f 得宝举高、5 位城镇 NPC、手绘 HUD/键帽/圣物图标与全部 **13 张角色情绪头像**、回旋镖与道具、陶罐碎片 VFX 与核心互动机关），零重复文件复用前 `2` 页 WebP 图集 + `7` 张核心无缝地砖 + `79` 组核心动画，仅 **`2.90 MB` WebP**
+  - **可选拟真拟音与塞尔达音乐短笛子包 (`dist/phaser/audio/` + `sdk/audio-kit.js`)：** **`16` 个物理建模 Opus-in-OGG 音效 + `4` 首塞尔达风交响短笛**（解谜秘音/宝箱得宝号角/Boss 登场号角/旅店休憩安眠曲）**+ `4` 首零咔哒声生态无缝环境循环**（村落微风/旅店炉火/地牢回响/海浪涛声），合计仅 **`127.6 KB`**，支持自动回落至 `sfx-cues.json` WebAudio 合成音效
 - **英文主页：** [`README.md`](README.md) · **授权与溯源总表：** [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md) · **完整路线图：** [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md)
 
 ---
@@ -78,13 +78,13 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 所有导出脚本均为只读无损派生，绝不修改 `Assets/` 下原始图片字节：
 
 ```bash
-npm run build:wang                    # 确定性重建 10 套认证 4×4 Wang 角点自动平铺表
-npm run build:phaser                  # 重建统一目录、Phaser 4 MultiAtlas、Core/Full WebP SDK、Tiled <wangsets> 与拟音 .ogg 音频
-npm run build:audio                   # 单独重建 16 个拟音 SFX + 4 首生态无缝环境循环 .ogg（100.0 KB）
+npm run build:wang                    # 确定性重建 12 套认证 4×4 Wang 角点自动平铺表
+npm run build:phaser                  # 重建统一目录、Phaser 4 MultiAtlas、Core/Full WebP SDK、Tiled <wangsets> 与拟音/音乐短笛 .ogg 音频
+npm run build:audio                   # 单独重建 16 个拟音 SFX + 4 首音乐短笛 + 4 首生态无缝环境循环 .ogg（127.6 KB）
 npm run build:overview                # 重新生成仓库根目录 overview.png 展示总图
 npm run build:catalog-html            # 生成根目录统一离线图鉴 preview.html（< 200 KB）
-npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.3.0.zip
-python3 Tools/kit-tests/native_art.py # 校验 212 条 SHA-256 溯源（24 份清单）、边界 Alpha、脚底锚点、17 张无缝贴图 + 10 套 Wang 表与资源树整洁度
-npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled/HUD/Audio 单元校验（34 项，需先 build:phaser）
+npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.4.0.zip
+python3 Tools/kit-tests/native_art.py # 校验 222 条 SHA-256 溯源（25 份清单）、边界 Alpha、脚底锚点、19 张无缝贴图 + 12 套 Wang 表与资源树整洁度
+npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled/HUD/Audio 单元校验（35 项，需先 build:phaser）
 npm run test:phaser                   # 全量打包 + 无头 Chromium Phaser 4.3 运行时（17 房间）、音频解码、Core 分级包与检视器端到端验收
 ```

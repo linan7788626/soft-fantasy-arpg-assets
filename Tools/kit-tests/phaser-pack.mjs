@@ -182,14 +182,19 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(distReadme.includes('pyquest'), 'dist/phaser/README.md should document pyquest setup');
   assert(distReadme.includes('diorama-core-pack.json'), 'dist/phaser/README.md should document Core tier loading');
 
-  // Verify opt-in Foley .ogg audio sub-pack (< 450 KB total, 16 SFX + 4 seamless loops)
+  // Verify opt-in Foley .ogg audio sub-pack (< 450 KB total, 16 SFX + 4 stings + 4 seamless loops)
   const audioManifest = JSON.parse(await readFile(resolve(distPhaserDir, 'audio/audio-manifest.json'), 'utf8'));
-  assert.equal(audioManifest.version, '1.3.0-curated-diorama-pack', 'audio-manifest.json must match v1.3.0-curated-diorama-pack');
+  assert.equal(audioManifest.version, '1.4.0-curated-diorama-pack', 'audio-manifest.json must match v1.4.0-curated-diorama-pack');
   assert.equal(audioManifest.codec, 'opus-ogg');
   assert.equal(Object.keys(audioManifest.sfx || {}).length, 16, 'Expected 16 foley SFX .ogg files');
+  assert.equal(Object.keys(audioManifest.stings || {}).length, 4, 'Expected 4 Zelda-style musical sting .ogg files');
   assert.equal(Object.keys(audioManifest.ambience || {}).length, 4, 'Expected 4 seamless ambient .ogg loops');
   assert(audioManifest.totalBytes > 10_000 && audioManifest.totalBytes < 450 * 1024, `Foley audio sub-pack bytes out of budget: ${audioManifest.totalBytes}`);
-  for (const entry of [...Object.values(audioManifest.sfx), ...Object.values(audioManifest.ambience)]) {
+  for (const entry of [
+    ...Object.values(audioManifest.sfx),
+    ...Object.values(audioManifest.stings),
+    ...Object.values(audioManifest.ambience),
+  ]) {
     const stDist = await stat(resolve(distPhaserDir, entry.file));
     const stShow = await stat(resolve(assetsDir, entry.file));
     assert(stDist.size > 500 && stShow.size === stDist.size, `Missing or mismatched audio file: ${entry.file}`);
@@ -198,7 +203,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   // Verify zero-duplication Core WebP tier (< 3.5 MB, shares leading pages of diorama-atlas.json)
   const corePack = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-pack.json'), 'utf8'));
   const coreAtlas = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-atlas.json'), 'utf8'));
-  assert.equal(corePack.version, '1.3.0-curated-diorama-pack', 'Core pack must match v1.3.0-curated-diorama-pack');
+  assert.equal(corePack.version, '1.4.0-curated-diorama-pack', 'Core pack must match v1.4.0-curated-diorama-pack');
   assert.equal(corePack.tier, 'core', 'Core pack tier field must equal "core"');
   assert.equal(corePack.textures?.atlas, 'diorama-core-atlas.json');
   assert(
@@ -234,7 +239,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const previewStat = await stat(previewPath);
   assert(previewStat.size > 5_000 && previewStat.size < 250 * 1024, `Root preview.html size out of bounds: ${previewStat.size}`);
   const previewHtml = await readFile(previewPath, 'utf8');
-  assert(previewHtml.includes('1.3.0-curated-diorama-pack'), 'Root preview.html missing 1.3.0-curated-diorama-pack version');
+  assert(previewHtml.includes('1.4.0-curated-diorama-pack'), 'Root preview.html missing 1.4.0-curated-diorama-pack version');
   assert(!previewHtml.includes('data:image/png;base64') && !previewHtml.includes('data:image/jpeg;base64'), 'preview.html must not embed base64 image blobs');
 
   // Verify Tiled .tsx / .tmj / .tiled-project bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
@@ -259,15 +264,17 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     assert(Array.isArray(tiledProj.propertyTypes) && tiledProj.propertyTypes.length >= 9, `Invalid diorama.tiled-project in ${tiledRoot}`);
     const owMap = JSON.parse(await readFile(resolve(tiledRoot, 'sample-overworld.tmj'), 'utf8'));
     const terrainTsx = await readFile(resolve(tiledRoot, 'diorama-terrain.tsx'), 'utf8');
-    assert(terrainTsx.includes('tilecount="161"'), `Expected 161 tiles in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('tilecount="191"'), `Expected 191 tiles in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('<wangsets>'), `Missing <wangsets> in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Overworld Terrains"'), `Missing Overworld Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Dungeon Terrains"'), `Missing Dungeon Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
     assert(terrainTsx.includes('name="Interior Terrains"'), `Missing Interior Terrains wangset in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('name="Frost Snow"'), `Missing Frost Snow Wang color in ${tiledRoot}/diorama-terrain.tsx`);
+    assert(terrainTsx.includes('name="Astral Obsidian"'), `Missing Astral Obsidian Wang color in ${tiledRoot}/diorama-terrain.tsx`);
     assert.equal(owMap.width, 20);
     assert.equal(owMap.height, 14);
     assert.equal(owMap.tilesets?.[0]?.name, 'diorama-terrain', 'sample-overworld.tmj must embed diorama-terrain tileset');
-    assert.equal(owMap.tilesets?.[0]?.tilecount, 161);
+    assert.equal(owMap.tilesets?.[0]?.tilecount, 191);
     assert.equal(owMap.tilesets?.[0]?.wangsets?.length, 3);
     assert.equal(owMap.tilesets?.[0]?.margin, 2);
     assert.equal(owMap.tilesets?.[0]?.spacing, 4);
@@ -1609,7 +1616,16 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     const pack = window.__PHASER_PACK__;
     const scene = pack.game.scene.getScene('DungeonScene');
     const decoded = {};
-    for (const rel of ['assets/audio/slash.ogg', 'assets/audio/pot_smash.ogg', 'assets/audio/ambient_village_breeze.ogg', 'assets/audio/ambient_dungeon_echo.ogg']) {
+    for (const rel of [
+      'assets/audio/slash.ogg',
+      'assets/audio/pot_smash.ogg',
+      'assets/audio/sting_puzzle_secret.ogg',
+      'assets/audio/sting_item_fanfare.ogg',
+      'assets/audio/sting_boss_intro.ogg',
+      'assets/audio/sting_inn_rest.ogg',
+      'assets/audio/ambient_village_breeze.ogg',
+      'assets/audio/ambient_dungeon_echo.ogg',
+    ]) {
       const resp = await fetch(rel);
       const buf = await resp.arrayBuffer();
       const ctx = new OfflineAudioContext(1, 48000, 48000);
@@ -1642,6 +1658,11 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       heroDet: pack.sdkHelpers.resolveSpeakerPortrait('hero', 'determined', tex),
       heroSur: pack.sdkHelpers.resolveSpeakerPortrait('hero', 'surprised', tex),
       elderHappy: pack.sdkHelpers.resolveSpeakerPortrait('npc.elder', 'happy', tex),
+      shopkeeperHappy: pack.sdkHelpers.resolveSpeakerPortrait('npc.shopkeeper', 'happy', tex),
+      innkeeperHappy: pack.sdkHelpers.resolveSpeakerPortrait('npc.innkeeper', 'happy', tex),
+      blacksmithProud: pack.sdkHelpers.resolveSpeakerPortrait('npc.blacksmith', 'proud', tex),
+      villagerExcited: pack.sdkHelpers.resolveSpeakerPortrait('npc.villager', 'excited', tex),
+      guardAlert: pack.sdkHelpers.resolveSpeakerPortrait('npc.guard', 'alert', tex),
     };
     const badge = pack.sdkHelpers.createInputPromptBadge(scene, {x: 120, y: 120, key: 'E', label: '交互', atlasKey: 'dungeon'});
     const badgeE = badge.getState();
@@ -1682,7 +1703,12 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     v13Runtime.decoded['assets/audio/ambient_dungeon_echo.ogg'].duration >= 2.95,
     `Expected ~3.0s seamless dungeon loop, got ${v13Runtime.decoded['assets/audio/ambient_dungeon_echo.ogg'].duration}`
   );
+  assert(v13Runtime.decoded['assets/audio/sting_puzzle_secret.ogg'].duration > 0.9, 'sting_puzzle_secret.ogg failed decode');
+  assert(v13Runtime.decoded['assets/audio/sting_item_fanfare.ogg'].duration > 1.2, 'sting_item_fanfare.ogg failed decode');
+  assert(v13Runtime.decoded['assets/audio/sting_boss_intro.ogg'].duration > 1.1, 'sting_boss_intro.ogg failed decode');
+  assert(v13Runtime.decoded['assets/audio/sting_inn_rest.ogg'].duration > 1.2, 'sting_inn_rest.ogg failed decode');
   assert.equal(v13Runtime.owAudio?.loadedFoleyCount, 16, `Expected 16 loaded foley SFX cues, got ${v13Runtime.owAudio?.loadedFoleyCount}`);
+  assert.equal(v13Runtime.owAudio?.loadedStingCount, 4, `Expected 4 loaded musical stings, got ${v13Runtime.owAudio?.loadedStingCount}`);
   assert.equal(v13Runtime.owAudio?.loadedAmbientCount, 4, `Expected 4 loaded ambient loops, got ${v13Runtime.owAudio?.loadedAmbientCount}`);
   assert.equal(v13Runtime.owAudio?.desiredAmbience, 'village');
   assert.equal(v13Runtime.intAudio?.desiredAmbience, 'interior');
@@ -1695,6 +1721,11 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert.equal(v13Runtime.emotions.heroDet, 'ui_portrait_hero_determined');
   assert.equal(v13Runtime.emotions.heroSur, 'ui_portrait_hero_surprised');
   assert.equal(v13Runtime.emotions.elderHappy, 'ui_portrait_elder_happy');
+  assert.equal(v13Runtime.emotions.shopkeeperHappy, 'ui_portrait_shopkeeper_happy');
+  assert.equal(v13Runtime.emotions.innkeeperHappy, 'ui_portrait_shopkeeper_happy');
+  assert.equal(v13Runtime.emotions.blacksmithProud, 'ui_portrait_blacksmith_proud');
+  assert.equal(v13Runtime.emotions.villagerExcited, 'ui_portrait_villager_excited');
+  assert.equal(v13Runtime.emotions.guardAlert, 'ui_portrait_townguard_alert');
   assert.equal(v13Runtime.badgeE.frame, 'ui_keycap_e');
   assert.equal(v13Runtime.badgeE.rendered, true);
   assert.equal(v13Runtime.badgeSpace.frame, 'ui_keycap_space');
@@ -1839,14 +1870,18 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
       `Inspector category "${category}" filteredIds mismatch`
     );
     if (category === 'tiles') {
-      assert.equal(inspState.filteredIds.length, 29, 'Expected 19 base/9-slice + 10 Wang autotile sheets in tiles category');
+      assert.equal(inspState.filteredIds.length, 33, 'Expected 21 base/9-slice + 12 Wang autotile sheets in tiles category');
       assert(inspState.filteredIds.includes('autotile_wang_grass_water'), 'Missing autotile_wang_grass_water in tiles inspector');
       assert(inspState.filteredIds.includes('autotile_wang_grass_slate'), 'Missing autotile_wang_grass_slate in tiles inspector');
       assert(inspState.filteredIds.includes('autotile_wang_wood_stone'), 'Missing autotile_wang_wood_stone in tiles inspector');
+      assert(inspState.filteredIds.includes('autotile_wang_slate_snow'), 'Missing autotile_wang_slate_snow in tiles inspector');
+      assert(inspState.filteredIds.includes('autotile_wang_floor_obsidian'), 'Missing autotile_wang_floor_obsidian in tiles inspector');
       const hasWangTex = await page.evaluate(
         () =>
           window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_water') &&
-          window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_slate')
+          window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_grass_slate') &&
+          window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_slate_snow') &&
+          window.__PHASER_PACK__.game.textures.exists('wang-preview-autotile_wang_floor_obsidian')
       );
       assert.equal(hasWangTex, true, 'Expected pre-baked Wang preview canvas textures');
     }
@@ -1867,7 +1902,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 59, 'Expected 59 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 61, 'Expected 61 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -1903,7 +1938,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'shopkeeper-walk-side', 'shopkeeper-walk-north', 'blacksmith-talk', 'blacksmith-walk-side', 'blacksmith-walk-south', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'hero-item-get', 'boar-trot', 'crimson-knight-cleave', 'moss-guardian-slam', 'mimic-chomp', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'vfx-pot-shards', 'beach-wet-shore', 'tree-wind-sway', 'flowers-wind-sway', 'hearth-flame-flicker', 'chimney-smoke-puff', 'chest-open-seq']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'shopkeeper-walk-side', 'shopkeeper-walk-north', 'blacksmith-talk', 'blacksmith-walk-side', 'blacksmith-walk-south', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'hero-item-get', 'boar-trot', 'crimson-knight-cleave', 'moss-guardian-slam', 'astral-archmage-idle', 'astral-archmage-cast', 'mimic-chomp', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'vfx-pot-shards', 'beach-wet-shore', 'tree-wind-sway', 'flowers-wind-sway', 'hearth-flame-flicker', 'chimney-smoke-puff', 'chest-open-seq']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,

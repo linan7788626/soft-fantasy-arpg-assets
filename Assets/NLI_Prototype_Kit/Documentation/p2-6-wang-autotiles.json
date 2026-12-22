@@ -62,6 +62,18 @@
       "delivered_file": "Sprites/Autotile_Wang_Interior_Wood_Stone.png",
       "sha256": "ddd4e44536b663aaff9840967304f42d05bc2daff029a508855ef95b2ceea5fd",
       "notes": "4x4 Wang corner autotile sheet (Interior Wood <-> Interior Stone): beveled honey-oak hearth threshold molding and crisp mortar seam into indoor flagstone"
+    },
+    {
+      "id": "autotile_wang_slate_snow",
+      "delivered_file": "Sprites/Autotile_Wang_MountainSlate_FrostSnow.png",
+      "sha256": "74ab06ffb789f5bde797d17d8024d18be23c46aa2c711c7324cf4965797de120",
+      "notes": "4x4 Wang corner autotile sheet (Mountain Slate <-> Frost Snow): sculpted wind-drifted alpine powder snow crest with sunlit frost rim & cool periwinkle slate contact shadow"
+    },
+    {
+      "id": "autotile_wang_floor_obsidian",
+      "delivered_file": "Sprites/Autotile_Wang_Floor_AstralObsidian.png",
+      "sha256": "be113c4874c5696131607c40cb18bf41225a0a722056e4b3a5f6c68e5d8b6e9b",
+      "notes": "4x4 Wang corner autotile sheet (Dungeon Stone <-> Astral Obsidian): carved travertine-to-starlit-obsidian sanctuary threshold with gilded astral trim & deep indigo bevel"
     }
   ]
 }

@@ -217,6 +217,8 @@ export function formatToast(keyOrObj, maybeParams) {
       return '绯红骑士击败！Boss 大门已开启！';
     case 'toast.moss_guardian_defeated':
       return '远古苔木守护者击败！掉落双倍金币！';
+    case 'toast.astral_archmage_defeated':
+      return '星界大魔导师击败！星辰秘宝掉落！';
     case 'toast.braziers_lit':
       return '圣火盆全部点燃！掉落神秘蓝宝石！';
     case 'toast.victory':

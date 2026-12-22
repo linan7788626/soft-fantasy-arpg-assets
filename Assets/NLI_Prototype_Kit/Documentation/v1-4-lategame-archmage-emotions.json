@@ -1,0 +1,75 @@
+{
+  "release": "v1.4.0-curated-diorama-pack",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "notes": "v1.4.0 Late-Game Frost/Obsidian Certified Base Tiles, Dedicated Astral Archmage Boss (8 frames), and Remaining 4 Town NPC Emotion Bust Portraits",
+  "records": [
+    {
+      "id": "tile_frost_snow",
+      "delivered_file": "Sprites/Tile_Frost_Snow.jpg",
+      "size": [1024, 1024],
+      "mode": "RGB",
+      "seamlessAxis": "both",
+      "seamlessWrapMAE": [0.78, 0.8],
+      "sha256": "c1a65824c62de5319fa69b0c974722b79797ef61128621ef9c9815a5924c1629"
+    },
+    {
+      "id": "tile_astral_obsidian",
+      "delivered_file": "Sprites/Tile_Astral_Obsidian.jpg",
+      "size": [1024, 1024],
+      "mode": "RGB",
+      "seamlessAxis": "both",
+      "seamlessWrapMAE": [0.79, 0.84],
+      "sha256": "7a949b84c382455e26f071b7bcb600a4cfb7fc82c66072a54929272524ee7c58"
+    },
+    {
+      "id": "boss_astral_archmage_idle",
+      "delivered_file": "Sprites/Boss_Astral_Archmage_Idle_4f.png",
+      "size": [1600, 512],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "f6dc1ba36940fbd0b8118cb8c67c4d0f226570bda0e84657fd33ecfa08e93bf0"
+    },
+    {
+      "id": "boss_astral_archmage_cast",
+      "delivered_file": "Sprites/Boss_Astral_Archmage_Cast_4f.png",
+      "size": [1600, 512],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "7c999099efc44cf808c011020b47d2089fea730487c4adcd98818789f6c7bdae"
+    },
+    {
+      "id": "ui_portrait_shopkeeper_happy",
+      "delivered_file": "Sprites/UI_Portrait_Shopkeeper_Happy.png",
+      "size": [512, 512],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "37eb44171ed0ec3e0af6fd1557908f4ee0a954c6f5df80797ae41729c2c412e0"
+    },
+    {
+      "id": "ui_portrait_blacksmith_proud",
+      "delivered_file": "Sprites/UI_Portrait_Blacksmith_Proud.png",
+      "size": [512, 512],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "87b811244a58c623d964f2bc3498a49c952c3270524ba3afd2dc0ed70bce8619"
+    },
+    {
+      "id": "ui_portrait_villager_excited",
+      "delivered_file": "Sprites/UI_Portrait_Villager_Excited.png",
+      "size": [512, 512],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "c6eade13dfe39020bb34f2e58ca1ab3704a6dd0c78fe6a3a4c3da7a6e7241255"
+    },
+    {
+      "id": "ui_portrait_townguard_alert",
+      "delivered_file": "Sprites/UI_Portrait_TownGuard_Alert.png",
+      "size": [512, 512],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "671ba45b88fff4ca05a07bd2a0dbf7000490b514509d2fcaeb805d99c5cdc32b"
+    }
+  ]
+}

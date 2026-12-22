@@ -26,6 +26,26 @@ export const PORTRAIT_EMOTION_VARIANTS = Object.freeze({
     neutral: 'ui_portrait_elder',
     happy: 'ui_portrait_elder_happy',
   }),
+  'npc.shopkeeper': Object.freeze({
+    neutral: 'ui_portrait_shopkeeper',
+    happy: 'ui_portrait_shopkeeper_happy',
+  }),
+  'npc.innkeeper': Object.freeze({
+    neutral: 'ui_portrait_shopkeeper',
+    happy: 'ui_portrait_shopkeeper_happy',
+  }),
+  'npc.blacksmith': Object.freeze({
+    neutral: 'ui_portrait_blacksmith',
+    proud: 'ui_portrait_blacksmith_proud',
+  }),
+  'npc.villager': Object.freeze({
+    neutral: 'ui_portrait_villager',
+    excited: 'ui_portrait_villager_excited',
+  }),
+  'npc.guard': Object.freeze({
+    neutral: 'ui_portrait_townguard',
+    alert: 'ui_portrait_townguard_alert',
+  }),
 });
 
 const KEYCAP_FRAME_MAP = Object.freeze({
@@ -169,6 +189,7 @@ const BOSS_LABELS = {
   slime_boss: '巨型史莱姆 · Slime Boss',
   crimson_knight_boss: '绯红骑士 · Crimson Knight',
   moss_guardian_boss: '远古苔木守护者 · Moss Guardian',
+  astral_archmage_boss: '星界大魔导师 · Astral Archmage',
 };
 
 function formatTimerShort(sec) {
