@@ -74,6 +74,18 @@
       "delivered_file": "Sprites/Autotile_Wang_Floor_AstralObsidian.png",
       "sha256": "be113c4874c5696131607c40cb18bf41225a0a722056e4b3a5f6c68e5d8b6e9b",
       "notes": "4x4 Wang corner autotile sheet (Dungeon Stone <-> Astral Obsidian): carved travertine-to-starlit-obsidian sanctuary threshold with gilded astral trim & deep indigo bevel"
+    },
+    {
+      "id": "autotile_wang_grass_cobble",
+      "delivered_file": "Sprites/Autotile_Wang_Grass_CobblePlaza.png",
+      "sha256": "3e667c0004b1892cac085ea24bc3d1271737a5b3e386b44af8d623ea051f13a3",
+      "notes": "4x4 Wang corner autotile sheet (Grass <-> Cobble Plaza): lush village turf overhang meeting a sculpted cream-limestone plaza curb rim & warm sandy mortar shadow"
+    },
+    {
+      "id": "autotile_wang_floor_volcanic",
+      "delivered_file": "Sprites/Autotile_Wang_Floor_VolcanicBasalt.png",
+      "sha256": "2f5513e9aff160f4939de5719a02be9a1d302b1c9a812870a5ffdfe5c83bf42c",
+      "notes": "4x4 Wang corner autotile sheet (Dungeon Stone <-> Volcanic Basalt): scorched travertine brink with recessed charcoal forge groove & glowing molten-amber ember seam"
     }
   ]
 }

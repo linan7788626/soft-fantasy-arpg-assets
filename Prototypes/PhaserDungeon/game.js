@@ -1030,8 +1030,16 @@ class DungeonScene extends Phaser.Scene {
       for (const d of room.decor?.wall || []) {
         const wx = OX + d.cellX * CELL;
         const wy = OY + d.wallY + 12;
-        const sp = this.add.sprite(wx, wy, 'dungeon', d.assetId).setDepth(5);
+        const useAnimatedTorch =
+          d.assetId === 'wall_torch' &&
+          this.anims.exists('dungeon-torch-flicker') &&
+          this.textures.get('dungeon').has('prop_dungeon_torch_lit_0');
+        const sp = this.add.sprite(wx, wy, 'dungeon', useAnimatedTorch ? 'prop_dungeon_torch_lit_0' : d.assetId).setDepth(5);
         sp.setScale(d.width / sp.width);
+        if (useAnimatedTorch) {
+          sp.play('dungeon-torch-flicker');
+          this.entityViews.ambientAnims.push({propId: `wall_torch_${torchIdx}`, anim: 'dungeon-torch-flicker', sprite: sp});
+        }
         this.roomLayer.add(sp);
         if (d.glow) {
           const glow = this.add.image(wx, wy - 6, 'glow-warm')
@@ -1469,7 +1477,7 @@ class DungeonScene extends Phaser.Scene {
       enemy.profile === 'moss_guardian_boss' ||
       enemy.profile === 'astral_archmage_boss'
         ? 82
-        : enemy.profile === 'golem_boss'
+        : enemy.profile === 'golem_boss' || enemy.profile === 'serpent_moldorm_boss'
           ? 76
           : enemy.profile === 'slime_boss' || enemy.profile === 'boar_charge'
             ? 54
@@ -1493,6 +1501,12 @@ class DungeonScene extends Phaser.Scene {
     } else if (enemy.profile === 'astral_archmage_boss') {
       telegraph = this.add.circle(pos.x, pos.y - 4, 1.45 * CELL, 0x9b6bff, 0.18)
         .setStrokeStyle(3, 0x9ee8ff, 0.92)
+        .setDepth(7)
+        .setVisible(false);
+      this.roomLayer.add(telegraph);
+    } else if (enemy.profile === 'serpent_moldorm_boss') {
+      telegraph = this.add.circle(pos.x, pos.y - 4, 1.25 * CELL, 0xf3a83b, 0.18)
+        .setStrokeStyle(3, 0xffdd78, 0.92)
         .setDepth(7)
         .setVisible(false);
       this.roomLayer.add(telegraph);
@@ -1540,6 +1554,12 @@ class DungeonScene extends Phaser.Scene {
         anim: 'astral-archmage-idle',
         defW: 118,
       },
+      serpent_moldorm_boss: {
+        sheet: 'boss_serpent_head',
+        frame: 'boss_serpent_head_0',
+        anim: 'serpent-head-idle',
+        defW: 96,
+      },
       mimic_ambush: {
         sheet: 'enemy_mimic_chest',
         frame: 'enemy_mimic_chest_0',
@@ -1578,10 +1598,38 @@ class DungeonScene extends Phaser.Scene {
       this.roomLayer.add(hpFill);
     }
 
+    let segmentSprites = null;
+    let segmentShadows = null;
+    if (enemy.profile === 'serpent_moldorm_boss' && Array.isArray(enemy.segments) && enemy.segments.length > 0) {
+      segmentSprites = [];
+      segmentShadows = [];
+      const segWidths = [72, 66, 60, 58];
+      enemy.segments.forEach((seg, sIdx) => {
+        const sPos = this.cellToWorld(seg.x, seg.y);
+        const isTail = seg.kind === 'tail';
+        const segFrame = isTail ? 'boss_serpent_seg_2' : sIdx % 2 === 0 ? 'boss_serpent_seg_0' : 'boss_serpent_seg_1';
+        const segAnim = isTail ? 'serpent-tail-glow' : 'serpent-body-pulse';
+        const sw = segWidths[Math.min(sIdx, segWidths.length - 1)];
+        const sShadow = this.add.ellipse(sPos.x, sPos.y - 3, sw * 0.72, Math.round(sw * 0.26), 0x000000, 0.32).setDepth(7.8);
+        this.roomLayer.add(sShadow);
+        segmentShadows.push(sShadow);
+        const segSp = this.add.sprite(sPos.x, sPos.y, 'dungeon', atlas.has(segFrame) ? segFrame : initialFrame).setOriginFromFrame();
+        segSp.setScale(sw / Math.max(1, segSp.width));
+        segSp.setDepth(9.6 + sPos.y * 0.01 - sIdx * 0.002);
+        if (this.anims.exists(segAnim) && atlas.has(segFrame)) {
+          segSp.play(segAnim);
+        }
+        this.roomLayer.add(segSp);
+        segmentSprites.push(segSp);
+      });
+    }
+
     this.entityViews.enemies.set(enemy.id, {
       sprite: sp,
       shadow,
       telegraph,
+      segmentSprites,
+      segmentShadows,
       hpBg,
       hpFill,
       baseScale,
@@ -1912,6 +1960,8 @@ class DungeonScene extends Phaser.Scene {
         view.sprite.destroy();
         view.shadow?.destroy();
         view.telegraph?.destroy();
+        view.segmentSprites?.forEach(s => s.destroy());
+        view.segmentShadows?.forEach(s => s.destroy());
         view.hpBg?.destroy();
         view.hpFill?.destroy();
         this.entityViews.enemies.delete(id);
@@ -2081,6 +2131,35 @@ class DungeonScene extends Phaser.Scene {
                 const p = 1 - Math.max(0, e.timer / denom);
                 view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.32 + 0.44 * p);
               }
+            }
+          } else if (e.profile === 'serpent_moldorm_boss') {
+            targetAnim =
+              e.hurtTimer > 0
+                ? 'serpent-head-hurt'
+                : e.phase === 'windup'
+                  ? 'serpent-head-windup'
+                  : e.phase === 'lunge'
+                    ? 'serpent-head-lunge'
+                    : 'serpent-head-idle';
+            view.sprite.setFlipX(e.facing === 'west');
+            if (view.telegraph) {
+              const winding = e.phase === 'windup';
+              view.telegraph.setVisible(winding).setPosition(pos.x, pos.y - 4);
+              if (winding) {
+                const p = 1 - Math.max(0, e.timer / (e.windup || 0.48));
+                view.telegraph.setScale(0.55 + 0.45 * p).setAlpha(0.34 + 0.42 * p);
+              }
+            }
+            if (Array.isArray(e.segments) && Array.isArray(view.segmentSprites)) {
+              e.segments.forEach((seg, sIdx) => {
+                const segSp = view.segmentSprites[sIdx];
+                const sShadow = view.segmentShadows?.[sIdx];
+                if (!segSp) return;
+                const sPos = this.cellToWorld(seg.x, seg.y);
+                segSp.setPosition(sPos.x, sPos.y).setDepth(9.6 + sPos.y * 0.01 - sIdx * 0.002);
+                segSp.setFlipX(e.facing === 'west');
+                sShadow?.setPosition(sPos.x, sPos.y - 3);
+              });
             }
           } else if (e.profile === 'mimic_ambush') {
             targetAnim =

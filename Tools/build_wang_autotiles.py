@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically synthesize 12 certified 4x4 (1024x1024) toy-diorama Wang corner autotile sheets.
+"""Deterministically synthesize 14 certified 4x4 (1024x1024) toy-diorama Wang corner autotile sheets.
 
 Reads the pack's certified seamless base tiles under Assets/NLI_Prototype_Kit/Sprites/ read-only
 (never modifying source JPG/PNG bytes) and composes Link's Awakening-inspired painterly terrain
@@ -45,6 +45,8 @@ BASE_TILE_FILES = {
     'tile_interior_stone': SPRITES_DIR / 'Tile_Interior_StoneFloor.jpg',
     'tile_frost_snow': SPRITES_DIR / 'Tile_Frost_Snow.jpg',
     'tile_astral_obsidian': SPRITES_DIR / 'Tile_Astral_Obsidian.jpg',
+    'tile_cobble_plaza': SPRITES_DIR / 'Tile_Cobble_Plaza.jpg',
+    'tile_volcanic_basalt': SPRITES_DIR / 'Tile_Volcanic_Basalt.jpg',
 }
 
 WANG_SHEETS = [
@@ -179,6 +181,28 @@ WANG_SHEETS = [
         'preset': 'inlay_floor_obsidian',
         'seed': 1212,
         'notes': '4x4 Wang corner autotile sheet (Dungeon Stone <-> Astral Obsidian): carved travertine-to-starlit-obsidian sanctuary threshold with gilded astral trim & deep indigo bevel',
+    },
+    {
+        'id': 'autotile_wang_grass_cobble',
+        'file': 'Autotile_Wang_Grass_CobblePlaza.png',
+        'pairKey': 'grass_cobble',
+        'terrainA': 'floor_grass',
+        'terrainB': 'tile_cobble_plaza',
+        'wangSet': 'Overworld Terrains',
+        'preset': 'curb_grass_cobble',
+        'seed': 1313,
+        'notes': '4x4 Wang corner autotile sheet (Grass <-> Cobble Plaza): lush village turf overhang meeting a sculpted cream-limestone plaza curb rim & warm sandy mortar shadow',
+    },
+    {
+        'id': 'autotile_wang_floor_volcanic',
+        'file': 'Autotile_Wang_Floor_VolcanicBasalt.png',
+        'pairKey': 'floor_volcanic',
+        'terrainA': 'floor',
+        'terrainB': 'tile_volcanic_basalt',
+        'wangSet': 'Dungeon Terrains',
+        'preset': 'ember_floor_volcanic',
+        'seed': 1414,
+        'notes': '4x4 Wang corner autotile sheet (Dungeon Stone <-> Volcanic Basalt): scorched travertine brink with recessed charcoal forge groove & glowing molten-amber ember seam',
     },
 ]
 
@@ -560,6 +584,50 @@ def render_wang_cell(
         # Subtle starlit violet-indigo sheen along obsidian inner bevel
         obs_hi = bump(0.056, 0.038, phi) * (0.48 + 0.52 * np.clip(-sun, 0.0, 1.0))
         out = out + np.array([24.0, 20.0, 44.0], dtype=np.float32) * (0.55 * obs_hi[:, :, None])
+
+    elif preset == 'curb_grass_cobble':
+        # Mabe-village turf overhang meeting a sculpted cream-limestone cobblestone plaza curb
+        mix_b = smoothstep(-0.022, 0.018, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Crisp carved limestone plaza curb rim running along phi == 0
+        curb_band = bump(0.0, 0.024, phi)
+        limestone = np.array([224.0, 206.0, 174.0], dtype=np.float32) * (
+            0.84 + 0.24 * np.clip(sun, -0.5, 1.0)
+        )[:, :, None]
+        out = out * (1.0 - 0.56 * curb_band[:, :, None]) + limestone * (0.56 * curb_band[:, :, None])
+
+        # Sunlit emerald turf lip on the grass side of the curb
+        turf_lip = bump(-0.036, 0.032, phi) * (0.52 + 0.48 * np.clip(sun, -0.2, 1.0))
+        out = out + np.array([18.0, 26.0, 8.0], dtype=np.float32) * (0.38 * turf_lip[:, :, None])
+
+        # Subtle recessed sandy mortar shadow on the cobble inner edge
+        mortar_sh = bump(0.034, 0.022, phi) * (0.55 + 0.45 * np.clip(-ny, -0.3, 1.0))
+        out = out * (1.0 - 0.26 * mortar_sh[:, :, None])
+
+    elif preset == 'ember_floor_volcanic':
+        # Scorched dungeon stone brink transitioning into dark volcanic basalt with glowing ember fissure
+        mix_b = smoothstep(-0.020, 0.018, phi)
+        out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]
+
+        # Scorched soot bevel along the travertine dungeon brink
+        scorch = bump(-0.030, 0.034, phi)
+        out = out * (1.0 - 0.30 * scorch[:, :, None])
+
+        # Recessed dark volcanic forge groove flanking the glowing ember rim
+        groove = bump(0.0, 0.026, phi)
+        out = out * (1.0 - 0.52 * groove[:, :, None])
+
+        # Warm glowing molten-amber ember seam tucked along phi == 0.018
+        ember_line = bump(0.018, 0.015, phi)
+        ember_col = np.array([246.0, 132.0, 48.0], dtype=np.float32) * (
+            0.88 + 0.18 * np.clip(-sun, -0.4, 1.0)
+        )[:, :, None]
+        out = out * (1.0 - 0.72 * ember_line[:, :, None]) + ember_col * (0.72 * ember_line[:, :, None])
+
+        # Soft orange heat bounce on adjacent basalt edge
+        glow_bounce = bump(0.052, 0.044, phi)
+        out = out + np.array([34.0, 14.0, 4.0], dtype=np.float32) * (0.42 * glow_bounce[:, :, None])
     else:
         mix_b = smoothstep(-0.04, 0.04, phi)
         out = tile_a * (1.0 - mix_b[:, :, None]) + tile_b * mix_b[:, :, None]

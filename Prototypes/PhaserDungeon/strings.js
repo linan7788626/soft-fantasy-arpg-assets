@@ -197,6 +197,8 @@ export function formatPopup(keyOrObj, maybeParams) {
       return '宝箱怪!';
     case 'popup.stunned':
       return '眩晕!';
+    case 'popup.tail_crit':
+      return '弱点暴击!';
     default:
       return String(key || '');
   }
@@ -219,6 +221,8 @@ export function formatToast(keyOrObj, maybeParams) {
       return '远古苔木守护者击败！掉落双倍金币！';
     case 'toast.astral_archmage_defeated':
       return '星界大魔导师击败！星辰秘宝掉落！';
+    case 'toast.serpent_moldorm_defeated':
+      return '翡翠巨蛇首领击败！掉落生命容器！';
     case 'toast.braziers_lit':
       return '圣火盆全部点燃！掉落神秘蓝宝石！';
     case 'toast.victory':

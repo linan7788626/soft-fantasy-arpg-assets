@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0-curated-diorama-pack",
+  "version": "1.5.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -545,6 +545,62 @@
         "pairKey": "floor_obsidian",
         "terrainA": "floor",
         "terrainB": "tile_astral_obsidian",
+        "wangSet": "Dungeon Terrains"
+      }
+    },
+    {
+      "id": "autotile_wang_grass_cobble",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Grass_CobblePlaza.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "grass_cobble",
+        "terrainA": "floor_grass",
+        "terrainB": "tile_cobble_plaza",
+        "wangSet": "Overworld Terrains"
+      }
+    },
+    {
+      "id": "autotile_wang_floor_volcanic",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Autotile_Wang_Floor_VolcanicBasalt.png",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "autotile_sheet",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 256,
+      "tileFootprint": [
+        4,
+        4
+      ],
+      "packMaxDim": 512,
+      "wangConfig": {
+        "grid": [
+          4,
+          4
+        ],
+        "cellPx": 256,
+        "pairKey": "floor_volcanic",
+        "terrainA": "floor",
+        "terrainB": "tile_volcanic_basalt",
         "wangSet": "Dungeon Terrains"
       }
     },
@@ -1772,6 +1828,74 @@
       "pivot": [
         0.5,
         0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 96
+    },
+    {
+      "id": "item_heart_container",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Heart_Container.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 96
+    },
+    {
+      "id": "item_heart_piece",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Heart_Piece.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 96
+    },
+    {
+      "id": "item_pegasus_boots",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Pegasus_Boots.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.82
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 96
+    },
+    {
+      "id": "item_rocs_feather",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Rocs_Feather.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.82
       ],
       "displayWidth": 34,
       "tileFootprint": [
@@ -4753,6 +4877,56 @@
       "seamlessCertified": true,
       "tileExport": {
         "out": "astral_obsidian.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "tile_cobble_plaza",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Cobble_Plaza.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "cobble_plaza.jpg",
+        "width": 512,
+        "height": 512,
+        "quality": 0.88
+      }
+    },
+    {
+      "id": "tile_volcanic_basalt",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Tile_Volcanic_Basalt.jpg",
+      "sourcePack": "prototype_kit",
+      "category": "tiles",
+      "role": "tile",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 512,
+      "seamlessAxis": "both",
+      "seamlessCertified": true,
+      "tileExport": {
+        "out": "volcanic_basalt.jpg",
         "width": 512,
         "height": 512,
         "quality": 0.88
@@ -7771,6 +7945,155 @@
           ],
           "frameRate": 6,
           "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_serpent_head",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Serpent_Head_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.78
+      ],
+      "displayWidth": 96,
+      "pixelScale": 0.25,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 192,
+      "frameNames": [
+        "boss_serpent_head_0",
+        "boss_serpent_head_1",
+        "boss_serpent_head_2",
+        "boss_serpent_head_3"
+      ],
+      "anims": [
+        {
+          "key": "serpent-head-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        },
+        {
+          "key": "serpent-head-windup",
+          "frames": [
+            1,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "serpent-head-lunge",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 12,
+          "repeat": 0
+        },
+        {
+          "key": "serpent-head-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_serpent_segments",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Serpent_Segments_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.74
+      ],
+      "displayWidth": 74,
+      "pixelScale": 0.22,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "frameNames": [
+        "boss_serpent_seg_0",
+        "boss_serpent_seg_1",
+        "boss_serpent_seg_2",
+        "boss_serpent_seg_3"
+      ],
+      "anims": [
+        {
+          "key": "serpent-body-pulse",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        },
+        {
+          "key": "serpent-tail-glow",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 6,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "prop_dungeon_torch_lit",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Torch_Lit_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 4,
+      "equalColumns": true,
+      "includeSmallComponents": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.65
+      ],
+      "displayWidth": 44,
+      "pixelScale": 0.18,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128,
+      "frameNames": [
+        "prop_dungeon_torch_lit_0",
+        "prop_dungeon_torch_lit_1",
+        "prop_dungeon_torch_lit_2",
+        "prop_dungeon_torch_lit_3"
+      ],
+      "anims": [
+        {
+          "key": "dungeon-torch-flicker",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 8,
+          "repeat": -1
         }
       ]
     }

@@ -2111,6 +2111,24 @@
           "damage": 1,
           "loot": "loot_coin",
           "lootCount": 1
+        },
+        {
+          "id": "beach_serpent_moldorm",
+          "assetId": "boss_serpent_head_0",
+          "profile": "serpent_moldorm_boss",
+          "x": 10.5,
+          "y": 4.5,
+          "width": 96,
+          "hp": 6,
+          "speed": 1.95,
+          "lungeSpeed": 4.6,
+          "attackRange": 2.35,
+          "windup": 0.48,
+          "recovery": 0.72,
+          "damage": 1,
+          "segmentCount": 4,
+          "loot": "item_heart_container",
+          "lootCount": 1
         }
       ],
       "decor": {

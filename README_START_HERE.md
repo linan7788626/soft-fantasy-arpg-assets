@@ -4,11 +4,11 @@
 
 **NLI Soft Fantasy ARPG** 是一套《塞尔达传说：织梦岛》（Switch）风格的 **2D 暖色陶土微缩模型（Toy-Diorama）动作 RPG 素材包**，内含可直接接入的 **Phaser 4 (`4.3.0`, WebGL) 独立消费端 SDK（`@nli/diorama-phaser-sdk`，含 Core 轻量包与 Full 完整包分级）**、**Tiled（`diorama.tiled-project`/`.tsx`/`.tmj`）多层高程关卡套件**、**17 房间互动试玩展厅 + Pack Inspector 素材检视器**、统一离线图鉴 [`preview.html`](preview.html) 与一键商店发布包打包器。
 
-- **当前策划版版本：** `1.4.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
-- **统一精选资源规模：** **`338` 个唯一原生文件**（`152` 件策划套件素材含 `19` 张认证无缝地砖、`12` 套认证 `4×4` Wang 角点自动平铺表、`6` 件模块化断崖/单向跳坡/绳桥物件、`6` 件经典塞尔达地牢机关/矿轨物件、回旋镖、`14` 件键帽/圣物/存档横幅/角色情绪头像 UI 与 `6` 张基础手绘半身像覆盖全部 6 位说话角色 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `61` 套角色/Boss（含第 4 位**星界大魔导师**法系 Boss）/生态动态环境/城镇 NPC/怪物/岸线/火盆/VFX 动画表；`8` 个已动画化的静态替身引用已从运行时图集剔除）
+- **当前策划版版本：** `1.5.0-curated-diorama-pack` · **锁定画风码：** `NL-ARPG-SOFT-766DF2B7`（`64px` 逻辑网格，`pixelPostprocessing: "none"`）
+- **统一精选资源规模：** **`349` 个唯一原生文件**（`160` 件策划套件素材含 `21` 张认证无缝地砖、`14` 套认证 `4×4` Wang 角点自动平铺表、`6` 件模块化断崖/单向跳坡/绳桥物件、`6` 件经典塞尔达地牢机关/矿轨物件、回旋镖与 `4` 件经典收集圣物（生命容器/心之碎片/飞马靴/洛克羽毛）、`14` 件键帽/圣物/存档横幅/角色情绪头像 UI 与 `6` 张基础手绘半身像覆盖全部 6 位说话角色 + `116` 件 SHA-256 去重精选旧包素材 + `9` 张主角方向动作表 + `64` 套角色/Boss（含第 4 位**星界大魔导师**法系 Boss 与第 5 位**分段式翡翠巨蛇 Moldorm Boss**）/生态动态环境（含 4 帧摇曳地牢壁灯火把）/城镇 NPC/怪物/岸线/火盆/VFX 动画表；`8` 个已动画化的静态替身引用已从运行时图集剔除）
 - **Phaser 4 WebP 消费包 (`dist/phaser/`)：**
-  - **Full 完整包 (`diorama-pack.json`)：** **`517` 帧**（4 页 `2048×2048` MultiAtlas）+ **`19` 张认证无缝 `TileSprite`**（新增霜雪/星界黑曜石）+ **`191` 格 Tiled Wang 地形图集（3 套原生 `<wangsets>`、`diorama.tiled-project` 与 7 张 `.tmj` 示例地图，原有 GID `1..161` 100% 向后兼容）** + **`150` 组动画**，仅 **`5.58 MB` WebP**（较 `260.16 MB` 原始素材压缩 **`97.9%`**）
-  - **Core 极速启动包 (`diorama-core-pack.json`)：** **`326` 帧**（主角含多帧射箭/游泳与 2f 得宝举高、5 位城镇 NPC、手绘 HUD/键帽/圣物图标与全部 **13 张角色情绪头像**、回旋镖与道具、陶罐碎片 VFX 与核心互动机关），零重复文件复用前 `2` 页 WebP 图集 + `7` 张核心无缝地砖 + `79` 组核心动画，仅 **`2.90 MB` WebP**
+  - **Full 完整包 (`diorama-pack.json`)：** **`533` 帧**（4 页 `2048×2048` MultiAtlas）+ **`21` 张认证无缝 `TileSprite`**（新增村口鹅卵石广场/火山锻造玄武岩/霜雪/星界黑曜石）+ **`221` 格 Tiled Wang 地形图集（3 套原生 `<wangsets>`、`diorama.tiled-project` 与 7 张 `.tmj` 示例地图，原有 GID `1..191` 100% 向后兼容）** + **`157` 组动画**，仅 **`5.75 MB` WebP**（较 `264.51 MB` 原始素材压缩 **`97.8%`**）
+  - **Core 极速启动包 (`diorama-core-pack.json`)：** **`330` 帧**（主角含多帧射箭/游泳与 2f 得宝举高、5 位城镇 NPC、手绘 HUD/键帽/圣物图标与全部 **13 张角色情绪头像**、回旋镖/生命容器/心之碎片/飞马靴/洛克羽毛等道具、陶罐碎片 VFX 与核心互动机关），零重复文件复用前 `2` 页 WebP 图集 + `7` 张核心无缝地砖 + `79` 组核心动画，仅 **`2.91 MB` WebP**
   - **可选拟真拟音与塞尔达音乐短笛子包 (`dist/phaser/audio/` + `sdk/audio-kit.js`)：** **`16` 个物理建模 Opus-in-OGG 音效 + `4` 首塞尔达风交响短笛**（解谜秘音/宝箱得宝号角/Boss 登场号角/旅店休憩安眠曲）**+ `4` 首零咔哒声生态无缝环境循环**（村落微风/旅店炉火/地牢回响/海浪涛声），合计仅 **`127.6 KB`**，支持自动回落至 `sfx-cues.json` WebAudio 合成音效
 - **英文主页：** [`README.md`](README.md) · **授权与溯源总表：** [`docs/LICENSE_AND_PROVENANCE.md`](docs/LICENSE_AND_PROVENANCE.md) · **完整路线图：** [`ASSETS_ROADMAP.md`](ASSETS_ROADMAP.md)
 
@@ -47,9 +47,9 @@ import { applyDioramaCameraFX, createDioramaPointLightRig } from './assets/diora
 import { createDioramaHud } from './assets/diorama/hud-kit.js';
 ```
 
-- **Tiled 现成示例地图与项目模板（`tiled/`）：** 提供开箱即用 `diorama.tiled-project`（内置枚举与 `DioramaLedge`/`DioramaBridge`/`DioramaTrigger`/`DioramaNpc` 对象类）及 7 张示例地图：`sample-overworld.tmj`（`20×14` 卷轴村口草原）、`sample-dungeon.tmj`（`16×12` 倒角深渊地牢）、`sample-interior.tmj`（`12×8` 温暖小屋商店）、`sample-forge.tmj`（`12×8` 石板铁匠工坊）、`sample-inn.tmj`（`12×8` 黄昏烛光暮光旅店，含木地板↔石板炉台 Wang 过渡）、`sample-sanctum.tmj`（`12×8` 大理石圣殿室内，含石板↔金边大理石 Wang 过渡与金色光尘天气）与 `sample-highlands.tmj`（`20×14` 多层高程断崖高地，含 `Ground`/`Plateau`/`Paths` 高程分层、`草地/泥路↔山岩板` Wang 过渡、模块化崖壁/瀑布口、单向南向跳坡与横纵双绳桥），全部内嵌 `diorama-terrain`（`161` 格 2px 防缝图集 + `3` 套原生 `<wangsets>`：`Overworld Terrains`/`Dungeon Terrains`/`Interior Terrains`，原有 GID `1..105` 100% 向后兼容）。
+- **Tiled 现成示例地图与项目模板（`tiled/`）：** 提供开箱即用 `diorama.tiled-project`（内置枚举与 `DioramaLedge`/`DioramaBridge`/`DioramaTrigger`/`DioramaNpc` 对象类）及 7 张示例地图：`sample-overworld.tmj`（`20×14` 卷轴村口草原）、`sample-dungeon.tmj`（`16×12` 倒角深渊地牢）、`sample-interior.tmj`（`12×8` 温暖小屋商店）、`sample-forge.tmj`（`12×8` 石板铁匠工坊）、`sample-inn.tmj`（`12×8` 黄昏烛光暮光旅店，含木地板↔石板炉台 Wang 过渡）、`sample-sanctum.tmj`（`12×8` 大理石圣殿室内，含石板↔金边大理石 Wang 过渡与金色光尘天气）与 `sample-highlands.tmj`（`20×14` 多层高程断崖高地，含 `Ground`/`Plateau`/`Paths` 高程分层、`草地/泥路↔山岩板` Wang 过渡、模块化崖壁/瀑布口、单向南向跳坡与横纵双绳桥），全部内嵌 `diorama-terrain`（`221` 格 2px 防缝图集 + `3` 套原生 `<wangsets>`：`Overworld Terrains`/`Dungeon Terrains`/`Interior Terrains`，覆盖 `14` 组角点过渡含村口鹅卵石广场与火山玄武岩，原有 GID `1..191` 100% 向后兼容）。
 - **内置可复用 SDK 模块：**
-  - `diorama-phaser.js`：一键预加载（支持 Full `diorama-pack.json` 与 `2.87 MB` Core `diorama-core-pack.json`）、TileSprite 注册、动画注册、等比角色/道具生成、序列帧 VFX 播放。
+  - `diorama-phaser.js`：一键预加载（支持 Full `diorama-pack.json` 与 `2.91 MB` Core `diorama-core-pack.json`）、TileSprite 注册、动画注册、等比角色/道具生成、序列帧 VFX 播放。
   - `wall-baker.js`：纯 JS 任意 `W×H` 立体圆角墙体运行时烘焙与 Arcade 静态碰撞器。
   - `tiled-loader.js`：`buildDioramaTiledRoom()`、`spawnTiledObjects()`、`openTiledChest()`（播放 `chest-open-seq` 3 帧开箱动画）、多图层高程/桥面覆写网格提取 `extractTiledTerrainGrid()`（`elevationGrid` + `bridgeGrid`）、纯 ESM 单向断崖跳跃助手 `tryTiledLedgeHop()` / `stepTiledLedgeHop()`、运行时 Wang 角点求解器 `autoTileWangCornerGrid()` 与 5 位城镇 NPC 巡逻更新器 `updateTiledNpcWander()`。
   - `fx-kit.js`：Phaser 4 移轴微缩景深 + 柔光暗角 + 合批 WebGL `PointLight` 动态发光 + 昼夜环境光叠加 `createDioramaAmbientOverlay()` + 轻量级生态天气粒子 `createDioramaWeatherFX()`（萤火虫/余烬/落叶/细雨/飘雪/光尘，自动 Canvas 降级保护）。
@@ -68,8 +68,8 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 ```
 
 - **Play Showcase（17 个可玩房间）：** 阳光村口（可从门垫按 `E` 走入杂货小屋与铁匠工坊，主角支持弓箭 `[F]`、跳跃 `[V]`/`[J]`、涉水游泳）、森林猎场、战斗大厅、L 形回廊、机关房（含远程奥术法师与可点燃火盆谜题）、史莱姆竞技场、深渊圣殿、卷轴草原（可走入暮光旅店）/ 卷轴地牢（Tiled 相机跟随）、阳光海岸、幽邃密林（可从石龛门垫进入圣殿室内）、霜岩山脊、小屋室内、铁匠工坊、暮光旅店、皇家神殿圣所（大理石地板、祭坛/彩窗光柱/祈福雕像与光尘天气）与高地断崖（`20×14` 多层高程高原，可体验草坡单向跃下断崖、石梯登顶、瀑布崖口与干脚跨越横/纵双绳桥），页眉支持实时切换微缩景深、白昼/黄昏/夜晚与 7 种生态天气。
-- **Pack Inspector（素材检视器）：** 页眉一键切换，支持全分类 + `Anim Sheets`（59 套动画表）筛选、5 种背景、Scale Lineup 比例对照、`3×3 Tile Wrap` 无缝检视、`4×4 Wang`（10 套）预览与 4 向逐帧动画测试。
-- **统一离线资产图鉴：** 无需本地服务器，直接双击打开 [`preview.html`](preview.html)（`143.5 KB`，覆盖全部 `328` 个精选文件并内置 `<canvas>` 动画播放器）。
+- **Pack Inspector（素材检视器）：** 页眉一键切换，支持全分类 + `Anim Sheets`（64 套动画表）筛选、5 种背景、Scale Lineup 比例对照、`3×3 Tile Wrap` 无缝检视、`4×4 Wang`（14 套）预览与 4 向逐帧动画测试。
+- **统一离线资产图鉴：** 无需本地服务器，直接双击打开 [`preview.html`](preview.html)（`152.1 KB`，覆盖全部 `349` 个精选文件并内置 `<canvas>` 动画播放器）。
 
 ---
 
@@ -78,13 +78,13 @@ python3 -m http.server 8080 --directory Prototypes/PhaserDungeon
 所有导出脚本均为只读无损派生，绝不修改 `Assets/` 下原始图片字节：
 
 ```bash
-npm run build:wang                    # 确定性重建 12 套认证 4×4 Wang 角点自动平铺表
+npm run build:wang                    # 确定性重建 14 套认证 4×4 Wang 角点自动平铺表
 npm run build:phaser                  # 重建统一目录、Phaser 4 MultiAtlas、Core/Full WebP SDK、Tiled <wangsets> 与拟音/音乐短笛 .ogg 音频
 npm run build:audio                   # 单独重建 16 个拟音 SFX + 4 首音乐短笛 + 4 首生态无缝环境循环 .ogg（127.6 KB）
 npm run build:overview                # 重新生成仓库根目录 overview.png 展示总图
 npm run build:catalog-html            # 生成根目录统一离线图鉴 preview.html（< 200 KB）
-npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.4.0.zip
-python3 Tools/kit-tests/native_art.py # 校验 222 条 SHA-256 溯源（25 份清单）、边界 Alpha、脚底锚点、19 张无缝贴图 + 12 套 Wang 表与资源树整洁度
-npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled/HUD/Audio 单元校验（35 项，需先 build:phaser）
+npm run build:release                 # 打包商店发布压缩包 dist/soft-fantasy-diorama-arpg-v1.5.0.zip
+python3 Tools/kit-tests/native_art.py # 校验 233 条 SHA-256 溯源（26 份清单）、边界 Alpha、脚底锚点、21 张无缝贴图 + 14 套 Wang 表与资源树整洁度
+npm run test:sim                      # 确定性核心仿真 + 墙体烘焙 + Tiled/HUD/Audio 单元校验（36 项，需先 build:phaser）
 npm run test:phaser                   # 全量打包 + 无头 Chromium Phaser 4.3 运行时（17 房间）、音频解码、Core 分级包与检视器端到端验收
 ```

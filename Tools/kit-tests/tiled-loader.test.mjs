@@ -361,9 +361,9 @@ test('fx-kit inferLightPreset & Canvas fallback guards stay safe without WebGL',
   rig.destroy();
 });
 
-test('P2.6 + v1.1 + v1.4 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
+test('P2.6 + v1.1 + v1.4 + v1.5 Tiled Wang sets, extractTiledTerrainGrid, and autoTileWangCornerGrid', async () => {
   const terrainTsx = await readFile(resolve(tiledDir, 'diorama-terrain.tsx'), 'utf8');
-  assert(terrainTsx.includes('tilecount="191"'), 'diorama-terrain.tsx must export 191 terrain tiles');
+  assert(terrainTsx.includes('tilecount="221"'), 'diorama-terrain.tsx must export 221 terrain tiles');
   assert(terrainTsx.includes('<wangsets>'), 'diorama-terrain.tsx missing <wangsets>');
   assert(terrainTsx.includes('name="Overworld Terrains" type="corner"'), 'Missing Overworld Terrains corner wangset');
   assert(terrainTsx.includes('name="Dungeon Terrains" type="corner"'), 'Missing Dungeon Terrains corner wangset');
@@ -371,10 +371,10 @@ test('P2.6 + v1.1 + v1.4 Tiled Wang sets, extractTiledTerrainGrid, and autoTileW
 
   const owTmj = JSON.parse(await readFile(resolve(tiledDir, 'sample-overworld.tmj'), 'utf8'));
   const ts = owTmj.tilesets[0];
-  assert.equal(ts.tilecount, 191);
+  assert.equal(ts.tilecount, 221);
   assert.equal(ts.wangsets.length, 3);
 
-  // Verify GIDs 1..161 (local IDs 0..160) stay 100% backwards-compatible and v1.4 tiles/transitions append at 161..190
+  // Verify GIDs 1..191 (local IDs 0..190) stay 100% backwards-compatible and v1.5 tiles/transitions append at 191..220
   const tileIdAt = id => parseTiledProperties(ts.tiles.find(t => t.id === id)?.properties).tileId;
   assert.equal(tileIdAt(0), 'floor');
   assert.equal(tileIdAt(1), 'floor_grass');
@@ -393,16 +393,22 @@ test('P2.6 + v1.1 + v1.4 Tiled Wang sets, extractTiledTerrainGrid, and autoTileW
   assert.equal(tileIdAt(162), 'tile_astral_obsidian', 'v1.4 tile_astral_obsidian must append at local ID 162 (GID 163)');
   assert.equal(tileIdAt(163), 'wang_slate_snow_01', 'v1.4 slate_snow Wang transitions must append starting at local ID 163');
   assert.equal(tileIdAt(190), 'wang_floor_obsidian_14', 'Final v1.4 Wang transition must sit at local ID 190');
+  assert.equal(tileIdAt(191), 'tile_cobble_plaza', 'v1.5 tile_cobble_plaza must append at local ID 191 (GID 192)');
+  assert.equal(tileIdAt(192), 'tile_volcanic_basalt', 'v1.5 tile_volcanic_basalt must append at local ID 192 (GID 193)');
+  assert.equal(tileIdAt(193), 'wang_grass_cobble_01', 'v1.5 grass_cobble Wang transitions must append starting at local ID 193');
+  assert.equal(tileIdAt(220), 'wang_floor_volcanic_14', 'Final v1.5 Wang transition must sit at local ID 220');
 
   const owSet = ts.wangsets.find(w => w.name === 'Overworld Terrains');
   const dgSet = ts.wangsets.find(w => w.name === 'Dungeon Terrains');
   const inSet = ts.wangsets.find(w => w.name === 'Interior Terrains');
-  assert.equal(owSet.colors.length, 7);
-  assert.equal(owSet.wangtiles.length, 119, '7 pure + 8*14 transition wangtiles in Overworld Terrains');
-  assert.equal(dgSet.colors.length, 4);
-  assert.equal(dgSet.wangtiles.length, 46, '4 pure + 3*14 transition wangtiles in Dungeon Terrains');
+  assert.equal(owSet.colors.length, 8);
+  assert.equal(owSet.wangtiles.length, 134, '8 pure + 9*14 transition wangtiles in Overworld Terrains');
+  assert.equal(dgSet.colors.length, 5);
+  assert.equal(dgSet.wangtiles.length, 61, '5 pure + 4*14 transition wangtiles in Dungeon Terrains');
   assert.equal(inSet.colors.length, 2);
   assert.equal(inSet.wangtiles.length, 16, '2 pure + 14 transition wangtiles in Interior Terrains');
+  assert.equal(ACTOR_PRESETS.serpent_moldorm_boss.frame, 'boss_serpent_head_0');
+  assert.equal(ACTOR_PRESETS.serpent_moldorm_boss.animKey, 'serpent-head-idle');
 
   // Verify extractTiledTerrainGrid on sample-overworld.tmj (stacked Ground + Paths)
   const owTerrain = extractTiledTerrainGrid(owTmj);

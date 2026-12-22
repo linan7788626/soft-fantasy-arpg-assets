@@ -13,6 +13,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -330,6 +331,11 @@ def render_atlas_pages(
                 frames_json.append(frame_entry)
                 frame_lookup[item['filename']] = (image_name, frame_entry['frame'])
 
+            # Zero RGB on fully transparent pixels so lossless PNG compression drops unused fringe noise
+            canvas_arr = np.array(canvas)
+            canvas_arr[canvas_arr[:, :, 3] == 0] = 0
+            canvas = Image.fromarray(canvas_arr, 'RGBA')
+
             out_path = out_dir / image_name
             canvas.save(out_path, format='PNG', optimize=True, compress_level=9)
             atlas_bytes += out_path.stat().st_size
@@ -600,8 +606,13 @@ def write_tiled_bundle(
     }
     base_tile_entries = [a for a in tile_entries if a['id'] in legacy_base_ids]
     v11_tile_ids = {'tile_sanctum_marble'}
+    v14_tile_ids = {'tile_frost_snow', 'tile_astral_obsidian'}
     v11_tile_entries = [a for a in tile_entries if a['id'] in v11_tile_ids]
-    v14_tile_entries = [a for a in tile_entries if a['id'] not in legacy_base_ids and a['id'] not in v11_tile_ids]
+    v14_tile_entries = [a for a in tile_entries if a['id'] in v14_tile_ids]
+    v15_tile_entries = [
+        a for a in tile_entries
+        if a['id'] not in legacy_base_ids and a['id'] not in v11_tile_ids and a['id'] not in v14_tile_ids
+    ]
 
     def append_tile_spec(asset: dict) -> None:
         aid = asset['id']
@@ -631,12 +642,14 @@ def write_tiled_bundle(
                     'crop': (u0, v0, 0.5, 0.5),
                 })
 
-    # Keep GIDs 1..161 (local IDs 0..160) in exact backwards-compatible order:
+    # Keep GIDs 1..191 (local IDs 0..190) in exact backwards-compatible order:
     #   0..11: 12 legacy base tiles, 12..19: 8 grass/floor sub-variants,
     #   20..103: original 6 P2.6 Wang sheets (84 tiles), 104: tile_sanctum_marble,
     #   105..160: 4 v1.1 biome Wang sheets (56 tiles),
     #   161..162: 2 v1.4 base tiles (tile_frost_snow, tile_astral_obsidian),
-    #   163..190: 2 v1.4 biome Wang sheets (28 tiles) -> 191 total terrain tiles.
+    #   163..190: 2 v1.4 biome Wang sheets (28 tiles),
+    #   191..192: 2 v1.5 base tiles (tile_cobble_plaza, tile_volcanic_basalt),
+    #   193..220: 2 v1.5 biome Wang sheets (28 tiles) -> 221 total terrain tiles.
     legacy_wang_ids = {
         'autotile_wang_grass_dirt',
         'autotile_wang_grass_water',
@@ -651,9 +664,17 @@ def write_tiled_bundle(
         'autotile_wang_floor_marble',
         'autotile_wang_wood_stone',
     }
+    v14_wang_ids = {
+        'autotile_wang_slate_snow',
+        'autotile_wang_floor_obsidian',
+    }
     base_wang_sheets = [ws for ws in wang_sheets if ws['id'] in legacy_wang_ids]
     v11_wang_sheets = [ws for ws in wang_sheets if ws['id'] in v11_wang_ids]
-    v14_wang_sheets = [ws for ws in wang_sheets if ws['id'] not in legacy_wang_ids and ws['id'] not in v11_wang_ids]
+    v14_wang_sheets = [ws for ws in wang_sheets if ws['id'] in v14_wang_ids]
+    v15_wang_sheets = [
+        ws for ws in wang_sheets
+        if ws['id'] not in legacy_wang_ids and ws['id'] not in v11_wang_ids and ws['id'] not in v14_wang_ids
+    ]
 
     wang_transition_meta: list[dict] = []
 
@@ -707,6 +728,13 @@ def write_tiled_bundle(
 
     # Indices 163..190 (GIDs 164..191): 2 v1.4 biome Wang pairs (slate_snow, floor_obsidian)
     append_wang_sheet_transitions(v14_wang_sheets)
+
+    # Indices 191..192 (GIDs 192..193): v1.5 biome base tiles (tile_cobble_plaza, tile_volcanic_basalt)
+    for asset in v15_tile_entries:
+        append_tile_spec(asset)
+
+    # Indices 193..220 (GIDs 194..221): 2 v1.5 biome Wang pairs (grass_cobble, floor_volcanic)
+    append_wang_sheet_transitions(v15_wang_sheets)
 
     tile_px = 64
     margin = 2
@@ -797,6 +825,7 @@ def write_tiled_bundle(
                 {'name': 'Forest Moss', 'color': '#2f7a47', 'tile': local_id_by_tile_id['tile_forest_moss'], 'probability': 1, '_tileId': 'tile_forest_moss'},
                 {'name': 'Mountain Slate', 'color': '#6d7a89', 'tile': local_id_by_tile_id['tile_mountain_slate'], 'probability': 1, '_tileId': 'tile_mountain_slate'},
                 {'name': 'Frost Snow', 'color': '#e8f4ff', 'tile': local_id_by_tile_id['tile_frost_snow'], 'probability': 1, '_tileId': 'tile_frost_snow'},
+                {'name': 'Cobble Plaza', 'color': '#d9c3a3', 'tile': local_id_by_tile_id['tile_cobble_plaza'], 'probability': 1, '_tileId': 'tile_cobble_plaza'},
             ],
         },
         {
@@ -808,6 +837,7 @@ def write_tiled_bundle(
                 {'name': 'Abyss Pit', 'color': '#171e29', 'tile': local_id_by_tile_id['tile_dungeon_pit'], 'probability': 1, '_tileId': 'tile_dungeon_pit'},
                 {'name': 'Sanctum Marble', 'color': '#ebe2cf', 'tile': local_id_by_tile_id['tile_sanctum_marble'], 'probability': 1, '_tileId': 'tile_sanctum_marble'},
                 {'name': 'Astral Obsidian', 'color': '#3a2e68', 'tile': local_id_by_tile_id['tile_astral_obsidian'], 'probability': 1, '_tileId': 'tile_astral_obsidian'},
+                {'name': 'Volcanic Basalt', 'color': '#7a3322', 'tile': local_id_by_tile_id['tile_volcanic_basalt'], 'probability': 1, '_tileId': 'tile_volcanic_basalt'},
             ],
         },
         {

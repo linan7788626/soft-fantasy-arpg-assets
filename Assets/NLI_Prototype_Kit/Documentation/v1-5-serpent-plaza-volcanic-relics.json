@@ -1,0 +1,117 @@
+{
+  "release": "v1.5.0-curated-diorama-pack",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "notes": "v1.5.0 Village Cobblestone Plaza & Volcanic Forge Basalt Certified Base Tiles, Segmented Moldorm Serpent Boss (Head + Body/Tail Weakpoint 4f Sheets), Living Dungeon Wall Torch 4f Sheet, and 4 Classic Zelda Progression Collectibles",
+  "records": [
+    {
+      "id": "tile_cobble_plaza",
+      "delivered_file": "Sprites/Tile_Cobble_Plaza.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "seamlessAxis": "both",
+      "seamlessWrapMAE": [
+        0.99,
+        1.02
+      ],
+      "sha256": "3913c6552ab3e9d1b4ab3ec8f90c0458defcf916c88b3481be9d41851965b78d"
+    },
+    {
+      "id": "tile_volcanic_basalt",
+      "delivered_file": "Sprites/Tile_Volcanic_Basalt.jpg",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGB",
+      "seamlessAxis": "both",
+      "seamlessWrapMAE": [
+        0.74,
+        0.79
+      ],
+      "sha256": "9fc6bfce1c2e84bdd53b90d90deb22644b16b8779182ab4790dbb717d90839bd"
+    },
+    {
+      "id": "boss_serpent_head",
+      "delivered_file": "Sprites/Boss_Serpent_Head_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "e580aa31ebbd93217617003f7d1fe100ac080bfb9a115b928f5de995978a0791"
+    },
+    {
+      "id": "boss_serpent_segments",
+      "delivered_file": "Sprites/Boss_Serpent_Segments_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "196ff10a098c6cae46a505490b682defbc4f2e199fc70c0d6adc8e18ba119da2"
+    },
+    {
+      "id": "prop_dungeon_torch_lit",
+      "delivered_file": "Sprites/Prop_Dungeon_Torch_Lit_4f.png",
+      "size": [
+        1600,
+        512
+      ],
+      "mode": "RGBA",
+      "frames": 4,
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "333dff8e2e087803aa2b65167d60dd57d0636c33545486f4f767bc2a13d2c89d"
+    },
+    {
+      "id": "item_heart_container",
+      "delivered_file": "Sprites/Item_Heart_Container.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "d3169ea5eb4b5f6400d536a5ce6518982aa80d88c267196d10c2d66f2b6aeeb2"
+    },
+    {
+      "id": "item_heart_piece",
+      "delivered_file": "Sprites/Item_Heart_Piece.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "0f69df7f79c245e8df94c28ee73b7ef078aede34c0597908812a900ea59e3678"
+    },
+    {
+      "id": "item_pegasus_boots",
+      "delivered_file": "Sprites/Item_Pegasus_Boots.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "fc012064397b941323f1e79ce81b52012ceaee1d2e6a0b385edef9f62bda05d4"
+    },
+    {
+      "id": "item_rocs_feather",
+      "delivered_file": "Sprites/Item_Rocs_Feather.png",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "canvasEdgeMaxAlpha": 0,
+      "sha256": "b6dacce58ec9d435b5844cd3409f858adcd0d9b64fd32bd989c061d745aa4115"
+    }
+  ]
+}

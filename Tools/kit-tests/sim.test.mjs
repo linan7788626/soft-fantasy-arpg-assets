@@ -1834,3 +1834,91 @@ test('v1.4 Boss & Musical Stings: Crag Astral Archmage (boss_intro sting, 5-way 
   const chestRes = hallSim.step(0, {intents: [{type: 'interact'}]});
   assert(chestRes.events.some(e => e.type === 'sfx' && e.cue === 'sting_item_fanfare'), 'Opening Quest Chest must emit sting_item_fanfare');
 });
+
+test('v1.5 Boss & Collectibles: Beach Moldorm Serpent (aggro sting, 4-segment slither, lunge, 2x tail crit, defeat & Heart Container pickup)', () => {
+  const bSim = makeSim('beach');
+  const sInit = bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm');
+  assert(sInit && sInit.profile === 'serpent_moldorm_boss' && sInit.hp === 6);
+  assert.equal(sInit.segments?.length, 4, 'Moldorm Serpent must initialize 4 trailing segments');
+  assert.equal(sInit.segments[3].kind, 'tail', 'Final Moldorm segment must be glowing tail weakpoint');
+
+  // 1) Approach within 3.6 cells -> aggro emits sting_boss_intro & slithers with trailing segments
+  const snap0 = bSim.snapshot();
+  const boss0 = snap0.rooms.beach.enemies.find(e => e.id === 'beach_serpent_moldorm');
+  snap0.hero.x = boss0.x - 3.1;
+  snap0.hero.y = boss0.y;
+  snap0.hero.facing = 'east';
+  bSim.restore(snap0);
+  const headXBefore = bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm').x;
+  const tailXBefore = bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm').segments[3].x;
+  const aggroEv = stepFor(bSim, 0.45);
+  assert(aggroEv.some(e => e.type === 'sfx' && e.cue === 'sting_boss_intro'), 'Aggroing Moldorm Serpent must emit sting_boss_intro');
+  const afterSlither = bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm');
+  assert(afterSlither.x < headXBefore - 0.1, 'Moldorm Serpent head should slither toward hero');
+  assert(afterSlither.segments[3].x < tailXBefore - 0.05, 'Moldorm Serpent tail segment must follow head along trail');
+
+  // 2) Windup -> lunge -> recover cycle
+  const snap1 = bSim.snapshot();
+  const boss1 = snap1.rooms.beach.enemies.find(e => e.id === 'beach_serpent_moldorm');
+  boss1.aggroed = true;
+  boss1.phase = 'windup';
+  boss1.timer = 0.05;
+  boss1.lungeDir = [-1, 0];
+  snap1.hero.x = boss1.x - 3.2;
+  snap1.hero.y = boss1.y;
+  bSim.restore(snap1);
+  const lungeEv = stepFor(bSim, 0.15);
+  assert(lungeEv.some(e => e.type === 'sfx' && e.cue === 'slash'), 'Moldorm Serpent windup->lunge must emit slash cue');
+  assert.equal(bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm').phase, 'lunge');
+
+  // 3) Strike glowing tail weakpoint -> 2x critical damage (6 -> 4 HP) + popup.tail_crit
+  const snap2 = bSim.snapshot();
+  const boss2 = snap2.rooms.beach.enemies.find(e => e.id === 'beach_serpent_moldorm');
+  boss2.aggroed = true;
+  boss2.phase = 'recover';
+  boss2.timer = 0.8;
+  boss2.hp = 6;
+  const tail2 = boss2.segments[3];
+  snap2.hero.x = tail2.x + 0.75;
+  snap2.hero.y = tail2.y;
+  snap2.hero.facing = 'west';
+  snap2.hero.hurtTimer = 0;
+  snap2.hero.attack = null;
+  bSim.restore(snap2);
+  bSim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const critEv = stepFor(bSim, 0.35);
+  assert(critEv.some(e => e.type === 'popup' && e.key === 'popup.tail_crit'), 'Striking Moldorm tail bulb must emit popup.tail_crit');
+  assert.equal(bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm').hp, 4, 'Tail critical hit must deal 2 damage (6 -> 4)');
+
+  // 4) Defeat Moldorm -> toast.serpent_moldorm_defeated + item_heart_container drop -> pickup raises maxHp to 4 & heals full
+  const snap3 = bSim.snapshot();
+  const boss3 = snap3.rooms.beach.enemies.find(e => e.id === 'beach_serpent_moldorm');
+  boss3.hp = 2;
+  boss3.phase = 'recover';
+  boss3.timer = 0.8;
+  const tail3 = boss3.segments[3];
+  snap3.hero.x = tail3.x + 0.75;
+  snap3.hero.y = tail3.y;
+  snap3.hero.facing = 'west';
+  snap3.hero.hp = 2;
+  snap3.hero.maxHp = 3;
+  snap3.hero.hurtTimer = 0;
+  snap3.hero.attack = null;
+  bSim.restore(snap3);
+  bSim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const killEv = stepFor(bSim, 0.35);
+  assert.equal(bSim.room.enemies.find(e => e.id === 'beach_serpent_moldorm').alive, false);
+  assert(killEv.some(e => e.type === 'toast' && e.key === 'toast.serpent_moldorm_defeated'));
+  const heartLoot = bSim.room.loots.find(l => l.assetId === 'item_heart_container');
+  assert(heartLoot, 'Defeated Moldorm Serpent must drop item_heart_container');
+
+  // Walk onto Heart Container after pickup delay -> maxHp increments to 4, full heal, sting_item_fanfare
+  const snap4 = bSim.snapshot();
+  snap4.hero.x = heartLoot.x;
+  snap4.hero.y = heartLoot.y;
+  bSim.restore(snap4);
+  const pickupEv = stepFor(bSim, 0.4);
+  assert.equal(bSim.run.maxHp, 4, 'Heart Container pickup must raise hero maxHp from 3 to 4');
+  assert.equal(bSim.run.hp, 4, 'Heart Container pickup must restore hero to full maxHp');
+  assert(pickupEv.some(e => e.type === 'sfx' && e.cue === 'sting_item_fanfare'), 'Heart Container pickup must emit sting_item_fanfare');
+});
