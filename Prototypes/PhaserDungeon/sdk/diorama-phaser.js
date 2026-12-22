@@ -11,6 +11,7 @@ export const VFX_FLIPBOOK_MAP = Object.freeze({
   vfx_leaves: 'vfx-bush-leaves',
   vfx_water_splash: 'vfx-water-splash',
   vfx_sparks: 'vfx-pickup-sparkle',
+  vfx_pot_shards: 'vfx-pot-shards',
 });
 
 export function getTileTextureKey(tileId) {

@@ -822,6 +822,16 @@
           "breakable": true,
           "liftable": true,
           "loot": "loot_coin"
+        },
+        {
+          "assetId": "prop_clay_pot",
+          "x": 10.8,
+          "y": 6.9,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
         }
       ],
       "enemies": [],
@@ -1095,6 +1105,36 @@
           "lit": false
         }
       ],
+      "crackedFloors": [
+        {
+          "id": "puzzle_cracked_0",
+          "x": 4.0,
+          "y": 6.4,
+          "width": 1.0,
+          "height": 1.0,
+          "respawn": [3.2, 6.8]
+        }
+      ],
+      "pushBlocks": [
+        {
+          "id": "puzzle_statue_0",
+          "assetId": "prop_movable_statue",
+          "x": 1,
+          "y": 6,
+          "width": 58
+        }
+      ],
+      "timedSwitches": [
+        {
+          "id": "puzzle_tswitch_0",
+          "assetId": "prop_timed_switch",
+          "x": 2.5,
+          "y": 6.5,
+          "width": 52,
+          "duration": 4.5,
+          "rewardLoot": "loot_gem_blue"
+        }
+      ],
       "portals": [],
       "stairs": [],
       "elder": null,
@@ -1180,6 +1220,16 @@
           "bombable": true,
           "revealsSecret": true,
           "loot": "loot_coin"
+        },
+        {
+          "assetId": "prop_clay_pot",
+          "x": 1.1,
+          "y": 4.8,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
         }
       ],
       "enemies": [
@@ -1469,6 +1519,16 @@
           "bombable": true,
           "revealsSecret": true,
           "loot": "loot_coin"
+        },
+        {
+          "assetId": "prop_clay_pot",
+          "x": 1.1,
+          "y": 4.8,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
         }
       ],
       "enemies": [
@@ -1843,6 +1903,16 @@
           "solid": false,
           "bombable": true,
           "loot": "loot_coin"
+        },
+        {
+          "assetId": "prop_clay_pot",
+          "x": 3.4,
+          "y": 9.6,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
         }
       ],
       "enemies": [
@@ -1877,6 +1947,22 @@
           "projectileSpeed": 4.4,
           "damage": 0.5,
           "loot": "loot_gem_blue",
+          "lootCount": 1
+        },
+        {
+          "id": "tiled_dg_mimic",
+          "assetId": "enemy_mimic_chest_0",
+          "profile": "mimic_ambush",
+          "x": 13.6,
+          "y": 2.4,
+          "width": 56,
+          "hp": 3,
+          "speed": 2.05,
+          "attackRange": 0.92,
+          "windup": 0.28,
+          "recovery": 0.55,
+          "damage": 1,
+          "loot": "loot_gem_gold",
           "lootCount": 1
         }
       ],
@@ -2191,6 +2277,24 @@
           "damage": 0.5,
           "loot": "loot_gem_green",
           "lootCount": 1
+        },
+        {
+          "id": "forest_moss_guardian",
+          "assetId": "boss_moss_guardian_idle_0",
+          "profile": "moss_guardian_boss",
+          "x": 9.2,
+          "y": 5.6,
+          "width": 122,
+          "hp": 7,
+          "speed": 1.15,
+          "attackRange": 1.55,
+          "slamRadius": 1.65,
+          "windup": 0.6,
+          "recovery": 0.85,
+          "projectileSpeed": 4.1,
+          "damage": 1,
+          "loot": "loot_coin",
+          "lootCount": 2
         }
       ],
       "decor": {
@@ -2243,6 +2347,30 @@
           "width": 152,
           "solid": false,
           "glow": true
+        },
+        {
+          "assetId": "prop_minecart_track_h",
+          "x": 3.2,
+          "y": 4.8,
+          "width": 64,
+          "solid": false,
+          "layer": "floor"
+        },
+        {
+          "assetId": "prop_minecart_track_h",
+          "x": 4.2,
+          "y": 4.8,
+          "width": 64,
+          "solid": false,
+          "layer": "floor"
+        },
+        {
+          "assetId": "prop_minecart_track_curve",
+          "x": 5.2,
+          "y": 4.8,
+          "width": 64,
+          "solid": false,
+          "layer": "floor"
         },
         {
           "assetId": "prop_mountain_minecart",
@@ -2477,6 +2605,16 @@
           "width": 42,
           "solid": false,
           "glow": true
+        },
+        {
+          "assetId": "prop_clay_pot",
+          "x": 9.3,
+          "y": 6.2,
+          "width": 40,
+          "solid": false,
+          "breakable": true,
+          "liftable": true,
+          "loot": "loot_gem_green"
         },
         {
           "assetId": "prop_lantern",

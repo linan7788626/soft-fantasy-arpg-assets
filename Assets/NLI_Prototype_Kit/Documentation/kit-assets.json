@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0-curated-diorama-pack",
+  "version": "1.2.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "assets": [
@@ -610,6 +610,108 @@
         3
       ],
       "packMaxDim": 320
+    },
+    {
+      "id": "prop_clay_pot",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Dungeon_Clay_Pot.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 40,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "prop_cracked_floor",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Floor_Cracked_Tile.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144
+    },
+    {
+      "id": "prop_timed_switch",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Timed_Switch.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.55
+      ],
+      "displayWidth": 52,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 128
+    },
+    {
+      "id": "prop_movable_statue",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Movable_Statue.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160
+    },
+    {
+      "id": "prop_minecart_track_h",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Minecart_Track_Straight.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144
+    },
+    {
+      "id": "prop_minecart_track_curve",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Minecart_Track_Curve.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144
     },
     {
       "id": "prop_cottage",
@@ -1366,6 +1468,23 @@
         1
       ],
       "packMaxDim": 128
+    },
+    {
+      "id": "item_boomerang",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Item_Boomerang.png",
+      "sourcePack": "prototype_kit",
+      "category": "items",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 96
     },
     {
       "id": "item_arrow",
@@ -6406,33 +6525,37 @@
         {
           "key": "hero-bow-east",
           "frames": [
-            0
+            "hero_bow_east_0",
+            "hero_bow_east_1"
           ],
-          "frameRate": 1,
+          "frameRate": 9,
           "repeat": 0
         },
         {
           "key": "hero-bow-south",
           "frames": [
-            1
+            "hero_bow_south_0",
+            "hero_bow_south_1"
           ],
-          "frameRate": 1,
+          "frameRate": 9,
           "repeat": 0
         },
         {
           "key": "hero-bow-west",
           "frames": [
-            2
+            "hero_bow_west_0",
+            "hero_bow_west_1"
           ],
-          "frameRate": 1,
+          "frameRate": 9,
           "repeat": 0
         },
         {
           "key": "hero-bow-north",
           "frames": [
-            3
+            "hero_bow_north_0",
+            "hero_bow_north_1"
           ],
-          "frameRate": 1,
+          "frameRate": 9,
           "repeat": 0
         }
       ]
@@ -6526,34 +6649,38 @@
         {
           "key": "hero-swim-east",
           "frames": [
-            0
+            "hero_swim_east_0",
+            "hero_swim_east_1"
           ],
-          "frameRate": 1,
-          "repeat": 0
+          "frameRate": 5.5,
+          "repeat": -1
         },
         {
           "key": "hero-swim-south",
           "frames": [
-            1
+            "hero_swim_south_0",
+            "hero_swim_south_1"
           ],
-          "frameRate": 1,
-          "repeat": 0
+          "frameRate": 5.5,
+          "repeat": -1
         },
         {
           "key": "hero-swim-west",
           "frames": [
-            2
+            "hero_swim_west_0",
+            "hero_swim_west_1"
           ],
-          "frameRate": 1,
-          "repeat": 0
+          "frameRate": 5.5,
+          "repeat": -1
         },
         {
           "key": "hero-swim-north",
           "frames": [
-            3
+            "hero_swim_north_0",
+            "hero_swim_north_1"
           ],
-          "frameRate": 1,
-          "repeat": 0
+          "frameRate": 5.5,
+          "repeat": -1
         }
       ]
     },
@@ -6785,6 +6912,284 @@
           ],
           "frameRate": 10,
           "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "hero_swim_stroke",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Swim_Stroke_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "frameNames": [
+        "hero_swim_east_1",
+        "hero_swim_south_1",
+        "hero_swim_west_1",
+        "hero_swim_north_1"
+      ],
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.94
+      ],
+      "displayWidth": 74,
+      "pixelScale": 0.2037,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 148,
+      "anims": [
+        {
+          "key": "hero-swim-stroke-turnaround",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "hero_bow_release",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_Bow_Release_Four.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 4,
+      "equalColumns": true,
+      "frameNames": [
+        "hero_bow_east_1",
+        "hero_bow_south_1",
+        "hero_bow_west_1",
+        "hero_bow_north_1"
+      ],
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 89,
+      "pixelScale": 0.19609,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "hero-bow-release-turnaround",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "hero_item_get",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Hero_ItemGet_2f.png",
+      "sourcePack": "prototype_kit",
+      "category": "characters",
+      "frameCount": 2,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.99
+      ],
+      "displayWidth": 68,
+      "pixelScale": 0.16957,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 176,
+      "anims": [
+        {
+          "key": "hero-item-get",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 4,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "vfx_pot_shards",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/VFX_Pot_Shards_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "vfx",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "pivot",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 78,
+      "pixelScale": 0.22034,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 160,
+      "anims": [
+        {
+          "key": "vfx-pot-shards",
+          "frames": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "frameRate": 16,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "boss_moss_guardian_idle",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Moss_Guardian_Idle_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "displayWidth": 122,
+      "pixelScale": 0.34561,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 240,
+      "anims": [
+        {
+          "key": "moss-guardian-idle",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 3,
+          "repeat": -1
+        },
+        {
+          "key": "moss-guardian-walk",
+          "frames": [
+            1,
+            2,
+            3,
+            2
+          ],
+          "frameRate": 5,
+          "repeat": -1
+        }
+      ]
+    },
+    {
+      "id": "boss_moss_guardian_attack",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Boss_Moss_Guardian_Attack_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.95
+      ],
+      "displayWidth": 126,
+      "pixelScale": 0.365,
+      "tileFootprint": [
+        2,
+        2
+      ],
+      "packMaxDim": 240,
+      "anims": [
+        {
+          "key": "moss-guardian-windup",
+          "frames": [
+            0
+          ],
+          "frameRate": 5,
+          "repeat": 0
+        },
+        {
+          "key": "moss-guardian-slam",
+          "frames": [
+            1,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": 0
+        },
+        {
+          "key": "moss-guardian-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 5,
+          "repeat": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_mimic_chest",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Enemy_Mimic_Chest_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "enemies",
+      "frameCount": 4,
+      "equalColumns": true,
+      "anchorMode": "bottom",
+      "pivot": [
+        0.5,
+        0.93
+      ],
+      "displayWidth": 56,
+      "pixelScale": 0.16,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 152,
+      "anims": [
+        {
+          "key": "mimic-disguise",
+          "frames": [
+            0
+          ],
+          "frameRate": 2,
+          "repeat": -1
+        },
+        {
+          "key": "mimic-chomp",
+          "frames": [
+            1,
+            2
+          ],
+          "frameRate": 8,
+          "repeat": -1
+        },
+        {
+          "key": "mimic-hurt",
+          "frames": [
+            3
+          ],
+          "frameRate": 6,
+          "repeat": 0
         }
       ]
     }

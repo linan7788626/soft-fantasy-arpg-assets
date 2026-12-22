@@ -1,0 +1,146 @@
+{
+  "pack_phase": "v1.2",
+  "title": "Track 2 — Multi-Frame Hero Actions, Zelda Dungeon Gadgets, Ancient Moss Guardian Boss & Mimic Chest",
+  "records": [
+    {
+      "delivered_file": "Sprites/Hero_Swim_Stroke_Four.png",
+      "sha256": "bc44c098b222ffef2ec7ea81adc89ec1541de1d8cd49ea3c88883be64d4debbe",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "4-direction (East/South/West/North) Hero breaststroke mid-stroke companion frame matching Hero_Swim_Four.png"
+    },
+    {
+      "delivered_file": "Sprites/Hero_Bow_Release_Four.png",
+      "sha256": "c4397e52f9d6489c2d428f5ab619c29ea9d609ee4ee2b660724ab14ec1ac1f0e",
+      "native_size": [
+        1760,
+        560
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "4-direction (East/South/West/North) Hero bow-release recoil companion frame matching Hero_Bow_Four.png"
+    },
+    {
+      "delivered_file": "Sprites/Hero_ItemGet_2f.png",
+      "sha256": "ae94aed9260f748b8b02a33b771179e066567c7c2abdb984a7a0e3b45b97db5e",
+      "native_size": [
+        880,
+        640
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "2-frame south-facing Hero Item-Get hold-overhead triumph pose matching Hero_Lift_Four.png"
+    },
+    {
+      "delivered_file": "Sprites/Item_Boomerang.png",
+      "sha256": "83a88a7c3c39eb629442d4839eb2b70351baa82ccd2851b59a31f753566934ff",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Toy-diorama honey-oak and gilded-brass boomerang with sapphire center rivet"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Dungeon_Clay_Pot.png",
+      "sha256": "0d7aee938aff7b19c4268c96846838c5474a38b818a6aead2f7a55092e6d070c",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Glossy painted terracotta dungeon clay pot with cream-and-ochre diamond band"
+    },
+    {
+      "delivered_file": "Sprites/VFX_Pot_Shards_4f.png",
+      "sha256": "6e4c8eb8763fb30b1a7d8fac1b7b77b68c2b5d6782e19b796c48faa18cc34956",
+      "native_size": [
+        1600,
+        400
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "4-frame terracotta clay pot shatter VFX flipbook with flying shards and dust puffs"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Floor_Cracked_Tile.png",
+      "sha256": "b8935dbb2c10f023eeeb6aaf4b165f20262616a25ef9391f274225e5b0f423d8",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Cracked collapsing 1x1 travertine dungeon floor slab with deep abyssal spiderweb fissures"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Timed_Switch.png",
+      "sha256": "a09fb4cd795a8ffdc05eb989b6dad92c2c68765d326aa1448c2a97022373268c",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Beveled pale-slate weighted/timed dungeon floor switch with glowing azure hourglass crystal"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Movable_Statue.png",
+      "sha256": "4217d650e256036799e319d82270a8c021e163c04aafa4e545e0909c0b4df839",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Pushable carved pale-travertine owl-knight dungeon plinth statue with mossy accents"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Minecart_Track_Straight.png",
+      "sha256": "abbd6d4f59a15f92ce5554b39a6ac7f16b731b263981f3ab91de4618b64089aa",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "Straight east-west minecart railway track segment with honey-oak sleepers and iron rails"
+    },
+    {
+      "delivered_file": "Sprites/Prop_Minecart_Track_Curve.png",
+      "sha256": "c68a0747adb0fa2c3ee7a394b3eaab2fccac673e30026fe989eaad9687c08600",
+      "native_size": [
+        512,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "90-degree West-to-North curved minecart railway track segment with radial sleepers and iron rails"
+    },
+    {
+      "delivered_file": "Sprites/Boss_Moss_Guardian_Idle_4f.png",
+      "sha256": "5c4ea49d981b395d6013e476ed1be27fcd4cb4980fc48a96e62d0f112e2bc630",
+      "native_size": [
+        1600,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "4-frame Ancient Moss & Waterfall Guardian 3rd biome boss idle breathing and root-stomp walk sheet"
+    },
+    {
+      "delivered_file": "Sprites/Boss_Moss_Guardian_Attack_4f.png",
+      "sha256": "5ef91b6f02dff0cedb353e5a36796b3000830d3b1e85109bd6f55d30a893f555",
+      "native_size": [
+        1600,
+        512
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "4-frame Ancient Moss & Waterfall Guardian boss windup, root-slam impact, spore/water roar, and hurt sheet"
+    },
+    {
+      "delivered_file": "Sprites/Enemy_Mimic_Chest_4f.png",
+      "sha256": "885c144eb7cff9af0ba29366077f3f92464b8454a77e5a8a8e73ae30b770bb5b",
+      "native_size": [
+        1600,
+        440
+      ],
+      "source_model": "Nano Banana (image-generator)",
+      "summary": "4-frame animated Mimic Chest miniboss disguise, open-jaw chomp, hop lunge, and hurt sheet"
+    }
+  ]
+}

@@ -837,6 +837,7 @@ test('Coarse dt sub-stepping, JSON snapshot/restore determinism, cached frozen v
     'portal', 'push', 'dash', 'talk', 'charge_ready', 'spin', 'fuse', 'boom',
     'bow', 'buy', 'crystal', 'stairs', 'victory', 'slam', 'pit',
     'block', 'lift', 'throw', 'jump', 'swim', 'brazier_light', 'mage_cast',
+    'boomerang', 'pot_smash', 'floor_crumble', 'switch_tick', 'mimic_chomp',
   ];
   assert.deepEqual(Object.keys(sfxCues).sort(), [...expectedSfx].sort());
   for (const cue of expectedSfx) {
@@ -1593,4 +1594,171 @@ test('v1.1 Highlands: 1-way south cliff ledge hop, uphill block, and dry rope br
   }
   assert(sim.room.hero.y >= 11.6, `Hero should walk cleanly across vertical rope bridge, got y=${sim.room.hero.y}`);
   assert.equal(everSwamOnVBridge, false, 'Hero walking across prop_bridge_rope_v over creek must stay dry');
+});
+
+test('v1.2 Dungeon Gadgets: Boomerang (switch/pot/loot/stun), Cracked Floor collapse, Movable Statue + Timed Switch, and Hero Item-Get', () => {
+  // 1) Boomerang smashes prop_clay_pot with vfx_pot_shards + pot_smash, toggles crystal switch, and snags loot back
+  const sim = makeSim('puzzle');
+  assert.equal(sim.room.pits.length, 1, 'puzzle initial pits.length must stay 1 (crackedFloors tracked separately)');
+  assert.equal(sim.room.crackedFloors.length, 1);
+  assert.equal(sim.room.pushBlocks.length, 1);
+  assert.equal(sim.room.timedSwitches.length, 1);
+
+  const bSnap = sim.snapshot();
+  bSnap.hero.x = 2.6;
+  bSnap.hero.y = 4.8;
+  bSnap.hero.facing = 'west';
+  sim.restore(bSnap);
+  const boomRes = sim.step(1 / 60, {intents: [{type: 'boomerang'}]});
+  assert(boomRes.events.some(e => e.type === 'sfx' && e.cue === 'boomerang'), 'Boomerang launch must emit boomerang SFX');
+  assert.equal(sim.room.boomerangs.length, 1);
+  const gemsBefore = sim.run.gems;
+  const flightEvents = stepFor(sim, 1.3);
+  assert(flightEvents.some(e => e.type === 'vfx' && e.assetId === 'vfx_pot_shards'), 'Clay pot smash must emit vfx_pot_shards');
+  assert(flightEvents.some(e => e.type === 'sfx' && e.cue === 'pot_smash'), 'Clay pot smash must emit pot_smash SFX');
+  assert.equal(sim.room.boomerangs.length, 0, 'Boomerang must return cleanly to Hero');
+  assert(sim.run.gems > gemsBefore, 'Returning boomerang must snag clay pot loot back to Hero');
+
+  // Boomerang toggles crystal switch from afar
+  const swSnap = sim.snapshot();
+  swSnap.hero.x = 5.2;
+  swSnap.hero.y = 3.5;
+  swSnap.hero.facing = 'north';
+  sim.restore(swSnap);
+  const beforeCrystal = sim.run.crystalState;
+  sim.step(1 / 60, {intents: [{type: 'boomerang'}]});
+  stepFor(sim, 1.2);
+  assert.notEqual(sim.run.crystalState, beforeCrystal, 'Boomerang must toggle crystalSwitch remotely');
+
+  // 2) Cracked collapsing floor: step on -> crumbling -> collapses under Hero -> pit fall & respawn
+  const cfSnap = sim.snapshot();
+  cfSnap.hero.x = 4.5;
+  cfSnap.hero.y = 6.8;
+  sim.restore(cfSnap);
+  const hpBeforePit = sim.run.hp;
+  const crumbleEvents = stepFor(sim, 0.12);
+  assert.equal(sim.room.crackedFloors[0].state, 'crumbling');
+  assert(crumbleEvents.some(e => e.type === 'sfx' && e.cue === 'floor_crumble'));
+  const collapseEvents = stepFor(sim, 0.55);
+  assert.equal(sim.room.crackedFloors[0].state, 'collapsed', 'Cracked floor must collapse into pit after crumbleDuration');
+  assert(collapseEvents.some(e => e.type === 'sfx' && e.cue === 'pit'), 'Standing on collapsed cracked floor must trigger pit fall');
+  assert.equal(sim.run.hp, hpBeforePit - 0.5);
+
+  // 3) Movable Statue pushed East onto Timed Switch permanently weights it & spawns rewardLoot
+  const stSnap = sim.snapshot();
+  stSnap.hero.x = 0.7;
+  stSnap.hero.y = 6.5;
+  stSnap.hero.facing = 'east';
+  sim.restore(stSnap);
+  const pushRes = sim.step(1 / 60, {intents: [{type: 'interact'}]});
+  assert(pushRes.events.some(e => e.type === 'sfx' && e.cue === 'push'), 'Pushing movable statue must emit push SFX');
+  assert.equal(sim.room.pushBlocks[0].x, 2, 'Movable statue must slide east onto x=2');
+  const tsEvents = [...pushRes.events, ...stepFor(sim, 0.4)];
+  assert(tsEvents.some(e => e.type === 'sfx' && e.cue === 'switch_tick'), 'Weighted timed switch must emit switch_tick');
+  assert.equal(sim.room.timedSwitches[0].weighted, true);
+  assert.equal(sim.room.timedSwitches[0].active, true);
+  assert(sim.room.loots.some(l => l.assetId === 'loot_gem_blue'), 'Timed switch must spawn rewardLoot once');
+  // Even after 5 seconds (> duration 4.5s), statue keeps switch active
+  stepFor(sim, 5.0);
+  assert.equal(sim.room.timedSwitches[0].active, true, 'Weighted timed switch must stay active while statue rests on it');
+
+  // 4) 2f Hero Item-Get Hold-Overhead on opening Hall Quest Chest + early move cancel
+  const hallSim = makeSim('hall');
+  const hSnap = hallSim.snapshot();
+  hSnap.run.questStage = 'chest';
+  hSnap.hero.x = 9.5;
+  hSnap.hero.y = 3.0;
+  hallSim.restore(hSnap);
+  hallSim.step(0, {intents: [{type: 'interact'}]});
+  assert.equal(hallSim.room.hero.activity, 'item_get', 'Opening Quest Chest must trigger item_get pose');
+  assert.equal(hallSim.room.hero.itemGetAssetId, 'loot_coin');
+  assert.equal(hallSim.room.hero.facing, 'south');
+  stepFor(hallSim, 0.2, {move: {x: -1, y: 0}});
+  assert.notEqual(hallSim.room.hero.activity, 'item_get', 'Movement input after 0.12s must cancel item_get cleanly');
+});
+
+test('v1.2 Bosses & Miniboss: Forest Moss Guardian (slam + 3-way burst + double coins) and Mimic Chest ambush + boomerang stun', () => {
+  // 1) Forest Moss Guardian boss
+  const fSim = makeSim('forest');
+  const mg0 = fSim.room.enemies.find(e => e.id === 'forest_moss_guardian');
+  assert(mg0 && mg0.profile === 'moss_guardian_boss' && mg0.hp === 7);
+
+  // Trigger Cycle 1 (root-quake slam)
+  const s1 = fSim.snapshot();
+  const boss1 = s1.rooms.forest.enemies.find(e => e.id === 'forest_moss_guardian');
+  s1.hero.x = boss1.x - 1.2;
+  s1.hero.y = boss1.y;
+  s1.hero.facing = 'east';
+  boss1.aggroed = true;
+  boss1.phase = 'windup';
+  boss1.cycleCount = 1;
+  boss1.timer = 0.05;
+  fSim.restore(s1);
+  const slamEv = stepFor(fSim, 0.12);
+  assert(slamEv.some(e => e.type === 'sfx' && e.cue === 'slam'), 'Moss Guardian cycle 1 must root-quake slam');
+  assert(slamEv.some(e => e.type === 'vfx' && e.assetId === 'vfx_leaves'), 'Moss Guardian slam must emit leaf VFX');
+
+  // Trigger Cycle 2 (3-way projectile burst)
+  const s2 = fSim.snapshot();
+  const boss2 = s2.rooms.forest.enemies.find(e => e.id === 'forest_moss_guardian');
+  boss2.phase = 'windup';
+  boss2.cycleCount = 2;
+  boss2.timer = 0.05;
+  fSim.restore(s2);
+  const burstEv = stepFor(fSim, 0.12);
+  assert(burstEv.some(e => e.type === 'sfx' && e.cue === 'mage_cast'), 'Moss Guardian cycle 2 must cast 3-way orb burst');
+  assert(fSim.room.enemyProjectiles.length >= 3, 'Moss Guardian cycle 2 must spawn 3 enemyProjectiles');
+
+  // Defeat Moss Guardian -> 2 loot_coin + toast.moss_guardian_defeated
+  const s3 = fSim.snapshot();
+  const boss3 = s3.rooms.forest.enemies.find(e => e.id === 'forest_moss_guardian');
+  boss3.hp = 1;
+  s3.hero.x = boss3.x - 1.1;
+  s3.hero.y = boss3.y;
+  s3.hero.facing = 'east';
+  s3.hero.hurtTimer = 0;
+  fSim.restore(s3);
+  fSim.step(1 / 60, {intents: [{type: 'attack'}]});
+  const killEv = stepFor(fSim, 0.35);
+  assert.equal(fSim.room.enemies.find(e => e.id === 'forest_moss_guardian').alive, false);
+  assert(killEv.some(e => e.type === 'toast' && e.key === 'toast.moss_guardian_defeated'));
+  assert.equal(fSim.room.loots.filter(l => l.assetId === 'loot_coin').length, 2);
+
+  // 2) Mimic Chest disguise -> ambush -> boomerang stun -> gold gem drop in tiled_dungeon
+  const dSim = makeSim('tiled_dungeon');
+  const mimic0 = dSim.room.enemies.find(e => e.id === 'tiled_dg_mimic');
+  assert(mimic0 && mimic0.profile === 'mimic_ambush' && mimic0.phase === 'disguise' && mimic0.aggroed === false);
+  stepFor(dSim, 0.5);
+  assert.equal(dSim.room.enemies.find(e => e.id === 'tiled_dg_mimic').phase, 'disguise', 'Disguised mimic stays still when hero is far');
+
+  const mSnap = dSim.snapshot();
+  mSnap.hero.x = mimic0.x - 1.8;
+  mSnap.hero.y = mimic0.y;
+  mSnap.hero.facing = 'east';
+  dSim.restore(mSnap);
+  const ambushEv = stepFor(dSim, 0.08);
+  const mimicAwake = dSim.room.enemies.find(e => e.id === 'tiled_dg_mimic');
+  assert.equal(mimicAwake.aggroed, true, 'Approaching within 2.1 cells must wake Mimic Chest');
+  assert(ambushEv.some(e => e.type === 'sfx' && e.cue === 'mimic_chomp'));
+  assert(ambushEv.some(e => e.type === 'popup' && e.key === 'popup.ambush'));
+
+  // Boomerang hits & stuns awake Mimic Chest
+  dSim.step(1 / 60, {intents: [{type: 'boomerang'}]});
+  const stunEv = stepFor(dSim, 0.5);
+  assert(stunEv.some(e => e.type === 'popup' && e.key === 'popup.stunned'), 'Boomerang must stun non-boss enemies');
+  assert(dSim.room.enemies.find(e => e.id === 'tiled_dg_mimic').hp < 3);
+
+  // Finish off Mimic Chest -> loot_gem_gold drop
+  const mKillSnap = dSim.snapshot();
+  const mk = mKillSnap.rooms.tiled_dungeon.enemies.find(e => e.id === 'tiled_dg_mimic');
+  mk.hp = 1;
+  mKillSnap.hero.x = mk.x - 0.9;
+  mKillSnap.hero.y = mk.y;
+  mKillSnap.hero.facing = 'east';
+  mKillSnap.hero.hurtTimer = 0;
+  dSim.restore(mKillSnap);
+  dSim.step(1 / 60, {intents: [{type: 'attack'}]});
+  stepFor(dSim, 0.35);
+  assert.equal(dSim.room.enemies.find(e => e.id === 'tiled_dg_mimic').alive, false);
+  assert(dSim.room.loots.some(l => l.assetId === 'loot_gem_gold'), 'Defeated Mimic Chest must drop loot_gem_gold');
 });

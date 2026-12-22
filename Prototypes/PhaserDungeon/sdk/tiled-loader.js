@@ -83,6 +83,16 @@ export const ACTOR_PRESETS = Object.freeze({
     animKey: 'crimson-knight-idle',
     displayWidth: 128,
   }),
+  moss_guardian_boss: Object.freeze({
+    frame: 'boss_moss_guardian_idle_0',
+    animKey: 'moss-guardian-idle',
+    displayWidth: 122,
+  }),
+  mimic_ambush: Object.freeze({
+    frame: 'enemy_mimic_chest_0',
+    animKey: 'mimic-disguise',
+    displayWidth: 56,
+  }),
 });
 
 const TRIGGER_VISUAL_DEFAULTS = Object.freeze({

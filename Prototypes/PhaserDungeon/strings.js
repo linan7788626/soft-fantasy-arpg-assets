@@ -187,6 +187,10 @@ export function formatPopup(keyOrObj, maybeParams) {
       return `+${params.count ?? 5} 箭矢`;
     case 'popup.blocked':
       return '格挡!';
+    case 'popup.ambush':
+      return '宝箱怪!';
+    case 'popup.stunned':
+      return '眩晕!';
     default:
       return String(key || '');
   }
@@ -205,6 +209,8 @@ export function formatToast(keyOrObj, maybeParams) {
       return '史莱姆击败！北门已开启！';
     case 'toast.crimson_knight_defeated':
       return '绯红骑士击败！Boss 大门已开启！';
+    case 'toast.moss_guardian_defeated':
+      return '远古苔木守护者击败！掉落双倍金币！';
     case 'toast.braziers_lit':
       return '圣火盆全部点燃！掉落神秘蓝宝石！';
     case 'toast.victory':

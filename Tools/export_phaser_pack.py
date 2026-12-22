@@ -36,6 +36,7 @@ VFX_ANIM_MAP = {
     'vfx_leaves': 'vfx-bush-leaves',
     'vfx_water_splash': 'vfx-water-splash',
     'vfx_sparks': 'vfx-pickup-sparkle',
+    'vfx_pot_shards': 'vfx-pot-shards',
 }
 
 MAX_PAGE = 2048
@@ -68,6 +69,7 @@ CORE_PROP_FRAMES = frozenset({
     'floor_grate',
     'floor_rug',
     'prop_brazier_unlit',
+    'prop_clay_pot',
 })
 
 CORE_TILE_IDS = (
@@ -1264,6 +1266,16 @@ def write_tiled_bundle(
                         'width': 52,
                         'height': 64,
                     },
+                    {
+                        'id': 14,
+                        'name': 'dungeon_clay_pot',
+                        'type': 'prop_clay_pot',
+                        'x': 192,
+                        'y': 576,
+                        'width': 40,
+                        'height': 46,
+                        'properties': [{'name': 'breakable', 'type': 'bool', 'value': True}],
+                    },
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',
@@ -1289,6 +1301,7 @@ def write_tiled_bundle(
                     },
                     {'id': 6, 'name': 'crypt_skeleton', 'type': 'skeleton_guard', 'x': 640, 'y': 320, 'width': 64, 'height': 80},
                     {'id': 13, 'name': 'sanctum_mage', 'type': 'arcane_mage', 'x': 768, 'y': 416, 'width': 50, 'height': 70},
+                    {'id': 15, 'name': 'sanctum_mimic', 'type': 'mimic_ambush', 'x': 832, 'y': 128, 'width': 56, 'height': 56},
                 ],
                 'opacity': 1,
                 'type': 'objectgroup',

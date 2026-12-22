@@ -176,7 +176,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   // Verify zero-duplication Core WebP tier (< 3.5 MB, shares leading pages of diorama-atlas.json)
   const corePack = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-pack.json'), 'utf8'));
   const coreAtlas = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-atlas.json'), 'utf8'));
-  assert.equal(corePack.version, '1.1.0-curated-diorama-pack', 'Core pack must match v1.1.0-curated-diorama-pack');
+  assert.equal(corePack.version, '1.2.0-curated-diorama-pack', 'Core pack must match v1.2.0-curated-diorama-pack');
   assert.equal(corePack.tier, 'core', 'Core pack tier field must equal "core"');
   assert.equal(corePack.textures?.atlas, 'diorama-core-atlas.json');
   assert(
@@ -212,7 +212,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const previewStat = await stat(previewPath);
   assert(previewStat.size > 5_000 && previewStat.size < 250 * 1024, `Root preview.html size out of bounds: ${previewStat.size}`);
   const previewHtml = await readFile(previewPath, 'utf8');
-  assert(previewHtml.includes('1.1.0-curated-diorama-pack'), 'Root preview.html missing 1.1.0-curated-diorama-pack version');
+  assert(previewHtml.includes('1.2.0-curated-diorama-pack'), 'Root preview.html missing 1.2.0-curated-diorama-pack version');
   assert(!previewHtml.includes('data:image/png;base64') && !previewHtml.includes('data:image/jpeg;base64'), 'preview.html must not embed base64 image blobs');
 
   // Verify Tiled .tsx / .tmj / .tiled-project bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
@@ -1475,6 +1475,105 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert(p27Runtime.orbState.length >= 1, 'Expected rendered Arcane Orb projectile in tiled_dungeon');
   assert.equal(p27Runtime.orbState[0].anim, 'arcane-orb-pulse');
 
+  // v1.2 Track 2: Live Phaser 4 verification of multi-frame bow/swim cycles, hero-item-get, boomerang,
+  // cracked floor -> pit swap, timed switch glow, Moss Guardian boss bar/anim, and Mimic Chest disguise -> chomp
+  const v12Runtime = await page.evaluate(async () => {
+    const pack = window.__PHASER_PACK__;
+    const dt = 1 / 60;
+    // 1) Multi-frame hero-bow-west (frame 0 -> frame 1)
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'puzzle'}]});
+    const b0Snap = pack.sim.snapshot();
+    b0Snap.hero.x = 3.5;
+    b0Snap.hero.y = 2.2;
+    b0Snap.hero.facing = 'west';
+    pack.sim.restore(b0Snap);
+    pack.sim.step(dt, {intents: [{type: 'arrow'}]});
+    pack.syncVisuals();
+    const bowStart = pack.getSceneState().hero;
+    await new Promise(r => setTimeout(r, 150));
+    const bowLater = pack.getSceneState().hero;
+
+    // 2) Multi-frame hero-swim-east (frame 0 -> frame 1) in beach
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'beach'}]});
+    const swSnap = pack.sim.snapshot();
+    swSnap.hero.x = 4.5;
+    swSnap.hero.y = 6.7;
+    swSnap.hero.facing = 'east';
+    pack.sim.restore(swSnap);
+    pack.sim.step(dt, {move: {x: 1, y: 0}});
+    pack.syncVisuals();
+    const swimStart = pack.getSceneState().hero;
+    await new Promise(r => setTimeout(r, 220));
+    const swimLater = pack.getSceneState().hero;
+
+    // 3) Boomerang sprite + cracked floor collapse + timed switch in puzzle
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'puzzle'}]});
+    pack.sim.step(dt, {intents: [{type: 'boomerang'}]});
+    pack.syncVisuals();
+    const boomSprites = pack.getSceneState().boomerangs;
+    const cfSnap = pack.sim.snapshot();
+    cfSnap.hero.x = 4.5;
+    cfSnap.hero.y = 6.8;
+    pack.sim.restore(cfSnap);
+    for (let i = 0; i < 45; i++) pack.sim.step(dt, {});
+    pack.syncVisuals();
+    const crackedAfter = pack.getSceneState().crackedFloors;
+
+    // 4) 2f hero-item-get on opening Hall Quest Chest
+    pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'hall'}]});
+    const igSnap = pack.sim.snapshot();
+    igSnap.run.questStage = 'chest';
+    igSnap.hero.x = 9.5;
+    igSnap.hero.y = 3.0;
+    pack.sim.restore(igSnap);
+    pack.sim.step(0, {intents: [{type: 'interact'}]});
+    pack.syncVisuals();
+    const itemGetHero = pack.getSceneState().hero;
+
+    // 5) Moss Guardian Boss in forest (animated sprite + Boss HP bar)
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'forest'}]});
+    const mgSnap = pack.sim.snapshot();
+    mgSnap.hero.x = 7.4;
+    mgSnap.hero.y = 5.6;
+    pack.sim.restore(mgSnap);
+    pack.sim.step(dt, {});
+    pack.syncVisuals();
+    const mossView = pack.getSceneState().enemies.find(e => e.id === 'forest_moss_guardian') || null;
+    const mossHud = pack.getHudState();
+
+    // 6) Mimic Chest disguise -> chomp in tiled_dungeon
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'tiled_dungeon'}]});
+    pack.syncVisuals();
+    const mimicDisguise = pack.getSceneState().enemies.find(e => e.id === 'tiled_dg_mimic') || null;
+    const mmSnap = pack.sim.snapshot();
+    mmSnap.hero.x = 12.2;
+    mmSnap.hero.y = 2.4;
+    pack.sim.restore(mmSnap);
+    pack.sim.step(dt, {});
+    pack.syncVisuals();
+    const mimicAwake = pack.getSceneState().enemies.find(e => e.id === 'tiled_dg_mimic') || null;
+
+    return {bowStart, bowLater, swimStart, swimLater, boomSprites, crackedAfter, itemGetHero, mossView, mossHud, mimicDisguise, mimicAwake};
+  });
+  assert.equal(v12Runtime.bowStart?.anim, 'hero-bow-west');
+  assert.equal(v12Runtime.bowLater?.frame, 'hero_bow_west_1', `Expected hero-bow-west to advance to hero_bow_west_1, got ${v12Runtime.bowLater?.frame}`);
+  assert.equal(v12Runtime.bowLater?.scaleX, 0.5);
+  assert.equal(v12Runtime.swimStart?.anim, 'hero-swim-east');
+  assert(
+    v12Runtime.swimLater?.frame === 'hero_swim_east_1' || v12Runtime.swimLater?.anim === 'hero-swim-east',
+    `Expected active multi-frame hero-swim-east animation, got ${JSON.stringify(v12Runtime.swimLater)}`
+  );
+  assert.equal(v12Runtime.boomSprites.length, 1, 'Expected rendered item_boomerang sprite');
+  assert.equal(v12Runtime.boomSprites[0].frame, 'item_boomerang');
+  assert.equal(v12Runtime.crackedAfter[0]?.pitVisible, true, 'Collapsed cracked floor must show abyss pit tile');
+  assert.equal(v12Runtime.itemGetHero?.anim, 'hero-item-get', `Expected hero-item-get anim, got ${v12Runtime.itemGetHero?.anim}`);
+  assert.equal(v12Runtime.itemGetHero?.carryingVisible, true, 'Overhead reward icon must be visible during item_get');
+  assert(v12Runtime.mossView && v12Runtime.mossView.visible, 'Expected visible Ancient Moss Guardian in forest');
+  assert.equal(v12Runtime.mossHud?.bossBarVisible, true, 'Boss HP bar must appear when engaging Moss Guardian');
+  assert(v12Runtime.mossHud?.bossName?.includes('Moss Guardian'), `Unexpected Moss Guardian boss bar label: ${v12Runtime.mossHud?.bossName}`);
+  assert.equal(v12Runtime.mimicDisguise?.anim, 'mimic-disguise', `Expected mimic-disguise initially, got ${v12Runtime.mimicDisguise?.anim}`);
+  assert.equal(v12Runtime.mimicAwake?.anim, 'mimic-chomp', `Expected mimic-chomp on ambush, got ${v12Runtime.mimicAwake?.anim}`);
+
   // In overworld, defeat Boss Golem through sim combat intents and verify 2 distinct loot_coin drops
   const bossResult = await page.evaluate(() => {
     const pack = window.__PHASER_PACK__;
@@ -1640,7 +1739,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 48, 'Expected 48 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 55, 'Expected 55 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -1676,7 +1775,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'shopkeeper-walk-side', 'shopkeeper-walk-north', 'blacksmith-talk', 'blacksmith-walk-side', 'blacksmith-walk-south', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'boar-trot', 'crimson-knight-cleave', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'beach-wet-shore']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'shopkeeper-walk-side', 'shopkeeper-walk-north', 'blacksmith-talk', 'blacksmith-walk-side', 'blacksmith-walk-south', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'hero-item-get', 'boar-trot', 'crimson-knight-cleave', 'moss-guardian-slam', 'mimic-chomp', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'vfx-pot-shards', 'beach-wet-shore']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,

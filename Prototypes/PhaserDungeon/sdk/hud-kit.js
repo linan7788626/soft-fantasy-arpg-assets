@@ -20,6 +20,7 @@ const BOSS_LABELS = {
   golem_boss: '远古石像守卫 · Boss Golem',
   slime_boss: '巨型史莱姆 · Slime Boss',
   crimson_knight_boss: '绯红骑士 · Crimson Knight',
+  moss_guardian_boss: '远古苔木守护者 · Moss Guardian',
 };
 
 function formatTimerShort(sec) {
@@ -83,12 +84,13 @@ export function createDioramaHud(
   root.add([chargeTrack, chargeFill, chargeFrame]);
 
   // 2) Top-center Painted Action / Equipment Slots & Pickups
-  const slotsContainer = scene.add.container(394, 34);
+  const slotsContainer = scene.add.container(418, 34);
   const slotDefs = [
-    {key: 'sword', x: -196, bg: 'ui_slot_swords', icon: 'item_sword_01', bind: 'SPC'},
-    {key: 'shield', x: -146, bg: 'ui_button_empty', icon: 'item_shield_01', bind: 'C'},
-    {key: 'bow', x: -96, bg: 'ui_slot_bow', icon: 'item_bow', bind: 'F', badge: true},
-    {key: 'bomb', x: -46, bg: 'ui_button_empty', icon: 'item_bomb', bind: 'B', badge: true},
+    {key: 'sword', x: -236, bg: 'ui_slot_swords', icon: 'item_sword_01', bind: 'SPC'},
+    {key: 'shield', x: -188, bg: 'ui_button_empty', icon: 'item_shield_01', bind: 'C'},
+    {key: 'bow', x: -140, bg: 'ui_slot_bow', icon: 'item_bow', bind: 'F', badge: true},
+    {key: 'bomb', x: -92, bg: 'ui_button_empty', icon: 'item_bomb', bind: 'B', badge: true},
+    {key: 'boomerang', x: -44, bg: 'ui_button_empty', icon: 'item_boomerang', bind: 'Q'},
   ];
   const slotBadges = {};
   for (const def of slotDefs) {
@@ -344,6 +346,7 @@ export function createDioramaHud(
     {id: 'shield', icon: 'item_shield_01', name: '木盾格挡', desc: 'C 正面举盾弹反攻击'},
     {id: 'bow', icon: 'item_bow', name: '猎手长弓', desc: 'F 远程射击'},
     {id: 'bomb', icon: 'item_bomb', name: '炸弹袋', desc: 'B 爆破裂墙与巨石'},
+    {id: 'boomerang', icon: 'item_boomerang', name: '回旋镖', desc: 'Q 眩晕敌人 / 切开关 / 吸宝石'},
     {id: 'key', icon: 'quest_key', name: '金钥匙', desc: '开启大厅蓝金宝箱'},
   ];
   const subGearTexts = {};

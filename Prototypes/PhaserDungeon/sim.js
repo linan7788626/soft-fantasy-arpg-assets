@@ -181,6 +181,41 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       brazierPuzzleSolved: Boolean(
         (spec.braziers || []).length > 0 && (spec.braziers || []).every(b => Boolean(b.lit))
       ),
+      crackedFloors: (spec.crackedFloors || []).map((cf, idx) => ({
+        id: cf.id || `${roomId}:cracked:${idx}`,
+        x: cf.x,
+        y: cf.y,
+        width: cf.width ?? 1.0,
+        height: cf.height ?? 1.0,
+        crumbleDuration: cf.crumbleDuration ?? 0.55,
+        state: 'intact',
+        timer: 0,
+        heroInside: false,
+        damage: cf.damage ?? 0.5,
+        respawn: cf.respawn ? [...cf.respawn] : null,
+      })),
+      pushBlocks: (spec.pushBlocks || []).map((b, idx) => ({
+        id: b.id || `${roomId}:block:${idx}`,
+        assetId: b.assetId || 'prop_movable_statue',
+        x: b.x,
+        y: b.y,
+        width: b.width ?? 58,
+      })),
+      pushingBlock: null,
+      timedSwitches: (spec.timedSwitches || []).map((ts, idx) => ({
+        id: ts.id || `${roomId}:tswitch:${idx}`,
+        assetId: ts.assetId || 'prop_timed_switch',
+        x: ts.x,
+        y: ts.y,
+        width: ts.width ?? 52,
+        duration: ts.duration ?? 4.5,
+        timer: 0,
+        active: false,
+        weighted: false,
+        opensGate: Boolean(ts.opensGate),
+        rewardLoot: ts.rewardLoot || null,
+        rewarded: false,
+      })),
       enemies: (spec.enemies || []).map((e, idx) => ({
         id: e.id || `${roomId}:enemy:${idx}`,
         assetId: e.assetId,
@@ -207,9 +242,17 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         dropsPotionAtHp: e.dropsPotionAtHp ?? null,
         alive: true,
         aggroed: e.profile === 'slime_boss',
-        phase: e.profile === 'bat_orbit' ? 'orbit' : e.profile === 'goblin_patrol' ? 'patrol' : 'chase',
+        phase:
+          e.profile === 'bat_orbit'
+            ? 'orbit'
+            : e.profile === 'goblin_patrol'
+              ? 'patrol'
+              : e.profile === 'mimic_ambush'
+                ? 'disguise'
+                : 'chase',
         timer: 0,
         hurtTimer: 0,
+        stunTimer: 0,
         vx: 0,
         vy: 0,
         chargeDx: 0,
@@ -300,6 +343,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       })),
       bombs: [],
       arrows: [],
+      boomerangs: [],
       enemyProjectiles: [],
       thrownProps: [],
       arrivedViaGate: false,
@@ -345,6 +389,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         shielding: false,
         blockCooldown: 0,
         carrying: null,
+        itemGet: null,
       },
       run: {
         gems: 0,
@@ -421,6 +466,14 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     if (roomState.pushing && ix === roomState.pushing.from.x && iy === roomState.pushing.from.y) {
       return true;
     }
+    for (const blk of roomState.pushBlocks || []) {
+      if (x > blk.x + 0.08 && x < blk.x + 0.92 && y > blk.y + 0.14 && y < blk.y + 0.96) {
+        return true;
+      }
+    }
+    if (roomState.pushingBlock && ix === roomState.pushingBlock.from.x && iy === roomState.pushingBlock.from.y) {
+      return true;
+    }
 
     for (const sw of roomState.crystalSwitches) {
       for (const b of sw.barriers) {
@@ -477,6 +530,14 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
     for (const b of roomState.braziers || []) {
       if (Math.abs(x - b.x) < 0.32 + pad && Math.abs(y - b.y) < 0.32 + pad) return true;
+    }
+    for (const blk of roomState.pushBlocks || []) {
+      if (Math.abs(x - (blk.x + 0.5)) < 0.44 + pad && Math.abs(y - (blk.y + 0.5)) < 0.44 + pad) return true;
+    }
+    for (const cf of roomState.crackedFloors || []) {
+      if (cf.state === 'collapsed' && x > cf.x - pad && x < cf.x + cf.width + pad && y > cf.y - pad && y < cf.y + cf.height + pad) {
+        return true;
+      }
     }
     return false;
   }
@@ -647,12 +708,15 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
 
     prevRoom.pushing = null;
+    prevRoom.pushingBlock = null;
+    prevRoom.boomerangs = [];
     prevRoom.plateBlend = isPlateDown(prevRoom) ? 1 : 0;
     state.hero.attack = null;
     state.hero.spinAttack = null;
     state.hero.dash = null;
     state.hero.jump = null;
     state.hero.bowTimer = 0;
+    state.hero.itemGet = null;
     state.hero.swimming = false;
     state.hero.swimSplashTimer = 0;
     state.hero.hurtTimer = 0;
@@ -808,6 +872,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     } else if (enemy.profile === 'crimson_knight_boss' && enemy.phase === 'guard') {
       enemy.phase = 'recover';
       enemy.timer = 0.35;
+    } else if (enemy.profile === 'mimic_ambush' && enemy.phase === 'disguise') {
+      enemy.phase = 'chase';
+      emitSfx(events, 'mimic_chomp');
+      emitPopup(events, 'popup.ambush', enemy.x, enemy.y - 0.6, {}, '#ffd07a');
     }
 
     if (enemy.hp > 0 && knock > 0 && dist > 0.001) {
@@ -850,8 +918,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       enemy.slamTarget = null;
       const spec = worldSpec.rooms[roomState.id];
 
-      if (enemy.profile === 'golem_boss' || enemy.profile === 'crimson_knight_boss') {
-        emitVfx(events, 'vfx_rock_impact_01', enemy.x, enemy.y - 0.15, 118, 0.48, 6);
+      if (
+        enemy.profile === 'golem_boss' ||
+        enemy.profile === 'crimson_knight_boss' ||
+        enemy.profile === 'moss_guardian_boss'
+      ) {
+        emitVfx(events, enemy.profile === 'moss_guardian_boss' ? 'vfx_leaves' : 'vfx_rock_impact_01', enemy.x, enemy.y - 0.15, 118, 0.48, 6);
         emitVfx(events, 'vfx_dust', enemy.x, enemy.y - 0.08, 104, 0.48, 8);
         emitSfx(events, 'boom');
         emitShake(events, 6.2, 0.22);
@@ -884,6 +956,8 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         emitToast(events, 'toast.slime_defeated');
       } else if (enemy.profile === 'crimson_knight_boss') {
         emitToast(events, 'toast.crimson_knight_defeated');
+      } else if (enemy.profile === 'moss_guardian_boss') {
+        emitToast(events, 'toast.moss_guardian_defeated');
       }
     }
     return true;
@@ -903,10 +977,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (aimed && dist <= maxRange) {
         prop.broken = true;
         count += 1;
+        const isPot = prop.assetId === 'prop_clay_pot';
         const isFoliage = prop.assetId === 'prop_bush' || prop.assetId.startsWith('nature_');
-        emitVfx(events, isFoliage ? 'vfx_leaves' : 'vfx_dust', prop.x, prop.y - 0.12, isFoliage ? 84 : 68, 0.42, 8);
+        emitVfx(
+          events,
+          isPot ? 'vfx_pot_shards' : isFoliage ? 'vfx_leaves' : 'vfx_dust',
+          prop.x,
+          prop.y - 0.12,
+          isPot ? 78 : isFoliage ? 84 : 68,
+          isPot ? 0.38 : 0.42,
+          isPot ? 6 : 8
+        );
         emitVfx(events, 'vfx_sparks', prop.x, prop.y - 0.22, 64, 0.36, 14);
-        emitSfx(events, 'smash');
+        emitSfx(events, isPot ? 'pot_smash' : 'smash');
         emitShake(events, 3.2, 0.12);
         const dropPos = resolveLootDropPos(
           roomState,
@@ -930,9 +1013,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       if (Math.hypot(prop.x - cx, prop.y - cy) <= radius) {
         prop.broken = true;
         count += 1;
+        const isPot = prop.assetId === 'prop_clay_pot';
         const isFoliage = prop.assetId === 'prop_bush' || prop.assetId.startsWith('nature_');
-        emitVfx(events, isFoliage ? 'vfx_leaves' : 'vfx_dust', prop.x, prop.y - 0.12, isFoliage ? 88 : 72, 0.44, 8);
+        emitVfx(
+          events,
+          isPot ? 'vfx_pot_shards' : isFoliage ? 'vfx_leaves' : 'vfx_dust',
+          prop.x,
+          prop.y - 0.12,
+          isPot ? 78 : isFoliage ? 88 : 72,
+          isPot ? 0.38 : 0.44,
+          isPot ? 6 : 8
+        );
         emitVfx(events, 'vfx_sparks', prop.x, prop.y - 0.22, 68, 0.38, 14);
+        if (isPot) emitSfx(events, 'pot_smash');
         const dropPos = resolveLootDropPos(
           roomState,
           prop.x,
@@ -1038,7 +1131,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     let hits = 0;
     for (const enemy of roomState.enemies) {
       if (!enemy.alive || enemy.profile === 'bat_orbit') continue;
-      const extra = enemy.profile === 'golem_boss' || enemy.profile === 'crimson_knight_boss' ? 0.45 : 0;
+      const extra =
+        enemy.profile === 'golem_boss' ||
+        enemy.profile === 'crimson_knight_boss' ||
+        enemy.profile === 'moss_guardian_boss'
+          ? 0.45
+          : 0;
       if (Math.hypot(enemy.x - cx, enemy.y - cy) <= radius + extra) {
         if (damageBoss(roomState, enemy, dmg, cx, cy, knock, events)) {
           hits += 1;
@@ -1046,6 +1144,75 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       }
     }
     return hits;
+  }
+
+  function activateTimedSwitch(roomState, ts, events) {
+    const wasActive = ts.active;
+    ts.active = true;
+    ts.timer = ts.duration;
+    if (!wasActive) {
+      emitSfx(events, 'switch_tick');
+      emitVfx(events, 'vfx_sparks', ts.x, ts.y - 0.18, 62, 0.32, 12);
+    }
+    if (ts.rewardLoot && !ts.rewarded) {
+      ts.rewarded = true;
+      const dropPos = resolveLootDropPos(roomState, ts.x, ts.y, 0.65, 0);
+      spawnLoot(roomState, ts.rewardLoot, ts.x, ts.y - 0.1, dropPos.x, dropPos.y);
+    }
+    if (ts.opensGate && !roomState.door) {
+      roomState.door = true;
+      emitSfx(events, 'door');
+    }
+  }
+
+  function startBlockPush(events) {
+    const roomState = activeRoom();
+    if (!roomState.pushBlocks || roomState.pushBlocks.length === 0 || roomState.pushingBlock || state.hero.carrying) {
+      return false;
+    }
+    let best = null;
+    let bestDist = Infinity;
+    for (const blk of roomState.pushBlocks) {
+      const d = Math.hypot(blk.x + 0.5 - state.hero.x, blk.y + 0.5 - state.hero.y);
+      if (d <= (heroRules.pushDetectRadius ?? 1.8) && d >= 0.2 && d < bestDist) {
+        best = blk;
+        bestDist = d;
+      }
+    }
+    if (!best) return false;
+    const dx = best.x + 0.5 - state.hero.x;
+    const dy = best.y + 0.5 - state.hero.y;
+    const stepX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+    const stepY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+    const nx = best.x + stepX;
+    const ny = best.y + stepY;
+    if (isObstacleCell(roomState, nx, ny)) return false;
+    if (roomState.crate && roomState.crate.x === nx && roomState.crate.y === ny) return false;
+    if (roomState.pushBlocks.some(other => other.id !== best.id && other.x === nx && other.y === ny)) return false;
+
+    const dir = dirFromVector(stepX, stepY, state.hero.facing);
+    state.hero.facing = dir;
+    roomState.pushingBlock = {
+      blockId: best.id,
+      from: {x: best.x, y: best.y},
+      to: {x: nx, y: ny},
+      elapsed: 0,
+      duration: 0.28,
+    };
+    best.x = nx;
+    best.y = ny;
+    emitSfx(events, 'push');
+    emitVfx(events, 'vfx_dust', nx + 0.5, ny + 0.85, 62, 0.36, 4);
+    return true;
+  }
+
+  function stepBlockPush(roomState, dt) {
+    const pb = roomState.pushingBlock;
+    if (!pb) return;
+    pb.elapsed += dt;
+    if (pb.elapsed >= pb.duration) {
+      roomState.pushingBlock = null;
+    }
   }
 
   function startPush(events) {
@@ -1166,6 +1333,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     state.hero.jump = null;
     state.hero.jumpCooldown = 0;
     state.hero.bowTimer = 0;
+    state.hero.itemGet = null;
     state.hero.swimming = false;
     state.hero.swimSplashTimer = 0;
     state.hero.moving = false;
@@ -1309,6 +1477,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
           dropPos.x,
           dropPos.y
         );
+        state.hero.facing = 'south';
+        state.hero.itemGet = {
+          timer: 0.65,
+          elapsed: 0,
+          assetId: roomState.questChest.rewardLoot || 'loot_coin',
+        };
         emitSfx(events, 'chest');
       } else if (state.run.questStage !== 'complete') {
         state.run.questNotice = {key: 'notice.chest_locked', params: {}};
@@ -1317,8 +1491,11 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       return true;
     }
 
-    if (spec.cratePlate) {
-      return startPush(events);
+    if (spec.cratePlate && startPush(events)) {
+      return true;
+    }
+    if (startBlockPush(events)) {
+      return true;
     }
     return false;
   }
@@ -1412,6 +1589,42 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       age: 0,
     });
     emitSfx(events, 'bow');
+    return true;
+  }
+
+  function handleBoomerang(events) {
+    const roomState = activeRoom();
+    if (
+      (roomState.boomerangs || []).length > 0 ||
+      roomState.pushing ||
+      roomState.escaped ||
+      state.hero.hp <= 0 ||
+      state.hero.carrying
+    ) {
+      return false;
+    }
+    if (state.run.dialog) {
+      state.run.dialog = null;
+      events.push({type: 'dialog', dialog: null});
+    }
+    state.run.runStarted = true;
+    state.hero.shielding = false;
+    const [fx, fy] = FACING_VECTORS[state.hero.facing];
+    state.hero.bowTimer = Math.max(state.hero.bowTimer, 0.18);
+    roomState.boomerangs.push({
+      id: `${roomState.id}:boomerang:${state.nextSeq++}`,
+      x: state.hero.x + fx * 0.4,
+      y: state.hero.y + fy * 0.4,
+      dx: fx,
+      dy: fy,
+      speed: abilityRules.boomerangSpeed ?? 6.4,
+      maxDist: abilityRules.boomerangRange ?? 3.6,
+      traveled: 0,
+      age: 0,
+      returning: false,
+      hitIds: [],
+    });
+    emitSfx(events, 'boomerang');
     return true;
   }
 
@@ -1761,6 +1974,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         case 'arrow':
           handleArrow(events);
           break;
+        case 'boomerang':
+          handleBoomerang(events);
+          break;
         case 'bomb':
           handleBomb(events);
           break;
@@ -1929,7 +2145,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         const dy = enemy.y - state.hero.y;
         const dist = Math.hypot(dx, dy);
         const aimed = dist < 0.00001 || (fx * dx + fy * dy) / dist >= (combatRules.attackDot ?? 0.35);
-        const isLargeBoss = enemy.profile === 'golem_boss' || enemy.profile === 'crimson_knight_boss';
+        const isLargeBoss =
+          enemy.profile === 'golem_boss' ||
+          enemy.profile === 'crimson_knight_boss' ||
+          enemy.profile === 'moss_guardian_boss';
         const maxRange = (combatRules.attackRange ?? 1.45) + (isLargeBoss ? 0.45 : 0);
         if (aimed && dist <= maxRange) {
           if (enemy.profile === 'crimson_knight_boss' && enemy.phase === 'guard') {
@@ -2086,7 +2305,12 @@ export function createDungeonSimulation(worldSpec, options = {}) {
 
       const hitEnemy = roomState.enemies.some(e => {
         if (!e.alive) return false;
-        const rad = e.profile === 'golem_boss' || e.profile === 'crimson_knight_boss' ? 1.15 : 0.78;
+        const rad =
+          e.profile === 'golem_boss' ||
+          e.profile === 'crimson_knight_boss' ||
+          e.profile === 'moss_guardian_boss'
+            ? 1.15
+            : 0.78;
         return Math.hypot(e.x - tp.x, e.y - tp.y) <= rad;
       });
       const outBounds = !inRoomCell(spec, Math.floor(tp.x), Math.floor(tp.y));
@@ -2096,8 +2320,9 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         roomState.thrownProps.splice(i, 1);
         const ix = clamp(tp.x - (hitWall ? tp.dx * 0.18 : 0), 0.7, spec.grid.width - 0.7);
         const iy = clamp(tp.y - (hitWall ? tp.dy * 0.18 : 0), 0.7, spec.grid.height - 0.7);
-        emitSfx(events, 'smash');
-        emitVfx(events, 'vfx_dust', ix, iy - 0.08, 72, 0.4, 8);
+        const isPot = tp.assetId === 'prop_clay_pot';
+        emitSfx(events, isPot ? 'pot_smash' : 'smash');
+        emitVfx(events, isPot ? 'vfx_pot_shards' : 'vfx_dust', ix, iy - 0.08, isPot ? 78 : 72, isPot ? 0.38 : 0.4, isPot ? 6 : 8);
         emitVfx(events, 'vfx_sparks', ix, iy - 0.22, 68, 0.36, 14);
         emitShake(events, 3.4, 0.12);
         hitBatsInRadius(roomState, ix, iy, 1.05, events);
@@ -2111,6 +2336,85 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
   }
 
+  function stepBoomerangs(roomState, dt, events) {
+    const spec = worldSpec.rooms[roomState.id];
+    const list = roomState.boomerangs || [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      const b = list[i];
+      b.age += dt;
+      if (!b.returning) {
+        const step = b.speed * dt;
+        const nx = b.x + b.dx * step;
+        const ny = b.y + b.dy * step;
+        b.traveled += step;
+        if (!inRoomCell(spec, Math.floor(nx), Math.floor(ny)) || isObstacleCell(roomState, Math.floor(nx), Math.floor(ny))) {
+          b.returning = true;
+          emitVfx(events, 'vfx_sparks', b.x, b.y - 0.15, 42, 0.22, 6);
+        } else {
+          b.x = nx;
+          b.y = ny;
+          if (b.traveled >= b.maxDist) {
+            b.returning = true;
+          }
+        }
+      } else {
+        const dx = state.hero.x - b.x;
+        const dy = state.hero.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 0.42 || b.age >= 2.6) {
+          list.splice(i, 1);
+          continue;
+        }
+        const step = b.speed * 1.15 * dt;
+        b.x += (dx / dist) * Math.min(step, dist);
+        b.y += (dy / dist) * Math.min(step, dist);
+      }
+
+      for (const sw of roomState.crystalSwitches) {
+        if (!b.hitIds.includes(sw.id) && Math.hypot(sw.x - b.x, sw.y - b.y) <= 0.72) {
+          b.hitIds.push(sw.id);
+          toggleCrystalSwitchesInRadius(roomState, sw.x, sw.y, 0.1, events);
+        }
+      }
+      for (const ts of roomState.timedSwitches || []) {
+        if (Math.hypot(ts.x - b.x, ts.y - b.y) <= 0.72 && !b.hitIds.includes(ts.id)) {
+          b.hitIds.push(ts.id);
+          activateTimedSwitch(roomState, ts, events);
+        }
+      }
+      smashPropsInRadius(roomState, b.x, b.y, 0.62, false, events);
+      hitBatsInRadius(roomState, b.x, b.y, 0.72, events);
+
+      for (const enemy of roomState.enemies) {
+        if (!enemy.alive || enemy.profile === 'bat_orbit' || b.hitIds.includes(enemy.id)) continue;
+        const isLargeBoss =
+          enemy.profile === 'golem_boss' ||
+          enemy.profile === 'crimson_knight_boss' ||
+          enemy.profile === 'moss_guardian_boss';
+        if (Math.hypot(enemy.x - b.x, enemy.y - b.y) <= (isLargeBoss ? 1.05 : 0.72)) {
+          b.hitIds.push(enemy.id);
+          damageBoss(roomState, enemy, 0.5, b.x, b.y, 0.1, events);
+          if (!isLargeBoss && enemy.alive) {
+            enemy.stunTimer = Math.max(enemy.stunTimer || 0, 0.65);
+            emitPopup(events, 'popup.stunned', enemy.x, enemy.y - 0.62, {}, '#9ee8ff');
+          }
+          if (!b.returning) b.returning = true;
+        }
+      }
+
+      // Snag loose loot and carry it back to Hero
+      for (const loot of roomState.loots) {
+        if (Math.hypot(loot.x - b.x, loot.y - b.y) <= 0.75) {
+          loot.x = b.x;
+          loot.y = b.y;
+          loot.fromX = b.x;
+          loot.fromY = b.y;
+          loot.age = Math.max(loot.age, 0.2);
+        }
+      }
+    }
+  }
+
   function stepEnemies(roomState, dt, events) {
     if (roomState.escaped) return;
     let batIdx = 0;
@@ -2118,6 +2422,10 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     for (const enemy of roomState.enemies) {
       if (!enemy.alive) continue;
       if (enemy.hurtTimer > 0) enemy.hurtTimer = Math.max(0, enemy.hurtTimer - dt);
+      if (enemy.stunTimer > 0) {
+        enemy.stunTimer = Math.max(0, enemy.stunTimer - dt);
+        continue;
+      }
 
       if (enemy.profile === 'bat_orbit') {
         const t = state.simTime * (enemy.speed || 1.7) + batIdx * 2.1;
@@ -2526,6 +2834,120 @@ export function createDungeonSimulation(worldSpec, options = {}) {
             }
           }
         }
+        continue;
+      }
+
+      if (enemy.profile === 'moss_guardian_boss') {
+        if (!enemy.aggroed && dist <= 3.4) enemy.aggroed = true;
+        if (!enemy.aggroed) continue;
+        if (enemy.phase === 'chase') {
+          if (dist <= enemy.attackRange + 0.05) {
+            enemy.facing = dirFromVector(dx, dy, enemy.facing);
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup || 0.6;
+            enemy.cycleCount = (enemy.cycleCount || 0) + 1;
+            enemy.slamTarget = {x: enemy.x, y: enemy.y};
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            enemy.vy = sy;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.26)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.26)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              if ((enemy.cycleCount || 1) % 2 === 1) {
+                emitSfx(events, 'slam');
+                emitVfx(events, 'vfx_leaves', enemy.x, enemy.y - 0.12, 128, 0.48, 8);
+                emitVfx(events, 'vfx_ground_impact', enemy.x, enemy.y + 0.05, 148, 0.42, 0);
+                emitShake(events, 7.0, 0.24);
+                const slamDist = Math.hypot(state.hero.x - enemy.x, state.hero.y - enemy.y);
+                if (slamDist <= (enemy.slamRadius || 1.65)) {
+                  if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                    damageHero(enemy.damage ?? 1, state.hero.x - enemy.x, state.hero.y - enemy.y, slamDist, events);
+                  }
+                }
+              } else {
+                const baseAngle = Math.atan2(dy, dx);
+                for (const offset of [-0.32, 0, 0.32]) {
+                  const ang = baseAngle + offset;
+                  const ox = Math.cos(ang);
+                  const oy = Math.sin(ang);
+                  roomState.enemyProjectiles.push({
+                    id: `${roomState.id}:moss_orb:${state.nextSeq++}`,
+                    assetId: 'vfx_arcane_orb',
+                    x: enemy.x + ox * 0.55,
+                    y: enemy.y + oy * 0.55,
+                    dx: ox,
+                    dy: oy,
+                    speed: enemy.projectileSpeed || 4.1,
+                    damage: 0.5,
+                    age: 0,
+                    maxAge: 2.3,
+                  });
+                }
+                emitSfx(events, 'mage_cast');
+                emitShake(events, 4.2, 0.16);
+              }
+              enemy.slamTarget = null;
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery || 0.85;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
+      }
+
+      if (enemy.profile === 'mimic_ambush') {
+        if (!enemy.aggroed) {
+          if (dist <= 2.1) {
+            enemy.aggroed = true;
+            enemy.phase = 'chase';
+            emitSfx(events, 'mimic_chomp');
+            emitPopup(events, 'popup.ambush', enemy.x, enemy.y - 0.6, {}, '#ffd07a');
+            emitShake(events, 3.0, 0.1);
+          } else {
+            continue;
+          }
+        }
+        if (enemy.phase === 'chase' || enemy.phase === 'disguise') {
+          enemy.phase = 'chase';
+          if (dist <= enemy.attackRange) {
+            enemy.phase = 'windup';
+            enemy.timer = enemy.windup || 0.28;
+          } else if (dist > 0.0001) {
+            const stepDist = Math.min(dt * enemy.speed, dist - enemy.attackRange * 0.8);
+            const sx = (dx / dist) * stepDist;
+            const sy = (dy / dist) * stepDist;
+            enemy.vx = sx;
+            enemy.vy = sy;
+            if (!isSolidForEnemy(roomState, enemy.x + sx, enemy.y, 0.2)) enemy.x += sx;
+            if (!isSolidForEnemy(roomState, enemy.x, enemy.y + sy, 0.2)) enemy.y += sy;
+          }
+        } else {
+          enemy.timer -= dt;
+          if (enemy.timer <= 0) {
+            if (enemy.phase === 'windup') {
+              emitSfx(events, 'mimic_chomp');
+              if (dist <= enemy.attackRange + 0.22) {
+                if (!tryShieldBlock(enemy.x, enemy.y, events)) {
+                  damageHero(enemy.damage ?? 1, dx, dy, dist, events);
+                }
+              }
+              enemy.phase = 'recover';
+              enemy.timer = enemy.recovery || 0.55;
+            } else {
+              enemy.phase = 'chase';
+            }
+          }
+        }
+        continue;
       }
     }
   }
@@ -2648,11 +3070,74 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
   }
 
+  function stepCrackedFloors(roomState, dt, events) {
+    const heroAirborne = Boolean(state.hero.dash || state.hero.jump || roomState.pushing);
+    for (const cf of roomState.crackedFloors || []) {
+      if (cf.state === 'collapsed') continue;
+      const inside =
+        !heroAirborne &&
+        state.hero.hp > 0 &&
+        state.hero.x > cf.x + 0.08 &&
+        state.hero.x < cf.x + cf.width - 0.08 &&
+        state.hero.y > cf.y + 0.08 &&
+        state.hero.y < cf.y + cf.height - 0.08;
+      if (cf.state === 'intact') {
+        if (inside) {
+          cf.state = 'crumbling';
+          cf.timer = cf.crumbleDuration;
+          cf.heroInside = true;
+          emitSfx(events, 'floor_crumble');
+          emitShake(events, 1.8, 0.08);
+        }
+      } else if (cf.state === 'crumbling') {
+        cf.timer -= dt;
+        if ((!inside && cf.heroInside) || cf.timer <= 0) {
+          cf.state = 'collapsed';
+          cf.heroInside = false;
+          emitVfx(events, 'vfx_dust', cf.x + cf.width * 0.5, cf.y + cf.height * 0.5, 68, 0.36, 4);
+          emitSfx(events, 'floor_crumble');
+        }
+      }
+    }
+  }
+
+  function stepTimedSwitches(roomState, dt, events) {
+    for (const ts of roomState.timedSwitches || []) {
+      const heroOn =
+        state.hero.hp > 0 &&
+        !state.hero.jump &&
+        Math.hypot(state.hero.x - ts.x, state.hero.y - ts.y) <= 0.48;
+      const crateOn =
+        Boolean(roomState.crate && !roomState.pushing) &&
+        Math.hypot(roomState.crate.x + 0.5 - ts.x, roomState.crate.y + 0.5 - ts.y) <= 0.55;
+      const blockOn = (roomState.pushBlocks || []).some(
+        blk => Math.hypot(blk.x + 0.5 - ts.x, blk.y + 0.5 - ts.y) <= 0.55
+      );
+      if (crateOn || blockOn) {
+        ts.weighted = true;
+        activateTimedSwitch(roomState, ts, events);
+      } else if (heroOn) {
+        ts.weighted = false;
+        activateTimedSwitch(roomState, ts, events);
+      } else {
+        ts.weighted = false;
+        if (ts.timer > 0) {
+          ts.timer = Math.max(0, ts.timer - dt);
+          ts.active = ts.timer > 0;
+        }
+      }
+    }
+  }
+
   function stepPits(roomState, events) {
     if (state.hero.hp <= 0 || state.hero.dash || state.hero.jump || roomState.pushing) return;
     if (isOnBridge(roomState, state.hero.x, state.hero.y)) return;
     const spec = worldSpec.rooms[roomState.id];
-    for (const pit of roomState.pits || []) {
+    const hazards = [...(roomState.pits || [])];
+    for (const cf of roomState.crackedFloors || []) {
+      if (cf.state === 'collapsed') hazards.push(cf);
+    }
+    for (const pit of hazards) {
       if (
         state.hero.x > pit.x + 0.12 &&
         state.hero.x < pit.x + pit.width - 0.12 &&
@@ -2706,6 +3191,16 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     if (state.hero.dashCooldown > 0) state.hero.dashCooldown = Math.max(0, state.hero.dashCooldown - dt);
     if (state.hero.jumpCooldown > 0) state.hero.jumpCooldown = Math.max(0, state.hero.jumpCooldown - dt);
     if (state.hero.bowTimer > 0) state.hero.bowTimer = Math.max(0, state.hero.bowTimer - dt);
+    if (state.hero.itemGet) {
+      state.hero.itemGet.elapsed += dt;
+      state.hero.itemGet.timer -= dt;
+      if (
+        state.hero.itemGet.timer <= 0 ||
+        (state.hero.itemGet.elapsed >= 0.12 && ((moveVec?.x || 0) !== 0 || (moveVec?.y || 0) !== 0))
+      ) {
+        state.hero.itemGet = null;
+      }
+    }
     if (state.hero.blockCooldown > 0) state.hero.blockCooldown = Math.max(0, state.hero.blockCooldown - dt);
     if (state.hero.jump) {
       const jp = state.hero.jump;
@@ -2755,15 +3250,19 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     }
 
     const pushed = stepPush(roomState, dt, events);
+    stepBlockPush(roomState, dt);
     stepAttack(roomState, dt, events);
     stepSpinAttack(roomState, dt, events);
     stepBombs(dt, events);
     stepArrows(roomState, dt, events);
+    stepBoomerangs(roomState, dt, events);
     stepThrownProps(roomState, dt, events);
     stepEnemies(roomState, dt, events);
     stepEnemyProjectiles(roomState, dt, events);
     stepNpcs(roomState, dt);
     stepSpikeTraps(roomState, dt, events);
+    stepCrackedFloors(roomState, dt, events);
+    stepTimedSwitches(roomState, dt, events);
     stepPits(roomState, events);
     checkPotionPickup(roomState, events);
     stepLoots(roomState, dt, events);
@@ -2997,6 +3496,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
     else if (h.spinAttack) activity = 'spin';
     else if (h.attack) activity = 'attack';
     else if (pushInfo) activity = pushInfo.phase === 'approach' ? 'walk' : 'push';
+    else if (h.itemGet) activity = 'item_get';
     else if (h.carrying) activity = 'lift';
     else if (h.jump) activity = 'jump';
     else if (h.bowTimer > 0) activity = 'bow';
@@ -3091,6 +3591,21 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       braziers: (roomState.braziers || []).map(b => ({...b})),
       braziersLit: (roomState.braziers || []).filter(b => b.lit).length,
       braziersTotal: (roomState.braziers || []).length,
+      crackedFloors: (roomState.crackedFloors || []).map(cf => deepClone(cf)),
+      pushBlocks: (roomState.pushBlocks || []).map(blk => {
+        const pb = roomState.pushingBlock;
+        if (pb && pb.blockId === blk.id) {
+          const u = clamp(pb.elapsed / pb.duration, 0, 1);
+          const k = u * u * (3 - 2 * u);
+          return {
+            ...blk,
+            visualX: pb.from.x + (pb.to.x - pb.from.x) * k,
+            visualY: pb.from.y + (pb.to.y - pb.from.y) * k,
+          };
+        }
+        return {...blk, visualX: blk.x, visualY: blk.y};
+      }),
+      timedSwitches: (roomState.timedSwitches || []).map(ts => ({...ts})),
       props: roomState.props.map(p => deepClone(p)),
       enemies: roomState.enemies.map(e => ({
         id: e.id,
@@ -3108,6 +3623,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         windup: e.windup,
         slamRadius: e.slamRadius,
         hurtTimer: e.hurtTimer,
+        stunTimer: e.stunTimer || 0,
         vx: e.vx,
         vy: e.vy,
         facing: e.facing,
@@ -3117,6 +3633,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
       potions: roomState.potions.map(p => ({...p})),
       bombs: roomState.bombs.map(b => ({...b})),
       arrows: roomState.arrows.map(a => ({...a})),
+      boomerangs: (roomState.boomerangs || []).map(b => ({...b, hitIds: [...b.hitIds]})),
       enemyProjectiles: (roomState.enemyProjectiles || []).map(p => ({...p})),
       thrownProps: (roomState.thrownProps || []).map(tp => ({...tp})),
       hero: {
@@ -3138,6 +3655,7 @@ export function createDungeonSimulation(worldSpec, options = {}) {
         swimming: Boolean(h.swimming),
         shielding: Boolean(h.shielding),
         carrying: h.carrying ? {...h.carrying} : null,
+        itemGetAssetId: h.itemGet ? h.itemGet.assetId : null,
         attack: h.attack ? {...h.attack} : null,
         spinning: Boolean(h.spinAttack),
         spinProgress: h.spinAttack ? clamp(h.spinAttack.elapsed / h.spinAttack.duration, 0, 1) : 0,
