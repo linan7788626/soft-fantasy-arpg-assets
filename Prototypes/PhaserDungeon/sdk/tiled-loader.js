@@ -733,8 +733,8 @@ export function spawnTiledObjects(
       if (obj.visible === false) continue;
       const custom = parseTiledProperties(obj.properties);
       const rawAssetId = String(custom.assetId || resolveObjType(obj, custom) || obj.name || '').trim();
-      const animSheetProp = pack?.catalogMeta?.animSheets?.[rawAssetId] || null;
-      const assetId = animSheetProp?.frameNames?.[0] || rawAssetId;
+      const animSheetProp = pack?.catalogMeta?.animSheets?.[rawAssetId] || pack?.animSheets?.[rawAssetId] || null;
+      const assetId = animSheetProp?.frameNames?.[0] || animSheetProp?.firstFrame || rawAssetId;
       if (!assetId || (tex && !tex.has(assetId))) continue;
 
       const meta = getAssetMeta(pack, rawAssetId) || animSheetProp || getAssetMeta(pack, assetId);
@@ -749,7 +749,8 @@ export function spawnTiledObjects(
             : meta?.displayWidth ?? null;
 
       const sprite = createPropSprite(scene, pack, wx, wy, assetId, {atlasKey, displayWidth});
-      const propAnimKey = custom.animKey || animSheetProp?.anims?.[0]?.key || null;
+      const firstAnim = animSheetProp?.anims?.[0];
+      const propAnimKey = custom.animKey || (typeof firstAnim === 'string' ? firstAnim : firstAnim?.key) || null;
       if (propAnimKey && scene?.anims?.exists?.(propAnimKey)) {
         sprite.play(propAnimKey);
       }
@@ -1261,6 +1262,41 @@ export function updateTiledNpcWander(
     syncActorWanderSprite(actor);
   }
   return movingCount;
+}
+
+/**
+ * Play the 3-frame chest-open-seq flipbook on a Tiled chest trigger or sprite, settling cleanly on finalFrame.
+ */
+export function openTiledChest(
+  scene,
+  triggerOrSprite,
+  {
+    atlasKey = DIORAMA_ATLAS_KEY,
+    animKey = 'chest-open-seq',
+    finalFrame = 'chest_open',
+  } = {}
+) {
+  const sprite = triggerOrSprite?.sprite || triggerOrSprite || null;
+  if (!sprite) return {played: false, animKey: null, settledFrame: null};
+  const tex = scene?.textures?.exists?.(atlasKey) ? scene.textures.get(atlasKey) : null;
+  const targetWidth = sprite.displayWidth || 58;
+
+  const settle = () => {
+    if (!sprite?.active && !sprite?.scene) return;
+    if (finalFrame && tex?.has?.(finalFrame)) {
+      sprite.setFrame?.(finalFrame);
+      sprite.setOriginFromFrame?.();
+      if (sprite.width > 0) sprite.setScale?.(targetWidth / sprite.width);
+    }
+  };
+
+  if (animKey && scene?.anims?.exists?.(animKey) && typeof sprite.play === 'function') {
+    sprite.once?.('animationcomplete', settle);
+    sprite.play(animKey);
+    return {played: true, animKey, settledFrame: finalFrame};
+  }
+  settle();
+  return {played: false, animKey: null, settledFrame: finalFrame};
 }
 
 /**

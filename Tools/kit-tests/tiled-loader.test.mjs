@@ -8,6 +8,7 @@ import {
   autoTileWangCornerGrid,
   extractTiledFloorMask,
   extractTiledTerrainGrid,
+  openTiledChest,
   parseTiledProperties,
   resolveTiledObjectAnchor,
   stepTiledLedgeHop,
@@ -15,6 +16,18 @@ import {
   updateTiledNpcWander,
 } from '../../Prototypes/PhaserDungeon/sdk/tiled-loader.js';
 import {compileDioramaWallLayout} from '../../Prototypes/PhaserDungeon/sdk/wall-baker.js';
+import {
+  PORTRAIT_EMOTION_VARIANTS,
+  createInputPromptBadge,
+  resolveSpeakerPortrait,
+} from '../../Prototypes/PhaserDungeon/sdk/hud-kit.js';
+import {
+  AMBIENT_LOOP_PRESETS,
+  FOLEY_SFX_KEYS,
+  createDioramaAudioController,
+  inferRoomAmbience,
+  preloadDioramaAudio,
+} from '../../Prototypes/PhaserDungeon/sdk/audio-kit.js';
 import {
   LIGHT_PRESETS,
   TIME_OF_DAY_PRESETS,
@@ -587,4 +600,120 @@ test('v1.1 diorama.tiled-project, sample-highlands elevation/bridges, new biome 
   assert.equal(end.done, true);
   assert.equal(end.y, plan.endY);
   assert(end.z < 1e-6);
+});
+
+test('v1.3 hud-kit portrait emotion resolver, input prompt badge & openTiledChest helper', () => {
+  assert.equal(PORTRAIT_EMOTION_VARIANTS.hero.determined, 'ui_portrait_hero_determined');
+  assert.equal(resolveSpeakerPortrait('hero', 'determined'), 'ui_portrait_hero_determined');
+  assert.equal(resolveSpeakerPortrait('hero', 'surprised'), 'ui_portrait_hero_surprised');
+  assert.equal(resolveSpeakerPortrait('npc.elder', 'happy'), 'ui_portrait_elder_happy');
+  assert.equal(resolveSpeakerPortrait('npc.elder', 'neutral'), 'ui_portrait_elder');
+  assert.equal(resolveSpeakerPortrait('npc.elder', 'happy', new Set(['ui_portrait_elder'])), 'ui_portrait_elder');
+  assert.equal(resolveSpeakerPortrait('unknown.npc', 'neutral'), 'ui_portrait_elder');
+
+  // Headless createInputPromptBadge safely tracks key/frame/label without Phaser scene
+  const badge = createInputPromptBadge(null, {key: 'E', label: '对话'});
+  assert.deepEqual(badge.getState(), {key: 'E', frame: 'ui_keycap_e', label: '对话', visible: true, rendered: false});
+  assert.equal(badge.setKey('SPACE'), 'ui_keycap_space');
+  assert.equal(badge.setKey('ABXY'), 'ui_gamepad_abxy');
+  assert.equal(badge.setVisible(false), false);
+  badge.destroy();
+
+  // openTiledChest plays chest-open-seq and settles cleanly on finalFrame
+  let completeCb = null;
+  let lastPlayed = null;
+  let currentFrame = 'chest_closed';
+  const mockSprite = {
+    active: true,
+    width: 116,
+    displayWidth: 58,
+    once(ev, cb) {
+      if (ev === 'animationcomplete') completeCb = cb;
+    },
+    play(key) {
+      lastPlayed = key;
+    },
+    setFrame(f) {
+      currentFrame = f;
+    },
+    setOriginFromFrame() {},
+    setScale() {},
+  };
+  const mockScene = {
+    anims: {exists: k => k === 'chest-open-seq'},
+    textures: {exists: () => true, get: () => ({has: f => f === 'chest_open'})},
+  };
+  const res = openTiledChest(mockScene, mockSprite);
+  assert.equal(res.played, true);
+  assert.equal(lastPlayed, 'chest-open-seq');
+  assert(typeof completeCb === 'function');
+  completeCb();
+  assert.equal(currentFrame, 'chest_open');
+});
+
+test('v1.3 audio-kit room ambience inference, preload queue & headless hybrid fallback', () => {
+  assert.equal(FOLEY_SFX_KEYS.length, 16);
+  assert.equal(Object.keys(AMBIENT_LOOP_PRESETS).length, 4);
+  assert.equal(inferRoomAmbience('overworld'), 'village');
+  assert.equal(inferRoomAmbience('village'), 'village');
+  assert.equal(inferRoomAmbience('interior'), 'interior');
+  assert.equal(inferRoomAmbience('inn'), 'interior');
+  assert.equal(inferRoomAmbience('beach'), 'coast');
+  assert.equal(inferRoomAmbience('coast'), 'coast');
+  assert.equal(inferRoomAmbience('hall'), 'dungeon');
+  assert.equal(inferRoomAmbience('sanctum'), 'dungeon');
+
+  // Verify preloadDioramaAudio queues all 16 foley + 4 ambient .ogg URLs
+  const loaded = [];
+  const mockLoadScene = {
+    load: {audio: (k, url) => loaded.push([k, url])},
+    cache: {audio: {exists: () => false}},
+  };
+  const queued = preloadDioramaAudio(mockLoadScene, {baseUrl: 'assets/diorama'});
+  assert.equal(queued.length, 20);
+  assert(queued.some(([k, u]) => k === 'diorama-sfx-slash' && u === 'assets/diorama/audio/slash.ogg'));
+  assert(queued.some(([k, u]) => k === 'diorama-amb-village' && u === 'assets/diorama/audio/ambient_village_breeze.ogg'));
+
+  // Verify controller uses loaded foley when unlocked and tracks ambience cleanly
+  const playedKeys = [];
+  const startedLoops = [];
+  const mockPlayScene = {
+    cache: {audio: {exists: k => k === 'diorama-sfx-slash' || k === 'diorama-amb-village'}},
+    sound: {
+      locked: false,
+      play: k => {
+        playedKeys.push(k);
+        return true;
+      },
+      add: k => ({
+        isPlaying: false,
+        play() {
+          this.isPlaying = true;
+          startedLoops.push(k);
+        },
+        stop() {
+          this.isPlaying = false;
+        },
+        destroy() {},
+      }),
+    },
+  };
+  const ctrl = createDioramaAudioController(mockPlayScene, {sfxCues: {slash: [[440, 220, 0.1]]}});
+  assert.equal(ctrl.play('slash'), true);
+  assert.deepEqual(playedKeys, ['diorama-sfx-slash']);
+  assert.equal(ctrl.setAmbience('overworld'), 'village');
+  assert.deepEqual(startedLoops, ['diorama-amb-village']);
+  assert.equal(ctrl.getState().activeAmbience, 'village');
+  assert.equal(ctrl.getState().lastSource, 'foley');
+  ctrl.setEnabled(false);
+  assert.equal(ctrl.play('slash'), false);
+  assert.equal(ctrl.getState().activeAmbience, null);
+  ctrl.destroy();
+
+  // Headless null-scene fallback never throws
+  const headless = createDioramaAudioController(null, {sfxCues: {}});
+  assert.equal(headless.play('slash'), false);
+  assert.equal(headless.setAmbience('hall'), 'dungeon');
+  assert.equal(headless.getState().loadedFoleyCount, 0);
+  headless.destroy();
 });

@@ -25,6 +25,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.tsx': 'application/xml; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.ogg': 'audio/ogg',
 };
 
 function deriveExpectedPackFromCatalog(catalog) {
@@ -92,6 +93,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     'sdk/hud-kit.js',
     'sdk/fx-kit.js',
     'sdk/tiled-loader.js',
+    'sdk/audio-kit.js',
     'sdk/starter-scene-example.js',
   ]) {
     execFileSync(process.execPath, ['--check', resolve(phaserDir, jsFile)]);
@@ -153,12 +155,19 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   assert(dtsText.includes('elevationGrid: number[][];'), 'diorama-phaser.d.ts missing elevationGrid');
   assert(dtsText.includes('bridgeGrid: boolean[][];'), 'diorama-phaser.d.ts missing bridgeGrid');
   assert(dtsText.includes('export function createDioramaWeatherFX('), 'diorama-phaser.d.ts missing createDioramaWeatherFX');
+  assert(dtsText.includes('export function resolveSpeakerPortrait('), 'diorama-phaser.d.ts missing resolveSpeakerPortrait');
+  assert(dtsText.includes('export function createInputPromptBadge('), 'diorama-phaser.d.ts missing createInputPromptBadge');
+  assert(dtsText.includes('export function openTiledChest('), 'diorama-phaser.d.ts missing openTiledChest');
+  assert(dtsText.includes('export function preloadDioramaAudio('), 'diorama-phaser.d.ts missing preloadDioramaAudio');
+  assert(dtsText.includes('export function createDioramaAudioController('), 'diorama-phaser.d.ts missing createDioramaAudioController');
+  assert(dtsText.includes('export function inferRoomAmbience('), 'diorama-phaser.d.ts missing inferRoomAmbience');
   for (const distJs of [
     'diorama-phaser.js',
     'wall-baker.js',
     'hud-kit.js',
     'fx-kit.js',
     'tiled-loader.js',
+    'audio-kit.js',
     'starter-scene-example.js',
   ]) {
     execFileSync(process.execPath, ['--check', resolve(distPhaserDir, distJs)]);
@@ -166,17 +175,30 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const distPkg = JSON.parse(await readFile(resolve(distPhaserDir, 'package.json'), 'utf8'));
   assert.equal(distPkg.name, '@nli/diorama-phaser-sdk');
   assert.equal(distPkg.type, 'module');
-  for (const sub of ['.', './wall-baker', './hud-kit', './tiled-loader', './fx-kit', './pack.json', './core-pack.json']) {
+  for (const sub of ['.', './wall-baker', './hud-kit', './tiled-loader', './fx-kit', './audio-kit', './pack.json', './core-pack.json', './audio-manifest.json']) {
     assert(distPkg.exports?.[sub], `dist/phaser/package.json missing export "${sub}"`);
   }
   const distReadme = await readFile(resolve(distPhaserDir, 'README.md'), 'utf8');
   assert(distReadme.includes('pyquest'), 'dist/phaser/README.md should document pyquest setup');
   assert(distReadme.includes('diorama-core-pack.json'), 'dist/phaser/README.md should document Core tier loading');
 
+  // Verify opt-in Foley .ogg audio sub-pack (< 450 KB total, 16 SFX + 4 seamless loops)
+  const audioManifest = JSON.parse(await readFile(resolve(distPhaserDir, 'audio/audio-manifest.json'), 'utf8'));
+  assert.equal(audioManifest.version, '1.3.0-curated-diorama-pack', 'audio-manifest.json must match v1.3.0-curated-diorama-pack');
+  assert.equal(audioManifest.codec, 'opus-ogg');
+  assert.equal(Object.keys(audioManifest.sfx || {}).length, 16, 'Expected 16 foley SFX .ogg files');
+  assert.equal(Object.keys(audioManifest.ambience || {}).length, 4, 'Expected 4 seamless ambient .ogg loops');
+  assert(audioManifest.totalBytes > 10_000 && audioManifest.totalBytes < 450 * 1024, `Foley audio sub-pack bytes out of budget: ${audioManifest.totalBytes}`);
+  for (const entry of [...Object.values(audioManifest.sfx), ...Object.values(audioManifest.ambience)]) {
+    const stDist = await stat(resolve(distPhaserDir, entry.file));
+    const stShow = await stat(resolve(assetsDir, entry.file));
+    assert(stDist.size > 500 && stShow.size === stDist.size, `Missing or mismatched audio file: ${entry.file}`);
+  }
+
   // Verify zero-duplication Core WebP tier (< 3.5 MB, shares leading pages of diorama-atlas.json)
   const corePack = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-pack.json'), 'utf8'));
   const coreAtlas = JSON.parse(await readFile(resolve(distPhaserDir, 'diorama-core-atlas.json'), 'utf8'));
-  assert.equal(corePack.version, '1.2.0-curated-diorama-pack', 'Core pack must match v1.2.0-curated-diorama-pack');
+  assert.equal(corePack.version, '1.3.0-curated-diorama-pack', 'Core pack must match v1.3.0-curated-diorama-pack');
   assert.equal(corePack.tier, 'core', 'Core pack tier field must equal "core"');
   assert.equal(corePack.textures?.atlas, 'diorama-core-atlas.json');
   assert(
@@ -212,7 +234,7 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
   const previewStat = await stat(previewPath);
   assert(previewStat.size > 5_000 && previewStat.size < 250 * 1024, `Root preview.html size out of bounds: ${previewStat.size}`);
   const previewHtml = await readFile(previewPath, 'utf8');
-  assert(previewHtml.includes('1.2.0-curated-diorama-pack'), 'Root preview.html missing 1.2.0-curated-diorama-pack version');
+  assert(previewHtml.includes('1.3.0-curated-diorama-pack'), 'Root preview.html missing 1.3.0-curated-diorama-pack version');
   assert(!previewHtml.includes('data:image/png;base64') && !previewHtml.includes('data:image/jpeg;base64'), 'preview.html must not embed base64 image blobs');
 
   // Verify Tiled .tsx / .tmj / .tiled-project bundle in both Prototypes/PhaserDungeon/assets/tiled and dist/phaser/tiled
@@ -533,6 +555,11 @@ async function verifyStaticMultiAtlasAndConfig(catalog, atlas, config) {
     'guard-walk-side',
     'guard-walk-south',
     'guard-walk-north',
+    'tree-wind-sway',
+    'flowers-wind-sway',
+    'hearth-flame-flicker',
+    'chimney-smoke-puff',
+    'chest-open-seq',
   ]) {
     assert(animKeys.has(npcAnim), `Missing Town NPC anim: ${npcAnim}`);
   }
@@ -1480,7 +1507,8 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   const v12Runtime = await page.evaluate(async () => {
     const pack = window.__PHASER_PACK__;
     const dt = 1 / 60;
-    // 1) Multi-frame hero-bow-west (frame 0 -> frame 1)
+    // 1) Multi-frame hero-bow-west (frame 0 -> frame 1, deterministic frame check without wall-clock race)
+    const scene = pack.game.scene.getScene('DungeonScene');
     pack.sim.step(0, {intents: [{type: 'reset_run', roomId: 'puzzle'}]});
     const b0Snap = pack.sim.snapshot();
     b0Snap.hero.x = 3.5;
@@ -1490,7 +1518,8 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     pack.sim.step(dt, {intents: [{type: 'arrow'}]});
     pack.syncVisuals();
     const bowStart = pack.getSceneState().hero;
-    await new Promise(r => setTimeout(r, 150));
+    const bowAnimFrames = scene.anims.get('hero-bow-west')?.frames.map(f => f.textureFrame) || [];
+    scene.heroSprite.anims.nextFrame();
     const bowLater = pack.getSceneState().hero;
 
     // 2) Multi-frame hero-swim-east (frame 0 -> frame 1) in beach
@@ -1503,7 +1532,8 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     pack.sim.step(dt, {move: {x: 1, y: 0}});
     pack.syncVisuals();
     const swimStart = pack.getSceneState().hero;
-    await new Promise(r => setTimeout(r, 220));
+    const swimAnimFrames = scene.anims.get('hero-swim-east')?.frames.map(f => f.textureFrame) || [];
+    scene.heroSprite.anims.nextFrame();
     const swimLater = pack.getSceneState().hero;
 
     // 3) Boomerang sprite + cracked floor collapse + timed switch in puzzle
@@ -1553,16 +1583,15 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     pack.syncVisuals();
     const mimicAwake = pack.getSceneState().enemies.find(e => e.id === 'tiled_dg_mimic') || null;
 
-    return {bowStart, bowLater, swimStart, swimLater, boomSprites, crackedAfter, itemGetHero, mossView, mossHud, mimicDisguise, mimicAwake};
+    return {bowStart, bowAnimFrames, bowLater, swimStart, swimAnimFrames, swimLater, boomSprites, crackedAfter, itemGetHero, mossView, mossHud, mimicDisguise, mimicAwake};
   });
   assert.equal(v12Runtime.bowStart?.anim, 'hero-bow-west');
+  assert.deepEqual(v12Runtime.bowAnimFrames, ['hero_bow_west_0', 'hero_bow_west_1']);
   assert.equal(v12Runtime.bowLater?.frame, 'hero_bow_west_1', `Expected hero-bow-west to advance to hero_bow_west_1, got ${v12Runtime.bowLater?.frame}`);
   assert.equal(v12Runtime.bowLater?.scaleX, 0.5);
   assert.equal(v12Runtime.swimStart?.anim, 'hero-swim-east');
-  assert(
-    v12Runtime.swimLater?.frame === 'hero_swim_east_1' || v12Runtime.swimLater?.anim === 'hero-swim-east',
-    `Expected active multi-frame hero-swim-east animation, got ${JSON.stringify(v12Runtime.swimLater)}`
-  );
+  assert.deepEqual(v12Runtime.swimAnimFrames, ['hero_swim_east_0', 'hero_swim_east_1']);
+  assert.equal(v12Runtime.swimLater?.frame, 'hero_swim_east_1', `Expected hero-swim-east to advance to hero_swim_east_1, got ${v12Runtime.swimLater?.frame}`);
   assert.equal(v12Runtime.boomSprites.length, 1, 'Expected rendered item_boomerang sprite');
   assert.equal(v12Runtime.boomSprites[0].frame, 'item_boomerang');
   assert.equal(v12Runtime.crackedAfter[0]?.pitVisible, true, 'Collapsed cracked floor must show abyss pit tile');
@@ -1573,6 +1602,105 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
   assert(v12Runtime.mossHud?.bossName?.includes('Moss Guardian'), `Unexpected Moss Guardian boss bar label: ${v12Runtime.mossHud?.bossName}`);
   assert.equal(v12Runtime.mimicDisguise?.anim, 'mimic-disguise', `Expected mimic-disguise initially, got ${v12Runtime.mimicDisguise?.anim}`);
   assert.equal(v12Runtime.mimicAwake?.anim, 'mimic-chomp', `Expected mimic-chomp on ambush, got ${v12Runtime.mimicAwake?.anim}`);
+
+  // v1.3 Track 3: Verify Opus-in-OGG audio decoding in Chromium OfflineAudioContext, live audio controller state,
+  // room ambience switching, portrait emotions, keycap prompt badge, openTiledChest, and living environment anims
+  const v13Runtime = await page.evaluate(async () => {
+    const pack = window.__PHASER_PACK__;
+    const scene = pack.game.scene.getScene('DungeonScene');
+    const decoded = {};
+    for (const rel of ['assets/audio/slash.ogg', 'assets/audio/pot_smash.ogg', 'assets/audio/ambient_village_breeze.ogg', 'assets/audio/ambient_dungeon_echo.ogg']) {
+      const resp = await fetch(rel);
+      const buf = await resp.arrayBuffer();
+      const ctx = new OfflineAudioContext(1, 48000, 48000);
+      const audioBuf = await ctx.decodeAudioData(buf);
+      decoded[rel] = {duration: Number(audioBuf.duration.toFixed(3)), sampleRate: audioBuf.sampleRate, channels: audioBuf.numberOfChannels};
+    }
+
+    // Room ambience transitions + living environment animations
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'overworld'}]});
+    pack.syncVisuals();
+    const owAudio = pack.getAudioState();
+    const owAmbientAnims = pack.getSceneState().ambientAnims.map(a => a.anim);
+
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'interior'}]});
+    pack.syncVisuals();
+    const intAudio = pack.getAudioState();
+    const intAmbientAnims = pack.getSceneState().ambientAnims.map(a => a.anim);
+
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'hall'}]});
+    pack.syncVisuals();
+    const hallAudio = pack.getAudioState();
+
+    pack.sim.step(0, {intents: [{type: 'jump_room', roomId: 'beach'}]});
+    pack.syncVisuals();
+    const beachAudio = pack.getAudioState();
+
+    // Portrait emotions, keycap prompt badge & openTiledChest live Phaser 4 helpers
+    const tex = scene.textures.get('dungeon');
+    const emotions = {
+      heroDet: pack.sdkHelpers.resolveSpeakerPortrait('hero', 'determined', tex),
+      heroSur: pack.sdkHelpers.resolveSpeakerPortrait('hero', 'surprised', tex),
+      elderHappy: pack.sdkHelpers.resolveSpeakerPortrait('npc.elder', 'happy', tex),
+    };
+    const badge = pack.sdkHelpers.createInputPromptBadge(scene, {x: 120, y: 120, key: 'E', label: '交互', atlasKey: 'dungeon'});
+    const badgeE = badge.getState();
+    badge.setKey('SPACE');
+    const badgeSpace = badge.getState();
+    badge.setKey('ABXY');
+    const badgeAbxy = badge.getState();
+    badge.destroy();
+
+    const chestSp = scene.add.sprite(200, 200, 'dungeon', 'chest_closed');
+    const chestRes = pack.sdkHelpers.openTiledChest(scene, chestSp, {atlasKey: 'dungeon'});
+    const chestAnimRunning = chestSp.anims?.currentAnim?.key || null;
+    chestSp.destroy();
+
+    return {
+      decoded,
+      owAudio,
+      owAmbientAnims,
+      intAudio,
+      intAmbientAnims,
+      hallAudio,
+      beachAudio,
+      emotions,
+      badgeE,
+      badgeSpace,
+      badgeAbxy,
+      chestRes,
+      chestAnimRunning,
+    };
+  });
+  assert(v13Runtime.decoded['assets/audio/slash.ogg'].duration > 0.1, 'slash.ogg failed OfflineAudioContext decode');
+  assert(v13Runtime.decoded['assets/audio/pot_smash.ogg'].duration > 0.2, 'pot_smash.ogg failed OfflineAudioContext decode');
+  assert(
+    v13Runtime.decoded['assets/audio/ambient_village_breeze.ogg'].duration >= 2.95,
+    `Expected ~3.0s seamless village loop, got ${v13Runtime.decoded['assets/audio/ambient_village_breeze.ogg'].duration}`
+  );
+  assert(
+    v13Runtime.decoded['assets/audio/ambient_dungeon_echo.ogg'].duration >= 2.95,
+    `Expected ~3.0s seamless dungeon loop, got ${v13Runtime.decoded['assets/audio/ambient_dungeon_echo.ogg'].duration}`
+  );
+  assert.equal(v13Runtime.owAudio?.loadedFoleyCount, 16, `Expected 16 loaded foley SFX cues, got ${v13Runtime.owAudio?.loadedFoleyCount}`);
+  assert.equal(v13Runtime.owAudio?.loadedAmbientCount, 4, `Expected 4 loaded ambient loops, got ${v13Runtime.owAudio?.loadedAmbientCount}`);
+  assert.equal(v13Runtime.owAudio?.desiredAmbience, 'village');
+  assert.equal(v13Runtime.intAudio?.desiredAmbience, 'interior');
+  assert.equal(v13Runtime.hallAudio?.desiredAmbience, 'dungeon');
+  assert.equal(v13Runtime.beachAudio?.desiredAmbience, 'coast');
+  assert(v13Runtime.owAmbientAnims.includes('tree-wind-sway'), `Expected tree-wind-sway in overworld, got ${v13Runtime.owAmbientAnims}`);
+  assert(v13Runtime.owAmbientAnims.includes('flowers-wind-sway'), `Expected flowers-wind-sway in overworld, got ${v13Runtime.owAmbientAnims}`);
+  assert(v13Runtime.owAmbientAnims.includes('chimney-smoke-puff'), `Expected chimney-smoke-puff in overworld, got ${v13Runtime.owAmbientAnims}`);
+  assert(v13Runtime.intAmbientAnims.includes('hearth-flame-flicker'), `Expected hearth-flame-flicker in interior, got ${v13Runtime.intAmbientAnims}`);
+  assert.equal(v13Runtime.emotions.heroDet, 'ui_portrait_hero_determined');
+  assert.equal(v13Runtime.emotions.heroSur, 'ui_portrait_hero_surprised');
+  assert.equal(v13Runtime.emotions.elderHappy, 'ui_portrait_elder_happy');
+  assert.equal(v13Runtime.badgeE.frame, 'ui_keycap_e');
+  assert.equal(v13Runtime.badgeE.rendered, true);
+  assert.equal(v13Runtime.badgeSpace.frame, 'ui_keycap_space');
+  assert.equal(v13Runtime.badgeAbxy.frame, 'ui_gamepad_abxy');
+  assert.equal(v13Runtime.chestRes.played, true);
+  assert.equal(v13Runtime.chestAnimRunning, 'chest-open-seq');
 
   // In overworld, defeat Boss Golem through sim combat intents and verify 2 distinct loot_coin drops
   const bossResult = await page.evaluate(() => {
@@ -1739,7 +1867,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     Object.keys(config.catalogMeta.animSheets || {}).length,
     `Expected all ${Object.keys(config.catalogMeta.animSheets || {}).length} animSheets in inspector`
   );
-  assert.equal(animSheetsInspState.filteredIds.length, 55, 'Expected 55 animSheets in Pack Inspector');
+  assert.equal(animSheetsInspState.filteredIds.length, 59, 'Expected 59 animSheets in Pack Inspector');
   await page.waitForTimeout(40);
 
   await page.locator('#inspector-bg').selectOption('checker', {timeout: 20000});
@@ -1775,7 +1903,7 @@ async function verifyPhaserRuntimeSmoke(page, baseUrl, config) {
     () => window.__PHASER_PACK__.inspectorState.tileWrap === false,
     {timeout: 20000}
   );
-  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'shopkeeper-walk-side', 'shopkeeper-walk-north', 'blacksmith-talk', 'blacksmith-walk-side', 'blacksmith-walk-south', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'hero-item-get', 'boar-trot', 'crimson-knight-cleave', 'moss-guardian-slam', 'mimic-chomp', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'vfx-pot-shards', 'beach-wet-shore']) {
+  for (const animOpt of ['boss-golem-attack', 'bat-flap', 'elder-talk', 'shopkeeper-talk', 'shopkeeper-walk-side', 'shopkeeper-walk-north', 'blacksmith-talk', 'blacksmith-walk-side', 'blacksmith-walk-south', 'villager-talk', 'villager-walk-side', 'villager-walk-north', 'guard-talk', 'guard-walk-side', 'guard-walk-south', 'hero-defeat', 'hero-item-get', 'boar-trot', 'crimson-knight-cleave', 'moss-guardian-slam', 'mimic-chomp', 'goblin-walk-south', 'vfx-slash-arc', 'vfx-bomb-explosion', 'vfx-pot-shards', 'beach-wet-shore', 'tree-wind-sway', 'flowers-wind-sway', 'hearth-flame-flicker', 'chimney-smoke-puff', 'chest-open-seq']) {
     await page.locator('#inspector-anim-key').selectOption(animOpt, {timeout: 20000});
     await page.waitForFunction(
       key => window.__PHASER_PACK__.inspectorState.animKey === key,

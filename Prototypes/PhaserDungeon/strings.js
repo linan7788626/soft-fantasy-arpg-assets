@@ -150,9 +150,15 @@ export function formatDialog(dialogOrKey, maybeParams = {}) {
 
   const isForgeShop = Boolean(isObj && dialogOrKey.shopType === 'forge');
   const isInnShop = Boolean(isObj && dialogOrKey.shopType === 'inn');
+  const inferredEmotion =
+    (isObj && dialogOrKey.emotion) ||
+    (speakerKey === 'npc.elder' && (lineKey === 'dialog.elder.victory' || lineKey === 'dialog.elder.complete')
+      ? 'happy'
+      : 'neutral');
   return {
     speaker: speakerNames[speakerKey] || '地牢长老',
     speakerKey,
+    emotion: inferredEmotion,
     text,
     shopHint: hasShop
       ? isForgeShop

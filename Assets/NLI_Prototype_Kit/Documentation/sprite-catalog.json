@@ -1,25 +1,25 @@
 {
-  "version": "1.2.0-curated-diorama-pack",
+  "version": "1.3.0-curated-diorama-pack",
   "styleCode": "NL-ARPG-SOFT-766DF2B7",
   "cellPx": 64,
   "pixelPostprocessing": "none",
   "sourceCounts": {
-    "prototype_kit_assets": 134,
+    "prototype_kit_assets": 144,
     "prototype_kit_clip_sheets": 9,
-    "prototype_kit_anim_sheets": 55,
+    "prototype_kit_anim_sheets": 59,
     "curated_legacy_assets": 116,
-    "total_assets": 250,
-    "total_unique_files": 314
+    "total_assets": 260,
+    "total_unique_files": 328
   },
   "categoryCounts": {
     "tiles": 29,
     "props": 59,
+    "ui": 44,
     "buildings": 21,
     "nature": 27,
     "characters": 9,
     "enemies": 10,
     "items": 39,
-    "ui": 34,
     "vfx": 22
   },
   "categories": {
@@ -114,6 +114,52 @@
       "prop_sanctum_window",
       "prop_sanctum_statue",
       "prop_sanctum_pillar"
+    ],
+    "ui": [
+      "ui_keycap_e",
+      "ui_keycap_space",
+      "ui_gamepad_abxy",
+      "ui_icon_dungeon_map",
+      "ui_icon_compass",
+      "ui_icon_boss_key",
+      "ui_panel_save_slot",
+      "ui_portrait_hero_determined",
+      "ui_portrait_hero_surprised",
+      "ui_portrait_elder_happy",
+      "hud_heart_full",
+      "hud_heart_half",
+      "hud_heart_empty",
+      "ui_bar_health",
+      "ui_bar_mana",
+      "ui_button_bag",
+      "ui_button_empty",
+      "ui_button_settings",
+      "ui_button_sword_01",
+      "ui_button_sword_02",
+      "ui_button_sword_03",
+      "ui_button_wall",
+      "ui_panel_map_01",
+      "ui_panel_map_02",
+      "ui_panel_parchment_01",
+      "ui_panel_parchment_02",
+      "ui_panel_parchment_03",
+      "ui_panel_stone",
+      "ui_panel_stone_purple",
+      "ui_slot_bow",
+      "ui_slot_swords",
+      "ui_coin_01",
+      "ui_coin_02",
+      "ui_gem_01",
+      "ui_gem_02",
+      "ui_gem_03",
+      "ui_heart_red_02",
+      "ui_heart_red_03",
+      "ui_portrait_hero",
+      "ui_portrait_elder",
+      "ui_portrait_shopkeeper",
+      "ui_portrait_blacksmith",
+      "ui_portrait_villager",
+      "ui_portrait_townguard"
     ],
     "buildings": [
       "prop_cottage",
@@ -230,42 +276,6 @@
       "loot_gem_gold",
       "loot_gem_red",
       "loot_heart"
-    ],
-    "ui": [
-      "hud_heart_full",
-      "hud_heart_half",
-      "hud_heart_empty",
-      "ui_bar_health",
-      "ui_bar_mana",
-      "ui_button_bag",
-      "ui_button_empty",
-      "ui_button_settings",
-      "ui_button_sword_01",
-      "ui_button_sword_02",
-      "ui_button_sword_03",
-      "ui_button_wall",
-      "ui_panel_map_01",
-      "ui_panel_map_02",
-      "ui_panel_parchment_01",
-      "ui_panel_parchment_02",
-      "ui_panel_parchment_03",
-      "ui_panel_stone",
-      "ui_panel_stone_purple",
-      "ui_slot_bow",
-      "ui_slot_swords",
-      "ui_coin_01",
-      "ui_coin_02",
-      "ui_gem_01",
-      "ui_gem_02",
-      "ui_gem_03",
-      "ui_heart_red_02",
-      "ui_heart_red_03",
-      "ui_portrait_hero",
-      "ui_portrait_elder",
-      "ui_portrait_shopkeeper",
-      "ui_portrait_blacksmith",
-      "ui_portrait_villager",
-      "ui_portrait_townguard"
     ],
     "vfx": [
       "vfx_slash",
@@ -1544,6 +1554,336 @@
       "bytes": 189511,
       "canvasEdgeMaxAlpha": 0,
       "nearOpaqueFraction": 0.944836087676721,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_keycap_e",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Keycap_Action_E.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 34,
+      "tileFootprint": [
+        0.5,
+        0.5
+      ],
+      "packMaxDim": 96,
+      "rect": [
+        34,
+        47,
+        444,
+        417
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "9f4d89c970d786c1faa8516f94c01dd5e1d123ff6d900ac877d1d4633ff8ee34",
+      "bytes": 227042,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9890215637377145,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_keycap_space",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Keycap_Space.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 58,
+      "tileFootprint": [
+        1,
+        0.5
+      ],
+      "packMaxDim": 120,
+      "rect": [
+        35,
+        159,
+        443,
+        193
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "564cc9e619c94e2687261ff90ff6aeadfe6d15f5606ca444b7d0ddb24ef8f806",
+      "bytes": 122593,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9851522533495737,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_gamepad_abxy",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Gamepad_Buttons_ABXY.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 136,
+      "rect": [
+        34,
+        34,
+        444,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "62f35bca5aeada848b42442ff5c8bbed91552b216c8563252879710621879b5b",
+      "bytes": 306362,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9860123358874694,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_icon_dungeon_map",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Icon_Dungeon_Map.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        0.5,
+        0.5
+      ],
+      "packMaxDim": 112,
+      "rect": [
+        38,
+        34,
+        435,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "016efaeed77297b9a6cd8b6e69ceb61824ec942450a82e236981d91f0720d096",
+      "bytes": 247963,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9765338227582591,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_icon_compass",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Icon_Compass.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        0.5,
+        0.5
+      ],
+      "packMaxDim": 112,
+      "rect": [
+        65,
+        34,
+        382,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "17c12fd029632b61c8975b0a1354dbea62647ce43183781851476f29a21086ad",
+      "bytes": 232159,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9778891910265126,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_icon_boss_key",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Icon_Boss_Key.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 36,
+      "tileFootprint": [
+        0.5,
+        0.5
+      ],
+      "packMaxDim": 112,
+      "rect": [
+        133,
+        34,
+        246,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "93aded676c51080fbc91637c00740015c6234d917e57f7100052e8bb01c24e29",
+      "bytes": 115775,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9262605444785276,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_panel_save_slot",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Panel_Title_SaveSlot.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 160,
+      "tileFootprint": [
+        2.5,
+        1
+      ],
+      "packMaxDim": 208,
+      "rect": [
+        34,
+        131,
+        444,
+        250
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "00f961ac87288eb015512e92f7214faa71e7c26074fc249bb8419b16b862c54e",
+      "bytes": 127398,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9793850388356836,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_hero_determined",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Hero_Determined.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        78,
+        34,
+        356,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "8603488148c36b7e9c507792dc2792e330e8112f318dde7b9230300493d40b95",
+      "bytes": 200484,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9730535911787378,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_hero_surprised",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Hero_Surprised.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        101,
+        34,
+        309,
+        444
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "7ef663a943c1b07ee927c6cb01a98afb2286cd049ce2aed86ceb90fe2951b28c",
+      "bytes": 198293,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9711127655918905,
+      "coreMedianAlpha": 255.0
+    },
+    {
+      "id": "ui_portrait_elder_happy",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/UI_Portrait_Elder_Happy.png",
+      "sourcePack": "prototype_kit",
+      "category": "ui",
+      "role": "sprite",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "displayWidth": 64,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 144,
+      "rect": [
+        34,
+        35,
+        444,
+        442
+      ],
+      "nativeSize": [
+        512,
+        512
+      ],
+      "alpha": true,
+      "sha256": "5f1f1bfa6ef96925faf55464a8fb90c07731a5fa253e3fa6b4b90355f45afbb1",
+      "bytes": 294705,
+      "canvasEdgeMaxAlpha": 0,
+      "nearOpaqueFraction": 0.9749157844080847,
       "coreMedianAlpha": 255.0
     },
     {
@@ -17370,6 +17710,461 @@
             3
           ],
           "frameRate": 6,
+          "repeat": 0
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "nature_tree_wind_sway",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Nature_Tree_WindSway_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.93
+      ],
+      "displayWidth": 104,
+      "pixelScale": 0.25679,
+      "tileFootprint": [
+        1.5,
+        1.5
+      ],
+      "packMaxDim": 208,
+      "nativeSize": [
+        1320,
+        480
+      ],
+      "alpha": true,
+      "sha256": "a3ddcab808b5cbe63fd7cf795d7a2cbc49cd5a717d8a5672dbe4196917a72707",
+      "bytes": 644474,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "nature_tree_wind_sway_0",
+          "rect": [
+            20,
+            59,
+            400,
+            402
+          ],
+          "pivot": [
+            0.5,
+            0.9900497512437811
+          ],
+          "footY": 457.0,
+          "coreBbox": [
+            24,
+            63,
+            416,
+            457
+          ]
+        },
+        {
+          "index": 1,
+          "name": "nature_tree_wind_sway_1",
+          "rect": [
+            463,
+            57,
+            393,
+            405
+          ],
+          "pivot": [
+            0.5,
+            0.9901234567901235
+          ],
+          "footY": 458.0,
+          "coreBbox": [
+            467,
+            61,
+            852,
+            458
+          ]
+        },
+        {
+          "index": 2,
+          "name": "nature_tree_wind_sway_2",
+          "rect": [
+            902,
+            58,
+            396,
+            404
+          ],
+          "pivot": [
+            0.5,
+            0.9900990099009901
+          ],
+          "footY": 458.0,
+          "coreBbox": [
+            906,
+            62,
+            1294,
+            458
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "tree-wind-sway",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 3.5,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "nature_flowers_sway",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Nature_Flowers_Sway_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "nature",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 48,
+      "pixelScale": 0.15,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 112,
+      "nativeSize": [
+        1080,
+        360
+      ],
+      "alpha": true,
+      "sha256": "53112a8f86f442a5585bd40872dbfc513104919025e19e07723951383ee78a15",
+      "bytes": 435006,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "nature_flowers_sway_0",
+          "rect": [
+            20,
+            46,
+            320,
+            296
+          ],
+          "pivot": [
+            0.5,
+            0.9864864864864865
+          ],
+          "footY": 338.0,
+          "coreBbox": [
+            24,
+            50,
+            336,
+            338
+          ]
+        },
+        {
+          "index": 1,
+          "name": "nature_flowers_sway_1",
+          "rect": [
+            383,
+            42,
+            313,
+            300
+          ],
+          "pivot": [
+            0.5,
+            0.9866666666666667
+          ],
+          "footY": 338.0,
+          "coreBbox": [
+            387,
+            46,
+            692,
+            338
+          ]
+        },
+        {
+          "index": 2,
+          "name": "nature_flowers_sway_2",
+          "rect": [
+            741,
+            42,
+            319,
+            300
+          ],
+          "pivot": [
+            0.5,
+            0.9866666666666667
+          ],
+          "footY": 338.0,
+          "coreBbox": [
+            745,
+            46,
+            1056,
+            338
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "flowers-wind-sway",
+          "frames": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "frameRate": 4.2,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "prop_hearth_flame_smoke",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Hearth_Flame_Smoke_4f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 4,
+      "anchorMode": "bottom",
+      "includeSmallComponents": true,
+      "pivot": [
+        0.5,
+        0.9
+      ],
+      "displayWidth": 48,
+      "pixelScale": 0.17544,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 120,
+      "nativeSize": [
+        1440,
+        380
+      ],
+      "alpha": true,
+      "sha256": "38b6ef738b0c4a3018a222314d6843e824a2c3f97462d9453ecd8f5e28b21e56",
+      "bytes": 259021,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "prop_hearth_flame_smoke_0",
+          "rect": [
+            85,
+            66,
+            189,
+            296
+          ],
+          "pivot": [
+            0.5,
+            0.9864864864864865
+          ],
+          "footY": 358.0,
+          "coreBbox": [
+            89,
+            70,
+            270,
+            358
+          ]
+        },
+        {
+          "index": 1,
+          "name": "prop_hearth_flame_smoke_1",
+          "rect": [
+            445,
+            33,
+            189,
+            329
+          ],
+          "pivot": [
+            0.5,
+            0.9878419452887538
+          ],
+          "footY": 358.0,
+          "coreBbox": [
+            449,
+            37,
+            630,
+            358
+          ]
+        },
+        {
+          "index": 2,
+          "name": "prop_hearth_flame_smoke_2",
+          "rect": [
+            807,
+            99,
+            185,
+            262
+          ],
+          "pivot": [
+            0.5,
+            0.9847328244274809
+          ],
+          "footY": 357.0,
+          "coreBbox": [
+            811,
+            103,
+            988,
+            357
+          ]
+        },
+        {
+          "index": 3,
+          "name": "prop_hearth_flame_smoke_3",
+          "rect": [
+            1157,
+            20,
+            206,
+            341
+          ],
+          "pivot": [
+            0.5,
+            0.9882697947214076
+          ],
+          "footY": 357.0,
+          "coreBbox": [
+            1161,
+            24,
+            1359,
+            357
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "hearth-flame-flicker",
+          "frames": [
+            0,
+            1
+          ],
+          "frameRate": 6.5,
+          "repeat": -1
+        },
+        {
+          "key": "chimney-smoke-puff",
+          "frames": [
+            2,
+            3
+          ],
+          "frameRate": 3,
+          "repeat": -1
+        }
+      ],
+      "equalColumns": true
+    },
+    {
+      "id": "prop_chest_open_seq",
+      "file": "Assets/NLI_Prototype_Kit/Sprites/Prop_Chest_Open_Seq_3f.png",
+      "sourcePack": "prototype_kit",
+      "category": "props",
+      "frameCount": 3,
+      "anchorMode": "bottom",
+      "includeSmallComponents": false,
+      "pivot": [
+        0.5,
+        0.92
+      ],
+      "displayWidth": 58,
+      "pixelScale": 0.17523,
+      "tileFootprint": [
+        1,
+        1
+      ],
+      "packMaxDim": 140,
+      "nativeSize": [
+        1200,
+        400
+      ],
+      "alpha": true,
+      "sha256": "a880583ccd6da3b29c63f13cc7ee4d801b407c5f2b31a72c3e44cba3cacc9343",
+      "bytes": 529648,
+      "canvasEdgeMaxAlpha": 0,
+      "frames": [
+        {
+          "index": 0,
+          "name": "prop_chest_open_seq_0",
+          "rect": [
+            34,
+            106,
+            331,
+            276
+          ],
+          "pivot": [
+            0.5,
+            0.9855072463768116
+          ],
+          "footY": 378.0,
+          "coreBbox": [
+            38,
+            110,
+            361,
+            378
+          ]
+        },
+        {
+          "index": 1,
+          "name": "prop_chest_open_seq_1",
+          "rect": [
+            437,
+            58,
+            326,
+            324
+          ],
+          "pivot": [
+            0.5,
+            0.9876543209876543
+          ],
+          "footY": 378.0,
+          "coreBbox": [
+            441,
+            62,
+            759,
+            378
+          ]
+        },
+        {
+          "index": 2,
+          "name": "prop_chest_open_seq_2",
+          "rect": [
+            830,
+            21,
+            340,
+            361
+          ],
+          "pivot": [
+            0.5,
+            0.9889196675900277
+          ],
+          "footY": 378.0,
+          "coreBbox": [
+            834,
+            25,
+            1166,
+            378
+          ]
+        }
+      ],
+      "anims": [
+        {
+          "key": "chest-open-seq",
+          "frames": [
+            0,
+            1,
+            2
+          ],
+          "frameRate": 9,
           "repeat": 0
         }
       ],

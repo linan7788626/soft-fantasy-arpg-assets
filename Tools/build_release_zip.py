@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Storefront release archive builder (`dist/soft-fantasy-diorama-arpg-v1.2.0.zip`).
+"""Storefront release archive builder (`dist/soft-fantasy-diorama-arpg-v1.3.0.zip`).
 
 Packages curated native source art (read-only from `sprite-catalog.json`, excluding Unity `.meta`
 and excluded legacy duplicates), the standalone `dist/phaser/` WebP SDK + Tiled bundle,

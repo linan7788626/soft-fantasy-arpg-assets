@@ -16,6 +16,154 @@ export const PORTRAIT_BY_SPEAKER = Object.freeze({
   hero: 'ui_portrait_hero',
 });
 
+export const PORTRAIT_EMOTION_VARIANTS = Object.freeze({
+  hero: Object.freeze({
+    neutral: 'ui_portrait_hero',
+    determined: 'ui_portrait_hero_determined',
+    surprised: 'ui_portrait_hero_surprised',
+  }),
+  'npc.elder': Object.freeze({
+    neutral: 'ui_portrait_elder',
+    happy: 'ui_portrait_elder_happy',
+  }),
+});
+
+const KEYCAP_FRAME_MAP = Object.freeze({
+  e: 'ui_keycap_e',
+  action: 'ui_keycap_e',
+  space: 'ui_keycap_space',
+  spc: 'ui_keycap_space',
+  abxy: 'ui_gamepad_abxy',
+  gamepad: 'ui_gamepad_abxy',
+});
+
+function hasAtlasFrame(textureOrSet, frameName) {
+  if (!frameName) return false;
+  if (!textureOrSet) return true;
+  if (typeof textureOrSet.has === 'function') return Boolean(textureOrSet.has(frameName));
+  if (Array.isArray(textureOrSet)) return textureOrSet.includes(frameName);
+  return true;
+}
+
+/**
+ * Resolve a speaker + emotion ('neutral' | 'determined' | 'surprised' | 'happy') to a calibrated portrait frame name.
+ */
+export function resolveSpeakerPortrait(speakerKey, emotion = 'neutral', textureOrSet = null) {
+  const spKey = String(speakerKey || 'npc.elder');
+  const emo = String(emotion || 'neutral').trim().toLowerCase();
+  const variant = PORTRAIT_EMOTION_VARIANTS[spKey]?.[emo] || null;
+  if (variant && hasAtlasFrame(textureOrSet, variant)) {
+    return variant;
+  }
+  const base = PORTRAIT_BY_SPEAKER[spKey] || 'ui_portrait_elder';
+  if (hasAtlasFrame(textureOrSet, base)) {
+    return base;
+  }
+  if (hasAtlasFrame(textureOrSet, 'ui_portrait_elder')) {
+    return 'ui_portrait_elder';
+  }
+  return 'npc_elder_anim_0';
+}
+
+/**
+ * Create a painted keycap / gamepad prompt badge (E, SPACE, or ABXY) with optional label text.
+ * Safe in headless/mocked Phaser scenes as well as live WebGL/Canvas scenes.
+ */
+export function createInputPromptBadge(
+  scene,
+  {
+    x = 0,
+    y = 0,
+    key = 'E',
+    label = '',
+    atlasKey = DIORAMA_ATLAS_KEY,
+    iconSize = 26,
+    depth = 26,
+  } = {}
+) {
+  const resolveFrame = k => KEYCAP_FRAME_MAP[String(k || 'E').trim().toLowerCase()] || 'ui_keycap_e';
+  let currentKey = String(key || 'E').toUpperCase();
+  let currentFrame = resolveFrame(currentKey);
+  let currentLabel = String(label || '');
+  let visible = true;
+
+  const canRender = Boolean(scene?.add?.container && scene?.add?.sprite);
+  let container = null;
+  let icon = null;
+  let text = null;
+
+  if (canRender) {
+    container = scene.add.container(x, y).setDepth(depth);
+    const tex = scene.textures?.exists?.(atlasKey) ? scene.textures.get(atlasKey) : null;
+    if (tex?.has?.(currentFrame)) {
+      icon = makePaintedIcon(scene, 0, 0, atlasKey, currentFrame, iconSize);
+      container.add(icon);
+    }
+    if (typeof scene.add.text === 'function') {
+      text = scene.add
+        .text(icon ? iconSize * 0.55 + 6 : 0, 0, currentLabel, {
+          fontSize: '11.5px',
+          fontStyle: 'bold',
+          color: '#ffe69c',
+          stroke: '#0f1c24',
+          strokeThickness: 3,
+        })
+        .setOrigin(icon ? 0 : 0.5, 0.5);
+      container.add(text);
+    }
+  }
+
+  return {
+    get container() {
+      return container;
+    },
+    get icon() {
+      return icon;
+    },
+    get text() {
+      return text;
+    },
+    setKey(nextKey) {
+      currentKey = String(nextKey || 'E').toUpperCase();
+      currentFrame = resolveFrame(currentKey);
+      const tex = scene?.textures?.exists?.(atlasKey) ? scene.textures.get(atlasKey) : null;
+      if (icon && tex?.has?.(currentFrame)) {
+        icon.setFrame(currentFrame);
+        icon.setScale(iconSize / Math.max(1, icon.width, icon.height));
+      }
+      return currentFrame;
+    },
+    setLabel(nextLabel) {
+      currentLabel = String(nextLabel || '');
+      if (text) text.setText(currentLabel);
+      return currentLabel;
+    },
+    setVisible(nextVisible) {
+      visible = Boolean(nextVisible);
+      container?.setVisible?.(visible);
+      return visible;
+    },
+    setPosition(nx, ny) {
+      container?.setPosition?.(nx, ny);
+    },
+    getState() {
+      return {
+        key: currentKey,
+        frame: currentFrame,
+        label: currentLabel,
+        visible,
+        rendered: Boolean(container),
+      };
+    },
+    destroy() {
+      container?.destroy?.();
+      container = null;
+      icon = null;
+      text = null;
+    },
+  };
+}
+
 const BOSS_LABELS = {
   golem_boss: '远古石像守卫 · Boss Golem',
   slime_boss: '巨型史莱姆 · Slime Boss',
@@ -362,12 +510,29 @@ export function createDioramaHud(
     subGearTexts[g.id] = ds;
   }
 
-  const subQuestText = scene.add.text(-304, 62, '', {
-    fontSize: '12.5px',
+  const subQuestText = scene.add.text(-304, 54, '', {
+    fontSize: '12px',
     fontStyle: 'bold',
     color: '#3a2410',
-    lineSpacing: 6,
+    lineSpacing: 4,
   });
+  const relicDefs = [
+    {id: 'map', frame: 'ui_icon_dungeon_map', label: '地图', x: -290},
+    {id: 'compass', frame: 'ui_icon_compass', label: '罗盘', x: -206},
+    {id: 'bossKey', frame: 'ui_icon_boss_key', label: 'Boss钥', x: -122},
+  ];
+  const relicIcons = {};
+  const texRef = scene.textures.get(atlasKey);
+  for (const rdef of relicDefs) {
+    if (texRef?.has?.(rdef.frame)) {
+      const sp = makePaintedIcon(scene, rdef.x, 174, atlasKey, rdef.frame, 26).setAlpha(0.35);
+      const lbl = scene.add
+        .text(rdef.x + 17, 174, rdef.label, {fontSize: '10.5px', fontStyle: 'bold', color: '#5c4125'})
+        .setOrigin(0, 0.5);
+      subscreen.add([sp, lbl]);
+      relicIcons[rdef.id] = sp;
+    }
+  }
   const subRoomsLabel = scene.add.text(12, 62, '快速跳转房间 (点击切换):', {
     fontSize: '12.5px',
     fontStyle: 'bold',
@@ -439,13 +604,11 @@ export function createDioramaHud(
       dialogBox.setVisible(false);
       return;
     }
-    const desiredPortrait = dlg.portraitFrame || PORTRAIT_BY_SPEAKER[dlg.speakerKey] || 'ui_portrait_elder';
     const tex = scene.textures.get(atlasKey);
-    const resolvedPortrait = tex.has(desiredPortrait)
-      ? desiredPortrait
-      : tex.has('ui_portrait_elder')
-        ? 'ui_portrait_elder'
-        : 'npc_elder_anim_0';
+    const resolvedPortrait =
+      dlg.portraitFrame && tex.has(dlg.portraitFrame)
+        ? dlg.portraitFrame
+        : resolveSpeakerPortrait(dlg.speakerKey, dlg.emotion || 'neutral', tex);
     if (dlgPortrait && dlgPortrait.frame?.name !== resolvedPortrait) {
       dlgPortrait.setFrame(resolvedPortrait);
       dlgPortrait.setScale(62 / Math.max(1, dlgPortrait.width, dlgPortrait.height));
@@ -530,6 +693,9 @@ export function createDioramaHud(
     if (subGearTexts.bomb) subGearTexts.bomb.setText(`B 爆破裂墙 · 剩余 ${run.bombs ?? 0} 枚`);
     const hasKey = run.questMilestone === 'chest' || run.questMilestone === 'complete';
     if (subGearTexts.key) subGearTexts.key.setText(hasKey ? '✓ 已获得回廊金钥匙' : '○ 前往侧翼回廊寻找');
+    if (relicIcons.map) relicIcons.map.setAlpha(1);
+    if (relicIcons.compass) relicIcons.compass.setAlpha(hasKey || run.cleared ? 1 : 0.35);
+    if (relicIcons.bossKey) relicIcons.bossKey.setAlpha(run.questMilestone === 'complete' || run.cleared ? 1 : 0.35);
 
     const m = run.questMilestone;
     subQuestText.setText(

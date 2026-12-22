@@ -1,0 +1,152 @@
+{
+  "batch": "v1.3.0-living-world-ui",
+  "version": "1.3.0-curated-diorama-pack",
+  "style_code": "NL-ARPG-SOFT-766DF2B7",
+  "generator": "Antigravity Nano Banana (image-generator) + chroma-key normalization",
+  "records": [
+    {
+      "delivered_file": "Sprites/Nature_Tree_WindSway_3f.png",
+      "sha256": "a3ddcab808b5cbe63fd7cf795d7a2cbc49cd5a717d8a5672dbe4196917a72707",
+      "track": "Track 3 (v1.3.0) Living Environment AnimSheet",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        1320,
+        480
+      ],
+      "columns": 3
+    },
+    {
+      "delivered_file": "Sprites/Nature_Flowers_Sway_3f.png",
+      "sha256": "53112a8f86f442a5585bd40872dbfc513104919025e19e07723951383ee78a15",
+      "track": "Track 3 (v1.3.0) Living Environment AnimSheet",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        1080,
+        360
+      ],
+      "columns": 3
+    },
+    {
+      "delivered_file": "Sprites/Prop_Hearth_Flame_Smoke_4f.png",
+      "sha256": "38b6ef738b0c4a3018a222314d6843e824a2c3f97462d9453ecd8f5e28b21e56",
+      "track": "Track 3 (v1.3.0) Living Environment AnimSheet",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        1440,
+        380
+      ],
+      "columns": 4
+    },
+    {
+      "delivered_file": "Sprites/Prop_Chest_Open_Seq_3f.png",
+      "sha256": "a880583ccd6da3b29c63f13cc7ee4d801b407c5f2b31a72c3e44cba3cacc9343",
+      "track": "Track 3 (v1.3.0) Living Environment AnimSheet",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        1200,
+        400
+      ],
+      "columns": 3
+    },
+    {
+      "delivered_file": "Sprites/UI_Keycap_Action_E.png",
+      "sha256": "9f4d89c970d786c1faa8516f94c01dd5e1d123ff6d900ac877d1d4633ff8ee34",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Keycap_Space.png",
+      "sha256": "564cc9e619c94e2687261ff90ff6aeadfe6d15f5606ca444b7d0ddb24ef8f806",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Gamepad_Buttons_ABXY.png",
+      "sha256": "62f35bca5aeada848b42442ff5c8bbed91552b216c8563252879710621879b5b",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Icon_Dungeon_Map.png",
+      "sha256": "016efaeed77297b9a6cd8b6e69ceb61824ec942450a82e236981d91f0720d096",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Icon_Compass.png",
+      "sha256": "17c12fd029632b61c8975b0a1354dbea62647ce43183781851476f29a21086ad",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Icon_Boss_Key.png",
+      "sha256": "93aded676c51080fbc91637c00740015c6234d917e57f7100052e8bb01c24e29",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Panel_Title_SaveSlot.png",
+      "sha256": "00f961ac87288eb015512e92f7214faa71e7c26074fc249bb8419b16b862c54e",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Hero_Determined.png",
+      "sha256": "8603488148c36b7e9c507792dc2792e330e8112f318dde7b9230300493d40b95",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Hero_Surprised.png",
+      "sha256": "7ef663a943c1b07ee927c6cb01a98afb2286cd049ce2aed86ceb90fe2951b28c",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "delivered_file": "Sprites/UI_Portrait_Elder_Happy.png",
+      "sha256": "5f1f1bfa6ef96925faf55464a8fb90c07731a5fa253e3fa6b4b90355f45afbb1",
+      "track": "Track 3 (v1.3.0) Menu/Keycap/Emotion UI",
+      "style_code": "NL-ARPG-SOFT-766DF2B7",
+      "dimensions": [
+        512,
+        512
+      ]
+    }
+  ]
+}

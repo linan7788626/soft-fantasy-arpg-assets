@@ -5,7 +5,6 @@
  */
 
 import {createDungeonSimulation, routeSimEvents} from './sim.js';
-import {createWebAudioAdapter} from './audio.js';
 import {
   getActorScale,
   getTileTextureKey,
@@ -14,7 +13,13 @@ import {
   spawnDioramaVfx,
 } from './sdk/diorama-phaser.js';
 import {bakeDioramaWallTextures, compileDioramaWallLayout} from './sdk/wall-baker.js';
-import {createDioramaHud} from './sdk/hud-kit.js';
+import {createDioramaHud, createInputPromptBadge, resolveSpeakerPortrait} from './sdk/hud-kit.js';
+import {openTiledChest} from './sdk/tiled-loader.js';
+import {
+  createDioramaAudioController,
+  inferRoomAmbience,
+  preloadDioramaAudio,
+} from './sdk/audio-kit.js';
 import {
   LIGHT_PRESETS,
   applyDioramaCameraFX,
@@ -538,6 +543,7 @@ class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON('sample-inn', 'assets/tiled/sample-inn.tmj');
     this.load.tilemapTiledJSON('sample-sanctum', 'assets/tiled/sample-sanctum.tmj');
     this.load.tilemapTiledJSON('sample-highlands', 'assets/tiled/sample-highlands.tmj');
+    preloadDioramaAudio(this, {baseUrl: 'assets'});
   }
 
   create() {
@@ -606,7 +612,11 @@ class BootScene extends Phaser.Scene {
       startRoomId: cfg.worldSpec.startRoomId || 'hall',
       calibration: cfg.calibration,
     });
-    const audio = createWebAudioAdapter(cfg.sfxCues, {enabled: true});
+    const audio = createDioramaAudioController(this, {
+      sfxCues: cfg.sfxCues,
+      enabled: true,
+      mode: 'hybrid',
+    });
 
     const controller = {
       cfg,
@@ -695,6 +705,7 @@ class DungeonScene extends Phaser.Scene {
       portals: [],
       stairs: [],
       npcs: new Map(),
+      ambientAnims: [],
     };
     this.torchGlows = [];
     this.renderedRoomId = null;
@@ -782,6 +793,7 @@ class DungeonScene extends Phaser.Scene {
     this.entityViews.portals = [];
     this.entityViews.stairs = [];
     this.entityViews.npcs.clear();
+    this.entityViews.ambientAnims = [];
     this.torchGlows = [];
     this.tilemapLayers = [];
     this.activeTilemap = null;
@@ -803,6 +815,7 @@ class DungeonScene extends Phaser.Scene {
   rebuildRoom(room) {
     this.clearRoomViews();
     this.renderedRoomId = room.id;
+    this.audio?.setAmbience?.(inferRoomAmbience(room.id));
 
     const targetAmbient = this.timeOfDayOverride || room.ambientPreset || 'day';
     this.ambientOverlay?.setPreset(targetAmbient);
@@ -1361,11 +1374,54 @@ class DungeonScene extends Phaser.Scene {
             preset: lightPreset,
           })
         : null;
-      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', prop.assetId).setOriginFromFrame();
-      sp.setScale(prop.width / sp.width);
+      const atlas = this.textures.get('dungeon');
+      let initialPropFrame = prop.assetId;
+      let propAmbientAnim = null;
+      if (prop.assetId === 'prop_tree' && this.anims.exists('tree-wind-sway') && atlas.has('nature_tree_wind_sway_0')) {
+        initialPropFrame = 'nature_tree_wind_sway_0';
+        propAmbientAnim = 'tree-wind-sway';
+      } else if (
+        (prop.assetId === 'nature_flowers_yellow' || prop.assetId === 'nature_flowers_pink') &&
+        this.anims.exists('flowers-wind-sway') &&
+        atlas.has('nature_flowers_sway_0')
+      ) {
+        initialPropFrame = 'nature_flowers_sway_0';
+        propAmbientAnim = 'flowers-wind-sway';
+      }
+      const sp = this.add.sprite(pos.x, pos.y, 'dungeon', initialPropFrame).setOriginFromFrame();
+      sp.setScale(prop.width / Math.max(1, sp.width));
       if (prop.flip) sp.setFlipX(true);
       sp.setDepth(isBridge ? 4.5 : isFloor ? 4 : isLedge ? 4.8 : 10 + pos.y * 0.01);
+      if (propAmbientAnim) {
+        sp.play(propAmbientAnim);
+        this.entityViews.ambientAnims.push({propId: prop.id, anim: propAmbientAnim, sprite: sp});
+      }
       this.roomLayer.add(sp);
+      if (
+        (prop.assetId === 'prop_interior_hearth' || prop.assetId === 'prop_inn_stove') &&
+        this.anims.exists('hearth-flame-flicker') &&
+        atlas.has('prop_hearth_flame_smoke_0')
+      ) {
+        const flameSp = this.add.sprite(pos.x, pos.y - 10, 'dungeon', 'prop_hearth_flame_smoke_0').setOriginFromFrame();
+        flameSp.setScale(44 / Math.max(1, flameSp.width)).setDepth(sp.depth + 0.05);
+        flameSp.play('hearth-flame-flicker');
+        this.roomLayer.add(flameSp);
+        this.entityViews.ambientAnims.push({propId: prop.id, anim: 'hearth-flame-flicker', sprite: flameSp});
+      }
+      if (
+        (prop.assetId === 'prop_cottage' || prop.assetId === 'building_house_blue' || prop.assetId === 'building_inn') &&
+        this.anims.exists('chimney-smoke-puff') &&
+        atlas.has('prop_hearth_flame_smoke_2')
+      ) {
+        const smokeSp = this.add
+          .sprite(pos.x + sp.displayWidth * 0.22, pos.y - sp.displayHeight * 0.84, 'dungeon', 'prop_hearth_flame_smoke_2')
+          .setOriginFromFrame()
+          .setAlpha(0.84);
+        smokeSp.setScale(34 / Math.max(1, smokeSp.width)).setDepth(sp.depth + 0.08);
+        smokeSp.play('chimney-smoke-puff');
+        this.roomLayer.add(smokeSp);
+        this.entityViews.ambientAnims.push({propId: prop.id, anim: 'chimney-smoke-puff', sprite: smokeSp});
+      }
       this.entityViews.props.set(prop.id, {sprite: sp, shadow, glow, pointLight});
     }
 
@@ -3340,6 +3396,16 @@ function bindDomAndPublicHandle(game, dungeonScene) {
       return ctrl.sim.room.id;
     },
     sim: ctrl.sim,
+    audio: ctrl.audio,
+    sdkHelpers: {
+      resolveSpeakerPortrait,
+      createInputPromptBadge,
+      openTiledChest,
+      inferRoomAmbience,
+    },
+    getAudioState() {
+      return ctrl.audio?.getState ? ctrl.audio.getState() : null;
+    },
     setMode,
     switchRoom,
     getFxState() {
@@ -3457,6 +3523,12 @@ function bindDomAndPublicHandle(game, dungeonScene) {
           visible: Boolean(v.sprite?.visible),
           active: Boolean(v.sprite?.active),
           frame: v.sprite?.frame?.name || null,
+          anim: v.sprite?.anims?.currentAnim?.key || null,
+        })),
+        ambientAnims: (dungeonScene.entityViews.ambientAnims || []).map(a => ({
+          propId: a.propId,
+          anim: a.sprite?.anims?.currentAnim?.key || a.anim || null,
+          active: Boolean(a.sprite?.active && a.sprite?.visible),
         })),
         braziers: Array.from(dungeonScene.entityViews.braziers.entries()).map(([id, v]) => ({
           id,

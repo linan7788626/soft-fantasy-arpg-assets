@@ -164,21 +164,31 @@ export type DioramaAssetId =
   | "ui_button_wall"
   | "ui_coin_01"
   | "ui_coin_02"
+  | "ui_gamepad_abxy"
   | "ui_gem_01"
   | "ui_gem_02"
   | "ui_gem_03"
   | "ui_heart_red_02"
   | "ui_heart_red_03"
+  | "ui_icon_boss_key"
+  | "ui_icon_compass"
+  | "ui_icon_dungeon_map"
+  | "ui_keycap_e"
+  | "ui_keycap_space"
   | "ui_panel_map_01"
   | "ui_panel_map_02"
   | "ui_panel_parchment_01"
   | "ui_panel_parchment_02"
   | "ui_panel_parchment_03"
+  | "ui_panel_save_slot"
   | "ui_panel_stone"
   | "ui_panel_stone_purple"
   | "ui_portrait_blacksmith"
   | "ui_portrait_elder"
+  | "ui_portrait_elder_happy"
   | "ui_portrait_hero"
+  | "ui_portrait_hero_determined"
+  | "ui_portrait_hero_surprised"
   | "ui_portrait_shopkeeper"
   | "ui_portrait_townguard"
   | "ui_portrait_villager"
@@ -453,6 +463,9 @@ export type DioramaFrameName =
   | "loot_heart"
   | "nature_daisy"
   | "nature_flowers_pink"
+  | "nature_flowers_sway_0"
+  | "nature_flowers_sway_1"
+  | "nature_flowers_sway_2"
   | "nature_flowers_white"
   | "nature_flowers_yellow"
   | "nature_lantern_small"
@@ -468,6 +481,9 @@ export type DioramaFrameName =
   | "nature_tree_large"
   | "nature_tree_small"
   | "nature_tree_snow"
+  | "nature_tree_wind_sway_0"
+  | "nature_tree_wind_sway_1"
+  | "nature_tree_wind_sway_2"
   | "nature_wall_ruins_01"
   | "nature_wall_ruins_02"
   | "nature_wood_bridge"
@@ -545,6 +561,9 @@ export type DioramaFrameName =
   | "prop_bridge_rope_h"
   | "prop_bridge_rope_v"
   | "prop_bush"
+  | "prop_chest_open_seq_0"
+  | "prop_chest_open_seq_1"
+  | "prop_chest_open_seq_2"
   | "prop_clay_pot"
   | "prop_cliff_corner_sw"
   | "prop_cliff_face_segment"
@@ -561,6 +580,10 @@ export type DioramaFrameName =
   | "prop_forest_shrine"
   | "prop_forge_anvil"
   | "prop_forge_furnace"
+  | "prop_hearth_flame_smoke_0"
+  | "prop_hearth_flame_smoke_1"
+  | "prop_hearth_flame_smoke_2"
+  | "prop_hearth_flame_smoke_3"
   | "prop_inn_banquet_table"
   | "prop_inn_bar"
   | "prop_inn_cask_rack"
@@ -615,21 +638,31 @@ export type DioramaFrameName =
   | "ui_button_wall"
   | "ui_coin_01"
   | "ui_coin_02"
+  | "ui_gamepad_abxy"
   | "ui_gem_01"
   | "ui_gem_02"
   | "ui_gem_03"
   | "ui_heart_red_02"
   | "ui_heart_red_03"
+  | "ui_icon_boss_key"
+  | "ui_icon_compass"
+  | "ui_icon_dungeon_map"
+  | "ui_keycap_e"
+  | "ui_keycap_space"
   | "ui_panel_map_01"
   | "ui_panel_map_02"
   | "ui_panel_parchment_01"
   | "ui_panel_parchment_02"
   | "ui_panel_parchment_03"
+  | "ui_panel_save_slot"
   | "ui_panel_stone"
   | "ui_panel_stone_purple"
   | "ui_portrait_blacksmith"
   | "ui_portrait_elder"
+  | "ui_portrait_elder_happy"
   | "ui_portrait_hero"
+  | "ui_portrait_hero_determined"
+  | "ui_portrait_hero_surprised"
   | "ui_portrait_shopkeeper"
   | "ui_portrait_townguard"
   | "ui_portrait_villager"
@@ -738,6 +771,8 @@ export type DioramaAnimKey =
   | "boss-golem-walk"
   | "boss-golem-windup"
   | "brazier-flame"
+  | "chest-open-seq"
+  | "chimney-smoke-puff"
   | "crimson-knight-cleave"
   | "crimson-knight-cleave-north"
   | "crimson-knight-cleave-south"
@@ -753,6 +788,7 @@ export type DioramaAnimKey =
   | "elder-walk-north"
   | "elder-walk-side"
   | "elder-walk-south"
+  | "flowers-wind-sway"
   | "goblin-attack"
   | "goblin-attack-north"
   | "goblin-attack-south"
@@ -765,6 +801,7 @@ export type DioramaAnimKey =
   | "guard-walk-north"
   | "guard-walk-side"
   | "guard-walk-south"
+  | "hearth-flame-flicker"
   | "hero-attack-east"
   | "hero-attack-north"
   | "hero-attack-south"
@@ -840,6 +877,7 @@ export type DioramaAnimKey =
   | "skeleton-walk-north"
   | "skeleton-walk-south"
   | "slime-idle"
+  | "tree-wind-sway"
   | "vfx-bomb-explosion"
   | "vfx-bush-leaves"
   | "vfx-pickup-sparkle"
@@ -1022,9 +1060,42 @@ export function attachArcadeWallColliders(
 ): Phaser.Physics.Arcade.StaticGroup;
 
 // hud-kit.js types
+export const PORTRAIT_EMOTION_VARIANTS: Readonly<Record<string, Readonly<Record<string, DioramaFrameName>>>>;
+
+export function resolveSpeakerPortrait(
+  speakerKey: string,
+  emotion?: 'neutral' | 'determined' | 'surprised' | 'happy' | string,
+  textureOrSet?: Phaser.Textures.Texture | Set<string> | string[] | null
+): DioramaFrameName | string;
+
+export interface DioramaInputPromptBadgeHandle {
+  readonly container: Phaser.GameObjects.Container | null;
+  readonly icon: Phaser.GameObjects.Sprite | null;
+  readonly text: Phaser.GameObjects.Text | null;
+  setKey(nextKey: 'E' | 'SPACE' | 'ABXY' | string): string;
+  setLabel(nextLabel: string): string;
+  setVisible(nextVisible: boolean): boolean;
+  setPosition(x: number, y: number): void;
+  getState(): { key: string; frame: string; label: string; visible: boolean; rendered: boolean };
+  destroy(): void;
+}
+
+export function createInputPromptBadge(
+  scene: Phaser.Scene,
+  options?: {
+    x?: number;
+    y?: number;
+    key?: 'E' | 'SPACE' | 'ABXY' | string;
+    label?: string;
+    atlasKey?: string;
+    iconSize?: number;
+    depth?: number;
+  }
+): DioramaInputPromptBadgeHandle;
+
 export interface DioramaHudHandle {
   update(room: unknown, run: unknown): void;
-  renderDialog(dlg: { speaker?: string; text?: string; shopHint?: string } | null): void;
+  renderDialog(dlg: { speaker?: string; speakerKey?: string; emotion?: string; portraitFrame?: string; text?: string; shopHint?: string } | null): void;
   showToast(msg: string | null): void;
   toggleSubscreen(force?: boolean): boolean;
   isSubscreenOpen(): boolean;
@@ -1543,3 +1614,85 @@ export function createDioramaWeatherFX(
     enabled?: boolean;
   }
 ): DioramaWeatherFXHandle;
+
+export function openTiledChest(
+  scene: Phaser.Scene,
+  triggerOrSprite: SpawnedTiledTrigger | Phaser.GameObjects.Sprite | null,
+  options?: {
+    atlasKey?: string;
+    animKey?: DioramaAnimKey | string;
+    finalFrame?: DioramaFrameName | string;
+  }
+): { played: boolean; animKey?: string | null; settledFrame: string | null };
+
+// audio-kit.js types
+export type DioramaFoleySfxKey =
+  | 'slash'
+  | 'spin'
+  | 'hit'
+  | 'block'
+  | 'bow'
+  | 'boomerang'
+  | 'fuse'
+  | 'boom'
+  | 'pot_smash'
+  | 'chest'
+  | 'gem'
+  | 'key'
+  | 'door'
+  | 'swim'
+  | 'floor_crumble'
+  | 'mimic_chomp';
+
+export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast';
+export type DioramaAudioMode = 'hybrid' | 'foley' | 'synth';
+
+export const FOLEY_SFX_KEYS: readonly DioramaFoleySfxKey[];
+export const AMBIENT_LOOP_PRESETS: Readonly<Record<DioramaAmbientPreset, string>>;
+
+export function inferRoomAmbience(roomIdOrTheme: string): DioramaAmbientPreset;
+
+export function preloadDioramaAudio(
+  scene: Phaser.Scene,
+  options?: {
+    baseUrl?: string;
+    audioDir?: string;
+    sfxKeys?: readonly string[];
+    ambientPresets?: readonly string[];
+    keyPrefix?: string;
+    ambientPrefix?: string;
+  }
+): Array<[string, string]>;
+
+export interface DioramaAudioController {
+  play(key: string): boolean;
+  setAmbience(presetOrNull: DioramaAmbientPreset | string | null): DioramaAmbientPreset | null;
+  getAmbience(): DioramaAmbientPreset | null;
+  setMode(nextMode: DioramaAudioMode): DioramaAudioMode;
+  getMode(): DioramaAudioMode;
+  setEnabled(next: boolean): boolean;
+  isEnabled(): boolean;
+  getState(): {
+    enabled: boolean;
+    mode: DioramaAudioMode;
+    desiredAmbience: DioramaAmbientPreset | null;
+    activeAmbience: DioramaAmbientPreset | null;
+    lastSource: 'foley' | 'synth' | null;
+    loadedFoleyCount: number;
+    loadedAmbientCount: number;
+  };
+  destroy(): void;
+}
+
+export function createDioramaAudioController(
+  scene: Phaser.Scene | null,
+  options?: {
+    sfxCues?: Record<string, unknown>;
+    enabled?: boolean;
+    mode?: DioramaAudioMode;
+    volume?: number;
+    ambientVolume?: number;
+    keyPrefix?: string;
+    ambientPrefix?: string;
+  }
+): DioramaAudioController;

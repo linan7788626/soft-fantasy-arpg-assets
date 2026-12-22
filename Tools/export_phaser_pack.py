@@ -2951,9 +2951,42 @@ export function attachArcadeWallColliders(
 ): Phaser.Physics.Arcade.StaticGroup;
 
 // hud-kit.js types
+export const PORTRAIT_EMOTION_VARIANTS: Readonly<Record<string, Readonly<Record<string, DioramaFrameName>>>>;
+
+export function resolveSpeakerPortrait(
+  speakerKey: string,
+  emotion?: 'neutral' | 'determined' | 'surprised' | 'happy' | string,
+  textureOrSet?: Phaser.Textures.Texture | Set<string> | string[] | null
+): DioramaFrameName | string;
+
+export interface DioramaInputPromptBadgeHandle {
+  readonly container: Phaser.GameObjects.Container | null;
+  readonly icon: Phaser.GameObjects.Sprite | null;
+  readonly text: Phaser.GameObjects.Text | null;
+  setKey(nextKey: 'E' | 'SPACE' | 'ABXY' | string): string;
+  setLabel(nextLabel: string): string;
+  setVisible(nextVisible: boolean): boolean;
+  setPosition(x: number, y: number): void;
+  getState(): { key: string; frame: string; label: string; visible: boolean; rendered: boolean };
+  destroy(): void;
+}
+
+export function createInputPromptBadge(
+  scene: Phaser.Scene,
+  options?: {
+    x?: number;
+    y?: number;
+    key?: 'E' | 'SPACE' | 'ABXY' | string;
+    label?: string;
+    atlasKey?: string;
+    iconSize?: number;
+    depth?: number;
+  }
+): DioramaInputPromptBadgeHandle;
+
 export interface DioramaHudHandle {
   update(room: unknown, run: unknown): void;
-  renderDialog(dlg: { speaker?: string; text?: string; shopHint?: string } | null): void;
+  renderDialog(dlg: { speaker?: string; speakerKey?: string; emotion?: string; portraitFrame?: string; text?: string; shopHint?: string } | null): void;
   showToast(msg: string | null): void;
   toggleSubscreen(force?: boolean): boolean;
   isSubscreenOpen(): boolean;
@@ -3472,6 +3505,88 @@ export function createDioramaWeatherFX(
     enabled?: boolean;
   }
 ): DioramaWeatherFXHandle;
+
+export function openTiledChest(
+  scene: Phaser.Scene,
+  triggerOrSprite: SpawnedTiledTrigger | Phaser.GameObjects.Sprite | null,
+  options?: {
+    atlasKey?: string;
+    animKey?: DioramaAnimKey | string;
+    finalFrame?: DioramaFrameName | string;
+  }
+): { played: boolean; animKey?: string | null; settledFrame: string | null };
+
+// audio-kit.js types
+export type DioramaFoleySfxKey =
+  | 'slash'
+  | 'spin'
+  | 'hit'
+  | 'block'
+  | 'bow'
+  | 'boomerang'
+  | 'fuse'
+  | 'boom'
+  | 'pot_smash'
+  | 'chest'
+  | 'gem'
+  | 'key'
+  | 'door'
+  | 'swim'
+  | 'floor_crumble'
+  | 'mimic_chomp';
+
+export type DioramaAmbientPreset = 'village' | 'interior' | 'dungeon' | 'coast';
+export type DioramaAudioMode = 'hybrid' | 'foley' | 'synth';
+
+export const FOLEY_SFX_KEYS: readonly DioramaFoleySfxKey[];
+export const AMBIENT_LOOP_PRESETS: Readonly<Record<DioramaAmbientPreset, string>>;
+
+export function inferRoomAmbience(roomIdOrTheme: string): DioramaAmbientPreset;
+
+export function preloadDioramaAudio(
+  scene: Phaser.Scene,
+  options?: {
+    baseUrl?: string;
+    audioDir?: string;
+    sfxKeys?: readonly string[];
+    ambientPresets?: readonly string[];
+    keyPrefix?: string;
+    ambientPrefix?: string;
+  }
+): Array<[string, string]>;
+
+export interface DioramaAudioController {
+  play(key: string): boolean;
+  setAmbience(presetOrNull: DioramaAmbientPreset | string | null): DioramaAmbientPreset | null;
+  getAmbience(): DioramaAmbientPreset | null;
+  setMode(nextMode: DioramaAudioMode): DioramaAudioMode;
+  getMode(): DioramaAudioMode;
+  setEnabled(next: boolean): boolean;
+  isEnabled(): boolean;
+  getState(): {
+    enabled: boolean;
+    mode: DioramaAudioMode;
+    desiredAmbience: DioramaAmbientPreset | null;
+    activeAmbience: DioramaAmbientPreset | null;
+    lastSource: 'foley' | 'synth' | null;
+    loadedFoleyCount: number;
+    loadedAmbientCount: number;
+  };
+  destroy(): void;
+}
+
+export function createDioramaAudioController(
+  scene: Phaser.Scene | null,
+  options?: {
+    sfxCues?: Record<string, unknown>;
+    enabled?: boolean;
+    mode?: DioramaAudioMode;
+    volume?: number;
+    ambientVolume?: number;
+    keyPrefix?: string;
+    ambientPrefix?: string;
+  }
+): DioramaAudioController;
 ''',
     ]
     return '\n'.join(parts)
@@ -3508,9 +3623,11 @@ def write_consumer_package_files(
             './hud-kit': {'types': './diorama-phaser.d.ts', 'import': './hud-kit.js'},
             './tiled-loader': {'types': './diorama-phaser.d.ts', 'import': './tiled-loader.js'},
             './fx-kit': {'types': './diorama-phaser.d.ts', 'import': './fx-kit.js'},
+            './audio-kit': {'types': './diorama-phaser.d.ts', 'import': './audio-kit.js'},
             './starter-scene-example': './starter-scene-example.js',
             './pack.json': './diorama-pack.json',
             './core-pack.json': './diorama-core-pack.json',
+            './audio-manifest.json': './audio/audio-manifest.json',
         },
         'peerDependencies': {
             'phaser': '^4.0.0',
@@ -3525,7 +3642,8 @@ Standalone WebP MultiAtlas + pure-ESM Phaser 4 runtime SDK generated from `soft-
 - **Full Pack (`diorama-pack.json`):** `{webp_mb:.2f} MB` WebP (`{total_frames}` frames across `{total_page_count}` pages, `{anim_count}` animations, `{tile_count}` seamless tiles)
 - **Core Pack (`diorama-core-pack.json`):** `{core_webp_mb:.2f} MB` WebP (`{core_frames}` frames sharing the leading `{core_page_count}` atlas pages with zero file duplication, `{core_anim_count}` animations, `{core_tile_count}` core seamless tiles — Hero, Town NPCs, HUD/Portraits, Items, VFX & essential dungeon props)
 - **Target Engine:** Phaser `4.3.0+` (WebGL with automatic Canvas fallback guards)
-- **Zero DOM dependencies** across all SDK modules (`diorama-phaser.js`, `wall-baker.js`, `hud-kit.js`, `tiled-loader.js`, `fx-kit.js`)
+- **Zero DOM dependencies** across all SDK modules (`diorama-phaser.js`, `wall-baker.js`, `hud-kit.js`, `tiled-loader.js`, `fx-kit.js`, `audio-kit.js`)
+- **Opt-In Foley Audio Sub-Pack (`audio/`):** `16` physical-modeled Opus-in-OGG one-shots + `4` seamless biome loops (`audio/audio-manifest.json`), loaded via `preloadDioramaAudio` / `createDioramaAudioController` with seamless WebAudio synth fallback.
 
 ## Quick Setup in `pyquest` (or any Vite + Phaser 4 repo)
 
@@ -3585,6 +3703,10 @@ def sync_dist_to_target(dist_dir: Path, target_dir: Path) -> int:
     if tiles_target.exists():
         for stale_tile in tiles_target.glob('*.webp'):
             stale_tile.unlink()
+    audio_target = target_dir / 'audio'
+    if audio_target.exists():
+        for stale_ogg in audio_target.glob('*.ogg'):
+            stale_ogg.unlink()
 
     copied = 0
     for src_path in sorted(dist_dir.rglob('*')):
@@ -3776,6 +3898,7 @@ def export_phaser_pack(export_tiled: bool = False, sync_to: str | None = None) -
             'tileFootprint': sheet['tileFootprint'],
             'pivot': sheet['pivot'],
             'frameCount': sheet['frameCount'],
+            'firstFrame': sheet['frames'][0]['name'] if sheet.get('frames') else None,
             'anims': [a['key'] for a in sheet.get('anims', [])],
         }
         for sheet in catalog.get('animSheets', [])
